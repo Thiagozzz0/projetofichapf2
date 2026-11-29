@@ -61,13 +61,18 @@ def calcular_pv(
     regra_pv: str = "padrao",
     pv_por_nivel_manual: list[int] | None = None,
     seed: int | None = None,
+    dado_vida_override: str | None = None,
+    pv_apos_nivel_10_override: int | None = None,
 ) -> dict[str, Any]:
     """Calcula PV total e por nível (1º ao 24º), seguindo dado_vida (N1–10) e pv_apos_nivel_10 (N11+)."""
     if regra_pv not in REGRAS_PV:
         raise ValueError(f"Regra de PV inválida: {regra_pv!r}. Use uma de {list(REGRAS_PV)}")
 
-    faces = _faces_dado(classe["dado_vida"])
-    pv_pos_10 = int(classe.get("pv_apos_nivel_10", 2))
+    dado_vida_efetivo = str(dado_vida_override or classe["dado_vida"])
+    faces = _faces_dado(dado_vida_efetivo)
+    pv_pos_10 = int(
+        pv_apos_nivel_10_override if pv_apos_nivel_10_override is not None else classe.get("pv_apos_nivel_10", 2)
+    )
     rng = random.Random(seed)
 
     por_nivel: list[dict[str, Any]] = []
@@ -101,7 +106,7 @@ def calcular_pv(
 
     total = sum(x["pv"] for x in por_nivel)
     return {
-        "dado_vida": classe["dado_vida"],
+        "dado_vida": dado_vida_efetivo,
         "pv_apos_nivel_10": pv_pos_10,
         "regra_pv": regra_pv,
         "rotulo_pv": REGRAS_PV[regra_pv]["rotulo_ficha"],

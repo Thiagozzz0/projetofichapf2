@@ -398,7 +398,10 @@ def exportar_ficha_cc_pdf(ficha: dict[str, Any]) -> bytes:
             min_fontsize=4.5,
         )
 
-        txt_classe = "\n".join(f"- {h['nome']} ({h['nivel']}º): {h['resumo']}" for h in habs.get("classe", []))
+        txt_classe = "\n".join(
+            f"- {h['nome']} ({h['nivel']}º{', ' + h['classe_origem'] if h.get('classe_origem') else ''}): {h['resumo']}"
+            for h in habs.get("classe", [])
+        )
         _escrever_caixa(
             page,
             _pad(blocos["habilidades"]["habilidades_classe"]["rect"]),

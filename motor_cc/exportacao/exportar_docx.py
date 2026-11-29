@@ -288,7 +288,14 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
         partes.append(
             _xml_tabela(
                 ["Nível", "Habilidade", "Resumo"],
-                [[f"{h['nivel']}º", h["nome"], h["resumo"]] for h in habs["classe"]],
+                [
+                    [
+                        f"{h['nivel']}º",
+                        f"{h['nome']} [{h['classe_origem']}]" if h.get("classe_origem") else h["nome"],
+                        h["resumo"],
+                    ]
+                    for h in habs["classe"]
+                ],
                 [900, 2500, 7066],
             )
         )

@@ -80,10 +80,16 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
     cab = ficha.get("cabecalho", {})
     raca_id = cab.get("raca_id")
     classe_id = cab.get("classe_id")
+    classes_ids = list(cab.get("classes_ids") or ([classe_id] if classe_id else []))
+    modo_classe = str(cab.get("modo_classe") or "simples")
+    classe_apoio_id = cab.get("classe_apoio_id")
+    nivel_apoio = cab.get("nivel_apoio")
     nivel = int(cab.get("nivel") or 1)
 
     raca = mapa_racas().get(raca_id, {}) if raca_id else {}
-    classe = mapa_classes().get(classe_id, {}) if classe_id else {}
+    todas_classes = mapa_classes()
+    classes_objs = [todas_classes[cid] for cid in classes_ids if cid in todas_classes]
+    classe = classes_objs[0] if classes_objs else {}
     habs = ficha.get("habilidades", {})
     attrs_det = (ficha.get("atributos") or {}).get("atributos", {})
     eq = ficha.get("equipamentos", {})
@@ -128,33 +134,40 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
 
     # 2. Habilidades e Poderes da Classe
     itens_classe: list[dict[str, str]] = []
-    if classe.get("descricao"):
-        pg_c = f" (pp. {classe['paginas_livro']})" if classe.get("paginas_livro") else ""
-        itens_classe.append(
-            {
-                "titulo": f"{classe.get('nome', cab.get('classe_nome', 'Classe'))} — Visão Geral{pg_c}",
-                "descricao": str(classe["descricao"]).strip(),
-            }
-        )
+    for idx_c, cls_obj in enumerate(classes_objs):
+        if cls_obj.get("descricao"):
+            pg_c = f" (pp. {cls_obj['paginas_livro']})" if cls_obj.get("paginas_livro") else ""
+            sufixo_papel = ""
+            if modo_classe == "classe_e_meia" and idx_c == 1:
+                sufixo_papel = f" [Apoio Nv. {nivel_apoio if nivel_apoio is not None else 0}]"
+            itens_classe.append(
+                {
+                    "titulo": f"{cls_obj.get('nome', 'Classe')}{sufixo_papel} — Visão Geral{pg_c}",
+                    "descricao": str(cls_obj["descricao"]).strip(),
+                }
+            )
 
     vistos_cls: set[str] = set()
-    for h in classe.get("habilidades", []):
-        nv_aq = int(h.get("nivel_aquisicao") or 1)
-        if nv_aq > nivel:
-            continue
-        nome_h = str(h["nome"]).strip()
-        vistos_cls.add(nome_h.lower())
-        teste_tag = f" [Teste: {str(h['atributo_teste']).upper()}]" if h.get("atributo_teste") else ""
-        itens_classe.append(
-            {
-                "titulo": f"{nome_h} (Nv. {nv_aq}){teste_tag}",
-                "descricao": str(h.get("descricao") or "").strip(),
-            }
-        )
+    if modo_classe == "simples":
+        for h in classe.get("habilidades", []):
+            nv_aq = int(h.get("nivel_aquisicao") or 1)
+            if nv_aq > nivel:
+                continue
+            nome_h = str(h["nome"]).strip()
+            vistos_cls.add(nome_h.lower())
+            teste_tag = f" [Teste: {str(h['atributo_teste']).upper()}]" if h.get("atributo_teste") else ""
+            itens_classe.append(
+                {
+                    "titulo": f"{nome_h} (Nv. {nv_aq}){teste_tag}",
+                    "descricao": str(h.get("descricao") or "").strip(),
+                }
+            )
 
     for h in habs.get("classe", []):
         nome_p = str(h["nome"]).strip()
-        chave_p = nome_p.lower()
+        orig_id = str(h.get("classe_origem_id") or classe_id or "")
+        orig_tag = f" [{h['classe_origem']}]" if h.get("classe_origem") and modo_classe != "simples" else ""
+        chave_p = f"{orig_id}:{nome_p.lower()}" if modo_classe != "simples" else nome_p.lower()
         resumo_p = str(h.get("resumo") or "").strip()
         teste_tag = f" [Teste: {str(h['teste']).upper()}]" if h.get("teste") else ""
         if chave_p not in vistos_cls:
@@ -162,14 +175,14 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
             desc_p = str(h.get("descricao") or resumo_p).strip()
             itens_classe.append(
                 {
-                    "titulo": f"{nome_p} (Nv. {h['nivel']}){teste_tag}",
+                    "titulo": f"{nome_p} (Nv. {h['nivel']}){orig_tag}{teste_tag}",
                     "descricao": desc_p,
                 }
             )
         elif resumo_p and int(h.get("nivel") or 1) > 1:
             itens_classe.append(
                 {
-                    "titulo": f"{nome_p} — Escala Nv. {h['nivel']}",
+                    "titulo": f"{nome_p} — Escala Nv. {h['nivel']}{orig_tag}",
                     "descricao": resumo_p,
                 }
             )
@@ -277,22 +290,40 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
 
     # 4. Outras Particularidades
     itens_part: list[dict[str, str]] = []
-    if classe:
-        armas_c = classe.get("armas") or {}
-        armad_c = classe.get("armaduras") or {}
-        armas_lista = ", ".join(armas_c.get("lista") or ["Conforme classe"])
-        if armas_c.get("observacao"):
-            armas_lista += f" ({armas_c['observacao']})"
-        armad_lista = ", ".join(armad_c.get("lista") or ["Conforme classe"])
-        if armad_c.get("observacao"):
-            armad_lista += f" ({armad_c['observacao']})"
-        disp_perm = classe.get("disposicao") or "Qualquer"
-        itens_part.append(
-            {
-                "titulo": "Proficiências e Disposição da Classe",
-                "descricao": f"Armas: {armas_lista}. Armaduras: {armad_lista}. Disposição permitida: {disp_perm}.",
-            }
-        )
+    if classes_objs:
+        if modo_classe == "simples" or len(classes_objs) == 1:
+            armas_c = classe.get("armas") or {}
+            armad_c = classe.get("armaduras") or {}
+            armas_lista = ", ".join(armas_c.get("lista") or ["Conforme classe"])
+            if armas_c.get("observacao"):
+                armas_lista += f" ({armas_c['observacao']})"
+            armad_lista = ", ".join(armad_c.get("lista") or ["Conforme classe"])
+            if armad_c.get("observacao"):
+                armad_lista += f" ({armad_c['observacao']})"
+            disp_perm = classe.get("disposicao") or "Qualquer"
+            itens_part.append(
+                {
+                    "titulo": "Proficiências e Disposição da Classe",
+                    "descricao": f"Armas: {armas_lista}. Armaduras: {armad_lista}. Disposição permitida: {disp_perm}.",
+                }
+            )
+        else:
+            partes_prof = []
+            for cls_o in classes_objs:
+                ac = ", ".join((cls_o.get("armas") or {}).get("lista") or ["Conforme classe"])
+                am = ", ".join((cls_o.get("armaduras") or {}).get("lista") or ["Nenhuma"])
+                partes_prof.append(f"{cls_o['nome']}: Armas ({ac}) / Armaduras ({am})")
+            regra_extra = (
+                "Em Classe-e-Meia, usa o melhor BpA e armas de ambas, mas escudos apenas se permitidos pela classe principal."
+                if modo_classe == "classe_e_meia"
+                else "Em Multiclasse, pode usar armas e armaduras de qualquer uma das classes combinadas; Magos/Ilusionistas de armadura concedem bônus na JP dos alvos igual à CA base da armadura."
+            )
+            itens_part.append(
+                {
+                    "titulo": f"Regras de {cab.get('rotulo_modo_classe', 'Combinação de Classes')}",
+                    "descricao": f"{regra_extra} Proficiências: " + " | ".join(partes_prof) + ".",
+                }
+            )
 
     if attrs_det:
         prims = []

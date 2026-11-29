@@ -69,8 +69,8 @@
 
     const modsRaciais = atributosUI.obterAjustesRaciaisAtuais();
     const forFinal = (Number(estado.valoresBase.forca) || 10) + Number(modsRaciais.forca || 0);
-    const cls = window.CCApp.obterClasseAtual?.() || null;
-    const prims = new Set([cls?.atributo_principal, ...estado.primariosEscolhidos].filter(Boolean));
+    const obrs = window.CCApp.obterAtributosPrincipaisObrigatorios?.() || [window.CCApp.obterClasseAtual?.()?.atributo_principal];
+    const prims = new Set([...obrs, ...estado.primariosEscolhidos].filter(Boolean));
     const bonusCS = prims.has("forca") && prims.has("constituicao") ? 6 : prims.has("forca") || prims.has("constituicao") ? 3 : 0;
     const cs = Math.max(1, forFinal + bonusCS);
     const catCarga = sbTotal <= cs ? "Descarregado" : sbTotal <= cs * 3 ? "Carregado" : "Sobrecarregado";

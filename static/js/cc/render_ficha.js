@@ -88,7 +88,10 @@
 
     const habClasseHtml = (habs.classe || []).length
       ? `<ul class="cc-lista-limpa">${habs.classe
-          .map((h) => `<li><strong>${escapeHtml(h.nome)} (${h.nivel}º):</strong> ${escapeHtml(h.resumo)}</li>`)
+          .map(
+            (h) =>
+              `<li><strong>${escapeHtml(h.nome)} (${h.nivel}º):</strong>${h.classe_origem ? ` <small style="color:var(--cc-text-muted)">[${escapeHtml(h.classe_origem)}]</small>` : ""} ${escapeHtml(h.resumo)}</li>`
+          )
           .join("")}</ul>`
       : `<p class="cc-nota">Nenhuma habilidade de classe desbloqueada.</p>`;
 
@@ -218,6 +221,7 @@
         <div class="cc-ficha-selos">
           <span class="cc-metodo-pill">${escapeHtml(cab.rotulo_metodo)}</span>
           <span class="cc-metodo-pill cc-metodo-pill-hp">${escapeHtml(cab.rotulo_pv || "")}</span>
+          ${cab.modo_classe && cab.modo_classe !== "simples" ? `<span class="cc-metodo-pill">${escapeHtml(cab.rotulo_modo_classe || cab.modo_classe)}${cab.nivel_apoio !== null && cab.nivel_apoio !== undefined ? ` • Apoio Nv. ${cab.nivel_apoio}` : ""}</span>` : ""}
         </div>
       </div>
 

@@ -1,0 +1,447 @@
+"""Regras oficiais de Multiclasse e Classe-e-Meia de Castles & Crusades (pp. 83–85)."""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+from motor_cc.combate import (
+    coletar_habilidades,
+    obter_linha_progressao,
+    obter_proximo_ppe,
+)
+from motor_cc.dados import carregar_multiclasse, mapa_classes, mapa_racas
+from motor_cc.equipamentos import obter_ouro_inicial
+
+MODOS_CLASSE: dict[str, dict[str, Any]] = {
+    "simples": {
+        "id": "simples",
+        "nome": "Classe Única (Padrão)",
+        "rotulo_ficha": "Classe Única",
+        "descricao": "Personagem tradicional de uma única classe (níveis 1–24).",
+    },
+    "multiclasse": {
+        "id": "multiclasse",
+        "nome": "Multiclasse (2 ou 3 classes)",
+        "rotulo_ficha": "Multiclasse",
+        "descricao": (
+            "Combina 2 classes (ou até 3 para Humanos). Exige os atributos principais de todas "
+            "as classes combinadas como Primários e usa tabela oficial de DV e XP adicional (pp. 83–84)."
+        ),
+    },
+    "classe_e_meia": {
+        "id": "classe_e_meia",
+        "nome": "Classe-e-Meia (Principal + Apoio)",
+        "rotulo_ficha": "Classe-e-Meia",
+        "descricao": (
+            "Combina uma Classe Principal com uma Classe de Apoio que evolui à metade do nível. "
+            "Exige apenas o atributo principal da classe principal (pp. 84–85)."
+        ),
+    },
+}
+
+
+def calcular_nivel_apoio(nivel: int) -> int:
+    """Retorna o nível da classe de apoio na regra de Classe-e-Meia (metade do nível principal, arredondado para baixo)."""
+    return max(0, int(nivel) // 2)
+
+
+def _eh_disposicao_neutra(disp: str) -> bool:
+    return "neutr" in disp.lower()
+
+
+def _checar_conflito_disposicoes(classes_objs: list[dict[str, Any]]) -> list[str]:
+    """Detecta conflitos formais de disposição entre classes combinadas (aviso não bloqueante, pois o GC pode liberar)."""
+    ids = {c["id"] for c in classes_objs}
+    avisos: list[str] = []
+    # Paladino exige Lei/Bem; Assassino exige qualquer não-Boa; Druida exige Neutra.
+    if "paladino" in ids and "assassino" in ids:
+        avisos.append(
+            "Disposição potencialmente conflitante: Paladino exige Lei/Bem e Assassino exige disposição não-Boa (sujeito à liberação do GC)."
+        )
+    if "paladino" in ids and "druida" in ids:
+        avisos.append(
+            "Disposição potencialmente conflitante: Paladino exige Lei/Bem e Druida exige neutralidade (sujeito à liberação do GC)."
+        )
+    if "druida" in ids:
+        outras_restritas = [c["nome"] for c in classes_objs if c["id"] != "druida" and c.get("disposicao") and "qualquer" not in str(c["disposicao"]).lower() and not _eh_disposicao_neutra(str(c["disposicao"]))]
+        if outras_restritas and "paladino" not in ids:
+            avisos.append(
+                f"Verifique a compatibilidade de disposição entre Druida e {', '.join(outras_restritas)} junto ao Guardião do Castelo."
+            )
+    return avisos
+
+
+def validar_combinacao_classes(
+    modo_classe: str,
+    classe_id: str,
+    raca_id: str,
+    classes_secundarias_ids: list[str] | None = None,
+    classe_apoio_id: str | None = None,
+    linhagem_meio_elfo: str | None = None,
+) -> dict[str, Any]:
+    """Valida e normaliza a combinação de classes conforme as regras oficiais de C&C (pp. 83–85)."""
+    modo = str(modo_classe or "simples").strip().lower()
+    if modo not in MODOS_CLASSE:
+        raise ValueError(f"Modo de classe inválido: {modo!r}. Use um de {list(MODOS_CLASSE)}.")
+
+    classes = mapa_classes()
+    racas = mapa_racas()
+    if raca_id not in racas:
+        raise ValueError(f"Raça desconhecida: {raca_id!r}")
+    if classe_id not in classes:
+        raise ValueError(f"Classe desconhecida: {classe_id!r}")
+
+    raca = racas[raca_id]
+    regras = carregar_multiclasse()
+    avisos: list[str] = []
+
+    if modo == "simples":
+        return {
+            "modo_classe": "simples",
+            "classes_ids": [classe_id],
+            "classe_principal_id": classe_id,
+            "classe_apoio_id": None,
+            "classes_objs": [classes[classe_id]],
+            "avisos": avisos,
+        }
+
+    if modo == "multiclasse":
+        sec_limpas = [str(cid).strip() for cid in (classes_secundarias_ids or []) if str(cid).strip()]
+        classes_ids = [classe_id] + sec_limpas
+
+        if len(classes_ids) < 2:
+            raise ValueError("O modo Multiclasse exige pelo menos 2 classes combinadas.")
+        if len(set(classes_ids)) != len(classes_ids):
+            raise ValueError("Não é permitido repetir a mesma classe em Multiclasse.")
+
+        for cid in classes_ids:
+            if cid not in classes:
+                raise ValueError(f"Classe secundária desconhecida em Multiclasse: {cid!r}")
+
+        limites = regras.get("multiclasse", {}).get("limites_classes", {})
+        limite_raca = int(limites.get("humano", 3)) if raca_id == "humano" else int(limites.get("nao_humano", 2))
+        if len(classes_ids) > limite_raca:
+            raise ValueError(
+                f"A raça {raca['nome']} pode combinar no máximo {limite_raca} classes em Multiclasse "
+                f"(foram selecionadas {len(classes_ids)})."
+            )
+
+        objs = [classes[cid] for cid in classes_ids]
+        primarios_distintos: list[str] = []
+        for c in objs:
+            ap = c["atributo_principal"]
+            if ap not in primarios_distintos:
+                primarios_distintos.append(ap)
+        max_prims = int(raca.get("total_atributos_primarios", 2))
+        if len(primarios_distintos) > max_prims:
+            raise ValueError(
+                f"A combinação exige {len(primarios_distintos)} atributos primários distintos, "
+                f"mas {raca['nome']} possui apenas {max_prims}."
+            )
+
+        avisos.extend(_checar_conflito_disposicoes(objs))
+        return {
+            "modo_classe": "multiclasse",
+            "classes_ids": classes_ids,
+            "classe_principal_id": classe_id,
+            "classe_apoio_id": None,
+            "classes_objs": objs,
+            "avisos": avisos,
+        }
+
+    # modo == "classe_e_meia"
+    apoio_limpo = str(classe_apoio_id or "").strip()
+    if not apoio_limpo:
+        raise ValueError("O modo Classe-e-Meia exige uma Classe de Apoio selecionada.")
+    if apoio_limpo not in classes:
+        raise ValueError(f"Classe de apoio desconhecida em Classe-e-Meia: {apoio_limpo!r}")
+    if apoio_limpo == classe_id:
+        raise ValueError("A Classe de Apoio deve ser diferente da Classe Principal em Classe-e-Meia.")
+
+    if apoio_limpo == "paladino":
+        raise ValueError("Paladino só pode ser escolhido como Classe Principal em Classe-e-Meia (nunca como Classe de Apoio).")
+    if apoio_limpo in {"trapaceiro", "assassino"} and classe_id in {"cavaleiro", "paladino"}:
+        raise ValueError(f"{classes[apoio_limpo]['nome']} não pode apoiar {classes[classe_id]['nome']} em Classe-e-Meia.")
+    if apoio_limpo == "barbaro" and classe_id == "cavaleiro":
+        raise ValueError("Bárbaro não pode apoiar Cavaleiro em Classe-e-Meia.")
+    if "barbaro" in {classe_id, apoio_limpo} and ({"mago", "ilusionista"} & {classe_id, apoio_limpo}):
+        raise ValueError("Bárbaro não pode se alinhar com Mago ou Ilusionista em Classe-e-Meia.")
+
+    if apoio_limpo in {"mago", "ilusionista", "druida"} and classe_id in {"cavaleiro", "paladino"}:
+        lin_ef = (linhagem_meio_elfo or "elfica").strip().lower()
+        linhagem_elfica_valida = raca_id == "elfo" or (raca_id == "meio_elfo" and lin_ef == "elfica")
+        if not linhagem_elfica_valida:
+            raise ValueError(
+                f"{classes[apoio_limpo]['nome']} só pode apoiar {classes[classe_id]['nome']} se o personagem for Elfo ou Meio-Elfo de linhagem élfica."
+            )
+
+    objs = [classes[classe_id], classes[apoio_limpo]]
+    avisos.extend(_checar_conflito_disposicoes(objs))
+    return {
+        "modo_classe": "classe_e_meia",
+        "classes_ids": [classe_id, apoio_limpo],
+        "classe_principal_id": classe_id,
+        "classe_apoio_id": apoio_limpo,
+        "classes_objs": objs,
+        "avisos": avisos,
+    }
+
+
+def _chave_dv(classe: dict[str, Any]) -> str:
+    return f"{classe['dado_vida']}/{int(classe.get('pv_apos_nivel_10', 2))}"
+
+
+def _faces_de_chave_dv(chave: str) -> int:
+    m = re.match(r"^d(\d+)/(\d+)$", str(chave).strip(), re.IGNORECASE)
+    if not m:
+        raise ValueError(f"Chave de Dado de Vida inválida: {chave!r}")
+    return int(m.group(1))
+
+
+def _parse_chave_dv(chave: str) -> tuple[str, int]:
+    m = re.match(r"^(d\d+)/(\d+)$", str(chave).strip(), re.IGNORECASE)
+    if not m:
+        raise ValueError(f"Chave de Dado de Vida combinada inválida: {chave!r}")
+    return m.group(1).lower(), int(m.group(2))
+
+
+def resolver_dado_vida_combinado(modo_classe: str, classes_objs: list[dict[str, Any]]) -> tuple[str, int]:
+    """Resolve o Dado de Vida e o PV pós-nível 10 pelas tabelas oficiais de C&C."""
+    if not classes_objs:
+        raise ValueError("Lista de classes vazia para resolver Dado de Vida.")
+
+    if modo_classe == "simples" or len(classes_objs) == 1:
+        c0 = classes_objs[0]
+        return str(c0["dado_vida"]).lower(), int(c0.get("pv_apos_nivel_10", 2))
+
+    regras = carregar_multiclasse()
+    if modo_classe == "classe_e_meia":
+        tab = regras["classe_e_meia"]["tabela_dado_vida_principal_apoio"]
+        k_princ = _chave_dv(classes_objs[0])
+        k_apoio = _chave_dv(classes_objs[1])
+        return _parse_chave_dv(tab[k_princ][k_apoio])
+
+    tab = regras["multiclasse"]["tabela_dado_vida"]
+    chaves = sorted((_chave_dv(c) for c in classes_objs), key=_faces_de_chave_dv, reverse=True)
+    acumulado = tab[chaves[0]][chaves[1]]
+    for extra in chaves[2:]:
+        acumulado = tab[acumulado][extra]
+    return _parse_chave_dv(acumulado)
+
+
+def _xp_adicional_multiclasse(nivel: int, qtd_classes: int) -> int:
+    if nivel <= 1:
+        return 0
+    tabela = carregar_multiclasse().get("multiclasse", {}).get("xp_adicional_por_nivel", [])
+    campo = "tres_classes" if qtd_classes >= 3 else "duas_classes"
+    alvo = "13+" if nivel >= 13 else str(nivel)
+    for linha in tabela:
+        if str(linha.get("nivel")) == alvo:
+            return int(linha.get(campo, 0))
+    return 0
+
+
+def _calcular_ppe_no_nivel(modo_classe: str, classes_objs: list[dict[str, Any]], nv: int) -> int:
+    if nv <= 1:
+        return 0
+    if modo_classe == "simples" or len(classes_objs) == 1:
+        return int(obter_linha_progressao(classes_objs[0], nv)["ppe"])
+    if modo_classe == "classe_e_meia":
+        ppe_p = int(obter_linha_progressao(classes_objs[0], nv)["ppe"])
+        ppe_a = int(obter_linha_progressao(classes_objs[1], nv)["ppe"])
+        return ppe_p + (ppe_a // 2)
+    soma = sum(int(obter_linha_progressao(c, nv)["ppe"]) for c in classes_objs)
+    return soma + _xp_adicional_multiclasse(nv, len(classes_objs))
+
+
+def calcular_bpa_e_ppe_combinados(
+    modo_classe: str,
+    classes_objs: list[dict[str, Any]],
+    nivel: int,
+) -> tuple[int, int, int | None]:
+    """Calcula BpA, PPE base do nível atual e PPE do próximo nível para a combinação de classes."""
+    if modo_classe == "simples" or len(classes_objs) == 1:
+        linha = obter_linha_progressao(classes_objs[0], nivel)
+        return int(linha["bpa"]), int(linha["ppe"]), obter_proximo_ppe(classes_objs[0], nivel)
+
+    if modo_classe == "classe_e_meia":
+        bpa_p = int(obter_linha_progressao(classes_objs[0], nivel)["bpa"])
+        nv_apoio = calcular_nivel_apoio(nivel)
+        bpa_a = int(obter_linha_progressao(classes_objs[1], nv_apoio)["bpa"]) if nv_apoio >= 1 else 0
+        bpa = max(bpa_p, bpa_a)
+    else:
+        bpa = max(int(obter_linha_progressao(c, nivel)["bpa"]) for c in classes_objs)
+
+    ppe = _calcular_ppe_no_nivel(modo_classe, classes_objs, nivel)
+    prox_ppe = None if nivel >= 24 else _calcular_ppe_no_nivel(modo_classe, classes_objs, nivel + 1)
+    return bpa, ppe, prox_ppe
+
+
+def obter_ouro_inicial_combinado(
+    modo_classe: str,
+    classes_ids: list[str],
+    modo: str = "media",
+    ouro_manual_po: float | None = None,
+    seed: int | None = None,
+) -> dict[str, Any]:
+    """Calcula ouro inicial (em Multiclasse: rola para cada classe, soma e divide por 2 ou 3)."""
+    if modo_classe != "multiclasse" or len(classes_ids) <= 1 or ouro_manual_po is not None:
+        return obter_ouro_inicial(classes_ids[0], modo=modo, ouro_manual_po=ouro_manual_po, seed=seed)
+
+    individuais = [
+        obter_ouro_inicial(
+            cid,
+            modo=modo,
+            ouro_manual_po=None,
+            seed=(seed + idx) if seed is not None else None,
+        )
+        for idx, cid in enumerate(classes_ids)
+    ]
+    n = len(classes_ids)
+    soma_po = sum(float(x["inicial_po"]) for x in individuais)
+    media_po = round(soma_po / n, 2)
+    exprs = " + ".join(str(x["rolagem_oficial"]) for x in individuais)
+    mins = [x["min_po"] for x in individuais if x.get("min_po") is not None]
+    maxs = [x["max_po"] for x in individuais if x.get("max_po") is not None]
+
+    return {
+        "rolagem_oficial": f"({exprs}) / {n}",
+        "min_po": round(sum(mins) / n, 2) if mins else None,
+        "max_po": round(sum(maxs) / n, 2) if maxs else None,
+        "inicial_po": media_po,
+        "inicial_pc": int(round(media_po * 100)),
+        "origem": modo,
+    }
+
+
+def filtrar_habilidades_apoio(
+    classe_apoio_id: str,
+    classe_principal_id: str,
+    nivel_apoio: int,
+    habilidades_raw: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Filtra as habilidades da classe de apoio conforme tabela oficial de Classe-e-Meia (p. 85)."""
+    permitidas: list[dict[str, Any]] = []
+    for h in habilidades_raw:
+        nome_low = str(h.get("nome") or "").strip().lower()
+
+        if classe_apoio_id == "combatente":
+            if "especialização em arma" not in nome_low:
+                continue
+        elif classe_apoio_id == "explorador":
+            if "combate devastador" in nome_low or "inimigo predileto" in nome_low:
+                continue
+        elif classe_apoio_id == "barbaro":
+            if nome_low not in {"senso de combate", "caçador de cervos", "instinto primitivo"}:
+                continue
+        elif classe_apoio_id == "lutador":
+            if nome_low not in {"combate corpo a corpo", "ataque atordoante", "punhos de ferro"}:
+                continue
+        elif classe_apoio_id == "druida":
+            if "forma do totem" in nome_low and classe_principal_id not in {"explorador", "barbaro"}:
+                continue
+            if "idioma adicional" in nome_low or "druídico" in nome_low:
+                continue
+        elif classe_apoio_id == "cavaleiro":
+            if nome_low != "equitação":
+                continue
+        elif classe_apoio_id == "bardo":
+            if nome_low in {"fascinar", "inspirar grandeza"}:
+                continue
+
+        if nivel_apoio <= 0:
+            # No nível 0 de apoio, apenas habilidades com teste de atributo são utilizáveis (bônus de nível +0).
+            if not h.get("teste"):
+                continue
+            copia = dict(h)
+            copia["nivel"] = 0
+            resumo_ant = str(copia.get("resumo") or "").strip()
+            nota_nv0 = "(Apoio Nv. 0: bônus de nível +0)"
+            copia["resumo"] = f"{resumo_ant} {nota_nv0}".strip() if resumo_ant else nota_nv0
+            permitidas.append(copia)
+        else:
+            permitidas.append(dict(h))
+
+    return permitidas
+
+
+def coletar_habilidades_combinadas(
+    raca: dict[str, Any],
+    modo_classe: str,
+    classes_objs: list[dict[str, Any]],
+    nivel: int,
+    linhagem_meio_elfo: str | None = None,
+) -> dict[str, list[dict[str, Any]]]:
+    """Coleta habilidades raciais e habilidades de classe combinadas (Simples, Multiclasse ou Classe-e-Meia)."""
+    base_raca = coletar_habilidades(
+        raca=raca,
+        classe=classes_objs[0],
+        nivel=nivel,
+        linhagem_meio_elfo=linhagem_meio_elfo,
+    )
+    if modo_classe == "simples" or len(classes_objs) == 1:
+        return base_raca
+
+    hab_classe: list[dict[str, Any]] = []
+    if modo_classe == "multiclasse":
+        for cls in classes_objs:
+            parc = coletar_habilidades(
+                raca=raca,
+                classe=cls,
+                nivel=nivel,
+                linhagem_meio_elfo=linhagem_meio_elfo,
+            )["classe"]
+            for h in parc:
+                item = dict(h)
+                item["classe_origem"] = cls["nome"]
+                item["classe_origem_id"] = cls["id"]
+                hab_classe.append(item)
+        return {"raca": base_raca["raca"], "classe": hab_classe}
+
+    # Classe-e-Meia
+    principal, apoio = classes_objs[0], classes_objs[1]
+    parc_princ = coletar_habilidades(
+        raca=raca,
+        classe=principal,
+        nivel=nivel,
+        linhagem_meio_elfo=linhagem_meio_elfo,
+    )["classe"]
+    for h in parc_princ:
+        item = dict(h)
+        item["classe_origem"] = principal["nome"]
+        item["classe_origem_id"] = principal["id"]
+        hab_classe.append(item)
+
+    nv_apoio = calcular_nivel_apoio(nivel)
+    nv_coleta_apoio = max(1, nv_apoio)
+    parc_apoio_bruta = coletar_habilidades(
+        raca=raca,
+        classe=apoio,
+        nivel=nv_coleta_apoio,
+        linhagem_meio_elfo=linhagem_meio_elfo,
+    )["classe"]
+    parc_apoio_filtrada = filtrar_habilidades_apoio(
+        classe_apoio_id=apoio["id"],
+        classe_principal_id=principal["id"],
+        nivel_apoio=nv_apoio,
+        habilidades_raw=parc_apoio_bruta,
+    )
+    for h in parc_apoio_filtrada:
+        item = dict(h)
+        item["classe_origem"] = f"{apoio['nome']} (Apoio)"
+        item["classe_origem_id"] = apoio["id"]
+        hab_classe.append(item)
+
+    return {"raca": base_raca["raca"], "classe": hab_classe}
+
+
+def formatar_nome_classe_combinada(modo_classe: str, classes_objs: list[dict[str, Any]]) -> str:
+    """Formata o nome exibido da classe no cabeçalho da ficha."""
+    if not classes_objs:
+        return ""
+    if modo_classe == "simples" or len(classes_objs) == 1:
+        return str(classes_objs[0]["nome"])
+    if modo_classe == "classe_e_meia":
+        return f"{classes_objs[0]['nome']} / ½ {classes_objs[1]['nome']}"
+    return " / ".join(str(c["nome"]) for c in classes_objs)

@@ -189,8 +189,12 @@
                   <select id="cc-raca"></select>
                 </div>
                 <div class="cc-campo">
-                  <label for="cc-classe">Classe</label>
+                  <label for="cc-classe">Classe (ou Principal)</label>
                   <select id="cc-classe"></select>
+                </div>
+                <div class="cc-campo">
+                  <label for="cc-modo-classe">Modo de Classe</label>
+                  <select id="cc-modo-classe"></select>
                 </div>
                 <div class="cc-campo">
                   <label for="cc-nivel">Nível</label>
@@ -200,6 +204,26 @@
                   <label for="cc-disposicao">Disposição</label>
                   <select id="cc-disposicao"></select>
                 </div>
+              </div>
+
+              <div id="cc-box-multiclasse" class="cc-grid-2 oculto" style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--cc-border)">
+                <div class="cc-campo">
+                  <label for="cc-classe-sec-1">2ª Classe (Multiclasse)</label>
+                  <select id="cc-classe-sec-1"></select>
+                </div>
+                <div id="cc-box-classe-sec-2" class="cc-campo oculto">
+                  <label for="cc-classe-sec-2">3ª Classe (opcional — apenas Humanos)</label>
+                  <select id="cc-classe-sec-2"></select>
+                </div>
+                <p id="cc-multiclasse-info" class="cc-nota" style="grid-column: 1 / -1; margin: 4px 0 0"></p>
+              </div>
+
+              <div id="cc-box-classe-e-meia" class="cc-grid-2 oculto" style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--cc-border)">
+                <div class="cc-campo">
+                  <label for="cc-classe-apoio">Classe de Apoio (evolui à metade do nível)</label>
+                  <select id="cc-classe-apoio"></select>
+                </div>
+                <p id="cc-classe-meia-info" class="cc-nota" style="grid-column: 1 / -1; margin: 4px 0 0"></p>
               </div>
 
               <div id="cc-box-meio-elfo" class="cc-grid-2 oculto" style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--cc-border)">

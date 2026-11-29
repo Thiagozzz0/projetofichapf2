@@ -50,16 +50,64 @@
     return (estado.opcoes?.racas || []).find((r) => r.id === estado.raca_id) || null;
   }
 
+  function obterClassesAtuais() {
+    if (estado.classe_id === "aleatorio" || !estado.opcoes) return [];
+    const classes = estado.opcoes.classes || [];
+    const principal = classes.find((c) => c.id === estado.classe_id);
+    if (!principal) return [];
+    if (estado.modo_classe === "multiclasse") {
+      const secs = (estado.classes_secundarias_ids || [])
+        .map((id) => classes.find((c) => c.id === id))
+        .filter((c) => c && c.id !== principal.id);
+      return [principal, ...secs];
+    }
+    if (estado.modo_classe === "classe_e_meia") {
+      const apoio = classes.find((c) => c.id === estado.classe_apoio_id && c.id !== principal.id);
+      return apoio ? [principal, apoio] : [principal];
+    }
+    return [principal];
+  }
+
+  function obterAtributosPrincipaisObrigatorios() {
+    const lista = obterClassesAtuais();
+    if (!lista.length) return [];
+    if (estado.modo_classe === "multiclasse") {
+      const obrs = [];
+      lista.forEach((c) => {
+        if (c.atributo_principal && !obrs.includes(c.atributo_principal)) {
+          obrs.push(c.atributo_principal);
+        }
+      });
+      return obrs;
+    }
+    return lista[0].atributo_principal ? [lista[0].atributo_principal] : [];
+  }
+
+  function obterNomeClasseComposto() {
+    const lista = obterClassesAtuais();
+    if (!lista.length) return "Classe";
+    if (estado.modo_classe === "classe_e_meia" && lista.length >= 2) {
+      return `${lista[0].nome} / ½ ${lista[1].nome}`;
+    }
+    if (estado.modo_classe === "multiclasse" && lista.length >= 2) {
+      return lista.map((c) => c.nome).join(" / ");
+    }
+    return lista[0].nome;
+  }
+
   window.CCApp.obterClasseAtual = obterClasseAtual;
   window.CCApp.obterRacaAtual = obterRacaAtual;
+  window.CCApp.obterClassesAtuais = obterClassesAtuais;
+  window.CCApp.obterAtributosPrincipaisObrigatorios = obterAtributosPrincipaisObrigatorios;
 
   function atualizarResumosEtapas() {
     const raca = obterRacaAtual();
     const cls = obterClasseAtual();
+    const classesAtuais = obterClassesAtuais();
     const resRC = document.getElementById("resumo-cc-raca-classe");
     if (resRC) {
       const rTxt = estado.raca_id === "aleatorio" ? "Raça Aleatória" : (raca ? raca.nome : "Raça");
-      const cTxt = estado.classe_id === "aleatorio" ? "Classe Aleatória" : (cls ? cls.nome : "Classe");
+      const cTxt = estado.classe_id === "aleatorio" ? "Classe Aleatória" : obterNomeClasseComposto();
       const nTxt =
         estado.nivel === "aleatorio"
           ? "Nv. 1–12"
@@ -71,11 +119,14 @@
 
     const resPrim = document.getElementById("resumo-cc-primarios");
     if (resPrim) {
+      const obrs = obterAtributosPrincipaisObrigatorios();
       if (!raca || !cls) {
         resPrim.textContent = "Automático (sorteio)";
       } else {
         const total = raca.total_atributos_primarios || 2;
-        resPrim.textContent = `${total} Primários (${SIGLAS_ATRIBUTOS[cls.atributo_principal]} + livres)`;
+        const siglas = obrs.map((a) => SIGLAS_ATRIBUTOS[a]).join(", ");
+        const sufixoLivres = obrs.length < total ? " + livres" : " (fixos)";
+        resPrim.textContent = `${total} Primários (${siglas}${sufixoLivres})`;
       }
     }
 
@@ -98,9 +149,10 @@
 
     const resMag = document.getElementById("resumo-cc-magias");
     if (resMag) {
+      const temConjurador = classesAtuais.some((c) => c.conjurador);
       if (estado.classe_id === "aleatorio") {
         resMag.textContent = estado.modo_feiticos === "aleatorio" ? "Aleatório (se conjurador)" : "Procedural (se conjurador)";
-      } else if (!cls || !cls.conjurador) {
+      } else if (!temConjurador) {
         resMag.textContent = "Não conjurador";
       } else {
         resMag.textContent =
@@ -114,6 +166,133 @@
   }
 
   window.CCApp.atualizarResumosEtapas = atualizarResumosEtapas;
+
+  function ehApoioValidoClasseMeia(princId, apoioId) {
+    if (!princId || !apoioId || princId === apoioId) return false;
+    if (apoioId === "paladino") return false;
+    if ((apoioId === "trapaceiro" || apoioId === "assassino") && (princId === "cavaleiro" || princId === "paladino")) {
+      return false;
+    }
+    if (apoioId === "barbaro" && princId === "cavaleiro") return false;
+    if ((princId === "barbaro" || apoioId === "barbaro") && ["mago", "ilusionista"].includes(princId === "barbaro" ? apoioId : princId)) {
+      return false;
+    }
+    if (["mago", "ilusionista", "druida"].includes(apoioId) && (princId === "cavaleiro" || princId === "paladino")) {
+      const rId = estado.raca_id;
+      const linElfica = rId === "elfo" || (rId === "meio_elfo" && (estado.linhagem_meio_elfo || "elfica") === "elfica");
+      if (!linElfica) return false;
+    }
+    return true;
+  }
+
+  function chaveDvClasse(c) {
+    return `${c.dado_vida}/${c.pv_apos_nivel_10 ?? 2}`;
+  }
+
+  function renderizarControlesModoClasse() {
+    const selModo = document.getElementById("cc-modo-classe");
+    const boxMulti = document.getElementById("cc-box-multiclasse");
+    const boxMeia = document.getElementById("cc-box-classe-e-meia");
+    const selSec1 = document.getElementById("cc-classe-sec-1");
+    const boxSec2 = document.getElementById("cc-box-classe-sec-2");
+    const selSec2 = document.getElementById("cc-classe-sec-2");
+    const infoMulti = document.getElementById("cc-multiclasse-info");
+    const selApoio = document.getElementById("cc-classe-apoio");
+    const infoMeia = document.getElementById("cc-classe-meia-info");
+    if (!estado.opcoes || !selModo) return;
+
+    const classeAleatoria = estado.classe_id === "aleatorio";
+    if (classeAleatoria && estado.modo_classe !== "simples") {
+      estado.modo_classe = "simples";
+    }
+    selModo.disabled = classeAleatoria;
+    selModo.value = estado.modo_classe;
+
+    const isMulti = !classeAleatoria && estado.modo_classe === "multiclasse";
+    const isMeia = !classeAleatoria && estado.modo_classe === "classe_e_meia";
+    boxMulti?.classList.toggle("oculto", !isMulti);
+    boxMeia?.classList.toggle("oculto", !isMeia);
+
+    const classes = estado.opcoes.classes || [];
+    const regras = estado.opcoes.multiclasse_regras || {};
+
+    if (isMulti && selSec1) {
+      const disp1 = classes.filter((c) => c.id !== estado.classe_id);
+      let sec1 = estado.classes_secundarias_ids?.[0];
+      if (!disp1.some((c) => c.id === sec1)) {
+        sec1 = (disp1.find((c) => c.id === "mago") || disp1[0])?.id || "";
+      }
+      selSec1.innerHTML = disp1
+        .map((c) => `<option value="${escapeHtml(c.id)}" ${c.id === sec1 ? "selected" : ""}>${escapeHtml(c.nome)} (${SIGLAS_ATRIBUTOS[c.atributo_principal]}, ${c.dado_vida})</option>`)
+        .join("");
+
+      const isHumano = estado.raca_id === "humano";
+      boxSec2?.classList.toggle("oculto", !isHumano);
+
+      let sec2 = isHumano ? (estado.classes_secundarias_ids?.[1] || "") : "";
+      if (sec2 === estado.classe_id || sec2 === sec1) sec2 = "";
+      if (isHumano && selSec2) {
+        const disp2 = classes.filter((c) => c.id !== estado.classe_id && c.id !== sec1);
+        selSec2.innerHTML =
+          `<option value="">Nenhuma (apenas 2 classes)</option>` +
+          disp2
+            .map((c) => `<option value="${escapeHtml(c.id)}" ${c.id === sec2 ? "selected" : ""}>${escapeHtml(c.nome)} (${SIGLAS_ATRIBUTOS[c.atributo_principal]}, ${c.dado_vida})</option>`)
+            .join("");
+      }
+
+      estado.classes_secundarias_ids = [sec1, sec2].filter(Boolean);
+
+      if (infoMulti) {
+        const tabDv = regras.multiclasse?.tabela_dado_vida || {};
+        const objs = obterClassesAtuais();
+        let dvComb = objs[0]?.dado_vida || "d8";
+        if (objs.length >= 2 && tabDv[chaveDvClasse(objs[0])]?.[chaveDvClasse(objs[1])]) {
+          const chaves = objs.map(chaveDvClasse).sort((a, b) => parseInt(b.slice(1), 10) - parseInt(a.slice(1), 10));
+          let resDv = tabDv[chaves[0]][chaves[1]];
+          if (chaves[2] && tabDv[resDv]?.[chaves[2]]) resDv = tabDv[resDv][chaves[2]];
+          dvComb = resDv.split("/")[0];
+        }
+        const obrsTxt = obterAtributosPrincipaisObrigatorios().map((a) => SIGLAS_ATRIBUTOS[a]).join(", ");
+        const limiteTxt = isHumano
+          ? "Humano pode combinar até 3 classes."
+          : estado.raca_id === "aleatorio"
+            ? "Raça Aleatória será escolhida entre raças compatíveis."
+            : `${obterRacaAtual()?.nome || "Raça não-humana"} pode combinar até 2 classes.`;
+        infoMulti.innerHTML = `<strong>Multiclasse:</strong> DV combinado <strong>${escapeHtml(dvComb)}</strong> • Primários exigidos: <strong>${escapeHtml(obrsTxt)}</strong> • Ouro inicial somado e dividido por ${objs.length}. ${escapeHtml(limiteTxt)}`;
+      }
+    }
+
+    if (isMeia && selApoio) {
+      const dispApoio = classes.filter((c) => ehApoioValidoClasseMeia(estado.classe_id, c.id));
+      let apoioId = estado.classe_apoio_id;
+      if (!dispApoio.some((c) => c.id === apoioId)) {
+        apoioId = (dispApoio.find((c) => c.id === "mago" || c.id === "trapaceiro") || dispApoio[0])?.id || "";
+      }
+      estado.classe_apoio_id = apoioId;
+      selApoio.innerHTML = dispApoio
+        .map((c) => `<option value="${escapeHtml(c.id)}" ${c.id === apoioId ? "selected" : ""}>${escapeHtml(c.nome)} (${c.dado_vida})</option>`)
+        .join("");
+
+      if (infoMeia) {
+        const princ = obterClasseAtual();
+        const apoio = dispApoio.find((c) => c.id === apoioId);
+        const tabDvMeia = regras.classe_e_meia?.tabela_dado_vida_principal_apoio || {};
+        const dvMeia = princ && apoio ? (tabDvMeia[chaveDvClasse(princ)]?.[chaveDvClasse(apoio)] || chaveDvClasse(princ)).split("/")[0] : "—";
+        const nvNum = parseInt(estado.nivel, 10);
+        const nvApoioTxt = Number.isNaN(nvNum) ? "⌊Nv/2⌋" : String(Math.floor(nvNum / 2));
+        const habsApoio = regras.classe_e_meia?.habilidades_como_apoio || {};
+        let regraHab = "Ver tabela de Classe-e-Meia.";
+        if (apoio) {
+          if ((habsApoio.todas || []).includes(apoio.id)) {
+            regraHab = "Ganha todas as habilidades da classe de apoio (Nv. 0: apenas com teste em +0 e 2 truques para conjuradores).";
+          } else if (habsApoio[apoio.id]) {
+            regraHab = habsApoio[apoio.id];
+          }
+        }
+        infoMeia.innerHTML = `<strong>Classe-e-Meia:</strong> Apoio no <strong>Nv. ${nvApoioTxt}</strong> • DV combinado <strong>${escapeHtml(dvMeia)}</strong> • Primário obrigatório: apenas <strong>${SIGLAS_ATRIBUTOS[princ?.atributo_principal] || "—"}</strong>. ${escapeHtml(regraHab)}`;
+      }
+    }
+  }
 
   function renderizarControlesMeioElfo() {
     const box = document.getElementById("cc-box-meio-elfo");
@@ -129,8 +308,8 @@
     if (boxSec) boxSec.classList.toggle("oculto", !linHumana);
 
     if (linHumana && selSec) {
-      const cls = obterClasseAtual();
-      const prims = new Set([cls?.atributo_principal, ...estado.primariosEscolhidos].filter(Boolean));
+      const obrs = obterAtributosPrincipaisObrigatorios();
+      const prims = new Set([...obrs, ...estado.primariosEscolhidos].filter(Boolean));
       const secs = ORDEM_ATRIBUTOS.filter((a) => !prims.has(a));
       if (!secs.includes(estado.atributo_secundario_meio_elfo)) {
         estado.atributo_secundario_meio_elfo = secs[0] || "";
@@ -156,20 +335,26 @@
       return;
     }
 
-    const obrigatorio = cls.atributo_principal;
-    const qtdLivres = Number(raca.primarios_escolha_jogador || 1);
+    const obrigatorios = obterAtributosPrincipaisObrigatorios();
+    const totalPrimRaca = Number(raca.total_atributos_primarios || (1 + Number(raca.primarios_escolha_jogador || 1)));
+    const qtdLivres = Math.max(0, totalPrimRaca - obrigatorios.length);
 
-    // Mantém apenas escolhidos válidos que não sejam o obrigatório
+    // Mantém apenas escolhidos válidos que não sejam os obrigatórios
     estado.primariosEscolhidos = estado.primariosEscolhidos
-      .filter((a) => a !== obrigatorio && ORDEM_ATRIBUTOS.includes(a))
+      .filter((a) => !obrigatorios.includes(a) && ORDEM_ATRIBUTOS.includes(a))
       .slice(0, qtdLivres);
 
     if (info) {
-      info.innerHTML = `Atributo fixo da classe (${escapeHtml(cls.nome)}): <strong>${escapeHtml(NOMES_ATRIBUTOS[obrigatorio])}</strong>. Como <strong>${escapeHtml(raca.nome)}</strong>, escolha mais <strong>${qtdLivres}</strong> atributo(s) primário(s) livre(s).`;
+      const nomesObr = obrigatorios.map((a) => `<strong>${escapeHtml(NOMES_ATRIBUTOS[a])}</strong>`).join(" e ");
+      const restoTxt =
+        qtdLivres > 0
+          ? `Como <strong>${escapeHtml(raca.nome)}</strong>, escolha mais <strong>${qtdLivres}</strong> atributo(s) primário(s) livre(s).`
+          : `Todas as vagas de atributos primários de <strong>${escapeHtml(raca.nome)}</strong> estão preenchidas pelas classes combinadas.`;
+      info.innerHTML = `Atributo(s) fixo(s) de ${escapeHtml(obterNomeClasseComposto())}: ${nomesObr}. ${restoTxt}`;
     }
 
     container.innerHTML = ORDEM_ATRIBUTOS.map((attr) => {
-      const isObr = attr === obrigatorio;
+      const isObr = obrigatorios.includes(attr);
       const checked = isObr || estado.primariosEscolhidos.includes(attr);
       return `
         <label class="cc-check-pill">
@@ -227,6 +412,9 @@
           ? estado.atributo_secundario_meio_elfo
           : null,
       classe_id: estado.classe_id,
+      modo_classe: estado.modo_classe,
+      classes_secundarias_ids: estado.modo_classe === "multiclasse" ? [...estado.classes_secundarias_ids] : [],
+      classe_apoio_id: estado.modo_classe === "classe_e_meia" ? (estado.classe_apoio_id || null) : null,
       nivel: estado.nivel,
       disposicao_id: estado.disposicao_id,
       metodo_geracao: estado.metodo_geracao,
@@ -294,6 +482,18 @@
           .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)} (${SIGLAS_ATRIBUTOS[c.atributo_principal]}, ${c.dado_vida})</option>`)
           .join("");
       selClasse.value = estado.classe_id;
+    }
+
+    const selModoClasse = document.getElementById("cc-modo-classe");
+    if (selModoClasse) {
+      selModoClasse.innerHTML = (opcoes.modos_classe || [
+        { id: "simples", nome: "Classe Única (Padrão)" },
+        { id: "multiclasse", nome: "Multiclasse (2 ou 3 classes)" },
+        { id: "classe_e_meia", nome: "Classe-e-Meia (Principal + Apoio)" },
+      ])
+        .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)}</option>`)
+        .join("");
+      selModoClasse.value = estado.modo_classe;
     }
 
     popularSelectNiveis("cc-nivel", "1");
@@ -432,6 +632,9 @@
       estado.linhagem_meio_elfo = pl.linhagem_meio_elfo || "elfica";
       estado.atributo_secundario_meio_elfo = pl.atributo_secundario_meio_elfo || "";
       estado.classe_id = pl.classe_id || estado.classe_id;
+      estado.modo_classe = pl.modo_classe || "simples";
+      estado.classes_secundarias_ids = [...(pl.classes_secundarias_ids || [])];
+      estado.classe_apoio_id = pl.classe_apoio_id || "";
       estado.nivel = Number(pl.nivel || 1);
       estado.disposicao_id = pl.disposicao_id || "neutro";
       estado.regra_pv = pl.regra_pv || estado.regra_pv;
@@ -474,6 +677,7 @@
 
       atributosUI.renderizarMetodosAtributos();
       atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
+      renderizarControlesModoClasse();
       renderizarPrimariosSIEGE();
       renderizarControlesMeioElfo();
       renderizarEquipamentosUI();
@@ -539,22 +743,25 @@
     document.getElementById("btn-cc-aleatorio-total")?.addEventListener("click", () => executarProcedural(true));
     document.getElementById("btn-cc-gerar-aleatorio")?.addEventListener("click", () => executarProcedural(true));
 
-    // Eventos dos controles
-    selRaca?.addEventListener("change", () => {
-      estado.raca_id = selRaca.value;
+    function atualizarTudoPorClasseOuRaca() {
+      renderizarControlesModoClasse();
       renderizarPrimariosSIEGE();
       renderizarControlesMeioElfo();
       atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
       renderizarEtapaMagias();
       atualizarResumoEquipamentosAoVivo();
       atualizarResumosEtapas();
+    }
+
+    // Eventos dos controles
+    selRaca?.addEventListener("change", () => {
+      estado.raca_id = selRaca.value;
+      atualizarTudoPorClasseOuRaca();
     });
 
     document.getElementById("cc-meio-elfo-linhagem")?.addEventListener("change", (e) => {
       estado.linhagem_meio_elfo = e.target.value;
-      renderizarControlesMeioElfo();
-      atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
-      renderizarEtapaMagias();
+      atualizarTudoPorClasseOuRaca();
     });
 
     document.getElementById("cc-meio-elfo-secundario")?.addEventListener("change", (e) => {
@@ -564,12 +771,33 @@
     selClasse?.addEventListener("change", () => {
       estado.classe_id = selClasse.value;
       estado.feiticos_escolhidos = {};
-      renderizarPrimariosSIEGE();
-      renderizarControlesMeioElfo();
-      atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
-      renderizarEtapaMagias();
-      atualizarResumoEquipamentosAoVivo();
-      atualizarResumosEtapas();
+      atualizarTudoPorClasseOuRaca();
+    });
+
+    selModoClasse?.addEventListener("change", () => {
+      estado.modo_classe = selModoClasse.value;
+      estado.feiticos_escolhidos = {};
+      atualizarTudoPorClasseOuRaca();
+    });
+
+    document.getElementById("cc-classe-sec-1")?.addEventListener("change", (e) => {
+      const sec2 = estado.classes_secundarias_ids?.[1] || "";
+      estado.classes_secundarias_ids = [e.target.value, sec2].filter((x, i, arr) => x && arr.indexOf(x) === i);
+      estado.feiticos_escolhidos = {};
+      atualizarTudoPorClasseOuRaca();
+    });
+
+    document.getElementById("cc-classe-sec-2")?.addEventListener("change", (e) => {
+      const sec1 = estado.classes_secundarias_ids?.[0] || "";
+      estado.classes_secundarias_ids = [sec1, e.target.value].filter(Boolean);
+      estado.feiticos_escolhidos = {};
+      atualizarTudoPorClasseOuRaca();
+    });
+
+    document.getElementById("cc-classe-apoio")?.addEventListener("change", (e) => {
+      estado.classe_apoio_id = e.target.value;
+      estado.feiticos_escolhidos = {};
+      atualizarTudoPorClasseOuRaca();
     });
 
     document.getElementById("cc-nivel")?.addEventListener("change", (e) => {
@@ -582,6 +810,7 @@
         e.target.value = String(nv);
         estado.nivel = nv;
       }
+      renderizarControlesModoClasse();
       renderizarEtapaMagias();
       atualizarResumosEtapas();
     });
@@ -686,6 +915,7 @@
 
     // Renderizações iniciais
     atributosUI.renderizarMetodosAtributos();
+    renderizarControlesModoClasse();
     renderizarPrimariosSIEGE();
     renderizarControlesMeioElfo();
     atualizarVisibilidadeModoEquipamentos();

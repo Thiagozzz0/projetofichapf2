@@ -15,14 +15,12 @@ from motor_cc.combate import (
     calcular_ataques,
     calcular_ca,
     calcular_pv,
-    coletar_habilidades,
-    obter_linha_progressao,
-    obter_proximo_ppe,
 )
 from motor_cc.dados import (
     CATEGORIAS_EQUIPAMENTOS,
     carregar_equipamentos,
     carregar_listas_magias,
+    carregar_multiclasse,
     listar_classes,
     listar_disposicoes,
     listar_racas,
@@ -32,7 +30,17 @@ from motor_cc.dados import (
 )
 from motor_cc.equipamentos import calcular_categoria_sobrecarga, processar_equipamentos
 from motor_cc.exportacao.comum import coletar_referencia_completa_cc
-from motor_cc.magias import calcular_conjuracao
+from motor_cc.magias import calcular_conjuracao_combinada
+from motor_cc.multiclasse import (
+    MODOS_CLASSE,
+    calcular_bpa_e_ppe_combinados,
+    calcular_nivel_apoio,
+    coletar_habilidades_combinadas,
+    formatar_nome_classe_combinada,
+    obter_ouro_inicial_combinado,
+    resolver_dado_vida_combinado,
+    validar_combinacao_classes,
+)
 
 
 def obter_opcoes_criacao() -> dict[str, Any]:
@@ -45,6 +53,8 @@ def obter_opcoes_criacao() -> dict[str, Any]:
     return {
         "sistema": "Castles & Crusades (1ª Edição Brasileira)",
         "metodos_atributos": list(METODOS_GERACAO.values()),
+        "modos_classe": list(MODOS_CLASSE.values()),
+        "multiclasse_regras": carregar_multiclasse(),
         "papeis_procedurais": [
             {"id": p["id"], "nome": p["nome"]} for p in PAPEIS_PROCEDURAIS.values()
         ],
@@ -89,7 +99,13 @@ def obter_opcoes_criacao() -> dict[str, Any]:
     }
 
 
-def _resolver_idiomas(raca: dict[str, Any], classe: dict[str, Any], mod_int: int, idiomas_extras: list[str] | None) -> list[str]:
+def _resolver_idiomas(
+    raca: dict[str, Any],
+    classes_ids: list[str],
+    modo_classe: str,
+    classe_apoio_id: str | None,
+    idiomas_extras: list[str] | None,
+) -> list[str]:
     idiomas: list[str] = []
     # Idiomas raciais iniciais (Comum + idioma próprio da raça)
     raca_idiomas = list(raca.get("idiomas", []))
@@ -100,8 +116,11 @@ def _resolver_idiomas(raca: dict[str, Any], classe: dict[str, Any], mod_int: int
     else:
         idiomas.append("Comum")
 
-    # Druídico para druidas
-    if classe["id"] == "druida" and "Druídico" not in idiomas:
+    # Druídico para druidas (exceto como classe de apoio em Classe-e-Meia, p. 85)
+    eh_druida_valido = "druida" in classes_ids and not (
+        modo_classe == "classe_e_meia" and classe_apoio_id == "druida"
+    )
+    if eh_druida_valido and "Druídico" not in idiomas:
         idiomas.append("Druídico")
 
     # Idiomas extras escolhidos pelo jogador (ou por bônus de INT positivo)
@@ -117,7 +136,6 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     """Gera a ficha completa e validada de um personagem de Castles & Crusades."""
     import random
 
-    from motor_cc.equipamentos import obter_ouro_inicial
     from motor_cc.procedural import (
         NOMES_POR_RACA,
         eh_aleatorio,
@@ -140,11 +158,14 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
 
     raca_raw = str(payload.get("raca_id", "")).strip()
     classe_raw = str(payload.get("classe_id", "")).strip()
+    modo_classe_raw = str(payload.get("modo_classe") or "simples").strip().lower()
 
     if not classe_raw:
         raise ValueError("Classe inválida ou não informada: ''")
     if eh_aleatorio(classe_raw):
         classe_id = rng.choice(sorted(classes.keys()))
+        if modo_classe_raw != "simples" and not payload.get("classes_secundarias_ids") and not payload.get("classe_apoio_id"):
+            modo_classe_raw = "simples"
     else:
         classe_id = classe_raw
 
@@ -163,13 +184,32 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
 
     nivel = resolver_nivel_cc(payload.get("nivel", 1), rng)
     raca = racas[raca_id]
-    classe = classes[classe_id]
 
     regra_pv_raw = str(payload.get("regra_pv", "padrao")).strip()
     regra_pv = rng.choice(sorted(REGRAS_PV.keys())) if eh_aleatorio(regra_pv_raw) else regra_pv_raw
 
     linhagem_raw = payload.get("linhagem_meio_elfo")
     linhagem_meio_elfo = rng.choice(["elfica", "humana"]) if (raca_id == "meio_elfo" and eh_aleatorio(linhagem_raw)) else linhagem_raw
+
+    # Validação e normalização de Classe Única / Multiclasse / Classe-e-Meia
+    combo = validar_combinacao_classes(
+        modo_classe=modo_classe_raw,
+        classe_id=classe_id,
+        raca_id=raca_id,
+        classes_secundarias_ids=payload.get("classes_secundarias_ids"),
+        classe_apoio_id=payload.get("classe_apoio_id"),
+        linhagem_meio_elfo=linhagem_meio_elfo,
+    )
+    modo_classe = combo["modo_classe"]
+    classes_ids = combo["classes_ids"]
+    classes_objs = combo["classes_objs"]
+    classe = classes_objs[0]
+    classe_apoio_id = combo["classe_apoio_id"]
+    classe_nome_composto = formatar_nome_classe_combinada(modo_classe, classes_objs)
+    nivel_apoio = calcular_nivel_apoio(nivel) if modo_classe == "classe_e_meia" else None
+
+    # Primários obrigatórios adicionais (apenas em Multiclasse, todas as classes exigem seu primário)
+    primarios_extras = [c["atributo_principal"] for c in classes_objs[1:]] if modo_classe == "multiclasse" else None
 
     # 1. Atributos, modificadores C&C e Sistema SIEGE
     valores_base = payload.get("atributos_base")
@@ -185,14 +225,14 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         metodo_geracao=metodo_geracao,
         linhagem_meio_elfo=linhagem_meio_elfo,
         atributo_secundario_meio_elfo=payload.get("atributo_secundario_meio_elfo"),
+        primarios_obrigatorios_extras=primarios_extras,
     )
     attrs = bloco_attr["atributos"]
 
-    # 2. Progressão da classe (BpA, PPE, Próximo PPE)
-    linha_prog = obter_linha_progressao(classe, nivel)
-    bpa = int(linha_prog["bpa"])
-    ppe_atual = int(payload.get("exp") if payload.get("exp") is not None else linha_prog["ppe"])
-    prox_ppe = obter_proximo_ppe(classe, nivel)
+    # 2. Progressão da(s) classe(s) (BpA, PPE, Próximo PPE) e Dado de Vida combinado
+    bpa, ppe_base, prox_ppe = calcular_bpa_e_ppe_combinados(modo_classe, classes_objs, nivel)
+    ppe_atual = int(payload.get("exp") if payload.get("exp") is not None else ppe_base)
+    dv_combinado, pv_pos_10_combinado = resolver_dado_vida_combinado(modo_classe, classes_objs)
 
     # 3. Equipamentos, Moedas e Sobrecarga (SB)
     modo_equip = str(payload.get("modo_equipamentos") or "manual").strip().lower()
@@ -204,6 +244,14 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     modo_ouro_in = str(payload.get("modo_ouro", "media"))
     ouro_manual_in = payload.get("ouro_manual_po")
 
+    ouro_calc = obter_ouro_inicial_combinado(
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
+        modo=modo_ouro_in,
+        ouro_manual_po=ouro_manual_in,
+        seed=seed_efetiva,
+    )
+
     tem_equip_manual = bool(armadura_in or escudo_in or elmo_in or armas_in or itens_in)
     if modo_equip in {"procedural", "aleatorio", "aleatoria"} and not tem_equip_manual:
         cs_est = calcular_categoria_sobrecarga(
@@ -211,7 +259,13 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             forca_primario=attrs["forca"]["primario"],
             constituicao_primario=attrs["constituicao"]["primario"],
         )
-        ouro_tmp = obter_ouro_inicial(classe_id, modo=modo_ouro_in if modo_ouro_in != "manual" else "rolar", ouro_manual_po=ouro_manual_in, seed=seed_efetiva)
+        ouro_tmp = obter_ouro_inicial_combinado(
+            modo_classe=modo_classe,
+            classes_ids=classes_ids,
+            modo=modo_ouro_in if modo_ouro_in != "manual" else "rolar",
+            ouro_manual_po=ouro_manual_in,
+            seed=seed_efetiva,
+        )
         kit_auto = montar_kit_equipamentos(classe_id, ouro_tmp["inicial_pc"], rng, modo=modo_equip, cs_max=cs_est)
         armadura_in = kit_auto["armadura_id"]
         escudo_in = kit_auto["escudo_id"]
@@ -233,6 +287,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         modo_ouro=modo_ouro_in,
         ouro_manual_po=ouro_manual_in,
         seed=seed_efetiva,
+        ouro_info_override=ouro_calc,
     )
 
     # 4. PV, CA e Ataques
@@ -243,6 +298,8 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         regra_pv=regra_pv,
         pv_por_nivel_manual=payload.get("pv_por_nivel_manual"),
         seed=seed_efetiva,
+        dado_vida_override=dv_combinado,
+        pv_apos_nivel_10_override=pv_pos_10_combinado,
     )
 
     bloco_ca = calcular_ca(
@@ -262,18 +319,20 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         mod_des=attrs["destreza"]["modificador"],
     )
 
-    # 5. Habilidades (Raça e Classe)
-    habilidades = coletar_habilidades(
+    # 5. Habilidades (Raça e Classes)
+    habilidades = coletar_habilidades_combinadas(
         raca=raca,
-        classe=classe,
+        modo_classe=modo_classe,
+        classes_objs=classes_objs,
         nivel=nivel,
         linhagem_meio_elfo=bloco_attr["linhagem_meio_elfo"],
     )
 
     # 6. Conjuração / Magias
     modo_feiticos = payload.get("modo_feiticos")
-    bloco_magias = calcular_conjuracao(
-        classe=classe,
+    bloco_magias = calcular_conjuracao_combinada(
+        modo_classe=modo_classe,
+        classes_objs=classes_objs,
         nivel=nivel,
         atributos_detalhes=attrs,
         feiticos_escolhidos=payload.get("feiticos_escolhidos"),
@@ -293,12 +352,25 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
 
     idiomas = _resolver_idiomas(
         raca=raca,
-        classe=classe,
-        mod_int=attrs["inteligencia"]["modificador"],
+        classes_ids=classes_ids,
+        modo_classe=modo_classe,
+        classe_apoio_id=classe_apoio_id,
         idiomas_extras=payload.get("idiomas_extras"),
     )
 
-    avisos = list(bloco_eq.get("avisos", [])) + list(bloco_magias.get("avisos", []))
+    avisos = list(combo.get("avisos", [])) + list(bloco_eq.get("avisos", [])) + list(bloco_magias.get("avisos", []))
+
+    if modo_classe != "simples":
+        if any(cid in {"mago", "ilusionista"} for cid in classes_ids) and bloco_eq.get("armadura") and int(bloco_eq["armadura"].get("ca") or 0) > 0:
+            ca_arm = int(bloco_eq["armadura"]["ca"])
+            avisos.append(
+                f"Mago/Ilusionista usando armadura ({bloco_eq['armadura']['nome']}): pode conjurar, "
+                f"mas os alvos ganham +{ca_arm} na Jogada de Proteção (bônus de CA base da armadura)."
+            )
+        if modo_classe == "classe_e_meia" and bloco_eq.get("escudo") and bool((classe.get("armaduras") or {}).get("nenhuma")):
+            avisos.append(
+                f"Atenção (Classe-e-Meia): a Classe Principal ({classe['nome']}) não permite o uso de escudos."
+            )
 
     ficha_montada: dict[str, Any] = {
         "sistema": "Castles & Crusades (1ª Edição Brasileira)",
@@ -310,7 +382,12 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             "raca_nome": raca["nome"],
             "linhagem_meio_elfo": bloco_attr["linhagem_meio_elfo"],
             "classe_id": classe_id,
-            "classe_nome": classe["nome"],
+            "classe_nome": classe_nome_composto,
+            "modo_classe": modo_classe,
+            "rotulo_modo_classe": MODOS_CLASSE[modo_classe]["rotulo_ficha"],
+            "classes_ids": classes_ids,
+            "classe_apoio_id": classe_apoio_id,
+            "nivel_apoio": nivel_apoio,
             "nivel": nivel,
             "disposicao_id": disp_id,
             "disposicao_nome": disp_nome,

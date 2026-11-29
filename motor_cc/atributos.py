@@ -178,6 +178,7 @@ def resolver_atributos_personagem(
     metodo_geracao: str = "classico_3d6_livre",
     linhagem_meio_elfo: str | None = None,
     atributo_secundario_meio_elfo: str | None = None,
+    primarios_obrigatorios_extras: list[str] | None = None,
 ) -> dict[str, Any]:
     """Aplica modificadores raciais, calcula modificadores C&C e resolve Primários/SIEGE."""
     if metodo_geracao not in METODOS_GERACAO:
@@ -225,26 +226,40 @@ def resolver_atributos_personagem(
         for k, v in linhagem_info.get("modificadores_atributos", {}).items():
             mods_raciais[k] = mods_raciais.get(k, 0) + int(v)
 
-    # Atributos Primários: 1 obrigatório da classe + livres conforme raça (2 humano, 1 não-humano)
+    # Atributos Primários: obrigatórios das classes combinadas + livres conforme raça (total 3 humano, 2 não-humano)
     primario_classe = classe["atributo_principal"]
+    primarios_obrigatorios: list[str] = [primario_classe]
+    for p_ext in (primarios_obrigatorios_extras or []):
+        if p_ext not in ORDEM_ATRIBUTOS:
+            raise ValueError(f"Atributo primário obrigatório inválido: {p_ext!r}")
+        if p_ext not in primarios_obrigatorios:
+            primarios_obrigatorios.append(p_ext)
+
     qtd_livres = int(raca.get("primarios_escolha_jogador", 1))
-    primarios: list[str] = [primario_classe]
+    total_primarios_raca = int(raca.get("total_atributos_primarios", 1 + qtd_livres))
+    if len(primarios_obrigatorios) > total_primarios_raca:
+        raise ValueError(
+            f"A raça {raca['nome']} suporta no máximo {total_primarios_raca} atributos primários "
+            f"(exigidos pelas classes: {len(primarios_obrigatorios)})."
+        )
+
+    primarios: list[str] = list(primarios_obrigatorios)
 
     for p in (primarios_escolhidos or []):
         if p not in ORDEM_ATRIBUTOS:
             raise ValueError(f"Atributo primário inválido: {p!r}")
-        if p not in primarios and len(primarios) < 1 + qtd_livres:
+        if p not in primarios and len(primarios) < total_primarios_raca:
             primarios.append(p)
 
     # Se o usuário não escolheu todos os primários livres, completa automaticamente pelos maiores valores finais
     finais_temp = {a: max(1, base_limpo[a] + int(mods_raciais.get(a, 0))) for a in ORDEM_ATRIBUTOS}
-    if len(primarios) < 1 + qtd_livres:
+    if len(primarios) < total_primarios_raca:
         candidatos = sorted(
             [a for a in ORDEM_ATRIBUTOS if a not in primarios],
             key=lambda a: (-finais_temp[a], ORDEM_ATRIBUTOS.index(a)),
         )
         for cand in candidatos:
-            if len(primarios) >= 1 + qtd_livres:
+            if len(primarios) >= total_primarios_raca:
                 break
             primarios.append(cand)
 
@@ -276,7 +291,7 @@ def resolver_atributos_personagem(
             "modificador": mod_v,
             "primario": is_primario,
             "origem_primario": (
-                "classe" if attr == primario_classe else ("escolha_jogador" if is_primario else None)
+                "classe" if attr in primarios_obrigatorios else ("escolha_jogador" if is_primario else None)
             ),
             "classe_base_siege": 12 if is_primario else 18,
             "bonus_extra_teste": bonus_extra_teste,
@@ -288,6 +303,7 @@ def resolver_atributos_personagem(
         "rotulo_metodo": METODOS_GERACAO[metodo_geracao]["rotulo_ficha"],
         "soma_base": sum(base_limpo.values()),
         "primario_classe": primario_classe,
+        "primarios_classe": primarios_obrigatorios,
         "primarios": primarios,
         "secundarios": [a for a in ORDEM_ATRIBUTOS if a not in primarios],
         "total_primarios": len(primarios),

@@ -103,7 +103,8 @@ def exportar_ficha_cc_txt(ficha: dict[str, Any]) -> str:
     linhas.append(subsep)
     for h in habs.get("classe", []):
         teste_str = f" [Teste: {h['teste'].upper()}]" if h.get("teste") else ""
-        linhas.append(f"  * Nv.{h['nivel']} {h['nome']}{teste_str}: {h['resumo']}")
+        orig_str = f" [{h['classe_origem']}]" if h.get("classe_origem") else ""
+        linhas.append(f"  * Nv.{h['nivel']} {h['nome']}{orig_str}{teste_str}: {h['resumo']}")
 
     linhas.append("")
     linhas.append("[ EQUIPAMENTOS, SOBRECARGA E MOEDAS ]")

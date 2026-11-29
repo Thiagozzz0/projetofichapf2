@@ -203,6 +203,7 @@ def processar_equipamentos(
     modo_ouro: str = "media",
     ouro_manual_po: float | None = None,
     seed: int | None = None,
+    ouro_info_override: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Valida itens selecionados, calcula custo total, saldo em moedas e Sobrecarga (SB)."""
     catalogo = mapa_todos_equipamentos()
@@ -241,7 +242,9 @@ def processar_equipamentos(
     custo_total_pc = sum(int(x.get("custo_pc") or 0) for x in todos_itens)
     sb_total, mapa_guardados, sb_bruta = calcular_sb_com_capacidade(itens_equipados, outros_itens)
 
-    ouro_info = obter_ouro_inicial(classe_id, modo=modo_ouro, ouro_manual_po=ouro_manual_po, seed=seed)
+    ouro_info = ouro_info_override if ouro_info_override is not None else obter_ouro_inicial(
+        classe_id, modo=modo_ouro, ouro_manual_po=ouro_manual_po, seed=seed
+    )
     saldo_pc = ouro_info["inicial_pc"] - custo_total_pc
     moedas_restantes = converter_pc_em_moedas(saldo_pc)
 

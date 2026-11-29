@@ -26,10 +26,9 @@ Lista viva e priorizada de pendências, melhorias planejadas e expansões do mó
 
 ## 2. Regras Oficiais Avançadas & Progressão de Nível
 
-- [ ] **Multiclasse e Classe-e-Meia (Regras Oficiais)** *(Backlog / Alta Prioridade)*
-  - Aproveitar os dados já catalogados em `dados/cc/classes03.json` (`multiclasse_e_classe_e_meia`).
-  - Suporte à seleção de duas classes (ex.: Combatente/Mago, Trapaceiro/Clérigo) ou Classe-e-Meia na UI e motor.
-  - Cálculo automático de XP combinado, divisão de Dados de Vida, atributos primários combinados e regras de uso de armas/armaduras.
+- [x] **Multiclasse e Classe-e-Meia (Regras Oficiais)** *(Concluído na Etapa 34)*
+  - Dados oficiais em `dados/cc/classes03.json` (`multiclasse_e_classe_e_meia`) integrados ao motor `motor_cc/multiclasse.py` e UI `/cc`.
+  - Suporte a 2 ou 3 classes (Humanos), Classe-e-Meia (Principal + Apoio), cálculo de XP combinado, DV pelas tabelas oficiais, primários obrigatórios, conjuração combinada e filtros de habilidades de apoio.
 - [ ] **Progressão de Nível e Botão "Subir de Nível" (Níveis 1 ao 24)** *(Backlog)*
   - Permitir criar o personagem diretamente em qualquer nível ou avançar nível na ficha pronta.
   - Rolagem/adição de PV por nível (com respeito à virada pós-nível 9/10 para acréscimo fixo sem modificador de Con).

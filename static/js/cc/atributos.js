@@ -30,10 +30,17 @@
   }
 
   function obterPrimariosEfetivos() {
-    const classes = estado.opcoes?.classes || [];
-    const cls = classes.find((c) => c.id === estado.classe_id);
+    const obrigatorios = window.CCApp.obterAtributosPrincipaisObrigatorios?.();
     const prims = [];
-    if (cls) prims.push(cls.atributo_principal);
+    if (Array.isArray(obrigatorios) && obrigatorios.length) {
+      obrigatorios.forEach((p) => {
+        if (p && !prims.includes(p)) prims.push(p);
+      });
+    } else {
+      const classes = estado.opcoes?.classes || [];
+      const cls = classes.find((c) => c.id === estado.classe_id);
+      if (cls) prims.push(cls.atributo_principal);
+    }
     (estado.primariosEscolhidos || []).forEach((p) => {
       if (!prims.includes(p)) prims.push(p);
     });
@@ -337,17 +344,17 @@
     const cls = classes.find((c) => c.id === estado.classe_id);
     if (!cls) return;
 
-    const attrPrincipal = cls.atributo_principal;
+    const obrs = window.CCApp.obterAtributosPrincipaisObrigatorios?.() || [cls.atributo_principal];
     const paresOrdenados = ORDEM_ATRIBUTOS.map((a, idx) => ({
       valor: Number(estado.valoresBase[a]) || 10,
       rolagem: Array.isArray(estado.rolagens) ? estado.rolagens[idx] || null : null,
     })).sort((a, b) => b.valor - a.valor);
 
-    const restantes = ORDEM_ATRIBUTOS.filter((a) => a !== attrPrincipal);
+    const restantes = ORDEM_ATRIBUTOS.filter((a) => !obrs.includes(a));
     const ordemSec = ["constituicao", "destreza", "forca", "sabedoria", "inteligencia", "carisma"].filter(
       (a) => restantes.includes(a)
     );
-    const ordemDestino = [attrPrincipal, ...ordemSec];
+    const ordemDestino = [...obrs, ...ordemSec];
 
     const novasRolagens = Array.isArray(estado.rolagens) && estado.rolagens.length === ORDEM_ATRIBUTOS.length
       ? new Array(ORDEM_ATRIBUTOS.length).fill(null)
