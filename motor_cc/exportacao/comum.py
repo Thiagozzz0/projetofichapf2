@@ -35,6 +35,14 @@ def fmt_movimento(metros: float | int) -> str:
     return f"{str(round(f, 1)).replace('.', ',')} m"
 
 
+def fmt_parcela_des_ca(mod_des: int) -> str:
+    """Formata a parcela do Modificador de Destreza na fórmula de CA (+ N (DES) ou - N (DES))."""
+    iv = int(mod_des)
+    if iv < 0:
+        return f"- {abs(iv)} (DES)"
+    return f"+ {iv} (DES)"
+
+
 def salvar_pdf_somente_leitura(doc: Any, pymupdf_mod: Any) -> bytes:
     """Grava o PDF com trava de edição (somente leitura AES-256), permitindo abrir, copiar e imprimir."""
     perm = int(
@@ -169,53 +177,103 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
     if itens_classe:
         secoes.append({"id": "classe", "titulo": "Habilidades e Poderes da Classe", "itens": itens_classe})
 
-    # 3. Magias e Feitiços
+    # 3. Grimório — Magias e Feitiços (agrupados: Truques Nível 0 -> 1º Círculo -> 2º Círculo...)
     if magias.get("conjurador"):
         itens_magias: list[dict[str, str]] = []
+        grupos_grimorio: list[dict[str, Any]] = []
         espacos = magias.get("espacos_por_circulo", {})
         resumo_esp = ", ".join(
-            f"{c}º círc.: {espacos[c]['total']}/dia" for c in sorted(espacos.keys(), key=int)
+            ("Truques (N0)" if str(c) == "0" else f"{c}º círc.") + f": {espacos[c]['total']}/dia"
+            for c in sorted(espacos.keys(), key=int)
         )
         prep = magias.get("preparacao")
+        mapa_prep = {
+            "grimorio": "Preparação: Grimório",
+            "oracao": "Preparação: Oração/Prece",
+            "meditacao": "Preparação: Meditação",
+        }
         if isinstance(prep, dict):
             prep_txt = str(prep.get("descricao") or prep.get("resumo") or "").strip()
-        elif isinstance(prep, str):
-            prep_txt = prep.strip()
+        elif isinstance(prep, str) and prep.strip():
+            prep_txt = mapa_prep.get(prep.strip().lower(), f"Preparação: {prep.strip()}")
         else:
             prep_txt = ""
-        info_conj = (
-            f"Tradição: {str(magias.get('tradicao') or '').capitalize()} | "
-            f"Atributo-chave: {str(magias.get('atributo_conjuracao') or '').upper()} "
-            f"({magias.get('valor_atributo_conjuracao', '')})."
-        )
-        if resumo_esp:
-            info_conj += f" Espaços diários: {resumo_esp}."
+
+        partes_resumo = [
+            f"Tradição: {str(magias.get('tradicao') or '').capitalize()}",
+            f"Atributo-chave: {str(magias.get('atributo_conjuracao') or '').upper()} ({magias.get('valor_atributo_conjuracao', '')})",
+        ]
         if prep_txt:
-            info_conj += f" {prep_txt}"
-        itens_magias.append({"titulo": "Regras de Conjuração da Classe", "descricao": info_conj.strip()})
+            partes_resumo.append(prep_txt.rstrip("."))
+        if resumo_esp:
+            partes_resumo.append(f"Espaços diários: {resumo_esp}")
+        resumo_conjuracao = " | ".join(partes_resumo)
+
+        itens_magias.append({"titulo": "Regras de Conjuração da Classe", "descricao": resumo_conjuracao + "."})
 
         descricoes_mapa = mapa_magias()
         por_circ = magias.get("feiticos_por_circulo", {})
         for circ in sorted(por_circ.keys(), key=int):
-            for f in por_circ.get(circ, []):
+            lista_circ = por_circ.get(circ, [])
+            if not lista_circ:
+                continue
+            info_esp = espacos.get(str(circ))
+            esp_tag = ""
+            if info_esp:
+                bonus_tag = f" (+{info_esp['bonus_atributo']} bônus)" if info_esp.get("bonus_atributo") else ""
+                esp_tag = f" — {info_esp['total']} espaços/dia{bonus_tag}"
+            titulo_grupo = (
+                f"Truques (Nível 0){esp_tag}"
+                if str(circ) == "0"
+                else f"{circ}º Círculo{esp_tag}"
+            )
+
+            itens_grupo: list[dict[str, str]] = []
+            for f in lista_circ:
                 fid = f.get("id")
                 desc_obj = descricoes_mapa.get(fid, {}) if fid else {}
                 rev_mark = "*" if f.get("reversivel") else ""
                 pg_m = f" [p. {f['pagina_livro']}]" if f.get("pagina_livro") else ""
-                comp = f.get("componentes") or desc_obj.get("componentes") or ""
+                comp = str(f.get("componentes") or desc_obj.get("componentes") or "").strip()
                 comp_txt = f"Componentes: {comp} " if comp else ""
-                corpo = f.get("descricao") or desc_obj.get("descricao") or f.get("resumo") or ""
+                corpo = str(f.get("descricao") or desc_obj.get("descricao") or f.get("resumo") or "").strip()
                 rev_txt = _formatar_texto_reverso(f.get("reverso") or desc_obj.get("reverso"))
-                partes_desc = [p for p in (f"{comp_txt}{corpo}".strip(), rev_txt) if p]
+                partes_corpo = [p for p in (corpo, rev_txt) if p]
+                desc_sem_comp = " ".join(partes_corpo)
+                desc_completa = f"{comp_txt}{desc_sem_comp}".strip()
+
+                itens_grupo.append(
+                    {
+                        "titulo": f"{str(f['nome']).title()}{rev_mark}{pg_m}",
+                        "componentes": comp,
+                        "descricao": desc_sem_comp,
+                    }
+                )
                 itens_magias.append(
                     {
-                        "titulo": f"{str(f['nome']).title()}{rev_mark} (Nível {circ}){pg_m}",
-                        "descricao": " ".join(partes_desc),
+                        "titulo": f"{str(f['nome']).title()}{rev_mark} ({'Truque' if str(circ) == '0' else f'{circ}º Círculo'}){pg_m}",
+                        "descricao": desc_completa,
                     }
                 )
 
+            grupos_grimorio.append(
+                {
+                    "circulo": str(circ),
+                    "titulo": titulo_grupo,
+                    "itens": itens_grupo,
+                }
+            )
+
         if itens_magias:
-            secoes.append({"id": "magias", "titulo": "Magias e Feitiços", "itens": itens_magias})
+            secoes.append(
+                {
+                    "id": "magias",
+                    "titulo": "Grimório — Magias e Feitiços",
+                    "resumo_conjuracao": resumo_conjuracao,
+                    "grupos": grupos_grimorio,
+                    "itens": itens_magias,
+                }
+            )
 
     # 4. Outras Particularidades
     itens_part: list[dict[str, str]] = []
@@ -256,6 +314,19 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
         if extras_me:
             txt_siege += " " + "; ".join(extras_me) + "."
         itens_part.append({"titulo": "Sistema SIEGE & Jogadas de Proteção", "descricao": txt_siege})
+
+    comb = ficha.get("combate") or {}
+    ca = comb.get("ca") or {}
+    if ca:
+        mod_des_ca = int(ca.get("mod_destreza", 0))
+        txt_ca = (
+            f"CA {ca.get('total', 10)} = 10 + Armadura {ca.get('armadura', 0)} + Escudo {ca.get('escudo', 0)} "
+            f"{fmt_parcela_des_ca(mod_des_ca)} + Magia {ca.get('magia', 0)} + Var {ca.get('var', 0)}. "
+            "Em C&C, o modificador de Destreza positivo soma na CA e o modificador negativo subtrai da CA (DES 9–12 = 0)."
+        )
+        if ca.get("perdeu_des_por_sobrecarga") or mod_des_ca < 0:
+            txt_ca += " Sobrecarga remove apenas bônus positivo de DES; penalidades negativas continuam subtraindo."
+        itens_part.append({"titulo": "Classe de Armadura (CA) & Destreza", "descricao": txt_ca})
 
     sc = eq.get("sobrecarga") or {}
     if sc:

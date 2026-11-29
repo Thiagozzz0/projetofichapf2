@@ -194,6 +194,76 @@ def desenhar_rodape_bw(
     )
 
 
+def desenhar_cabecalho_grimorio_bw(
+    page: pymupdf.Page,
+    x0: float,
+    x1: float,
+    y: float,
+    titulo: str,
+    resumo: str,
+) -> float:
+    """Desenha cabeçalho Old School do Grimório (faixa preta + faixa cinza de resumo)."""
+    largura = x1 - x0
+    h_bar = 18.0
+    page.draw_rect(pymupdf.Rect(x0, y, x1, y + h_bar), color=PRETO, fill=PRETO, width=0.8)
+    inserir_texto_alinhado(
+        page,
+        (x0 + 8.0, y, x1 - 8.0, y + h_bar),
+        titulo.upper(),
+        fontsize=9.4,
+        fontname="tibo",
+        align=pymupdf.TEXT_ALIGN_CENTER,
+        color=BRANCO,
+    )
+    y += h_bar + 1.8
+    page.draw_line(pymupdf.Point(x0, y), pymupdf.Point(x1, y), color=PRETO, width=0.7)
+    y += 2.5
+
+    if resumo:
+        linhas_res = quebrar_linhas_serif(resumo, largura - 14.0, 8.0, bold=False)
+        box_h = max(16.0, len(linhas_res) * 10.5 + 6.0)
+        page.draw_rect(pymupdf.Rect(x0, y, x1, y + box_h), color=PRETO, fill=CINZA_CLARO, width=0.6)
+        ry = y + 3.5
+        for ln_r in linhas_res:
+            page.insert_text(
+                pymupdf.Point(x0 + 7.0, ry + 7.0),
+                ln_r,
+                fontsize=8.0,
+                fontname="tiit",
+                color=PRETO,
+            )
+            ry += 10.5
+        y += box_h + 7.0
+    else:
+        y += 4.5
+    return y
+
+
+def desenhar_subfaixa_circulo_bw(
+    page: pymupdf.Page,
+    x0: float,
+    x1: float,
+    y: float,
+    titulo_circulo: str,
+) -> float:
+    """Desenha subfaixa divisória Old School de Truques ou Círculo de Magias."""
+    h = 16.0
+    page.draw_rect(pymupdf.Rect(x0, y, x1, y + h), color=CINZA_BORDA, fill=CINZA_CLARO, width=0.4)
+    page.draw_line(pymupdf.Point(x0, y), pymupdf.Point(x1, y), color=PRETO, width=1.0)
+    page.draw_line(pymupdf.Point(x0, y + h), pymupdf.Point(x1, y + h), color=PRETO, width=1.0)
+    desenhar_losango_bw(page, x0 + 7.0, y + h / 2.0, raio=2.5)
+    inserir_texto_alinhado(
+        page,
+        (x0 + 14.0, y, x1 - 6.0, y + h),
+        titulo_circulo.upper(),
+        fontsize=8.8,
+        fontname="tibo",
+        align=pymupdf.TEXT_ALIGN_LEFT,
+        color=PRETO,
+    )
+    return y + h + 6.0
+
+
 def renderizar_secoes_referencia_bw(
     doc: pymupdf.Document,
     ficha: dict[str, Any],
@@ -219,30 +289,35 @@ def renderizar_secoes_referencia_bw(
 
     fs_titulo = 9.0
     lh_titulo = 11.5
+    fs_comp = 8.1
+    lh_comp = 10.6
     fs_corpo = 8.8
     lh_corpo = 11.8
     recuo_corpo = 10.0
 
-    for sec_idx, secao in enumerate(secoes):
-        if y + 44.0 > y_max:
-            page, y, num_pag = nova_pagina_fn()
-        elif sec_idx > 0:
-            y += 4.0
-
-        y = desenhar_faixa_secao_bw(page, x0, x1, y, secao["titulo"])
-
-        itens = secao.get("itens") or []
+    def _desenhar_lista_itens(itens: list[dict[str, Any]], comp_italico: bool = False) -> None:
+        nonlocal page, y, num_pag
         for idx_it, item in enumerate(itens):
             linhas_tit = quebrar_linhas_serif(str(item["titulo"]), largura - recuo_corpo, fs_titulo, bold=True)
+            comp_txt = str(item.get("componentes") or "").strip() if comp_italico else ""
+            linhas_comp = (
+                quebrar_linhas_serif(f"Componentes: {comp_txt}", largura - recuo_corpo, fs_comp, bold=False)
+                if comp_txt
+                else []
+            )
             linhas_txt = quebrar_linhas_serif(str(item.get("descricao") or ""), largura - recuo_corpo, fs_corpo, bold=False)
             if not linhas_tit:
                 continue
 
-            alt_min = len(linhas_tit) * lh_titulo + (lh_corpo if linhas_txt else 0.0) + 4.0
+            alt_min = (
+                len(linhas_tit) * lh_titulo
+                + len(linhas_comp) * lh_comp
+                + (lh_corpo if linhas_txt else 0.0)
+                + 4.0
+            )
             if y + max(28.0, alt_min) > y_max:
                 page, y, num_pag = nova_pagina_fn()
 
-            # Título do item em negrito serifado com losango preto
             desenhar_losango_bw(page, x0 + 3.5, y + fs_titulo * 0.52, raio=2.2)
             for l_tit in linhas_tit:
                 if y + lh_titulo > y_max:
@@ -256,7 +331,18 @@ def renderizar_secoes_referencia_bw(
                 )
                 y += lh_titulo
 
-            # Corpo descritivo em fonte serifada legível (8.8pt Times-Roman)
+            for l_cmp in linhas_comp:
+                if y + lh_comp > y_max:
+                    page, y, num_pag = nova_pagina_fn()
+                page.insert_text(
+                    pymupdf.Point(x0 + recuo_corpo, y + fs_comp * 0.85),
+                    l_cmp,
+                    fontsize=fs_comp,
+                    fontname="tiit",
+                    color=CINZA_ESCURO,
+                )
+                y += lh_comp
+
             for l_txt in linhas_txt:
                 if y + lh_corpo > y_max:
                     page, y, num_pag = nova_pagina_fn()
@@ -280,5 +366,36 @@ def renderizar_secoes_referencia_bw(
                 y += 4.5
             else:
                 y += 2.5
+
+    for sec_idx, secao in enumerate(secoes):
+        if secao.get("id") == "magias" and secao.get("grupos"):
+            if y + 68.0 > y_max:
+                page, y, num_pag = nova_pagina_fn()
+            elif sec_idx > 0:
+                y += 4.0
+
+            y = desenhar_cabecalho_grimorio_bw(
+                page,
+                x0,
+                x1,
+                y,
+                secao["titulo"],
+                str(secao.get("resumo_conjuracao") or ""),
+            )
+            for grupo in secao["grupos"]:
+                if y + 48.0 > y_max:
+                    page, y, num_pag = nova_pagina_fn()
+                y = desenhar_subfaixa_circulo_bw(page, x0, x1, y, grupo["titulo"])
+                _desenhar_lista_itens(grupo.get("itens") or [], comp_italico=True)
+                y += 2.0
+            continue
+
+        if y + 44.0 > y_max:
+            page, y, num_pag = nova_pagina_fn()
+        elif sec_idx > 0:
+            y += 4.0
+
+        y = desenhar_faixa_secao_bw(page, x0, x1, y, secao["titulo"])
+        _desenhar_lista_itens(secao.get("itens") or [], comp_italico=False)
 
     return page, y, num_pag

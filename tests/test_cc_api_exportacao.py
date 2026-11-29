@@ -160,32 +160,78 @@ class TestCCApiExportacao(unittest.TestCase):
             finally:
                 doc_hp.close()
 
+        # 5. Exportação com Destreza negativa subtraindo na CA (-2 com Armadura de Couro +2 -> CA 10)
+        p_des_neg = self._payload_marcial()
+        p_des_neg["metodo_geracao"] = "classico_3d6_livre"
+        p_des_neg["atributos_base"]["destreza"] = 5  # Mod -2
+        p_des_neg["armadura_id"] = "armadura_de_couro"
+        p_des_neg["escudo_id"] = None
+        f_des_neg = gerar_ficha_cc(p_des_neg)
+        self.assertEqual(f_des_neg["combate"]["ca"]["total"], 10)
+        self.assertEqual(f_des_neg["combate"]["ca"]["mod_destreza"], -2)
+        self.assertIn("- 2 (DES)", exportar_ficha_cc_txt(f_des_neg))
+        doc_t_neg = pymupdf.open(stream=exportar_ficha_cc_txt_pdf(f_des_neg), filetype="pdf")
+        try:
+            self.assertIn("- 2 (DES)", "\n".join(p.get_text() for p in doc_t_neg))
+        finally:
+            doc_t_neg.close()
+        with zipfile.ZipFile(io.BytesIO(exportar_ficha_cc_docx(f_des_neg)), "r") as zf_neg:
+            self.assertIn("- 2 (DES)", zf_neg.read("word/document.xml").decode("utf-8"))
+        doc_p_neg = pymupdf.open(stream=exportar_ficha_cc_pdf(f_des_neg), filetype="pdf")
+        try:
+            self.assertIn("-2", doc_p_neg[0].get_text())
+            self.assertIn("Classe de Armadura (CA) & Destreza", "\n".join(p.get_text() for p in doc_p_neg[1:]))
+        finally:
+            doc_p_neg.close()
+
+        # 6. Fluxo contínuo sem salto de página em branco entre Anexo (3+ armas) e Referência Completa
+        p_3armas = self._payload_marcial()
+        p_3armas["armas_ids"] = ["espada_longa", "arco_longo", "adaga"]
+        doc_3a = pymupdf.open(stream=exportar_ficha_cc_pdf(gerar_ficha_cc(p_3armas)), filetype="pdf")
+        try:
+            p2_txt = doc_3a[1].get_text()
+            self.assertIn("ARMAS ADICIONAIS", p2_txt)
+            self.assertIn("HABILIDADES DA RAÇA", p2_txt)
+        finally:
+            doc_3a.close()
+
     def test_exportador_conjurador_alto_com_anexo_e_old_school(self) -> None:
         ficha = gerar_ficha_cc(self._payload_conjurador_alto())
 
         txt = exportar_ficha_cc_txt(ficha)
         self.assertIn("Método de Atributos: Old School: 3d6 em ordem", txt)
         self.assertIn("[ MAGIAS E FEITIÇOS ]", txt)
+        self.assertIn("--- GRIMÓRIO — MAGIAS E FEITIÇOS ---", txt)
+        self.assertIn(">> Truques (Nível 0)", txt)
+        self.assertIn(">> 1º Círculo", txt)
 
         docx_bytes = exportar_ficha_cc_docx(ficha)
         with zipfile.ZipFile(io.BytesIO(docx_bytes), "r") as zf:
             doc_xml = zf.read("word/document.xml").decode("utf-8")
             ET.fromstring(doc_xml)
             self.assertIn("Old School: 3d6 em ordem", doc_xml)
+            self.assertIn("Truques (Nível 0)", doc_xml)
+            self.assertIn("1º Círculo", doc_xml)
 
         pdf_bytes = exportar_ficha_cc_pdf(ficha)
         doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
         try:
-            # Mago Nv 9 possui página 1 + página 2 anexa + folha(s) de Referência Completa
-            self.assertGreaterEqual(len(doc), 3)
+            # Mago Nv 9 possui página 1 + folhas contínuas (anexo círculos 4–5 + Grimório agrupado + Outras Particularidades)
+            self.assertGreaterEqual(len(doc), 2)
             texto_p1 = doc[0].get_text()
             texto_p2 = doc[1].get_text()
-            texto_rest = "\n".join(p.get_text() for p in doc[2:])
+            texto_rest = "\n".join(p.get_text() for p in doc[1:])
             self.assertIn("Método: Old School: 3d6 em ordem", texto_p1)
             self.assertIn("Alatar", texto_p1)
             self.assertIn("Nível 4", texto_p2)
             self.assertIn("Nível 5", texto_p2)
-            self.assertIn("MAGIAS E FEITIÇOS", texto_rest)
+            self.assertIn("HABILIDADES DA RAÇA", texto_rest)
+            self.assertIn("GRIMÓRIO - MAGIAS E FEITIÇOS", texto_rest)
+            self.assertIn("TRUQUES (NÍVEL 0)", texto_rest)
+            self.assertIn("1º CÍRCULO", texto_rest)
+            self.assertIn("2º CÍRCULO", texto_rest)
+            self.assertLess(texto_rest.index("TRUQUES (NÍVEL 0)"), texto_rest.index("1º CÍRCULO"))
+            self.assertLess(texto_rest.index("1º CÍRCULO"), texto_rest.index("2º CÍRCULO"))
             self.assertIn("OUTRAS PARTICULARIDADES", texto_rest)
         finally:
             doc.close()

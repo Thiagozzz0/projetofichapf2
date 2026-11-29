@@ -12,7 +12,7 @@ from typing import Any
 from xml.sax.saxutils import escape
 
 from motor_cc.atributos import ORDEM_ATRIBUTOS
-from motor_cc.exportacao.comum import coletar_referencia_completa_cc, fmt_mod, fmt_movimento
+from motor_cc.exportacao.comum import coletar_referencia_completa_cc, fmt_mod, fmt_movimento, fmt_parcela_des_ca
 
 _RE_XML_INVALIDO = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
@@ -247,7 +247,7 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
     comb_rows = [
         [
             "Classe de Armadura (CA)",
-            f"{ca['total']}  (= 10 + Armadura {ca['armadura']} + Escudo {ca['escudo']} + DES {fmt_mod(ca['mod_destreza'])} + Magia {ca['magia']} + Var {ca['var']})",
+            f"{ca['total']}  (= 10 + Armadura {ca['armadura']} + Escudo {ca['escudo']} {fmt_parcela_des_ca(ca['mod_destreza'])} + Magia {ca['magia']} + Var {ca['var']})",
         ],
         [
             "Proteções Equipadas",
@@ -348,12 +348,34 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
         partes.append(_xml_p("Referência Completa — Raça, Classe, Magias e Particularidades", estilo="SecaoTitulo"))
         for sec in secoes_ref:
             partes.append(_xml_p(sec["titulo"], estilo="SubsecaoTitulo"))
-            for it in sec.get("itens", []):
-                partes.append(
-                    "<w:p><w:r><w:rPr><w:b/><w:color w:val=\"1C3D5A\"/></w:rPr>"
-                    f'<w:t xml:space="preserve">{_limpar_xml(it["titulo"])}: </w:t></w:r>'
-                    f'<w:r><w:t xml:space="preserve">{_limpar_xml(it["descricao"])}</w:t></w:r></w:p>'
-                )
+            if sec.get("grupos"):
+                if sec.get("resumo_conjuracao"):
+                    partes.append(
+                        '<w:p><w:r><w:rPr><w:i/><w:color w:val="374151"/></w:rPr>'
+                        f'<w:t xml:space="preserve">{_limpar_xml(sec["resumo_conjuracao"])}</w:t></w:r></w:p>'
+                    )
+                for gr in sec["grupos"]:
+                    partes.append(_xml_p(gr["titulo"], negrito=True, cor="1C3D5A"))
+                    for it in gr.get("itens", []):
+                        comp_xml = (
+                            f'<w:r><w:rPr><w:i/><w:color w:val="4A5568"/></w:rPr>'
+                            f'<w:t xml:space="preserve">(Comp: {_limpar_xml(it["componentes"])}) </w:t></w:r>'
+                            if it.get("componentes")
+                            else ""
+                        )
+                        partes.append(
+                            "<w:p><w:r><w:rPr><w:b/><w:color w:val=\"1C3D5A\"/></w:rPr>"
+                            f'<w:t xml:space="preserve">• {_limpar_xml(it["titulo"])}: </w:t></w:r>'
+                            f"{comp_xml}"
+                            f'<w:r><w:t xml:space="preserve">{_limpar_xml(it["descricao"])}</w:t></w:r></w:p>'
+                        )
+            else:
+                for it in sec.get("itens", []):
+                    partes.append(
+                        "<w:p><w:r><w:rPr><w:b/><w:color w:val=\"1C3D5A\"/></w:rPr>"
+                        f'<w:t xml:space="preserve">{_limpar_xml(it["titulo"])}: </w:t></w:r>'
+                        f'<w:r><w:t xml:space="preserve">{_limpar_xml(it["descricao"])}</w:t></w:r></w:p>'
+                    )
 
     sect_pr = (
         "<w:sectPr>"

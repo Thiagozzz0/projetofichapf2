@@ -936,6 +936,41 @@ h1, h2, h3, .cc-titulo-serif {
   color: var(--cc-accent);
 }
 
+.cc-grimorio-resumo {
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  background: var(--cc-bg-soft);
+  border: 1px solid var(--cc-border-strong);
+  border-left: 4px solid var(--cc-accent);
+  border-radius: 6px;
+  font-size: 0.82rem;
+  color: var(--cc-text-muted);
+}
+
+.cc-grimorio-circulo {
+  margin-top: 10px;
+}
+
+.cc-grimorio-circulo-titulo {
+  background: var(--cc-bg-soft);
+  border-top: 2px solid var(--cc-accent);
+  border-bottom: 1px solid var(--cc-border-strong);
+  padding: 5px 10px;
+  margin-bottom: 8px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--cc-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.cc-grimorio-comp {
+  font-style: italic;
+  color: var(--cc-text-muted);
+  font-size: 0.8rem;
+}
+
 /* =========================================================
    Otimização Mobile-First (Celulares <= 640px)
    ========================================================= */

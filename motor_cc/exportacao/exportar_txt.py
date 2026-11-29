@@ -11,6 +11,7 @@ from motor_cc.exportacao.comum import (
     coletar_referencia_completa_cc,
     fmt_mod,
     fmt_movimento,
+    fmt_parcela_des_ca,
     salvar_pdf_somente_leitura,
 )
 from motor_cc.exportacao.pdf_oldschool import (
@@ -85,8 +86,8 @@ def exportar_ficha_cc_txt(ficha: dict[str, Any]) -> str:
     linhas.append("[ COMBATE ]")
     linhas.append(subsep)
     linhas.append(
-        f"CA: {ca['total']}  (= 10 + Armadura {ca['armadura']} + Escudo {ca['escudo']} + "
-        f"DES {fmt_mod(ca['mod_destreza'])} + Magia {ca['magia']} + Var {ca['var']})"
+        f"CA: {ca['total']}  (= 10 + Armadura {ca['armadura']} + Escudo {ca['escudo']} "
+        f"{fmt_parcela_des_ca(ca['mod_destreza'])} + Magia {ca['magia']} + Var {ca['var']})"
     )
     linhas.append(
         f"Proteções: Armadura: {ca['armadura_nome']} | Escudo: {ca['escudo_nome']} | Elmo: {ca['elmo_nome']}"
@@ -180,8 +181,18 @@ def exportar_ficha_cc_txt(ficha: dict[str, Any]) -> str:
         for sec in secoes_ref:
             linhas.append("")
             linhas.append(f"--- {sec['titulo'].upper()} ---")
-            for it in sec.get("itens", []):
-                linhas.append(f"  * {it['titulo']}: {it['descricao']}")
+            if sec.get("grupos"):
+                if sec.get("resumo_conjuracao"):
+                    linhas.append(f"  {sec['resumo_conjuracao']}")
+                for gr in sec["grupos"]:
+                    linhas.append("")
+                    linhas.append(f"  >> {gr['titulo']}")
+                    for it in gr.get("itens", []):
+                        comp_t = f" [Comp: {it['componentes']}]" if it.get("componentes") else ""
+                        linhas.append(f"     * {it['titulo']}{comp_t}: {it['descricao']}")
+            else:
+                for it in sec.get("itens", []):
+                    linhas.append(f"  * {it['titulo']}: {it['descricao']}")
 
     linhas.append(sep)
     return "\n".join(linhas) + "\n"
@@ -373,7 +384,7 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
         box_w = (largura - 2 * gap_box) / 3.0
         box_h = 34.0
         resumos_comb = [
-            ("CLASSE DE ARMADURA (CA)", str(ca["total"]), f"10 + Arm {ca['armadura']} + Esc {ca['escudo']} + DES {fmt_mod(ca['mod_destreza'])}"),
+            ("CLASSE DE ARMADURA (CA)", str(ca["total"]), f"10 + Arm {ca['armadura']} + Esc {ca['escudo']} {fmt_parcela_des_ca(ca['mod_destreza'])}"),
             (f"PONTOS DE VIDA ({pv['dado_vida']})", str(pv["total"]), cab.get("rotulo_pv") or pv["regra_pv"]),
             ("BÔNUS P/ ACERTAR (BpA)", fmt_mod(comb["bpa"]), f"Classe: {cab['classe_nome']} Nv. {cab['nivel']}"),
         ]
@@ -401,7 +412,7 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
         y += 6.0
 
         # 3. EQUIPAMENTOS, SOBRECARGA & MOEDAS
-        if y + 70.0 > y_max:
+        if y + 48.0 > y_max:
             _nova_pagina()
         y = desenhar_faixa_secao_bw(page, x0, x1, y, "Equipamentos, Sobrecarga & Moedas")
         _escrever_bloco_serif(
@@ -428,7 +439,7 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
 
         # 4. MAGIAS (LISTA RÁPIDA)
         if magias.get("conjurador"):
-            if y + 55.0 > y_max:
+            if y + 44.0 > y_max:
                 _nova_pagina()
             y = desenhar_faixa_secao_bw(page, x0, x1, y, "Magias & Espaços Diários")
             _escrever_bloco_serif(

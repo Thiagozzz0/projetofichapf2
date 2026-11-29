@@ -146,21 +146,46 @@
           <h3>📖 Referência Completa — Raça, Classe, Magias &amp; Particularidades</h3>
           <p class="cc-nota" style="margin-bottom: 10px">Textos completos para consulta direta na mesa, na ordem: Raça → Classe → Magias → Outras Particularidades.</p>
           ${refSecoes
-            .map(
-              (sec) => `
-              <div class="cc-ref-secao">
-                <h4>${escapeHtml(sec.titulo)}</h4>
-                <ul class="cc-ref-lista">
-                  ${(sec.itens || [])
-                    .map(
-                      (it) =>
-                        `<li class="cc-ref-item"><strong>${escapeHtml(it.titulo)}:</strong> ${escapeHtml(it.descricao)}</li>`
-                    )
-                    .join("")}
-                </ul>
-              </div>
-            `
-            )
+            .map((sec) => {
+              if (sec.id === "magias" && Array.isArray(sec.grupos) && sec.grupos.length) {
+                return `
+                  <div class="cc-ref-secao cc-grimorio-secao">
+                    <h4>${escapeHtml(sec.titulo)}</h4>
+                    ${sec.resumo_conjuracao ? `<div class="cc-grimorio-resumo">${escapeHtml(sec.resumo_conjuracao)}</div>` : ""}
+                    ${sec.grupos
+                      .map(
+                        (gr) => `
+                        <div class="cc-grimorio-circulo">
+                          <div class="cc-grimorio-circulo-titulo">◆ ${escapeHtml(gr.titulo)}</div>
+                          <ul class="cc-ref-lista">
+                            ${(gr.itens || [])
+                              .map(
+                                (it) =>
+                                  `<li class="cc-ref-item"><strong>${escapeHtml(it.titulo)}:</strong> ${it.componentes ? `<span class="cc-grimorio-comp">(Comp.: ${escapeHtml(it.componentes)})</span> ` : ""}${escapeHtml(it.descricao)}</li>`
+                              )
+                              .join("")}
+                          </ul>
+                        </div>
+                      `
+                      )
+                      .join("")}
+                  </div>
+                `;
+              }
+              return `
+                <div class="cc-ref-secao">
+                  <h4>${escapeHtml(sec.titulo)}</h4>
+                  <ul class="cc-ref-lista">
+                    ${(sec.itens || [])
+                      .map(
+                        (it) =>
+                          `<li class="cc-ref-item"><strong>${escapeHtml(it.titulo)}:</strong> ${escapeHtml(it.descricao)}</li>`
+                      )
+                      .join("")}
+                  </ul>
+                </div>
+              `;
+            })
             .join("")}
         </div>`
       : "";
@@ -230,7 +255,7 @@
               <div class="cc-dado-cell">
                 <small>Classe de Armadura (CA)</small>
                 <strong>${ca.total}</strong>
-                <small style="text-transform:none">(10 + Arm ${ca.armadura} + Esc ${ca.escudo} + DES ${fmtMod(ca.mod_destreza)})</small>
+                <small style="text-transform:none">(10 + Arm ${ca.armadura} + Esc ${ca.escudo} ${Number(ca.mod_destreza) < 0 ? `- ${Math.abs(Number(ca.mod_destreza))}` : `+ ${Number(ca.mod_destreza)}`} (DES))</small>
               </div>
               <div class="cc-dado-cell">
                 <small>Pontos de Vida (PV)</small>

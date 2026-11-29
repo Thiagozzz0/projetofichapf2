@@ -372,13 +372,92 @@ class TestMotorCC(unittest.TestCase):
         self.assertEqual(sc["itens_em_recipientes"], 4)
         self.assertEqual(ficha["cabecalho"]["movimento_m"], 9.0)
 
-        # Referência Completa na ordem Raça -> Classe -> Magias -> Outras Particularidades
+        # Referência Completa na ordem Raça -> Classe -> Grimório (Magias) -> Outras Particularidades
         refs = ficha["referencia_completa"]
         self.assertEqual([s["id"] for s in refs], ["raca", "classe", "magias", "particularidades"])
+        self.assertIn("Grimório", refs[2]["titulo"])
+        grupos = refs[2]["grupos"]
+        self.assertGreaterEqual(len(grupos), 3)
+        self.assertIn("Truques (Nível 0)", grupos[0]["titulo"])
+        self.assertIn("1º Círculo", grupos[1]["titulo"])
+        self.assertIn("2º Círculo", grupos[2]["titulo"])
         # Verifica que descrições completas de magias estão presentes
         itens_mag = refs[2]["itens"]
         self.assertGreater(len(itens_mag), 1)
         self.assertTrue(any(len(it["descricao"]) > 40 for it in itens_mag[1:]))
+
+    def test_ca_destreza_positiva_negativa_e_sobrecarga(self) -> None:
+        # 1. DES positiva soma na CA
+        f_pos = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "atributos_base": {"forca": 12, "destreza": 16, "constituicao": 12, "inteligencia": 10, "sabedoria": 10, "carisma": 10},
+            }
+        )
+        self.assertEqual(f_pos["combate"]["ca"]["mod_destreza"], 2)
+        self.assertEqual(f_pos["combate"]["ca"]["total"], 12)
+
+        f_pos_arm = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "atributos_base": {"forca": 12, "destreza": 16, "constituicao": 12, "inteligencia": 10, "sabedoria": 10, "carisma": 10},
+                "armadura_id": "armadura_de_couro",
+            }
+        )
+        self.assertEqual(f_pos_arm["combate"]["ca"]["total"], 14)
+
+        # 2. DES negativa subtrai da CA (inclusive abaixo de 10 e com armadura)
+        f_neg = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "atributos_base": {"forca": 12, "destreza": 5, "constituicao": 12, "inteligencia": 10, "sabedoria": 10, "carisma": 10},
+            }
+        )
+        self.assertEqual(f_neg["combate"]["ca"]["mod_destreza"], -2)
+        self.assertEqual(f_neg["combate"]["ca"]["total"], 8)
+
+        f_neg3 = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "atributos_base": {"forca": 12, "destreza": 3, "constituicao": 12, "inteligencia": 10, "sabedoria": 10, "carisma": 10},
+            }
+        )
+        self.assertEqual(f_neg3["combate"]["ca"]["mod_destreza"], -3)
+        self.assertEqual(f_neg3["combate"]["ca"]["total"], 7)
+
+        f_neg_arm = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "atributos_base": {"forca": 12, "destreza": 5, "constituicao": 12, "inteligencia": 10, "sabedoria": 10, "carisma": 10},
+                "armadura_id": "armadura_de_couro",
+            }
+        )
+        self.assertEqual(f_neg_arm["combate"]["ca"]["total"], 10)
+
+        # 3. Sobrecarregado remove apenas bonus positivo; penalidade negativa de DES continua subtraindo
+        f_neg_sobre = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "primarios_escolhidos": ["destreza", "sabedoria"],
+                "atributos_base": {"forca": 3, "destreza": 5, "constituicao": 10, "inteligencia": 16, "sabedoria": 10, "carisma": 10},
+                "armadura_id": "armadura_completa",
+                "escudo_id": "escudo_grande_de_aco",
+                "armas_ids": ["alabarda", "bardiche"],
+            }
+        )
+        self.assertEqual(f_neg_sobre["equipamentos"]["sobrecarga"]["categoria_id"], "sobrecarregado")
+        self.assertFalse(f_neg_sobre["combate"]["ca"]["perdeu_des_por_sobrecarga"])
+        self.assertEqual(f_neg_sobre["combate"]["ca"]["mod_destreza"], -2)
+        self.assertEqual(
+            f_neg_sobre["combate"]["ca"]["total"],
+            10 + f_neg_sobre["combate"]["ca"]["armadura"] + f_neg_sobre["combate"]["ca"]["escudo"] - 2,
+        )
 
 
 if __name__ == "__main__":
