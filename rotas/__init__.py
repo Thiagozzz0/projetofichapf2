@@ -1,0 +1,19 @@
+"""Registro central dos Blueprints Flask do Portal de Fichas RPG."""
+
+from __future__ import annotations
+
+from flask import Flask
+
+from .cc import bp_cc
+from .hub import bp_hub
+from .pf2 import bp_pf2
+
+
+def registrar_rotas(app: Flask) -> None:
+    """Registra todos os blueprints de interface e API na aplicação Flask."""
+    app.register_blueprint(bp_hub)
+    app.register_blueprint(bp_pf2)
+    app.register_blueprint(bp_cc)
+
+
+__all__ = ["bp_hub", "bp_pf2", "bp_cc", "registrar_rotas"]

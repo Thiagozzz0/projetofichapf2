@@ -295,6 +295,17 @@ class TestCCApiExportacao(unittest.TestCase):
         self.assertTrue(r_pdf.data.startswith(b"%PDF"))
 
     def test_rotas_ui_cc_e_hub(self) -> None:
+        r_saude = self.client.get("/api/saude")
+        self.assertEqual(r_saude.status_code, 200)
+        saude = r_saude.get_json()
+        self.assertEqual(saude["status"], "ok")
+        self.assertIn("sistemas", saude)
+        self.assertEqual(saude["sistemas"]["pf2"]["classes"], 12)
+        self.assertEqual(saude["sistemas"]["cc"]["racas"], 7)
+        self.assertEqual(saude["sistemas"]["cc"]["classes"], 13)
+        self.assertEqual(saude["sistemas"]["cc"]["magias"], 378)
+        self.assertGreaterEqual(saude["sistemas"]["cc"]["equipamentos"], 300)
+
         r_hub = self.client.get("/")
         self.assertEqual(r_hub.status_code, 200)
         html_hub = r_hub.get_data(as_text=True)

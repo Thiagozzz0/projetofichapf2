@@ -29,7 +29,8 @@ O sistema combina escolhas principais do jogador com automação procedural guia
 
 ```text
 .
-├── app.py                        # Aplicação principal Flask (rotas e interface Web)
+├── app.py                        # Fábrica Flask enxuta (PORTAL, ASSETS e registro de Blueprints)
+├── rotas/                        # Blueprints modulares (comum.py, hub.py, pf2.py, cc.py)
 ├── Prompt.md                     # Contexto e direcionamento inicial do projeto
 ├── README.md                     # Documentação geral do projeto e governança
 ├── requirements.txt              # Dependências Python (Flask>=3.0,<4.0 e PyMuPDF>=1.24)
