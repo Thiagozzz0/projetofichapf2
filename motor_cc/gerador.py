@@ -30,7 +30,8 @@ from motor_cc.dados import (
     mapa_disposicoes,
     mapa_racas,
 )
-from motor_cc.equipamentos import processar_equipamentos
+from motor_cc.equipamentos import calcular_categoria_sobrecarga, processar_equipamentos
+from motor_cc.exportacao.comum import coletar_referencia_completa_cc
 from motor_cc.magias import calcular_conjuracao
 
 
@@ -205,8 +206,13 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
 
     tem_equip_manual = bool(armadura_in or escudo_in or elmo_in or armas_in or itens_in)
     if modo_equip in {"procedural", "aleatorio", "aleatoria"} and not tem_equip_manual:
+        cs_est = calcular_categoria_sobrecarga(
+            valor_forca=attrs["forca"]["valor"],
+            forca_primario=attrs["forca"]["primario"],
+            constituicao_primario=attrs["constituicao"]["primario"],
+        )
         ouro_tmp = obter_ouro_inicial(classe_id, modo=modo_ouro_in if modo_ouro_in != "manual" else "rolar", ouro_manual_po=ouro_manual_in, seed=seed_efetiva)
-        kit_auto = montar_kit_equipamentos(classe_id, ouro_tmp["inicial_pc"], rng, modo=modo_equip)
+        kit_auto = montar_kit_equipamentos(classe_id, ouro_tmp["inicial_pc"], rng, modo=modo_equip, cs_max=cs_est)
         armadura_in = kit_auto["armadura_id"]
         escudo_in = kit_auto["escudo_id"]
         elmo_in = kit_auto["elmo_id"]
@@ -294,7 +300,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
 
     avisos = list(bloco_eq.get("avisos", [])) + list(bloco_magias.get("avisos", []))
 
-    return {
+    ficha_montada: dict[str, Any] = {
         "sistema": "Castles & Crusades (1ª Edição Brasileira)",
         "cabecalho": {
             "nome": nome_final,
@@ -336,3 +342,5 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         },
         "avisos": avisos,
     }
+    ficha_montada["referencia_completa"] = coletar_referencia_completa_cc(ficha_montada)
+    return ficha_montada

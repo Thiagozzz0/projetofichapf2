@@ -898,6 +898,44 @@ h1, h2, h3, .cc-titulo-serif {
   margin-bottom: 5px;
 }
 
+.cc-referencia-box {
+  margin-top: 14px;
+}
+
+.cc-ref-secao {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--cc-border-strong);
+}
+
+.cc-ref-secao:first-of-type {
+  margin-top: 6px;
+}
+
+.cc-ref-secao h4 {
+  margin: 0 0 8px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.9rem;
+  color: var(--cc-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.cc-ref-lista {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.cc-ref-item {
+  margin-bottom: 7px;
+}
+
+.cc-ref-item strong {
+  color: var(--cc-accent);
+}
+
 /* =========================================================
    Otimização Mobile-First (Celulares <= 640px)
    ========================================================= */

@@ -140,16 +140,46 @@
           .join("")}</ul></div>`
       : "";
 
+    const refSecoes = Array.isArray(ficha.referencia_completa) ? ficha.referencia_completa : [];
+    const referenciaHtml = refSecoes.length
+      ? `<div class="cc-secao-box cc-referencia-box">
+          <h3>📖 Referência Completa — Raça, Classe, Magias &amp; Particularidades</h3>
+          <p class="cc-nota" style="margin-bottom: 10px">Textos completos para consulta direta na mesa, na ordem: Raça → Classe → Magias → Outras Particularidades.</p>
+          ${refSecoes
+            .map(
+              (sec) => `
+              <div class="cc-ref-secao">
+                <h4>${escapeHtml(sec.titulo)}</h4>
+                <ul class="cc-ref-lista">
+                  ${(sec.itens || [])
+                    .map(
+                      (it) =>
+                        `<li class="cc-ref-item"><strong>${escapeHtml(it.titulo)}:</strong> ${escapeHtml(it.descricao)}</li>`
+                    )
+                    .join("")}
+                </ul>
+              </div>
+            `
+            )
+            .join("")}
+        </div>`
+      : "";
+
+    const movAjustadoSub =
+      cab.movimento_base_m && Number(cab.movimento_m) < Number(cab.movimento_base_m)
+        ? `<small style="text-transform:none">(base ${escapeHtml(fmtMov(cab.movimento_base_m))} — ${escapeHtml(sc.categoria_nome)})</small>`
+        : "";
+
     container.innerHTML = `
       <div class="cc-ficha-toolbar nao-imprimir">
         <div>
           <strong>Ficha Pronta para Mesa e Exportação</strong>
-          <div class="cc-nota">O método de atributos e o estilo de HP ficam estampados no cabeçalho em todos os formatos.</div>
+          <div class="cc-nota">Método de atributos e estilo de HP no cabeçalho; PDF Oficial, Ficha Texto (PDF) e DOCX exportam com trava somente leitura contra edição.</div>
         </div>
         <div class="cc-ficha-export-acoes">
           <button type="button" id="btn-cc-export-pdf" class="cc-btn cc-btn-primario">📄 Baixar PDF Oficial</button>
           <button type="button" id="btn-cc-export-docx" class="cc-btn cc-btn-secundario">📝 Baixar DOCX</button>
-          <button type="button" id="btn-cc-export-txt" class="cc-btn cc-btn-secundario">📃 Baixar TXT</button>
+          <button type="button" id="btn-cc-export-txt" class="cc-btn cc-btn-secundario">📃 Baixar Ficha Texto (PDF)</button>
           <button type="button" id="btn-cc-imprimir" class="cc-btn cc-btn-secundario">🖨 Imprimir</button>
         </div>
       </div>
@@ -169,7 +199,7 @@
         <div class="cc-dado-cell"><small>Raça</small><strong>${escapeHtml(racaTxt)}</strong></div>
         <div class="cc-dado-cell"><small>Classe &amp; Nível</small><strong>${escapeHtml(cab.classe_nome)} — Nv. ${cab.nivel}</strong></div>
         <div class="cc-dado-cell"><small>Disposição</small><strong>${escapeHtml(cab.disposicao_nome)}</strong></div>
-        <div class="cc-dado-cell"><small>Movimento</small><strong>${escapeHtml(fmtMov(cab.movimento_m))}</strong></div>
+        <div class="cc-dado-cell"><small>Movimento</small><strong>${escapeHtml(fmtMov(cab.movimento_m))}</strong>${movAjustadoSub}</div>
         <div class="cc-dado-cell"><small>Exp / Próx. Nível</small><strong>${cab.exp} / ${escapeHtml(String(proxExp))}</strong></div>
         <div class="cc-dado-cell"><small>Idiomas</small><strong>${escapeHtml((cab.idiomas || []).join(", "))}</strong></div>
       </div>
@@ -245,6 +275,7 @@
         </div>
       </div>
 
+      ${referenciaHtml}
       ${avisosHtml}
     `;
 

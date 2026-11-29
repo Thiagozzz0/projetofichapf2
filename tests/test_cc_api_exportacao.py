@@ -14,6 +14,7 @@ from motor_cc import (
     exportar_ficha_cc_docx,
     exportar_ficha_cc_pdf,
     exportar_ficha_cc_txt,
+    exportar_ficha_cc_txt_pdf,
     gerar_ficha_cc,
 )
 
@@ -76,35 +77,69 @@ class TestCCApiExportacao(unittest.TestCase):
     def test_exportadores_marcial_txt_docx_pdf(self) -> None:
         ficha = gerar_ficha_cc(self._payload_marcial())
 
-        # 1. TXT
+        # 1. TXT e PDF de Texto Somente Leitura
         txt = exportar_ficha_cc_txt(ficha)
         self.assertIn("Método de Atributos: Distribuído: 62 pontos", txt)
         self.assertIn("Estilo de HP: HP: Padrão (rolado)", txt)
+        self.assertIn("[ REFERÊNCIA COMPLETA - RAÇA, CLASSE, MAGIAS E PARTICULARIDADES ]", txt)
+        self.assertIn("--- HABILIDADES DA RAÇA ---", txt)
+        self.assertIn("--- HABILIDADES E PODERES DA CLASSE ---", txt)
+        self.assertIn("--- OUTRAS PARTICULARIDADES ---", txt)
         self.assertIn("Sir Roland", txt)
         self.assertIn("Espada, Longa", txt)
 
-        # 2. DOCX (OOXML válido)
+        txt_pdf_bytes = exportar_ficha_cc_txt_pdf(ficha)
+        doc_tp = pymupdf.open(stream=txt_pdf_bytes, filetype="pdf")
+        try:
+            self.assertGreaterEqual(len(doc_tp), 1)
+            self.assertEqual(doc_tp.needs_pass, 0)
+            self.assertFalse(bool(doc_tp.permissions & pymupdf.PDF_PERM_MODIFY))
+            self.assertTrue(bool(doc_tp.permissions & pymupdf.PDF_PERM_PRINT))
+            txt_tp_full = "\n".join(p.get_text() for p in doc_tp)
+            self.assertIn("FICHA TEXTO SOMENTE LEITURA", txt_tp_full)
+            self.assertIn("Sir Roland", txt_tp_full)
+            self.assertIn("HABILIDADES DA RAÇA", txt_tp_full)
+            self.assertIn("HABILIDADES E PODERES DA CLASSE", txt_tp_full)
+        finally:
+            doc_tp.close()
+
+        # 2. DOCX (OOXML válido com trava somente leitura + Referência Completa)
         docx_bytes = exportar_ficha_cc_docx(ficha)
         with zipfile.ZipFile(io.BytesIO(docx_bytes), "r") as zf:
             nomes = set(zf.namelist())
             self.assertIn("word/document.xml", nomes)
+            self.assertIn("word/settings.xml", nomes)
             doc_xml = zf.read("word/document.xml").decode("utf-8")
+            settings_xml = zf.read("word/settings.xml").decode("utf-8")
             ET.fromstring(doc_xml)
+            ET.fromstring(settings_xml)
+            self.assertIn('w:edit="readOnly"', settings_xml)
+            self.assertIn('w:enforcement="1"', settings_xml)
             self.assertIn("Distribuído: 62 pontos", doc_xml)
             self.assertIn("HP: Padrão (rolado)", doc_xml)
+            self.assertIn("Referência Completa", doc_xml)
+            self.assertIn("Habilidades e Poderes da Classe", doc_xml)
             self.assertIn("Sir Roland", doc_xml)
 
-        # 3. PDF (1 página oficial preenchida)
+        # 3. PDF Oficial (página 1 preenchida + folhas de Referência Completa + trava somente leitura)
         pdf_bytes = exportar_ficha_cc_pdf(ficha)
         doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
         try:
-            self.assertEqual(len(doc), 1)
+            self.assertGreaterEqual(len(doc), 2)
+            self.assertEqual(doc.needs_pass, 0)
+            self.assertFalse(bool(doc.permissions & pymupdf.PDF_PERM_MODIFY))
+            self.assertTrue(bool(doc.permissions & pymupdf.PDF_PERM_PRINT))
             texto_p1 = doc[0].get_text()
+            texto_ref = "\n".join(p.get_text() for p in doc[1:])
             self.assertIn("Método: Distribuído: 62 pontos", texto_p1)
             self.assertIn("HP: Padrão (rolado)", texto_p1)
             self.assertIn("Sir Roland", texto_p1)
             self.assertIn("Espada, Longa", texto_p1)
             self.assertIn("Arco, Longo", texto_p1)
+            self.assertIn("REFERÊNCIA COMPLETA", texto_ref)
+            self.assertIn("HABILIDADES DA RAÇA", texto_ref)
+            self.assertIn("HABILIDADES E PODERES DA CLASSE", texto_ref)
+            self.assertIn("OUTRAS PARTICULARIDADES", texto_ref)
         finally:
             doc.close()
 
@@ -141,14 +176,17 @@ class TestCCApiExportacao(unittest.TestCase):
         pdf_bytes = exportar_ficha_cc_pdf(ficha)
         doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
         try:
-            # Mago Nv 9 possui feitiços de círculos 4 e 5 -> gera página 2 anexa
-            self.assertEqual(len(doc), 2)
+            # Mago Nv 9 possui página 1 + página 2 anexa + folha(s) de Referência Completa
+            self.assertGreaterEqual(len(doc), 3)
             texto_p1 = doc[0].get_text()
             texto_p2 = doc[1].get_text()
+            texto_rest = "\n".join(p.get_text() for p in doc[2:])
             self.assertIn("Método: Old School: 3d6 em ordem", texto_p1)
             self.assertIn("Alatar", texto_p1)
             self.assertIn("Nível 4", texto_p2)
             self.assertIn("Nível 5", texto_p2)
+            self.assertIn("MAGIAS E FEITIÇOS", texto_rest)
+            self.assertIn("OUTRAS PARTICULARIDADES", texto_rest)
         finally:
             doc.close()
 
@@ -180,6 +218,13 @@ class TestCCApiExportacao(unittest.TestCase):
 
         r_ger_err = self.client.post("/api/cc/gerar", json={"raca_id": "inexistente", "classe_id": "combatente"})
         self.assertEqual(r_ger_err.status_code, 400)
+
+        # POST /api/cc/exportar/txt-pdf (Ficha Texto em PDF somente leitura)
+        r_tpdf = self.client.post("/api/cc/exportar/txt-pdf", json={"ficha": ficha})
+        self.assertEqual(r_tpdf.status_code, 200)
+        self.assertEqual(r_tpdf.content_type, "application/pdf")
+        self.assertIn("ficha_cc_sir_roland_combatente_nv3_texto.pdf", r_tpdf.headers["Content-Disposition"])
+        self.assertTrue(r_tpdf.data.startswith(b"%PDF"))
 
         # POST /api/cc/exportar/txt (a partir da ficha pronta)
         r_txt = self.client.post("/api/cc/exportar/txt", json={"ficha": ficha})

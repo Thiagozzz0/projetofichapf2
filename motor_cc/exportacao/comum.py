@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from typing import Any
+
+from motor_cc.atributos import ORDEM_ATRIBUTOS
+from motor_cc.dados import mapa_classes, mapa_magias, mapa_racas
 
 
 def nome_arquivo_seguro_cc(nome: str | None, classe: str | None, nivel: int, extensao: str) -> str:
@@ -29,3 +33,261 @@ def fmt_movimento(metros: float | int) -> str:
     if f.is_integer():
         return f"{int(f)} m"
     return f"{str(round(f, 1)).replace('.', ',')} m"
+
+
+def salvar_pdf_somente_leitura(doc: Any, pymupdf_mod: Any) -> bytes:
+    """Grava o PDF com trava de edição (somente leitura AES-256), permitindo abrir, copiar e imprimir."""
+    perm = int(
+        pymupdf_mod.PDF_PERM_PRINT
+        | pymupdf_mod.PDF_PERM_COPY
+        | pymupdf_mod.PDF_PERM_ACCESSIBILITY
+    )
+    return doc.tobytes(
+        garbage=3,
+        deflate=True,
+        encryption=pymupdf_mod.PDF_ENCRYPT_AES_256,
+        owner_pw="cc-ficha-trava-edicao",
+        user_pw="",
+        permissions=perm,
+    )
+
+
+def _formatar_texto_reverso(reverso: Any) -> str:
+    if isinstance(reverso, dict):
+        nome_rev = str(reverso.get("nome") or "Reverso").strip()
+        desc_rev = str(reverso.get("descricao") or "").strip()
+        return f"Reverso ({nome_rev}): {desc_rev}".strip()
+    if isinstance(reverso, str) and reverso.strip():
+        return f"Reverso: {reverso.strip()}"
+    return ""
+
+
+def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]]:
+    """Monta o guia ordenado de referência completa para consulta rápida na mesa:
+    1. Habilidades da Raça
+    2. Habilidades e Poderes da Classe
+    3. Magias e Feitiços (se conjurador)
+    4. Outras Particularidades (proficiências, SIEGE/JPs, sobrecarga, idiomas e notas)
+    """
+    cab = ficha.get("cabecalho", {})
+    raca_id = cab.get("raca_id")
+    classe_id = cab.get("classe_id")
+    nivel = int(cab.get("nivel") or 1)
+
+    raca = mapa_racas().get(raca_id, {}) if raca_id else {}
+    classe = mapa_classes().get(classe_id, {}) if classe_id else {}
+    habs = ficha.get("habilidades", {})
+    attrs_det = (ficha.get("atributos") or {}).get("atributos", {})
+    eq = ficha.get("equipamentos", {})
+    magias = ficha.get("magias", {})
+    notas = ficha.get("notas", {})
+
+    secoes: list[dict[str, Any]] = []
+
+    # 1. Habilidades da Raça
+    itens_raca: list[dict[str, str]] = []
+    if raca.get("descricao"):
+        pg = f" (p. {raca['paginas_livro']})" if raca.get("paginas_livro") else ""
+        itens_raca.append(
+            {
+                "titulo": f"{raca.get('nome', cab.get('raca_nome', 'Raça'))} — Visão Geral{pg}",
+                "descricao": str(raca["descricao"]).strip(),
+            }
+        )
+    for h in habs.get("raca", []):
+        teste_tag = f" [Teste: {str(h['atributo_teste']).upper()}]" if h.get("atributo_teste") else ""
+        origem_tag = f" [{h['origem']}]" if h.get("origem") and "Meio-Elfo" in str(h["origem"]) else ""
+        itens_raca.append(
+            {
+                "titulo": f"{h['nome']}{teste_tag}{origem_tag}",
+                "descricao": str(h.get("descricao") or "").strip(),
+            }
+        )
+    mods_classe = raca.get("modificadores_classe") or {}
+    if mods_classe:
+        partes_mc = [
+            f"{k.replace('_', ' ').capitalize()}: {fmt_mod(v)}"
+            for k, v in mods_classe.items()
+        ]
+        itens_raca.append(
+            {
+                "titulo": "Modificadores Raciais em Habilidades",
+                "descricao": "; ".join(partes_mc) + ".",
+            }
+        )
+    if itens_raca:
+        secoes.append({"id": "raca", "titulo": "Habilidades da Raça", "itens": itens_raca})
+
+    # 2. Habilidades e Poderes da Classe
+    itens_classe: list[dict[str, str]] = []
+    if classe.get("descricao"):
+        pg_c = f" (pp. {classe['paginas_livro']})" if classe.get("paginas_livro") else ""
+        itens_classe.append(
+            {
+                "titulo": f"{classe.get('nome', cab.get('classe_nome', 'Classe'))} — Visão Geral{pg_c}",
+                "descricao": str(classe["descricao"]).strip(),
+            }
+        )
+
+    vistos_cls: set[str] = set()
+    for h in classe.get("habilidades", []):
+        nv_aq = int(h.get("nivel_aquisicao") or 1)
+        if nv_aq > nivel:
+            continue
+        nome_h = str(h["nome"]).strip()
+        vistos_cls.add(nome_h.lower())
+        teste_tag = f" [Teste: {str(h['atributo_teste']).upper()}]" if h.get("atributo_teste") else ""
+        itens_classe.append(
+            {
+                "titulo": f"{nome_h} (Nv. {nv_aq}){teste_tag}",
+                "descricao": str(h.get("descricao") or "").strip(),
+            }
+        )
+
+    for h in habs.get("classe", []):
+        nome_p = str(h["nome"]).strip()
+        chave_p = nome_p.lower()
+        resumo_p = str(h.get("resumo") or "").strip()
+        teste_tag = f" [Teste: {str(h['teste']).upper()}]" if h.get("teste") else ""
+        if chave_p not in vistos_cls:
+            vistos_cls.add(chave_p)
+            desc_p = str(h.get("descricao") or resumo_p).strip()
+            itens_classe.append(
+                {
+                    "titulo": f"{nome_p} (Nv. {h['nivel']}){teste_tag}",
+                    "descricao": desc_p,
+                }
+            )
+        elif resumo_p and int(h.get("nivel") or 1) > 1:
+            itens_classe.append(
+                {
+                    "titulo": f"{nome_p} — Escala Nv. {h['nivel']}",
+                    "descricao": resumo_p,
+                }
+            )
+
+    if itens_classe:
+        secoes.append({"id": "classe", "titulo": "Habilidades e Poderes da Classe", "itens": itens_classe})
+
+    # 3. Magias e Feitiços
+    if magias.get("conjurador"):
+        itens_magias: list[dict[str, str]] = []
+        espacos = magias.get("espacos_por_circulo", {})
+        resumo_esp = ", ".join(
+            f"{c}º círc.: {espacos[c]['total']}/dia" for c in sorted(espacos.keys(), key=int)
+        )
+        prep = magias.get("preparacao")
+        if isinstance(prep, dict):
+            prep_txt = str(prep.get("descricao") or prep.get("resumo") or "").strip()
+        elif isinstance(prep, str):
+            prep_txt = prep.strip()
+        else:
+            prep_txt = ""
+        info_conj = (
+            f"Tradição: {str(magias.get('tradicao') or '').capitalize()} | "
+            f"Atributo-chave: {str(magias.get('atributo_conjuracao') or '').upper()} "
+            f"({magias.get('valor_atributo_conjuracao', '')})."
+        )
+        if resumo_esp:
+            info_conj += f" Espaços diários: {resumo_esp}."
+        if prep_txt:
+            info_conj += f" {prep_txt}"
+        itens_magias.append({"titulo": "Regras de Conjuração da Classe", "descricao": info_conj.strip()})
+
+        descricoes_mapa = mapa_magias()
+        por_circ = magias.get("feiticos_por_circulo", {})
+        for circ in sorted(por_circ.keys(), key=int):
+            for f in por_circ.get(circ, []):
+                fid = f.get("id")
+                desc_obj = descricoes_mapa.get(fid, {}) if fid else {}
+                rev_mark = "*" if f.get("reversivel") else ""
+                pg_m = f" [p. {f['pagina_livro']}]" if f.get("pagina_livro") else ""
+                comp = f.get("componentes") or desc_obj.get("componentes") or ""
+                comp_txt = f"Componentes: {comp} " if comp else ""
+                corpo = f.get("descricao") or desc_obj.get("descricao") or f.get("resumo") or ""
+                rev_txt = _formatar_texto_reverso(f.get("reverso") or desc_obj.get("reverso"))
+                partes_desc = [p for p in (f"{comp_txt}{corpo}".strip(), rev_txt) if p]
+                itens_magias.append(
+                    {
+                        "titulo": f"{str(f['nome']).title()}{rev_mark} (Nível {circ}){pg_m}",
+                        "descricao": " ".join(partes_desc),
+                    }
+                )
+
+        if itens_magias:
+            secoes.append({"id": "magias", "titulo": "Magias e Feitiços", "itens": itens_magias})
+
+    # 4. Outras Particularidades
+    itens_part: list[dict[str, str]] = []
+    if classe:
+        armas_c = classe.get("armas") or {}
+        armad_c = classe.get("armaduras") or {}
+        armas_lista = ", ".join(armas_c.get("lista") or ["Conforme classe"])
+        if armas_c.get("observacao"):
+            armas_lista += f" ({armas_c['observacao']})"
+        armad_lista = ", ".join(armad_c.get("lista") or ["Conforme classe"])
+        if armad_c.get("observacao"):
+            armad_lista += f" ({armad_c['observacao']})"
+        disp_perm = classe.get("disposicao") or "Qualquer"
+        itens_part.append(
+            {
+                "titulo": "Proficiências e Disposição da Classe",
+                "descricao": f"Armas: {armas_lista}. Armaduras: {armad_lista}. Disposição permitida: {disp_perm}.",
+            }
+        )
+
+    if attrs_det:
+        prims = []
+        secs = []
+        extras_me = []
+        for k in ORDEM_ATRIBUTOS:
+            a = attrs_det.get(k)
+            if not a:
+                continue
+            jps = ", ".join(a.get("jogadas_protecao", []))
+            bl = f"{a['sigla']} {a['valor']} ({fmt_mod(a['modificador'])}; JP: {jps})"
+            if a.get("primario"):
+                prims.append(bl)
+            else:
+                secs.append(bl)
+            if a.get("bonus_extra_teste"):
+                extras_me.append(f"+{a['bonus_extra_teste']} em testes de {a['sigla']} (Linhagem Humana)")
+        txt_siege = f"Primários (CB 12): {'; '.join(prims) or '—'}. Secundários (CB 18): {'; '.join(secs) or '—'}."
+        if extras_me:
+            txt_siege += " " + "; ".join(extras_me) + "."
+        itens_part.append({"titulo": "Sistema SIEGE & Jogadas de Proteção", "descricao": txt_siege})
+
+    sc = eq.get("sobrecarga") or {}
+    if sc:
+        guardados = [
+            f"{it['nome']} -> {it['guardado_em']}"
+            for it in eq.get("todos_itens_resumo", [])
+            if it.get("guardado_em")
+        ]
+        txt_mov = (
+            f"Movimento base: {fmt_movimento(cab.get('movimento_base_m', cab.get('movimento_m', 9)))} | "
+            f"Movimento atual: {fmt_movimento(cab.get('movimento_m', 9))}. "
+            f"CS {sc.get('categoria_sobrecarga_cs')} (Carregado até {sc.get('limite_carregado')}) | "
+            f"SB efetiva: {sc.get('sb_total')} (bruta {sc.get('sb_bruta', sc.get('sb_total'))}) -> "
+            f"{sc.get('categoria_nome')} ({sc.get('efeito')})"
+        )
+        if guardados:
+            txt_mov += " Itens acomodados em recipientes (não somam SB): " + "; ".join(guardados) + "."
+        itens_part.append({"titulo": "Movimento & Regras de Sobrecarga (SB)", "descricao": txt_mov})
+
+    extras_notas: list[str] = []
+    if cab.get("idiomas"):
+        extras_notas.append("Idiomas conhecidos: " + ", ".join(cab["idiomas"]) + ".")
+    if notas.get("itens_magicos"):
+        extras_notas.append("Itens Mágicos: " + ", ".join(str(x) for x in notas["itens_magicos"]) + ".")
+    if notas.get("pocoes"):
+        extras_notas.append("Poções: " + ", ".join(str(x) for x in notas["pocoes"]) + ".")
+    if notas.get("anotacoes"):
+        extras_notas.append("Anotações: " + str(notas["anotacoes"]) + ".")
+    if extras_notas:
+        itens_part.append({"titulo": "Idiomas, Itens Especiais & Anotações", "descricao": " ".join(extras_notas)})
+
+    if itens_part:
+        secoes.append({"id": "particularidades", "titulo": "Outras Particularidades", "itens": itens_part})
+
+    return secoes

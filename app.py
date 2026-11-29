@@ -11,6 +11,7 @@ from motor_cc import (
     exportar_ficha_cc_docx,
     exportar_ficha_cc_pdf,
     exportar_ficha_cc_txt,
+    exportar_ficha_cc_txt_pdf,
     gerar_ficha_cc,
     gerar_personagem_procedural_cc,
     nome_arquivo_seguro_cc,
@@ -33,7 +34,7 @@ from motor_pf2 import (
 )
 
 _DEBUG_ATIVO = os.environ.get("FLASK_DEBUG", "0").strip().lower() in {"1", "true", "yes"}
-ASSET_VERSION = "66"
+ASSET_VERSION = "67"
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 app.json.ensure_ascii = False
 if _DEBUG_ATIVO:
@@ -451,6 +452,27 @@ def api_cc_procedural():
     except (ValueError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
     return jsonify(ficha), 200
+
+
+@app.post("/api/cc/exportar/txt-pdf")
+def api_cc_exportar_txt_pdf():
+    """Exporta a ficha C&C em texto limpo estruturado no formato `.pdf` somente leitura (travado contra edição)."""
+    payload = _extrair_payload()
+    if payload is None:
+        return jsonify({"erro": "Corpo da requisição inválido; esperado objeto JSON."}), 400
+
+    try:
+        ficha = _resolver_ficha_cc_para_exportacao(payload)
+        conteudo_pdf = exportar_ficha_cc_txt_pdf(ficha)
+    except (ValueError, KeyError, TypeError) as exc:
+        return jsonify({"erro": str(exc)}), 400
+
+    cab = ficha["cabecalho"]
+    nome_padrao = nome_arquivo_seguro_cc(cab.get("nome"), cab.get("classe_nome"), int(cab.get("nivel") or 1), "pdf")
+    nome_texto = nome_padrao[:-4] + "_texto.pdf"
+    resp = Response(conteudo_pdf, mimetype="application/pdf")
+    resp.headers["Content-Disposition"] = f'attachment; filename="{nome_texto}"'
+    return resp
 
 
 @app.post("/api/cc/exportar/txt")

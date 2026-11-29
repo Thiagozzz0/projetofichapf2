@@ -6,6 +6,7 @@ from motor_cc.exportacao import (
     exportar_ficha_cc_docx,
     exportar_ficha_cc_pdf,
     exportar_ficha_cc_txt,
+    exportar_ficha_cc_txt_pdf,
     nome_arquivo_seguro_cc,
 )
 from motor_cc.gerador import gerar_ficha_cc, obter_opcoes_criacao
@@ -18,6 +19,7 @@ __all__ = [
     "exportar_ficha_cc_docx",
     "exportar_ficha_cc_pdf",
     "exportar_ficha_cc_txt",
+    "exportar_ficha_cc_txt_pdf",
     "gerar_ficha_cc",
     "gerar_personagem_procedural_cc",
     "nome_arquivo_seguro_cc",

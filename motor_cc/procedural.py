@@ -31,7 +31,11 @@ from motor_cc.dados import (
     mapa_racas,
     mapa_todos_equipamentos,
 )
-from motor_cc.equipamentos import obter_ouro_inicial
+from motor_cc.equipamentos import (
+    calcular_categoria_sobrecarga,
+    calcular_sb_com_capacidade,
+    obter_ouro_inicial,
+)
 
 _VALORES_ALEATORIO = {"aleatorio", "aleatoria"}
 
@@ -271,22 +275,63 @@ def montar_kit_equipamentos(
     saldo_inicial_pc: int,
     rng: random.Random,
     modo: str = "procedural",
+    cs_max: int | None = None,
 ) -> dict[str, Any]:
-    """Seleciona armadura, escudo, armas e itens dentro do orçamento rolado e proficiências da classe."""
+    """Seleciona armadura, escudo, armas e itens dentro do orçamento rolado e do limite de sobrecarga."""
     catalogo = mapa_todos_equipamentos()
     restante = int(saldo_inicial_pc)
     aleatorio = modo.strip().lower() in _VALORES_ALEATORIO
+    limite_sb = (float(cs_max) * 3.0) if cs_max is not None else None
 
     def _custo(iid: str) -> int:
         return int(catalogo[iid].get("custo_pc") or 0) if iid in catalogo else 9999999
 
-    def _pegar_que_cabe(opcoes: list[str], reserva_pc: int = 0) -> str | None:
-        viaveis = [iid for iid in opcoes if iid in catalogo and _custo(iid) <= (restante - reserva_pc)]
+    def _cabe_no_orcamento_e_carga(
+        cand_id: str,
+        reserva_pc: int,
+        eq_atuais: list[dict[str, Any]],
+        outros_atuais: list[dict[str, Any]],
+        eh_outro: bool = False,
+    ) -> bool:
+        if cand_id not in catalogo or _custo(cand_id) > (restante - reserva_pc):
+            return False
+        if limite_sb is None:
+            return True
+        obj = catalogo[cand_id]
+        eq_sim = eq_atuais if eh_outro else [*eq_atuais, obj]
+        out_sim = [*outros_atuais, obj] if eh_outro else outros_atuais
+        sb_sim, _, _ = calcular_sb_com_capacidade(eq_sim, out_sim)
+        return sb_sim <= limite_sb
+
+    def _pegar_que_cabe(
+        opcoes: list[str],
+        reserva_pc: int = 0,
+        eq_atuais: list[dict[str, Any]] | None = None,
+        outros_atuais: list[dict[str, Any]] | None = None,
+        eh_outro: bool = False,
+    ) -> str | None:
+        eq_l = eq_atuais or []
+        out_l = outros_atuais or []
+        viaveis = [
+            iid
+            for iid in opcoes
+            if _cabe_no_orcamento_e_carga(iid, reserva_pc, eq_l, out_l, eh_outro=eh_outro)
+        ]
         if not viaveis:
             return None
         return rng.choice(viaveis) if aleatorio else viaveis[0]
 
-    # 1. Armadura respeitando proficiência e deixando reserva mínima para arma + mochila
+    itens_equipados_objs: list[dict[str, Any]] = []
+    outros_objs: list[dict[str, Any]] = []
+
+    # 1. Garante Mochila antes de outros itens gerais (ela acomoda os itens de aventura sem somar SB)
+    itens_ids: list[str] = []
+    if _cabe_no_orcamento_e_carga("mochila", 200, itens_equipados_objs, outros_objs, eh_outro=True):
+        itens_ids.append("mochila")
+        outros_objs.append(catalogo["mochila"])
+        restante -= _custo("mochila")
+
+    # 2. Armadura respeitando proficiência e mantendo margem de SB e ouro para arma
     if classe_id in {"mago", "ilusionista", "lutador"}:
         opcoes_arm: list[str] = []
     elif classe_id in {"druida", "trapaceiro", "assassino"}:
@@ -296,29 +341,46 @@ def montar_kit_equipamentos(
     else:
         opcoes_arm = ["camisa_de_cota_de_malha", "cota_de_escamas", "armadura_de_couro", "armadura_acolchoada"]
 
-    armadura_id = _pegar_que_cabe(opcoes_arm, reserva_pc=1200)
+    armadura_id = _pegar_que_cabe(
+        opcoes_arm,
+        reserva_pc=1000,
+        eq_atuais=itens_equipados_objs,
+        outros_atuais=outros_objs,
+    )
     if armadura_id:
+        itens_equipados_objs.append(catalogo[armadura_id])
         restante -= _custo(armadura_id)
 
-    # 2. Escudo (quando aplicável)
+    # 3. Escudo (quando aplicável e dentro da carga)
     escudo_id: str | None = None
     if classe_id in {"combatente", "cavaleiro", "paladino", "clerigo"}:
-        escudo_id = _pegar_que_cabe(["escudo_medio_de_aco", "escudo_medio_de_madeira", "broquel"], reserva_pc=800)
+        escudo_id = _pegar_que_cabe(
+            ["escudo_medio_de_aco", "escudo_medio_de_madeira", "broquel"],
+            reserva_pc=600,
+            eq_atuais=itens_equipados_objs,
+            outros_atuais=outros_objs,
+        )
     elif classe_id == "druida":
-        escudo_id = _pegar_que_cabe(["escudo_pequeno_de_madeira", "escudo_medio_de_madeira"], reserva_pc=600)
+        escudo_id = _pegar_que_cabe(
+            ["escudo_pequeno_de_madeira", "escudo_medio_de_madeira"],
+            reserva_pc=500,
+            eq_atuais=itens_equipados_objs,
+            outros_atuais=outros_objs,
+        )
     if escudo_id:
+        itens_equipados_objs.append(catalogo[escudo_id])
         restante -= _custo(escudo_id)
 
-    # 3. Armas coerentes
+    # 4. Armas coerentes (com fallback leve 'adaga'/'clava' caso a Força seja muito baixa)
     armas_por_classe: dict[str, tuple[list[str], list[str]]] = {
-        "combatente": (["espada_longa", "machado_de_batalha", "espada_curta", "lanca"], ["arco_longo", "arco_curto", "adaga"]),
-        "barbaro": (["machado_de_batalha", "espada_bastarda", "espada_longa", "clava"], ["arco_curto", "lanca", "adaga"]),
-        "cavaleiro": (["espada_longa", "espada_bastarda", "lanca"], ["adaga"]),
-        "paladino": (["espada_longa", "espada_bastarda", "martelo_de_guerra", "maca_pesada"], ["adaga"]),
+        "combatente": (["espada_longa", "machado_de_batalha", "espada_curta", "lanca", "adaga"], ["arco_longo", "arco_curto", "adaga"]),
+        "barbaro": (["machado_de_batalha", "espada_bastarda", "espada_longa", "clava", "adaga"], ["arco_curto", "lanca", "adaga"]),
+        "cavaleiro": (["espada_longa", "espada_bastarda", "lanca", "adaga"], ["adaga"]),
+        "paladino": (["espada_longa", "espada_bastarda", "martelo_de_guerra", "maca_pesada", "adaga"], ["adaga"]),
         "lutador": (["cajado", "clava", "adaga"], ["funda"]),
-        "explorador": (["espada_longa", "espada_curta", "machado_de_batalha"], ["arco_longo", "arco_curto", "adaga"]),
+        "explorador": (["espada_longa", "espada_curta", "machado_de_batalha", "adaga"], ["arco_longo", "arco_curto", "adaga"]),
         "clerigo": (["maca_pesada", "maca_leve", "martelo_de_guerra", "clava"], ["funda"]),
-        "druida": (["cajado", "cimitarra", "clava", "lanca"], ["funda", "adaga"]),
+        "druida": (["cajado", "cimitarra", "clava", "lanca", "adaga"], ["funda", "adaga"]),
         "bardo": (["espada_curta", "rapiera", "adaga"], ["arco_curto", "funda"]),
         "trapaceiro": (["espada_curta", "adaga"], ["arco_curto", "besta_leve", "funda"]),
         "assassino": (["espada_curta", "espada_longa", "adaga"], ["besta_leve", "arco_curto", "adaga"]),
@@ -328,18 +390,28 @@ def montar_kit_equipamentos(
     prim_opcoes, sec_opcoes = armas_por_classe.get(classe_id, (["espada_curta", "adaga"], ["funda"]))
     armas_ids: list[str] = []
 
-    arma1 = _pegar_que_cabe(prim_opcoes, reserva_pc=300) or _pegar_que_cabe(prim_opcoes, reserva_pc=0)
+    arma1 = (
+        _pegar_que_cabe(prim_opcoes, reserva_pc=200, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
+        or _pegar_que_cabe(prim_opcoes, reserva_pc=0, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
+        or _pegar_que_cabe(["adaga", "clava", "funda"], reserva_pc=0, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
+    )
     if arma1:
         armas_ids.append(arma1)
+        itens_equipados_objs.append(catalogo[arma1])
         restante -= _custo(arma1)
 
-    arma2 = _pegar_que_cabe([a for a in sec_opcoes if a not in armas_ids], reserva_pc=300)
+    arma2 = _pegar_que_cabe(
+        [a for a in sec_opcoes if a not in armas_ids],
+        reserva_pc=200,
+        eq_atuais=itens_equipados_objs,
+        outros_atuais=outros_objs,
+    )
     if arma2:
         armas_ids.append(arma2)
+        itens_equipados_objs.append(catalogo[arma2])
         restante -= _custo(arma2)
 
-    # 4. Itens de classe + kit de aventura básico
-    itens_ids: list[str] = []
+    # 5. Itens de classe + kit de aventura básico (respeitando orçamento e carga)
     especiais_classe: dict[str, list[str]] = {
         "clerigo": ["simbolo_sagrado_madeira"],
         "paladino": ["simbolo_sagrado_madeira"],
@@ -352,25 +424,35 @@ def montar_kit_equipamentos(
     if aleatorio and len(esp_opcoes) > 1:
         rng.shuffle(esp_opcoes)
     for eid in esp_opcoes:
-        if eid in catalogo and _custo(eid) <= restante:
+        if _cabe_no_orcamento_e_carga(eid, 0, itens_equipados_objs, outros_objs, eh_outro=True):
             itens_ids.append(eid)
+            outros_objs.append(catalogo[eid])
             restante -= _custo(eid)
             if classe_id == "bardo":
                 break
 
-    if ("arco_longo" in armas_ids or "arco_curto" in armas_ids) and "flechas_20" in catalogo and _custo("flechas_20") <= restante:
+    if ("arco_longo" in armas_ids or "arco_curto" in armas_ids) and _cabe_no_orcamento_e_carga(
+        "flechas_20", 0, itens_equipados_objs, outros_objs, eh_outro=True
+    ):
         armas_ids.append("flechas_20")
+        itens_equipados_objs.append(catalogo["flechas_20"])
         restante -= _custo("flechas_20")
-    elif "besta_leve" in armas_ids and "virotes_12" in catalogo and _custo("virotes_12") <= restante:
+    elif "besta_leve" in armas_ids and _cabe_no_orcamento_e_carga(
+        "virotes_12", 0, itens_equipados_objs, outros_objs, eh_outro=True
+    ):
         armas_ids.append("virotes_12")
+        itens_equipados_objs.append(catalogo["virotes_12"])
         restante -= _custo("virotes_12")
 
-    basicos = ["mochila", "cantil", "racoes_1_semana", "pederneira_e_isqueiro", "corda_de_canhamo_15_metros", "tocha"]
+    basicos = ["cantil", "racoes_1_semana", "pederneira_e_isqueiro", "corda_de_canhamo_15_metros", "tocha"]
+    if "mochila" not in itens_ids:
+        basicos.insert(0, "mochila")
     if aleatorio:
         rng.shuffle(basicos)
     for bid in basicos:
-        if bid in catalogo and _custo(bid) <= restante:
+        if bid not in itens_ids and _cabe_no_orcamento_e_carga(bid, 0, itens_equipados_objs, outros_objs, eh_outro=True):
             itens_ids.append(bid)
+            outros_objs.append(catalogo[bid])
             restante -= _custo(bid)
 
     return {
@@ -526,9 +608,17 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         secs = [a for a in prioridade if a not in prims_set]
         atributo_secundario_meio_elfo = secs[0] if secs else None
 
-    # 4. Ouro inicial rolado e kit dentro do orçamento
+    # 4. Ouro inicial rolado e kit dentro do orçamento e da Categoria de Sobrecarga (CS)
+    prims_set_eq = {primario_classe, *primarios_escolhidos}
+    ajuste_for = int(raca_obj.get("modificadores_atributos", {}).get("forca", 0))
+    for_final_est = max(1, int(valores_base["forca"]) + ajuste_for)
+    cs_efetivo = calcular_categoria_sobrecarga(
+        valor_forca=for_final_est,
+        forca_primario=("forca" in prims_set_eq),
+        constituicao_primario=("constituicao" in prims_set_eq),
+    )
     ouro_rol = obter_ouro_inicial(classe_id, modo="rolar", seed=seed ^ 0x13579)
-    kit = montar_kit_equipamentos(classe_id, ouro_rol["inicial_pc"], rng, modo=modo_equipamentos)
+    kit = montar_kit_equipamentos(classe_id, ouro_rol["inicial_pc"], rng, modo=modo_equipamentos, cs_max=cs_efetivo)
 
     # 5. Feitiços (se conjurador)
     feiticos_escolhidos = _escolher_feiticos_procedurais(

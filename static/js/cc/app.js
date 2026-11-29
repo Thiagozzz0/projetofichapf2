@@ -311,19 +311,43 @@
       });
     });
 
-    const selecionados = [
+    const eqEquipados = [
       estado.armadura_id,
       estado.escudo_id,
       estado.elmo_id,
       ...estado.armas_ids,
-      ...estado.itens_ids,
     ]
       .filter(Boolean)
       .map((id) => mapa[id])
       .filter(Boolean);
+    const eqOutros = estado.itens_ids.filter(Boolean).map((id) => mapa[id]).filter(Boolean);
+    const selecionados = [...eqEquipados, ...eqOutros];
 
     const custoPo = selecionados.reduce((acc, it) => acc + Number(it.custo_pc || 0), 0) / 100.0;
-    const sbTotal = selecionados.reduce((acc, it) => acc + Number(it.sb || 0), 0);
+    const parseCap = (c) => (c !== null && c !== undefined && /^\d+$/.test(String(c).trim()) ? parseInt(String(c).trim(), 10) : null);
+    const recs = [];
+    const avulsos = [];
+    let sbRecs = 0;
+    eqOutros.forEach((it, idx) => {
+      const cap = parseCap(it.capacidade);
+      const sb = Number(it.sb || 0);
+      if (cap && cap > 0) {
+        recs.push({ idx, cap, livres: cap });
+        sbRecs += sb;
+      } else {
+        avulsos.push({ idx, sb });
+      }
+    });
+    recs.sort((a, b) => b.cap - a.cap || a.idx - b.idx);
+    avulsos.sort((a, b) => b.sb - a.sb || a.idx - b.idx);
+    let sbAvulsosFora = 0;
+    avulsos.forEach(({ sb }) => {
+      if (sb <= 0) return;
+      const rec = recs.find((r) => r.livres > 0 && sb < r.cap);
+      if (rec) rec.livres -= 1;
+      else sbAvulsosFora += sb;
+    });
+    const sbTotal = eqEquipados.reduce((acc, it) => acc + Number(it.sb || 0), 0) + sbRecs + sbAvulsosFora;
 
     const modsRaciais = atributosUI.obterAjustesRaciaisAtuais();
     const forFinal = (Number(estado.valoresBase.forca) || 10) + Number(modsRaciais.forca || 0);
@@ -486,7 +510,8 @@
 
     const disp = resp.headers.get("Content-Disposition") || "";
     const match = disp.match(/filename="?([^"]+)"?/i);
-    const nomeArq = match ? match[1] : `ficha_cc.${formato}`;
+    const fallbackNome = formato === "txt-pdf" ? "ficha_cc_texto.pdf" : `ficha_cc.${formato}`;
+    const nomeArq = match ? match[1] : fallbackNome;
     const blob = await resp.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -650,7 +675,7 @@
     function conectarBotoesFicha() {
       document.getElementById("btn-cc-export-pdf")?.addEventListener("click", () => exportarFormato("pdf"));
       document.getElementById("btn-cc-export-docx")?.addEventListener("click", () => exportarFormato("docx"));
-      document.getElementById("btn-cc-export-txt")?.addEventListener("click", () => exportarFormato("txt"));
+      document.getElementById("btn-cc-export-txt")?.addEventListener("click", () => exportarFormato("txt-pdf"));
       document.getElementById("btn-cc-imprimir")?.addEventListener("click", () => window.print());
     }
 

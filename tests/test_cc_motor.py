@@ -336,6 +336,50 @@ class TestMotorCC(unittest.TestCase):
         )
         self.assertEqual(ficha_pad["cabecalho"]["rotulo_pv"], "HP: Padrão (rolado)")
 
+    def test_capacidade_mochila_e_referencia_completa_ordenada(self) -> None:
+        # Mago Humano (Mov 9m) com FOR 7 (CS 7): itens guardados na Mochila não somam SB extra
+        base = {
+            "forca": 7,
+            "destreza": 12,
+            "constituicao": 10,
+            "inteligencia": 16,
+            "sabedoria": 10,
+            "carisma": 10,
+        }
+        ficha = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "nivel": 3,
+                "atributos_base": base,
+                "regra_pv": "padrao",
+                "armas_ids": ["adaga"],
+                "itens_ids": [
+                    "mochila",          # SB 2, cap 8
+                    "cantil",           # SB 1 -> cabe na mochila
+                    "racoes_1_semana",  # SB 4 -> cabe na mochila
+                    "corda_de_canhamo_15_metros",  # SB 3 -> cabe na mochila
+                    "cinto_para_componentes",      # SB 2 -> cabe na mochila
+                ],
+                "auto_completar_feiticos": True,
+                "seed": 11,
+            }
+        )
+        sc = ficha["equipamentos"]["sobrecarga"]
+        # SB efetiva = adaga (1) + mochila (2) = 3 <= CS 7 -> Descarregado, Movimento 9 m!
+        self.assertEqual(sc["sb_total"], 3.0)
+        self.assertEqual(sc["sb_bruta"], 13.0)
+        self.assertEqual(sc["itens_em_recipientes"], 4)
+        self.assertEqual(ficha["cabecalho"]["movimento_m"], 9.0)
+
+        # Referência Completa na ordem Raça -> Classe -> Magias -> Outras Particularidades
+        refs = ficha["referencia_completa"]
+        self.assertEqual([s["id"] for s in refs], ["raca", "classe", "magias", "particularidades"])
+        # Verifica que descrições completas de magias estão presentes
+        itens_mag = refs[2]["itens"]
+        self.assertGreater(len(itens_mag), 1)
+        self.assertTrue(any(len(it["descricao"]) > 40 for it in itens_mag[1:]))
+
 
 if __name__ == "__main__":
     unittest.main()

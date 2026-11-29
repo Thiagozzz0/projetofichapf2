@@ -93,6 +93,20 @@ class TestCCProcedural(unittest.TestCase):
 
         r_ui = self.client.get("/cc")
         self.assertEqual(r_ui.status_code, 200)
+
+    def test_procedural_nao_spawna_sobrecarregado_em_100_seeds(self) -> None:
+        for sd in range(1, 101):
+            f = gerar_personagem_procedural_cc({"metodo_geracao": "aleatorio", "seed": sd})
+            self.assertNotEqual(
+                f["equipamentos"]["sobrecarga"]["categoria_id"],
+                "sobrecarregado",
+                f"Seed {sd} ({f['cabecalho']['raca_nome']} {f['cabecalho']['classe_nome']}) ficou sobrecarregada",
+            )
+            self.assertGreater(
+                f["cabecalho"]["movimento_m"],
+                1.5,
+                f"Seed {sd} ficou com movimento 1,5 m",
+            )
         self.assertIn('id="cc-painel-procedural"', r_ui.get_data(as_text=True))
 
         for metodo in METODOS_GERACAO:
@@ -171,6 +185,20 @@ class TestCCProcedural(unittest.TestCase):
             'id="btn-cc-gerar-aleatorio"',
         ):
             self.assertIn(elem_id, html)
+
+    def test_procedural_nao_spawna_sobrecarregado_em_100_seeds(self) -> None:
+        for sd in range(1, 101):
+            f = gerar_personagem_procedural_cc({"metodo_geracao": "aleatorio", "seed": sd})
+            self.assertNotEqual(
+                f["equipamentos"]["sobrecarga"]["categoria_id"],
+                "sobrecarregado",
+                f"Seed {sd} ({f['cabecalho']['raca_nome']} {f['cabecalho']['classe_nome']}) ficou sobrecarregada",
+            )
+            self.assertGreater(
+                f["cabecalho"]["movimento_m"],
+                1.5,
+                f"Seed {sd} ficou com movimento 1,5 m",
+            )
 
 
 if __name__ == "__main__":

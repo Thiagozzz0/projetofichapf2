@@ -104,12 +104,20 @@ def calcular_conjuracao(
                 avisos.append(f"Feitiço {fid!r} não encontrado na lista de {classe['nome']} (círculo {circ}).")
                 continue
             desc_obj = descricoes_mapa.get(fid)
+            descricao_completa = ""
+            if desc_obj and desc_obj.get("descricao"):
+                descricao_completa = str(desc_obj["descricao"]).strip()
+            else:
+                descricao_completa = str(ent.get("resumo") or "").strip()
+
             resolvidos_circ.append(
                 {
                     "id": ent["id"],
                     "nome": ent["nome"],
                     "reversivel": ent.get("reversivel", False),
                     "resumo": ent.get("resumo", ""),
+                    "descricao": descricao_completa,
+                    "reverso": desc_obj.get("reverso") if desc_obj else None,
                     "pagina_livro": ent.get("pagina_livro"),
                     "componentes": desc_obj.get("componentes", "") if desc_obj else "",
                 }

@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import base64
+import hashlib
 import io
+import os
 import re
 import zipfile
 from typing import Any
 from xml.sax.saxutils import escape
 
 from motor_cc.atributos import ORDEM_ATRIBUTOS
-from motor_cc.exportacao.comum import fmt_mod, fmt_movimento
+from motor_cc.exportacao.comum import coletar_referencia_completa_cc, fmt_mod, fmt_movimento
 
 _RE_XML_INVALIDO = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
@@ -25,6 +28,7 @@ _CONTENT_TYPES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
   <Default Extension="xml" ContentType="application/xml"/>
   <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
   <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>
 </Types>
 """
 
@@ -37,8 +41,24 @@ _ROOT_RELS_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 _DOC_RELS_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>
 </Relationships>
 """
+
+
+def _gerar_settings_somente_leitura_xml() -> str:
+    salt = os.urandom(16)
+    hash_b64 = base64.b64encode(hashlib.sha1(salt + b"cc-ficha-trava").digest()).decode("ascii")
+    salt_b64 = base64.b64encode(salt).decode("ascii")
+    return (
+        '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+        f'<w:documentProtection w:edit="readOnly" w:enforcement="1" '
+        f'w:cryptProviderType="rsaFull" w:cryptAlgorithmClass="hash" '
+        f'w:cryptAlgorithmType="typeAny" w:cryptAlgorithmSid="4" '
+        f'w:cryptSpinCount="100000" w:hash="{hash_b64}" w:salt="{salt_b64}"/>'
+        '</w:settings>'
+    )
 
 _STYLES_XML = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
@@ -184,11 +204,14 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
     partes.append(_xml_p(f"Método de Atributos: {cab['rotulo_metodo']} • {cab.get('rotulo_pv') or '—'}", negrito=True, cor="1C3D5A"))
 
     prox = cab["prox_exp"] if cab.get("prox_exp") is not None else "Máx."
+    mov_txt = fmt_movimento(cab["movimento_m"])
+    if cab.get("movimento_base_m") and float(cab["movimento_m"]) < float(cab["movimento_base_m"]):
+        mov_txt += f" (base {fmt_movimento(cab['movimento_base_m'])} — {eq['sobrecarga']['categoria_nome']})"
     info_geral = [
         ["Método de Atributos", cab["rotulo_metodo"], "Títulos", cab.get("titulos") or "—"],
         ["Estilo de HP", cab.get("rotulo_pv") or "—", "Classe / Nível", f"{cab['classe_nome']} Nv. {cab['nivel']}"],
         ["Disposição", cab["disposicao_nome"], "Idiomas", ", ".join(cab.get("idiomas", [])) or "Comum"],
-        ["Movimento", fmt_movimento(cab["movimento_m"]), "Exp / Próx", f"{cab['exp']} / {prox}"],
+        ["Movimento", mov_txt, "Exp / Próx", f"{cab['exp']} / {prox}"],
         ["Jogador", cab.get("jogador") or "—", "BpA", fmt_mod(comb["bpa"])],
     ]
     partes.append(_xml_tabela(["Campo", "Valor", "Campo", "Valor"], info_geral, [1900, 3333, 1900, 3333]))
@@ -320,6 +343,18 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
         for av in avisos:
             partes.append(_xml_p(f"• {av}"))
 
+    secoes_ref = ficha.get("referencia_completa") or coletar_referencia_completa_cc(ficha)
+    if secoes_ref:
+        partes.append(_xml_p("Referência Completa — Raça, Classe, Magias e Particularidades", estilo="SecaoTitulo"))
+        for sec in secoes_ref:
+            partes.append(_xml_p(sec["titulo"], estilo="SubsecaoTitulo"))
+            for it in sec.get("itens", []):
+                partes.append(
+                    "<w:p><w:r><w:rPr><w:b/><w:color w:val=\"1C3D5A\"/></w:rPr>"
+                    f'<w:t xml:space="preserve">{_limpar_xml(it["titulo"])}: </w:t></w:r>'
+                    f'<w:r><w:t xml:space="preserve">{_limpar_xml(it["descricao"])}</w:t></w:r></w:p>'
+                )
+
     sect_pr = (
         "<w:sectPr>"
         '<w:pgSz w:w="11906" w:h="16838"/>'
@@ -335,12 +370,13 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
 
 
 def exportar_ficha_cc_docx(ficha: dict[str, Any]) -> bytes:
-    """Gera o arquivo `.docx` completo em memória (bytes) a partir de uma ficha C&C."""
+    """Gera o arquivo `.docx` completo em memória (bytes) com trava somente leitura."""
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("[Content_Types].xml", _CONTENT_TYPES_XML)
         zf.writestr("_rels/.rels", _ROOT_RELS_XML)
         zf.writestr("word/_rels/document.xml.rels", _DOC_RELS_XML)
         zf.writestr("word/styles.xml", _STYLES_XML)
+        zf.writestr("word/settings.xml", _gerar_settings_somente_leitura_xml())
         zf.writestr("word/document.xml", _montar_document_xml(ficha))
     return buf.getvalue()

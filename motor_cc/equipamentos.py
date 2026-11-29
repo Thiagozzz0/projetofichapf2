@@ -81,6 +81,70 @@ def calcular_categoria_sobrecarga(
     return max(1, int(valor_forca) + bonus)
 
 
+def _parse_capacidade_numerica(cap: Any) -> int | None:
+    """Extrai a capacidade em quantidade de itens de recipientes oficiais (ex.: Mochila '8', Saco '10')."""
+    if cap is None or isinstance(cap, bool):
+        return None
+    if isinstance(cap, (int, float)):
+        val = int(cap)
+        return val if val > 0 else None
+    txt = str(cap).strip()
+    if txt.isdigit():
+        val = int(txt)
+        return val if val > 0 else None
+    return None
+
+
+def calcular_sb_com_capacidade(
+    itens_equipados: list[dict[str, Any]],
+    outros_itens: list[dict[str, Any]],
+) -> tuple[float, dict[int, str], float]:
+    """Aplica a regra oficial de Itens de Capacidade (pp. 109–111):
+    itens guardados dentro de um recipiente (SB < Capacidade) não somam sua SB ao total;
+    conta-se apenas a SB do próprio recipiente.
+
+    Retorna `(sb_efetiva, mapa_indice_outros_para_nome_recipiente, sb_bruta)`.
+    """
+    sb_equipados = sum(float(x.get("sb") or 0) for x in itens_equipados)
+    sb_bruta = sb_equipados + sum(float(x.get("sb") or 0) for x in outros_itens)
+
+    recipientes: list[dict[str, Any]] = []
+    avulsos: list[tuple[int, dict[str, Any], float]] = []
+    sb_recipientes = 0.0
+
+    for idx, it in enumerate(outros_itens):
+        cap = _parse_capacidade_numerica(it.get("capacidade"))
+        sb_it = float(it.get("sb") or 0)
+        if cap is not None:
+            recipientes.append({"idx": idx, "nome": it["nome"], "cap": cap, "livres": cap})
+            sb_recipientes += sb_it
+        else:
+            avulsos.append((idx, it, sb_it))
+
+    # Prioriza os recipientes de maior capacidade e acomoda primeiro os itens avulsos mais pesados
+    recipientes.sort(key=lambda r: (-r["cap"], r["idx"]))
+    avulsos_ordenados = sorted(avulsos, key=lambda x: (-x[2], x[0]))
+
+    mapa_guardados: dict[int, str] = {}
+    sb_avulsos_fora = 0.0
+    for idx, _it, sb_it in avulsos_ordenados:
+        if sb_it <= 0:
+            # Itens sem SB apreciável ('*') não desperdiçam slots de capacidade numérica
+            continue
+        guardado = False
+        for rec in recipientes:
+            if rec["livres"] > 0 and sb_it < rec["cap"]:
+                rec["livres"] -= 1
+                mapa_guardados[idx] = rec["nome"]
+                guardado = True
+                break
+        if not guardado:
+            sb_avulsos_fora += sb_it
+
+    sb_efetiva = sb_equipados + sb_recipientes + sb_avulsos_fora
+    return sb_efetiva, mapa_guardados, sb_bruta
+
+
 def classificar_sobrecarga(
     sb_total: float,
     cs: int,
@@ -171,10 +235,11 @@ def processar_equipamentos(
         if it:
             outros_itens.append(it)
 
-    todos_itens = [x for x in [armadura, escudo, elmo] if x is not None] + armas + outros_itens
+    itens_equipados = [x for x in [armadura, escudo, elmo] if x is not None] + armas
+    todos_itens = itens_equipados + outros_itens
 
     custo_total_pc = sum(int(x.get("custo_pc") or 0) for x in todos_itens)
-    sb_total = sum(float(x.get("sb") or 0) for x in todos_itens)
+    sb_total, mapa_guardados, sb_bruta = calcular_sb_com_capacidade(itens_equipados, outros_itens)
 
     ouro_info = obter_ouro_inicial(classe_id, modo=modo_ouro, ouro_manual_po=ouro_manual_po, seed=seed)
     saldo_pc = ouro_info["inicial_pc"] - custo_total_pc
@@ -182,12 +247,29 @@ def processar_equipamentos(
 
     cs = calcular_categoria_sobrecarga(valor_forca, forca_primario, constituicao_primario)
     sobrecarga = classificar_sobrecarga(sb_total, cs, movimento_base_m)
+    sobrecarga["sb_bruta"] = round(sb_bruta, 1)
+    sobrecarga["itens_em_recipientes"] = len(mapa_guardados)
 
     avisos: list[str] = []
     if saldo_pc < 0:
         avisos.append(
             f"O custo total dos equipamentos ({custo_total_pc / 100:.2f} po) excede o ouro inicial "
             f"({ouro_info['inicial_po']:.2f} po) em {abs(saldo_pc) / 100:.2f} po."
+        )
+
+    offset_outros = len(itens_equipados)
+    todos_itens_resumo = []
+    for idx, x in enumerate(todos_itens):
+        rec_nome = mapa_guardados.get(idx - offset_outros) if idx >= offset_outros else None
+        todos_itens_resumo.append(
+            {
+                "id": x["id"],
+                "nome": x["nome"],
+                "categoria": x["categoria"],
+                "sb": x.get("sb", 0),
+                "custo": x.get("custo", ""),
+                "guardado_em": rec_nome,
+            }
         )
 
     return {
@@ -200,10 +282,7 @@ def processar_equipamentos(
         "elmo": elmo,
         "armas": armas,
         "itens": outros_itens,
-        "todos_itens_resumo": [
-            {"id": x["id"], "nome": x["nome"], "categoria": x["categoria"], "sb": x.get("sb", 0), "custo": x.get("custo", "")}
-            for x in todos_itens
-        ],
+        "todos_itens_resumo": todos_itens_resumo,
         "sobrecarga": sobrecarga,
         "avisos": avisos,
     }
