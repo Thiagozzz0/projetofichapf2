@@ -6,8 +6,8 @@ from pathlib import Path
 from typing import Any
 
 
-RAIZ_PROJETO = Path(__file__).resolve().parent.parent
-CAMINHO_SAIDA = RAIZ_PROJETO / "dados" / "dadospf2" / "arquetipos_multiclasse.json"
+RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
+CAMINHO_SAIDA = RAIZ_PROJETO / "dados" / "pf2" / "arquetipos_multiclasse.json"
 
 
 def slugify(texto: str) -> str:

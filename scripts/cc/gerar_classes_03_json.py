@@ -1,4 +1,4 @@
-"""Gerador e validador de dados/dadosc&c/classes03.json (Leva 03: Mago, Paladino, Trapaceiro, Assassino + Multiclasse/Classe e Meia) a partir de ref/cc/C&C classes 03.pdf (pp. 63–85)."""
+"""Gerador e validador de dados/cc/classes03.json (Leva 03: Mago, Paladino, Trapaceiro, Assassino + Multiclasse/Classe e Meia) a partir de ref/cc/C&C classes 03.pdf (pp. 63–85)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
-DIR_DADOS_CC = RAIZ_PROJETO / "dados" / "dadosc&c"
+DIR_DADOS_CC = RAIZ_PROJETO / "dados" / "cc"
 CAMINHO_SAIDA = DIR_DADOS_CC / "classes03.json"
 
 
@@ -900,7 +900,7 @@ def _regras_multiclasse_e_classe_e_meia() -> dict[str, Any]:
 
 
 def construir_classes_03() -> dict[str, Any]:
-    """Monta o dicionário completo de `dados/dadosc&c/classes03.json` (Leva 03)."""
+    """Monta o dicionário completo de `dados/cc/classes03.json` (Leva 03)."""
     return {
         "metadados": {
             "sistema": "Castles & Crusades",
@@ -967,7 +967,7 @@ def validar_classes_03(dados: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    """Gera `dados/dadosc&c/classes03.json`, recarrega do disco e valida todas as 13 classes."""
+    """Gera `dados/cc/classes03.json`, recarrega do disco e valida todas as 13 classes."""
     dados = construir_classes_03()
     CAMINHO_SAIDA.parent.mkdir(parents=True, exist_ok=True)
     CAMINHO_SAIDA.write_text(

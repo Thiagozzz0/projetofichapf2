@@ -1,4 +1,4 @@
-"""Carregamento, cache, mesclagem modular de expansões e indexação dos JSONs de `dados/dadospf2/`."""
+"""Carregamento, cache, mesclagem modular de expansões e indexação dos JSONs de `dados/pf2/`."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from typing import Any, Iterable
 
 from .util import normalizar, slugify
 
-DIR_DADOS_PADRAO = Path(__file__).resolve().parent.parent / "dados" / "dadospf2"
+DIR_DADOS_PADRAO = Path(__file__).resolve().parent.parent / "dados" / "pf2"
 SUBDIR_EXPANSOES = "expansoes"
 FONTE_BASE_ID = "livro_basico"
 

@@ -33,31 +33,14 @@ O sistema combina escolhas principais do jogador com automação procedural guia
 ├── Prompt.md                     # Contexto e direcionamento inicial do projeto
 ├── README.md                     # Documentação geral do projeto e governança
 ├── requirements.txt              # Dependências Python (Flask>=3.0,<4.0 e PyMuPDF>=1.24)
-├── controleprojeto/              # Gestão e rastreabilidade das entregas
-│   ├── escopo.md                 # Escopo completo do início ao fim (norte do projeto)
-│   ├── pendencias.md             # Lista de tarefas e conversões ainda pendentes
-│   ├── finalizado.md             # Índice geral de entregas concluídas
-│   ├── finalizado/               # Logs individuais numerados (01.md, 02.md, ...) com data e hora
-│   └── sugestoes/                # Propostas e roadmap de melhorias futuras (níveis 2–20, UX, regras)
-├── dados/                        # Regras e tabelas do PF2E convertidas em JSON
-│   ├── ancestralidades_biografias.json  # Capítulos 1 e 2 (Criação, Ancestralidades, Heranças, Biografias e Idiomas)
-│   ├── arquetipos_multiclasse.json      # Capítulo 3 (Regras de Arquétipos e 12 Arquétipos Multiclasse / 85 talentos)
-│   ├── classes01.json            # Capítulo 3 (Leva 01: Introdução + Alquimista, Bárbaro, Bardo e Campeão)
-│   ├── classes02.json            # Capítulo 3 (Leva 02: Clérigo, Druida, Feiticeiro e Guerreiro)
-│   ├── classes03.json            # Capítulo 3 (Leva 03: Ladino, Mago, Monge e Patrulheiro)
-│   ├── companheiros_familiares.json     # Capítulo 3 (Companheiros Animais e Familiares)
-│   ├── conceitos_subclasses.json        # Etapa 2: 72 conceitos procedurais (6 por classe, mapeando subclasses PF2E) para as 12 classes
-│   ├── divindades.json           # 20 divindades principais do Livro Básico e seus 37 domínios (com fontes, armas e perícias divinas)
-│   ├── equipamentos.json         # Capítulo 6 completo (Equipamentos) convertido e validado
-│   ├── estrutura_ficha.json      # Ficha Oficial PF2E (pp. 580–583): blueprint das 4 páginas e contrato vazio
-│   ├── magias01.json             # Capítulo 7 (Parte 1: Regras, Listas Completas e Descrições A–M)
-│   ├── magias02.json             # Capítulo 7 (Parte 2: Descrições M–Z, Magias de Foco e Rituais)
-│   ├── pericias.json             # Capítulo 4 completo (Perícias, Ações Gerais e Tabelas 4–1 a 4–4)
-│   ├── regras_especificas.json   # Regras específicas, exceções estruturais, PV (N1–20), morrendo e acúmulo de bônus
-│   ├── talentos.json             # Capítulo 5 completo (17 Talentos Gerais e 100 Talentos de Perícia)
-│   └── templates/
-│       └── ficha_oficial_pf2e.pdf # Template oficial de 4+ páginas usado pelo exportador PDF
-├── motor/                        # Pacote Python do motor procedural de regras PF2E
+├── controleprojeto/              # Gestão e rastreabilidade das entregas (pf2/ e cc/)
+│   ├── README.md
+│   ├── pf2/                      # Escopo, pendências, finalizado/ e sugestões do PF2E
+│   └── cc/                       # Escopo, pendências, finalizado/ e sugestões do C&C
+├── dados/                        # Regras, tabelas, templates e houserules em JSON por sistema
+│   ├── pf2/                      # Dados PF2E (Livro Básico, expansões/, templates/ e houserules/)
+│   └── cc/                       # Dados Castles & Crusades (JSONs e templates/ficha_oficial_cc.pdf)
+├── motor_pf2/                    # Pacote Python do motor procedural de regras PF2E
 │   ├── __init__.py
 │   ├── biografia_pericias.py
 │   ├── combate_matematica.py
@@ -65,7 +48,7 @@ O sistema combina escolhas principais do jogador com automação procedural guia
 │   ├── dados.py
 │   ├── divindades.py
 │   ├── equipamentos.py
-│   ├── exportacao/                   # Exportadores modulares (.txt, .docx e .pdf oficial)
+│   ├── exportacao/               # Exportadores modulares (.txt, .docx e .pdf oficial)
 │   │   ├── __init__.py
 │   │   ├── comum.py
 │   │   ├── exportar_docx.py
@@ -74,54 +57,48 @@ O sistema combina escolhas principais do jogador com automação procedural guia
 │   ├── gerador.py
 │   ├── magias.py
 │   ├── regras_atributos.py
-│   ├── talentos.py
 │   ├── regras_casa.py
+│   ├── talentos.py
 │   └── util.py
-├── dados_houserules/             # Regras da Casa (Homebrew) e controle de acesso (`acesso_mestre.json`)
-├── pdf_fonte/                    # PDF completo comprimido do Livro Básico PF2E
-├── ref/                          # PDFs fragmentados por categoria para conversão gradual
-├── scripts/                      # Scripts Python de geração, extração e validação de JSONs
-│   ├── gerar_ancestralidades_biografias_json.py
-│   ├── gerar_arquetipos_multiclasse_json.py
-│   ├── gerar_classes_01_json.py
-│   ├── gerar_classes_02_json.py
-│   ├── gerar_classes_03_json.py
-│   ├── gerar_companheiros_familiares_json.py
-│   ├── gerar_conceitos_subclasses_json.py
-│   ├── gerar_divindades_json.py
-│   ├── gerar_equipamentos_json.py
-│   ├── gerar_estrutura_ficha_json.py
-│   ├── gerar_magias_01_json.py
-│   ├── gerar_magias_02_json.py
-│   ├── gerar_pericias_json.py
-│   ├── gerar_regras_especificas_json.py
-│   ├── gerar_talentos_json.py
-│   ├── validar_casos_borda_pf2e.py
-│   └── validar_motor_procedural.py
+├── motor_cc/                     # Pacote Python do motor Castles & Crusades
+│   ├── __init__.py
+│   ├── atributos.py
+│   ├── combate.py
+│   ├── dados.py
+│   ├── equipamentos.py
+│   ├── exportacao/               # Exportadores modulares (.txt, Ficha Texto PDF, .docx e .pdf oficial)
+│   │   ├── __init__.py
+│   │   ├── comum.py
+│   │   ├── exportar_docx.py
+│   │   ├── exportar_pdf.py
+│   │   ├── exportar_txt.py
+│   │   └── pdf_oldschool.py
+│   ├── gerador.py
+│   ├── magias.py
+│   └── procedural.py
+├── pdf_fonte/                    # PDFs completos fonte (não versionados no Git)
+├── ref/                          # PDFs fragmentados por sistema (`pf2/` e `cc/`) para conversão
+├── scripts/                      # Scripts Python de extração e validação por sistema
+│   ├── pf2/                      # Geradores de JSON e suítes `validar_*.py` do PF2E
+│   └── cc/                       # Geradores e validadores de JSON do C&C
 ├── static/                       # Ativos estáticos do Front-End (convenção padrão Flask)
 │   ├── css/
-│   │   ├── ficha.css             # Estilização oficial de pergaminho PF2E e @media print
-│   │   └── tema.css              # Tipografia Cinzel/Inter, Modo Escuro (Grimório Noturno) e selos PF2E
-│   ├── img/
-│   │   └── pf2e-logo.png         # Brasão e favicon da aplicação
+│   │   ├── hub.css               # Estilo do portal inicial (`/`)
+│   │   ├── pf2/                  # `ficha.css` e `tema.css`
+│   │   └── cc/                   # `cc.css` (estética Old School AD&D + Mobile-First)
+│   ├── img/                      # Brasões e ícones (`pf2e-logo.png`, `icone-pf2.png`, `icone-cc.png`)
 │   └── js/
-│       ├── app.js                # Orquestração principal, acordeão, eventos e API/exportações
-│       ├── atributos.js          # Seletores e travas matemáticas do sistema ABCD
-│       ├── equipamentos.js       # Compra de equipamentos (15 po), kits de classe e filtro/busca
-│       ├── estado.js             # Estado central compartilhado da montagem
-│       ├── magias.js             # Seleção de tradições, truques e magias de 1º círculo
-│       ├── perfil.js             # Tendência, dados biográficos, companheiro animal e familiar
-│       ├── pericias.js           # Seleção manual/procedural de perícias e vagas
-│       ├── previa_atributos.js   # Barra viva ABCD em tempo real
-│       ├── render_ficha.js       # Renderização visual das 4–5 páginas da ficha e abas
-│       ├── talentos.js           # Curadoria e pré-requisitos de talentos (1º nível)
-│       └── tema.js               # Alternância de tema claro/escuro com persistência local
+│       ├── shared/               # `tema.js` (alternância de tema claro/escuro compartilhada)
+│       ├── pf2/                  # Scripts modulares da ficha PF2E
+│       └── cc/                   # Scripts modulares da ficha C&C
 ├── templates/                    # Templates HTML renderizados pelo Flask
-│   └── index.html                # Tela de criação e visualização completa das 4–5 páginas da ficha
+│   ├── hub.html                  # Portal inicial de escolha do sistema (`/`)
+│   ├── pf2.html                  # Interface e ficha oficial de Pathfinder 2E (`/pf2`)
+│   └── cc.html                   # Interface e ficha Old School de Castles & Crusades (`/cc`)
 └── tests/                        # Suíte de testes padrão unittest / pytest
     ├── __init__.py
-    ├── test_casos_borda_pf2e.py  # Wrapper unittest para casos de borda PF2E
-    └── test_motor_procedural.py  # Wrapper unittest para integração completa (motor, Flask e exportação)
+    ├── pf2/                      # Testes unitários, expansões e integração do PF2E
+    └── cc/                       # Testes unitários, procedurais e exportadores do C&C
 ```
 
 ---
@@ -176,24 +153,24 @@ Os PDFs de referência estão sendo convertidos **um por vez** para garantir fid
 Com **Python 3** instalado, é possível regenerar e validar a integridade dos arquivos JSON executando:
 
 ```bash
-python scripts/gerar_equipamentos_json.py
-python scripts/gerar_ancestralidades_biografias_json.py
-python scripts/gerar_pericias_json.py
-python scripts/gerar_classes_01_json.py
-python scripts/gerar_classes_02_json.py
-python scripts/gerar_classes_03_json.py
-python scripts/gerar_companheiros_familiares_json.py
-python scripts/gerar_arquetipos_multiclasse_json.py
-python scripts/gerar_talentos_json.py
-python scripts/gerar_magias_01_json.py
-python scripts/gerar_magias_02_json.py
-python scripts/gerar_estrutura_ficha_json.py
-python scripts/gerar_conceitos_subclasses_json.py
-python scripts/gerar_divindades_json.py
-python scripts/gerar_regras_especificas_json.py
+python scripts/pf2/gerar_equipamentos_json.py
+python scripts/pf2/gerar_ancestralidades_biografias_json.py
+python scripts/pf2/gerar_pericias_json.py
+python scripts/pf2/gerar_classes_01_json.py
+python scripts/pf2/gerar_classes_02_json.py
+python scripts/pf2/gerar_classes_03_json.py
+python scripts/pf2/gerar_companheiros_familiares_json.py
+python scripts/pf2/gerar_arquetipos_multiclasse_json.py
+python scripts/pf2/gerar_talentos_json.py
+python scripts/pf2/gerar_magias_01_json.py
+python scripts/pf2/gerar_magias_02_json.py
+python scripts/pf2/gerar_estrutura_ficha_json.py
+python scripts/pf2/gerar_conceitos_subclasses_json.py
+python scripts/pf2/gerar_divindades_json.py
+python scripts/pf2/gerar_regras_especificas_json.py
 python -m unittest discover -s tests -v
-python scripts/validar_motor_procedural.py
-python scripts/validar_casos_borda_pf2e.py
+python scripts/pf2/validar_motor_procedural.py
+python scripts/pf2/validar_casos_borda_pf2e.py
 ```
 
 Para instalar dependências e iniciar o servidor Flask local (interface completa com exportação em `.docx`, `.txt` e impressão em `http://127.0.0.1:5000`):
@@ -203,4 +180,4 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Os scripts verificam todas as contagens das tabelas dos respectivos capítulos, unicidade de IDs e integridade estrutural dos dados. *(Observação: para executar o aplicativo Web e o motor basta instalar `requirements.txt`; apenas o extrator histórico `scripts/gerar_magias_01_json.py` requer `PyMuPDF` caso você queira re-extrair esse PDF do zero.)*
+Os scripts verificam todas as contagens das tabelas dos respectivos capítulos, unicidade de IDs e integridade estrutural dos dados. *(Observação: para executar o aplicativo Web e o motor basta instalar `requirements.txt`; apenas o extrator histórico `scripts/pf2/gerar_magias_01_json.py` requer `PyMuPDF` caso você queira re-extrair esse PDF do zero.)*

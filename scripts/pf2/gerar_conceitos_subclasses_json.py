@@ -22,13 +22,13 @@ from pathlib import Path
 from typing import Any
 
 
-RAIZ_PROJETO = Path(__file__).resolve().parent.parent
+RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
 if str(RAIZ_PROJETO) not in sys.path:
     sys.path.insert(0, str(RAIZ_PROJETO))
 
 from motor_pf2.equipamentos import calcular_proficiencias_combate, grau_arma
 
-DIR_DADOS = RAIZ_PROJETO / "dados" / "dadospf2"
+DIR_DADOS = RAIZ_PROJETO / "dados" / "pf2"
 CAMINHO_SAIDA = DIR_DADOS / "conceitos_subclasses.json"
 
 

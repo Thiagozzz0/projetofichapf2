@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from scripts import validar_casos_borda_pf2e as suite
+from scripts.pf2 import validar_casos_borda_pf2e as suite
 
 
 class CasosBordaPF2ETests(unittest.TestCase):

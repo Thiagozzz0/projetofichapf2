@@ -10,7 +10,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-RAIZ_PROJETO = Path(__file__).resolve().parent.parent
+RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
 if str(RAIZ_PROJETO) not in sys.path:
     sys.path.insert(0, str(RAIZ_PROJETO))
 
@@ -705,10 +705,10 @@ def test_revisao_geral_etapa_23() -> None:
     assert fam_cump is not None and fam_cump["categoria"] == "Familiar"
 
     # 7. Arquivo regras_especificas.json em ASCII + magias01/02 sem hífens quebrados nem tokens em inglês
-    assert (RAIZ_PROJETO / "dados" / "dadospf2" / "regras_especificas.json").exists()
-    assert not (RAIZ_PROJETO / "dados" / "dadospf2" / "regras_específicas.json").exists()
+    assert (RAIZ_PROJETO / "dados" / "pf2" / "regras_especificas.json").exists()
+    assert not (RAIZ_PROJETO / "dados" / "pf2" / "regras_específicas.json").exists()
     for fn in ("magias01.json", "magias02.json"):
-        dados_mg = json.loads((RAIZ_PROJETO / "dados" / "dadospf2" / fn).read_text(encoding="utf-8"))
+        dados_mg = json.loads((RAIZ_PROJETO / "dados" / "pf2" / fn).read_text(encoding="utf-8"))
         for grupo in (dados_mg["magias"], (dados_mg.get("magias_de_foco") or {}).get("lista", [])):
             txt_grp = json.dumps(grupo, ensure_ascii=False)
             assert "[one-action]" not in txt_grp and "[two-actions]" not in txt_grp and "[three-actions]" not in txt_grp and "[free-action]" not in txt_grp
@@ -1675,8 +1675,8 @@ def test_regras_da_casa_peso_racao_e_oleo() -> None:
             pass
 
     # 5. Arquivo de controle de senha e padrão "Regras da Casa"
-    arq_acesso = RAIZ_PROJETO / "dados_houserules" / "acesso_mestre.json"
-    assert arq_acesso.exists(), "Arquivo dados_houserules/acesso_mestre.json ausente"
+    arq_acesso = RAIZ_PROJETO / "dados" / "pf2" / "houserules" / "acesso_mestre.json"
+    assert arq_acesso.exists(), "Arquivo dados/pf2/houserules/acesso_mestre.json ausente"
     acesso = carregar_acesso_mestre()
     assert acesso["senha"] == "9930"
     assert acesso["padrao_modo"] == "regras_da_casa"

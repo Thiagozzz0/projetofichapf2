@@ -1,4 +1,4 @@
-"""Gerador e validador de dados/dadosc&c/equipamentos.json a partir de ref/cc/Equipamentos_e_Sobrecarga_C&C.pdf (pp. 104–111)."""
+"""Gerador e validador de dados/cc/equipamentos.json a partir de ref/cc/Equipamentos_e_Sobrecarga_C&C.pdf (pp. 104–111)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ import pymupdf
 
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
 CAMINHO_PDF = RAIZ_PROJETO / "ref" / "cc" / "Equipamentos_e_Sobrecarga_C&C.pdf"
-DIR_DADOS_CC = RAIZ_PROJETO / "dados" / "dadosc&c"
+DIR_DADOS_CC = RAIZ_PROJETO / "dados" / "cc"
 CAMINHO_SAIDA = DIR_DADOS_CC / "equipamentos.json"
 
 
@@ -347,7 +347,7 @@ def _construir_de_linhas_texto() -> dict[str, list[dict[str, Any]]]:
 
 
 def construir_equipamentos() -> dict[str, Any]:
-    """Monta o dicionário completo de `dados/dadosc&c/equipamentos.json`."""
+    """Monta o dicionário completo de `dados/cc/equipamentos.json`."""
     tabelas = _construir_de_linhas_texto()
     return {
         "metadados": {
@@ -536,7 +536,7 @@ def validar_equipamentos(dados: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    """Gera `dados/dadosc&c/equipamentos.json`, recarrega do disco e valida."""
+    """Gera `dados/cc/equipamentos.json`, recarrega do disco e valida."""
     dados = construir_equipamentos()
     CAMINHO_SAIDA.parent.mkdir(parents=True, exist_ok=True)
     CAMINHO_SAIDA.write_text(

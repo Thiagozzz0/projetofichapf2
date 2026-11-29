@@ -1,5 +1,5 @@
-"""Mapeia ref/cc/C&C_ficha.pdf -> dados/dadosc&c/estrutura_ficha.json
-e copia o template oficial para dados/dadosc&c/templates/ficha_oficial_cc.pdf.
+"""Mapeia ref/cc/C&C_ficha.pdf -> dados/cc/estrutura_ficha.json
+e copia o template oficial para dados/cc/templates/ficha_oficial_cc.pdf.
 
 Extrai coordenadas vetoriais exatas (em pontos PDF, origem no canto superior esquerdo)
 de todos os blocos e campos da ficha oficial de 1 página de Castles & Crusades (PT-BR),
@@ -20,8 +20,8 @@ import pymupdf
 
 RAIZ = Path(__file__).resolve().parents[2]
 PDF_ORIGEM = RAIZ / "ref" / "cc" / "C&C_ficha.pdf"
-PDF_TEMPLATE = RAIZ / "dados" / "dadosc&c" / "templates" / "ficha_oficial_cc.pdf"
-SAIDA_PATH = RAIZ / "dados" / "dadosc&c" / "estrutura_ficha.json"
+PDF_TEMPLATE = RAIZ / "dados" / "cc" / "templates" / "ficha_oficial_cc.pdf"
+SAIDA_PATH = RAIZ / "dados" / "cc" / "estrutura_ficha.json"
 
 
 def _rect_list(r: pymupdf.Rect) -> list[float]:
@@ -174,7 +174,7 @@ def construir_estrutura(doc: pymupdf.Document) -> dict[str, Any]:
             "titulo": "Castles & Crusades — Estrutura Oficial da Ficha de Personagem",
             "sistema": "Castles & Crusades (1ª Edição Brasileira)",
             "fonte_pdf": "ref/cc/C&C_ficha.pdf",
-            "template_pdf": "dados/dadosc&c/templates/ficha_oficial_cc.pdf",
+            "template_pdf": "dados/cc/templates/ficha_oficial_cc.pdf",
             "total_paginas": len(doc),
             "dimensoes_pt": {"largura": largura, "altura": altura},
             "tipo_formulario": "estatico_vetorial_sem_acroform",
@@ -288,7 +288,7 @@ def construir_estrutura(doc: pymupdf.Document) -> dict[str, Any]:
 def main() -> None:
     assert PDF_ORIGEM.exists(), f"PDF da ficha não encontrado em {PDF_ORIGEM}"
 
-    # Copia para dados/dadosc&c/templates/ficha_oficial_cc.pdf
+    # Copia para dados/cc/templates/ficha_oficial_cc.pdf
     PDF_TEMPLATE.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(PDF_ORIGEM, PDF_TEMPLATE)
 

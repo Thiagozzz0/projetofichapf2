@@ -13,9 +13,10 @@ Este arquivo é carregado automaticamente em toda execução no workspace. Siga 
 
 ## 2. Isolamento Multi-Sistema (PF2e e Castles & Crusades)
 
-- **Pathfinder 2e (`/pf2`):** `dados/dadospf2/`, `motor_pf2/`, `templates/index.html`, `static/css/ficha.css`, `static/css/tema.css`, `static/js/*.js` (exceto `static/js/cc/`).
-- **Castles & Crusades (`/cc`):** `dados/dadosc&c/`, `motor_cc/`, `templates/cc.html`, `static/css/cc.css`, `static/js/cc/*.js`, `scripts/cc/`.
-- Alterações em um sistema **nunca** devem quebrar rotas, testes ou estilos do outro. Sempre rode os testes relevantes após edições compartilhadas (`app.py`, `templates/hub.html`, etc.).
+- **Compartilhados:** `app.py`, `templates/hub.html`, `static/css/hub.css`, `static/js/shared/tema.js`.
+- **Pathfinder 2e (`/pf2`):** `dados/pf2/`, `motor_pf2/`, `templates/pf2.html`, `static/css/pf2/*.css`, `static/js/pf2/*.js`, `scripts/pf2/`, `tests/pf2/`.
+- **Castles & Crusades (`/cc`):** `dados/cc/`, `motor_cc/`, `templates/cc.html`, `static/css/cc/*.css`, `static/js/cc/*.js`, `scripts/cc/`, `tests/cc/`.
+- Alterações em um sistema **nunca** devem quebrar rotas, testes ou estilos do outro. Sempre rode os testes relevantes após edições compartilhadas (`app.py`, `templates/hub.html`, `static/js/shared/tema.js`, etc.).
 
 ## 3. Diretrizes de Castles & Crusades (1ª Ed. Brasileira)
 

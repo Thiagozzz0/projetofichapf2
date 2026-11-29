@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
-RAIZ_PROJETO = Path(__file__).resolve().parent.parent
+RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
 if str(RAIZ_PROJETO) not in sys.path:
     sys.path.insert(0, str(RAIZ_PROJETO))
 
@@ -299,11 +299,13 @@ def main() -> None:
     ):
         assert id_dom in html_idx
 
-    with client.get("/static/css/ficha.css") as r_css:
+    with client.get("/static/css/pf2/ficha.css") as r_css:
         assert r_css.status_code == 200
-    with client.get("/static/js/render_ficha.js") as r_rf:
+    with client.get("/static/js/shared/tema.js") as r_tema:
+        assert r_tema.status_code == 200
+    with client.get("/static/js/pf2/render_ficha.js") as r_rf:
         assert r_rf.status_code == 200
-    with client.get("/static/js/app.js") as r_app:
+    with client.get("/static/js/pf2/app.js") as r_app:
         assert r_app.status_code == 200
 
     req_txt = RAIZ_PROJETO / "requirements.txt"

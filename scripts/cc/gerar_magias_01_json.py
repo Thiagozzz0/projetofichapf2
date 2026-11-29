@@ -1,4 +1,4 @@
-"""Gera dados/dadosc&c/magias01.json a partir de ref/cc/Magias 01.pdf (pp. 113-147).
+"""Gera dados/cc/magias01.json a partir de ref/cc/Magias 01.pdf (pp. 113-147).
 
 Extrai:
 1. Regras gerais de magia (pp. 113-121, 132)
@@ -21,7 +21,7 @@ import pymupdf
 
 RAIZ = Path(__file__).resolve().parents[2]
 PDF_PATH = RAIZ / "ref" / "cc" / "Magias 01.pdf"
-SAIDA_PATH = RAIZ / "dados" / "dadosc&c" / "magias01.json"
+SAIDA_PATH = RAIZ / "dados" / "cc" / "magias01.json"
 
 # Palavras compostas que mantêm hífen mesmo quando a quebra de linha cai logo após o hífen.
 PREFIXOS_HIFEN_REAL = {

@@ -1,4 +1,4 @@
-"""Gerador e validador de dados/dadosc&c/introducao.json a partir de ref/cc/C&C introdução.pdf (pp. 7–15)."""
+"""Gerador e validador de dados/cc/introducao.json a partir de ref/cc/C&C introdução.pdf (pp. 7–15)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
-CAMINHO_SAIDA = RAIZ_PROJETO / "dados" / "dadosc&c" / "introducao.json"
+CAMINHO_SAIDA = RAIZ_PROJETO / "dados" / "cc" / "introducao.json"
 
 
 def _mapa_modificadores_por_valor(faixas: list[dict[str, Any]]) -> dict[str, int]:
@@ -20,7 +20,7 @@ def _mapa_modificadores_por_valor(faixas: list[dict[str, Any]]) -> dict[str, int
 
 
 def construir_introducao() -> dict[str, Any]:
-    """Monta o schema estruturado completo de `dados/dadosc&c/introducao.json`."""
+    """Monta o schema estruturado completo de `dados/cc/introducao.json`."""
     faixas_modificadores = [
         {"faixa": "1", "min": 1, "max": 1, "modificador": -4},
         {"faixa": "2-3", "min": 2, "max": 3, "modificador": -3},
@@ -577,7 +577,7 @@ def construir_introducao() -> dict[str, Any]:
 
 
 def validar_introducao(dados: dict[str, Any]) -> None:
-    """Valida integridade estrutural, numérica e completude de `dados/dadosc&c/introducao.json`."""
+    """Valida integridade estrutural, numérica e completude de `dados/cc/introducao.json`."""
     assert dados["metadados"]["sistema"] == "Castles & Crusades"
     assert dados["metadados"]["total_paginas_pdf"] == 9
 
@@ -624,7 +624,7 @@ def validar_introducao(dados: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    """Gera `dados/dadosc&c/introducao.json`, recarrega do disco e valida."""
+    """Gera `dados/cc/introducao.json`, recarrega do disco e valida."""
     dados = construir_introducao()
     CAMINHO_SAIDA.parent.mkdir(parents=True, exist_ok=True)
     CAMINHO_SAIDA.write_text(

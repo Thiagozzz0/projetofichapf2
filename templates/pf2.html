@@ -9,8 +9,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/pf2e-logo.png') }}?v={{ asset_v }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/pf2e-logo.png') }}?v={{ asset_v }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/ficha.css') }}?v={{ asset_v }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/tema.css') }}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pf2/ficha.css') }}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pf2/tema.css') }}?v={{ asset_v }}">
 </head>
 <body>
   <div class="app-container">
@@ -1069,16 +1069,16 @@
     </div>
   </div>
 
-  <script src="{{ url_for('static', filename='js/tema.js') }}?v={{ asset_v }}" defer></script>
-  <script src="{{ url_for('static', filename='js/render_ficha.js') }}?v={{ asset_v }}" defer></script>
-  <script src="{{ url_for('static', filename='js/estado.js') }}?v={{ asset_v }}" defer></script>
-  <script src="{{ url_for('static', filename='js/atributos.js') }}?v={{ asset_v }}" defer></script>
-  <script src="{{ url_for('static', filename='js/previa_atributos.js') }}?v={{ asset_v }}" defer></script>
-  <script src="{{ url_for('static', filename='js/pericias.js') }}?v={{ asset_v }}" defer></script>
-  <script src="{{ url_for('static', filename='js/talentos.js') }}?v={{ asset_v }}" defer></script>
-  <script src="{{ url_for('static', filename='js/magias.js') }}?v={{ asset_v }}" defer></script>
-  <script src="{{ url_for('static', filename='js/equipamentos.js') }}?v={{ asset_v }}" defer></script>
-  <script src="{{ url_for('static', filename='js/perfil.js') }}?v={{ asset_v }}" defer></script>
-  <script src="{{ url_for('static', filename='js/app.js') }}?v={{ asset_v }}" defer></script>
+  <script src="{{ url_for('static', filename='js/shared/tema.js') }}?v={{ asset_v }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pf2/render_ficha.js') }}?v={{ asset_v }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pf2/estado.js') }}?v={{ asset_v }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pf2/atributos.js') }}?v={{ asset_v }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pf2/previa_atributos.js') }}?v={{ asset_v }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pf2/pericias.js') }}?v={{ asset_v }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pf2/talentos.js') }}?v={{ asset_v }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pf2/magias.js') }}?v={{ asset_v }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pf2/equipamentos.js') }}?v={{ asset_v }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pf2/perfil.js') }}?v={{ asset_v }}" defer></script>
+  <script src="{{ url_for('static', filename='js/pf2/app.js') }}?v={{ asset_v }}" defer></script>
 </body>
 </html>

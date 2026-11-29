@@ -1,4 +1,4 @@
-"""Carregamento e resolução das Regras da Casa (Homebrew) em `dados_houserules/`."""
+"""Carregamento e resolução das Regras da Casa (Homebrew) em `dados/pf2/houserules/`."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from typing import Any
 
 from .util import normalizar
 
-DIR_HOUSERULES_PADRAO = Path(__file__).resolve().parent.parent / "dados_houserules"
+DIR_HOUSERULES_PADRAO = Path(__file__).resolve().parent.parent / "dados" / "pf2" / "houserules"
 ARQUIVO_ACESSO_MESTRE = "acesso_mestre.json"
 ITENS_LEVES_OFICIAL = 10
 
@@ -21,7 +21,7 @@ _cache_regras: dict[Path, dict[str, Any]] = {}
 
 
 def carregar_regras_casa(diretorio: Path | str | None = None) -> dict[str, Any]:
-    """Lê e indexa `catalogo_regras.json` e `perfis_regras.json` de `dados_houserules/`."""
+    """Lê e indexa `catalogo_regras.json` e `perfis_regras.json` de `dados/pf2/houserules/`."""
     caminho = Path(diretorio).resolve() if diretorio else DIR_HOUSERULES_PADRAO
     with _cache_lock:
         if caminho not in _cache_regras:

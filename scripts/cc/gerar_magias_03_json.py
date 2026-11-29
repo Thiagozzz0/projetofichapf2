@@ -1,8 +1,8 @@
-"""Gera dados/dadosc&c/magias03.json a partir de ref/cc/Magias 03.pdf (pp. 185-220).
+"""Gera dados/cc/magias03.json a partir de ref/cc/Magias 03.pdf (pp. 185-220).
 
 Extrai todas as descrições completas de feitiços de L (Localizar Outro) a V (Voar),
 incluindo componentes, versões reversas (*), tabelas embutidas e a nota especial de
-Polimorfia, validando contra as listas de feitiços de dados/dadosc&c/magias01.json.
+Polimorfia, validando contra as listas de feitiços de dados/cc/magias01.json.
 
 Execução:
     .venv\\Scripts\\python.exe scripts/cc/gerar_magias_03_json.py
@@ -20,9 +20,9 @@ import pymupdf
 
 RAIZ = Path(__file__).resolve().parents[2]
 PDF_PATH = RAIZ / "ref" / "cc" / "Magias 03.pdf"
-MAGIAS01_PATH = RAIZ / "dados" / "dadosc&c" / "magias01.json"
-MAGIAS02_PATH = RAIZ / "dados" / "dadosc&c" / "magias02.json"
-SAIDA_PATH = RAIZ / "dados" / "dadosc&c" / "magias03.json"
+MAGIAS01_PATH = RAIZ / "dados" / "cc" / "magias01.json"
+MAGIAS02_PATH = RAIZ / "dados" / "cc" / "magias02.json"
+SAIDA_PATH = RAIZ / "dados" / "cc" / "magias03.json"
 
 PAGINA_INICIAL_LIVRO = 185
 

@@ -3,7 +3,7 @@
     "titulo": "Castles & Crusades — Estrutura Oficial da Ficha de Personagem",
     "sistema": "Castles & Crusades (1ª Edição Brasileira)",
     "fonte_pdf": "ref/cc/C&C_ficha.pdf",
-    "template_pdf": "dados/dadosc&c/templates/ficha_oficial_cc.pdf",
+    "template_pdf": "dados/cc/templates/ficha_oficial_cc.pdf",
     "total_paginas": 1,
     "dimensoes_pt": {
       "largura": 612.0,

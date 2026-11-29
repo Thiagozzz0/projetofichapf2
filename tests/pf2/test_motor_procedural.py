@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from scripts import validar_motor_procedural
+from scripts.pf2 import validar_motor_procedural
 
 
 class MotorProceduralIntegracaoTests(unittest.TestCase):

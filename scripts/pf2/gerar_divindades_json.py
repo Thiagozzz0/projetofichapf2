@@ -13,8 +13,8 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
-RAIZ_PROJETO = Path(__file__).resolve().parent.parent
-DIR_DADOS = RAIZ_PROJETO / "dados" / "dadospf2"
+RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
+DIR_DADOS = RAIZ_PROJETO / "dados" / "pf2"
 CAMINHO_SAIDA = DIR_DADOS / "divindades.json"
 
 

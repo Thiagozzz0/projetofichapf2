@@ -1,4 +1,4 @@
-"""Gerador e validador de dados/dadosc&c/classes01.json (Leva 01: Bárbaro, Bardo, Cavaleiro, Clérigo, Combatente) a partir de ref/cc/C&C Classes 01.pdf (pp. 16–39)."""
+"""Gerador e validador de dados/cc/classes01.json (Leva 01: Bárbaro, Bardo, Cavaleiro, Clérigo, Combatente) a partir de ref/cc/C&C Classes 01.pdf (pp. 16–39)."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ from pathlib import Path
 from typing import Any
 
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
-CAMINHO_SAIDA = RAIZ_PROJETO / "dados" / "dadosc&c" / "classes01.json"
-CAMINHO_INTRODUCAO = RAIZ_PROJETO / "dados" / "dadosc&c" / "introducao.json"
+CAMINHO_SAIDA = RAIZ_PROJETO / "dados" / "cc" / "classes01.json"
+CAMINHO_INTRODUCAO = RAIZ_PROJETO / "dados" / "cc" / "introducao.json"
 
 
 def _linha_prog(
@@ -876,7 +876,7 @@ def _combatente() -> dict[str, Any]:
 
 
 def construir_classes_01() -> dict[str, Any]:
-    """Monta o dicionário completo de `dados/dadosc&c/classes01.json` (Leva 01)."""
+    """Monta o dicionário completo de `dados/cc/classes01.json` (Leva 01)."""
     return {
         "metadados": {
             "sistema": "Castles & Crusades",
@@ -943,7 +943,7 @@ def validar_classes_01(dados: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    """Gera `dados/dadosc&c/classes01.json`, recarrega do disco e valida."""
+    """Gera `dados/cc/classes01.json`, recarrega do disco e valida."""
     dados = construir_classes_01()
     CAMINHO_SAIDA.parent.mkdir(parents=True, exist_ok=True)
     CAMINHO_SAIDA.write_text(

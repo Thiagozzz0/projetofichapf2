@@ -1,4 +1,4 @@
-"""Gerador e validador de dados/dadosc&c/racas_tendencias.json a partir de ref/cc/Raças e Tendências.pdf (pp. 86–103)."""
+"""Gerador e validador de dados/cc/racas_tendencias.json a partir de ref/cc/Raças e Tendências.pdf (pp. 86–103)."""
 
 from __future__ import annotations
 
@@ -7,12 +7,12 @@ from pathlib import Path
 from typing import Any
 
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
-DIR_DADOS_CC = RAIZ_PROJETO / "dados" / "dadosc&c"
+DIR_DADOS_CC = RAIZ_PROJETO / "dados" / "cc"
 CAMINHO_SAIDA = DIR_DADOS_CC / "racas_tendencias.json"
 
 
 def construir_racas_tendencias() -> dict[str, Any]:
-    """Monta o dicionário completo de `dados/dadosc&c/racas_tendencias.json`."""
+    """Monta o dicionário completo de `dados/cc/racas_tendencias.json`."""
     return {
         "metadados": {
             "sistema": "Castles & Crusades",
@@ -538,7 +538,7 @@ def validar_racas_tendencias(dados: dict[str, Any]) -> None:
 
 
 def main() -> None:
-    """Gera `dados/dadosc&c/racas_tendencias.json`, recarrega do disco e valida."""
+    """Gera `dados/cc/racas_tendencias.json`, recarrega do disco e valida."""
     dados = construir_racas_tendencias()
     CAMINHO_SAIDA.parent.mkdir(parents=True, exist_ok=True)
     CAMINHO_SAIDA.write_text(

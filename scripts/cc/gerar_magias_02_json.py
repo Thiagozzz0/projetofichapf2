@@ -1,8 +1,8 @@
-"""Gera dados/dadosc&c/magias02.json a partir de ref/cc/Magias 02.pdf (pp. 148-184).
+"""Gera dados/cc/magias02.json a partir de ref/cc/Magias 02.pdf (pp. 148-184).
 
 Extrai todas as descrições completas de feitiços de C (Conjurar Fantasma) a L (Localizar Objeto*),
 incluindo componentes, versões reversas (*) e tabelas embutidas, validando contra as listas
-de feitiços de dados/dadosc&c/magias01.json.
+de feitiços de dados/cc/magias01.json.
 
 Execução:
     .venv\\Scripts\\python.exe scripts/cc/gerar_magias_02_json.py
@@ -20,8 +20,8 @@ import pymupdf
 
 RAIZ = Path(__file__).resolve().parents[2]
 PDF_PATH = RAIZ / "ref" / "cc" / "Magias 02.pdf"
-MAGIAS01_PATH = RAIZ / "dados" / "dadosc&c" / "magias01.json"
-SAIDA_PATH = RAIZ / "dados" / "dadosc&c" / "magias02.json"
+MAGIAS01_PATH = RAIZ / "dados" / "cc" / "magias01.json"
+SAIDA_PATH = RAIZ / "dados" / "cc" / "magias02.json"
 
 PAGINA_INICIAL_LIVRO = 148
 

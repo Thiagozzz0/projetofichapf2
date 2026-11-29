@@ -316,25 +316,27 @@ class TestCCApiExportacao(unittest.TestCase):
         self.assertIn('id="cc-regra-pv"', html_cc)
         self.assertIn('id="cc-overlay-download"', html_cc)
         self.assertIn("img/icone-cc.png", html_cc)
-        self.assertIn("static/css/cc.css", html_cc)
+        self.assertIn("static/css/cc/cc.css", html_cc)
+        self.assertIn("static/js/shared/tema.js", html_cc)
         self.assertIn("static/js/cc/app.js", html_cc)
 
         for static_path in (
-            "/static/css/cc.css",
+            "/static/css/cc/cc.css",
+            "/static/js/shared/tema.js",
             "/static/js/cc/estado.js",
             "/static/js/cc/atributos.js",
             "/static/js/cc/render_ficha.js",
             "/static/js/cc/app.js",
         ):
-            r_st = self.client.get(static_path)
-            self.assertEqual(r_st.status_code, 200, static_path)
-            if static_path == "/static/js/cc/atributos.js":
-                js_attr = r_st.get_data(as_text=True)
-                self.assertIn("cc-attr-valor-travado", js_attr)
-                self.assertNotIn("ou edite manualmente (3–18)", js_attr)
-            if static_path == "/static/js/cc/render_ficha.js":
-                js_ren = r_st.get_data(as_text=True)
-                self.assertIn("btn-cc-editar-passo", js_ren)
+            with self.client.get(static_path) as r_st:
+                self.assertEqual(r_st.status_code, 200, static_path)
+                if static_path == "/static/js/cc/atributos.js":
+                    js_attr = r_st.get_data(as_text=True)
+                    self.assertIn("cc-attr-valor-travado", js_attr)
+                    self.assertNotIn("ou edite manualmente (3–18)", js_attr)
+                if static_path == "/static/js/cc/render_ficha.js":
+                    js_ren = r_st.get_data(as_text=True)
+                    self.assertIn("btn-cc-editar-passo", js_ren)
 
 
 if __name__ == "__main__":
