@@ -354,6 +354,24 @@
     <section id="cc-ficha-pronta" class="cc-ficha-pronta oculto" aria-live="polite"></section>
   </main>
 
+  <div id="cc-overlay-download" class="cc-overlay-download oculto nao-imprimir" role="status" aria-live="polite" aria-busy="true" hidden>
+    <div class="cc-overlay-download-card">
+      <div class="cc-overlay-spinner-wrap">
+        <svg class="cc-overlay-seta-girando" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <marker id="cc-overlay-seta-ponta" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="currentColor" />
+            </marker>
+          </defs>
+          <circle class="cc-overlay-anel-fundo" cx="60" cy="60" r="50" />
+          <path class="cc-overlay-arco-seta" d="M 60 10 A 50 50 0 1 1 24.6 95.4" marker-end="url(#cc-overlay-seta-ponta)" />
+        </svg>
+        <img class="cc-overlay-logo-img" src="{{ url_for('static', filename='img/icone-cc.png') }}?v={{ asset_v }}" alt="Castles &amp; Crusades — Processando seu arquivo">
+      </div>
+      <p id="cc-overlay-download-texto" class="cc-overlay-download-texto">Processando seu arquivo...</p>
+    </div>
+  </div>
+
   <script src="{{ url_for('static', filename='js/tema.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/estado.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/atributos.js') }}?v={{ asset_v }}"></script>

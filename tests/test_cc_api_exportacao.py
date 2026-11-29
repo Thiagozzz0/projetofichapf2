@@ -265,6 +265,8 @@ class TestCCApiExportacao(unittest.TestCase):
         self.assertIn('id="cc-ficha-pronta"', html_cc)
         self.assertIn('id="cc-proc-regra-pv"', html_cc)
         self.assertIn('id="cc-regra-pv"', html_cc)
+        self.assertIn('id="cc-overlay-download"', html_cc)
+        self.assertIn("img/icone-cc.png", html_cc)
         self.assertIn("static/css/cc.css", html_cc)
         self.assertIn("static/js/cc/app.js", html_cc)
 
