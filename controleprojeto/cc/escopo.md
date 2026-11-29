@@ -41,5 +41,5 @@ O sistema deve cobrir desde a **definição de Atributos (Primários e Secundár
 
 ## 4. Regras Operacionais e Versionamento Git Automático
 
-- **Atributos e Rastreabilidade:** Os 4 modos de geração de atributos (`Old School: 3d6 em ordem`, `Clássico: 3d6`, `Heróico: 4d6` e `Distribuído: 62 pontos`) devem sempre imprimir o método utilizado no cabeçalho da ficha gerada (Web, `.txt`, `.docx` e `.pdf`).
+- **Atributos e Rastreabilidade:** Os 4 modos de geração de atributos (`Old School: 3d6 em ordem`, `Clássico: 3d6`, `Heróico: 4d6` e `Distribuído: 62 pontos`) governam também o **Gerador Procedural** (`/api/cc/procedural` e painel em `/cc`) com rolagens 100% aleatórias (sem viés) e sempre imprimem o método utilizado no cabeçalho da ficha gerada (Web, `.txt`, `.docx` e `.pdf`).
 - **Versionamento Automático (espelhado em `AGENTS.md`):** Sempre que qualquer alteração for concluída e validada no projeto, executar automaticamente `git add .`, `git commit -m "<descrição clara do que foi criado/atualizado/alterado>"` e `git push`.

@@ -1,0 +1,114 @@
+"""Testes unitários e de API para o gerador procedural de Castles & Crusades."""
+
+from __future__ import annotations
+
+import unittest
+
+from app import app
+from motor_cc import (
+    METODOS_GERACAO,
+    PAPEIS_PROCEDURAIS,
+    exportar_ficha_cc_docx,
+    exportar_ficha_cc_pdf,
+    exportar_ficha_cc_txt,
+    gerar_personagem_procedural_cc,
+)
+from motor_cc.atributos import ORDEM_ATRIBUTOS, rolar_atributos
+
+
+class TestCCProcedural(unittest.TestCase):
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_todos_os_4_estilos_de_atributos_e_aleatoriedade_pura(self) -> None:
+        for metodo in METODOS_GERACAO:
+            ficha = gerar_personagem_procedural_cc({"metodo_geracao": metodo, "seed": 1234, "nivel": 1})
+            self.assertEqual(ficha["cabecalho"]["metodo_geracao"], metodo)
+            self.assertEqual(ficha["cabecalho"]["rotulo_metodo"], METODOS_GERACAO[metodo]["rotulo_ficha"])
+            self.assertEqual(ficha["equipamentos"]["avisos"], [])
+            self.assertGreaterEqual(ficha["equipamentos"]["moedas_restantes"]["total_pc"], 0)
+
+            base_vals = [ficha["atributos"]["atributos"][a]["base"] for a in ORDEM_ATRIBUTOS]
+            for v in base_vals:
+                self.assertGreaterEqual(v, 3)
+                self.assertLessEqual(v, 18)
+
+            if metodo == "distribuido_62":
+                self.assertEqual(sum(base_vals), 62)
+
+            if metodo == "old_school_3d6_ordem":
+                # Confirma aleatoriedade pura na ordem fixa FOR..CAR exatamente igual a rolar_atributos
+                rol_direta = rolar_atributos("old_school_3d6_ordem", seed=1234 ^ 0x5A5A5A)
+                for a in ORDEM_ATRIBUTOS:
+                    self.assertEqual(
+                        ficha["atributos"]["atributos"][a]["base"],
+                        rol_direta["valores"][a],
+                    )
+
+        # Múltiplas seeds no 3d6 em ordem devem produzir valores variados (incluindo valores baixos/altos naturais)
+        somas = set()
+        for sd in range(1, 20):
+            f = gerar_personagem_procedural_cc({"metodo_geracao": "old_school_3d6_ordem", "seed": sd})
+            somas.add(f["atributos"]["soma_base"])
+        self.assertGreater(len(somas), 5)
+
+    def test_reprodutibilidade_com_seed(self) -> None:
+        f1 = gerar_personagem_procedural_cc({"metodo_geracao": "classico_3d6_livre", "seed": 999, "nivel": 3})
+        f2 = gerar_personagem_procedural_cc({"metodo_geracao": "classico_3d6_livre", "seed": 999, "nivel": 3})
+        self.assertEqual(f1["cabecalho"], f2["cabecalho"])
+        self.assertEqual(f1["atributos"], f2["atributos"])
+        self.assertEqual(f1["equipamentos"]["todos_itens_resumo"], f2["equipamentos"]["todos_itens_resumo"])
+
+    def test_coerencia_restricoes_classe_e_papeis(self) -> None:
+        # Paladino sempre Lei/Bem
+        pal = gerar_personagem_procedural_cc({"classe_id": "paladino", "metodo_geracao": "heroico_4d6", "seed": 11})
+        self.assertEqual(pal["cabecalho"]["disposicao_id"], "lei_bem")
+
+        # Druida nunca fora das disposições neutras
+        for sd in range(10, 20):
+            dru = gerar_personagem_procedural_cc({"classe_id": "druida", "seed": sd})
+            self.assertIn("neutr", dru["cabecalho"]["disposicao_id"])
+
+        # Assassino nunca Boa
+        for sd in range(10, 20):
+            ass = gerar_personagem_procedural_cc({"classe_id": "assassino", "seed": sd})
+            self.assertNotIn("bem", ass["cabecalho"]["disposicao_id"])
+
+        # Mago, Ilusionista e Lutador sem armadura
+        for cls_id in ("mago", "ilusionista", "lutador"):
+            f = gerar_personagem_procedural_cc({"classe_id": cls_id, "nivel": 5, "seed": 77})
+            self.assertIsNone(f["equipamentos"]["armadura"])
+            self.assertIsNone(f["equipamentos"]["escudo"])
+
+        # Todos os 5 papéis retornam classe válida do grupo
+        for papel_id, info in PAPEIS_PROCEDURAIS.items():
+            f = gerar_personagem_procedural_cc({"papel": papel_id, "seed": 55, "nivel": 4})
+            self.assertIn(f["cabecalho"]["classe_id"], info["classes"])
+
+    def test_exportacao_e_rota_flask_procedural(self) -> None:
+        r_op = self.client.get("/api/cc/opcoes")
+        self.assertEqual(r_op.status_code, 200)
+        self.assertEqual(len(r_op.get_json()["papeis_procedurais"]), 5)
+
+        r_ui = self.client.get("/cc")
+        self.assertEqual(r_ui.status_code, 200)
+        self.assertIn('id="cc-painel-procedural"', r_ui.get_data(as_text=True))
+
+        for metodo in METODOS_GERACAO:
+            r = self.client.post("/api/cc/procedural", json={"metodo_geracao": metodo, "papel": "arcano", "nivel": 5, "seed": 321})
+            self.assertEqual(r.status_code, 200)
+            ficha = r.get_json()
+            self.assertIn(ficha["cabecalho"]["classe_id"], ("mago", "ilusionista"))
+            self.assertIn("meta_procedural", ficha)
+
+            rotulo = METODOS_GERACAO[metodo]["rotulo_ficha"]
+            self.assertIn(rotulo, exportar_ficha_cc_txt(ficha))
+            self.assertTrue(exportar_ficha_cc_docx(ficha).startswith(b"PK"))
+            self.assertTrue(exportar_ficha_cc_pdf(ficha).startswith(b"%PDF"))
+
+        r_err = self.client.post("/api/cc/procedural", json={"metodo_geracao": "inexistente"})
+        self.assertEqual(r_err.status_code, 400)
+
+
+if __name__ == "__main__":
+    unittest.main()

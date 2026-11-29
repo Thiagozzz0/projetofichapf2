@@ -32,9 +32,47 @@
       <div class="cc-painel-cabecalho">
         <div>
           <h2>Montador de Personagem (C&amp;C)</h2>
-          <p class="cc-nota">Siga a ordem tradicional do Livro do Jogador: comece pelo método de Atributos e depois escolha Raça, Classe, Primários, Equipamentos e Magias.</p>
+          <p class="cc-nota">Use o <strong>Gerador Procedural</strong> para criar em 1 clique no estilo de dados escolhido, ou personalize passo a passo abaixo.</p>
         </div>
       </div>
+
+      <section id="cc-painel-procedural" class="cc-painel-procedural">
+        <div class="cc-proc-topo">
+          <div>
+            <h3>🎲 Geração Rápida Procedural</h3>
+            <p class="cc-nota" style="margin: 2px 0 0">A escolha de atributos define o estilo do personagem (dados 100% aleatórios, sem viés). Após gerar, você ainda pode editar qualquer detalhe abaixo.</p>
+          </div>
+        </div>
+        <div class="cc-grid-3" style="margin-top: 10px">
+          <div class="cc-campo">
+            <label for="cc-proc-metodo">Estilo de Atributos (Método de Jogo)</label>
+            <select id="cc-proc-metodo"></select>
+          </div>
+          <div class="cc-campo">
+            <label for="cc-proc-papel">Papel na Mesa</label>
+            <select id="cc-proc-papel"></select>
+          </div>
+          <div class="cc-campo">
+            <label for="cc-proc-classe">Classe</label>
+            <select id="cc-proc-classe"></select>
+          </div>
+          <div class="cc-campo">
+            <label for="cc-proc-raca">Raça</label>
+            <select id="cc-proc-raca"></select>
+          </div>
+          <div class="cc-campo">
+            <label for="cc-proc-nivel">Nível (1–24)</label>
+            <input type="number" id="cc-proc-nivel" min="1" max="24" value="1">
+          </div>
+          <div class="cc-campo">
+            <label for="cc-proc-seed">Seed (opcional)</label>
+            <input type="number" id="cc-proc-seed" placeholder="Aleatória">
+          </div>
+        </div>
+        <div class="cc-proc-acoes">
+          <button type="button" id="btn-cc-procedural" class="cc-btn cc-btn-primario">⚡ Gerar Personagem Procedural</button>
+        </div>
+      </section>
 
       <form id="form-cc-gerador">
         <div class="cc-etapas">

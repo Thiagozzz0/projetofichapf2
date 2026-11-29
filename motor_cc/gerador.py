@@ -36,12 +36,17 @@ from motor_cc.magias import calcular_conjuracao
 
 def obter_opcoes_criacao() -> dict[str, Any]:
     """Retorna todas as opções estruturadas para popular o formulário /cc."""
+    from motor_cc.procedural import PAPEIS_PROCEDURAIS
+
     eq = carregar_equipamentos()
     equipamentos_por_categoria = {cat: eq.get(cat, []) for cat in CATEGORIAS_EQUIPAMENTOS}
 
     return {
         "sistema": "Castles & Crusades (1ª Edição Brasileira)",
         "metodos_atributos": list(METODOS_GERACAO.values()),
+        "papeis_procedurais": [
+            {"id": p["id"], "nome": p["nome"]} for p in PAPEIS_PROCEDURAIS.values()
+        ],
         "regras_pv": list(REGRAS_PV.values()),
         "ordem_atributos": list(ORDEM_ATRIBUTOS),
         "racas": [

@@ -9,14 +9,17 @@ from motor_cc.exportacao import (
     nome_arquivo_seguro_cc,
 )
 from motor_cc.gerador import gerar_ficha_cc, obter_opcoes_criacao
+from motor_cc.procedural import PAPEIS_PROCEDURAIS, gerar_personagem_procedural_cc
 
 __all__ = [
     "METODOS_GERACAO",
+    "PAPEIS_PROCEDURAIS",
     "REGRAS_PV",
     "exportar_ficha_cc_docx",
     "exportar_ficha_cc_pdf",
     "exportar_ficha_cc_txt",
     "gerar_ficha_cc",
+    "gerar_personagem_procedural_cc",
     "nome_arquivo_seguro_cc",
     "obter_opcoes_criacao",
     "rolar_atributos",

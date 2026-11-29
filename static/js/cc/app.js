@@ -508,6 +508,144 @@
       selPV.value = estado.regra_pv;
     }
 
+    // Painel Geração Rápida Procedural
+    const selProcMetodo = document.getElementById("cc-proc-metodo");
+    if (selProcMetodo) {
+      selProcMetodo.innerHTML = (opcoes.metodos_atributos || [])
+        .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)}</option>`)
+        .join("");
+      selProcMetodo.value = estado.metodo_geracao;
+      selProcMetodo.addEventListener("change", () => {
+        estado.metodo_geracao = selProcMetodo.value;
+        atributosUI.rolarOuInicializarAtributos();
+      });
+    }
+
+    const selProcPapel = document.getElementById("cc-proc-papel");
+    if (selProcPapel) {
+      selProcPapel.innerHTML = (opcoes.papeis_procedurais || [])
+        .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nome)}</option>`)
+        .join("");
+    }
+
+    const selProcClasse = document.getElementById("cc-proc-classe");
+    if (selProcClasse) {
+      selProcClasse.innerHTML =
+        `<option value="">Aleatória (conforme papel/dados)</option>` +
+        opcoes.classes
+          .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)}</option>`)
+          .join("");
+    }
+
+    const selProcRaca = document.getElementById("cc-proc-raca");
+    if (selProcRaca) {
+      selProcRaca.innerHTML =
+        `<option value="">Aleatória</option>` +
+        opcoes.racas
+          .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.nome)}</option>`)
+          .join("");
+    }
+
+    function conectarBotoesFicha() {
+      document.getElementById("btn-cc-export-pdf")?.addEventListener("click", () => exportarFormato("pdf"));
+      document.getElementById("btn-cc-export-docx")?.addEventListener("click", () => exportarFormato("docx"));
+      document.getElementById("btn-cc-export-txt")?.addEventListener("click", () => exportarFormato("txt"));
+      document.getElementById("btn-cc-imprimir")?.addEventListener("click", () => window.print());
+    }
+
+    function sincronizarEstadoComPayloadProcedural(ficha) {
+      const mp = ficha.meta_procedural || {};
+      const pl = mp.payload_gerado || {};
+      estado.metodo_geracao = pl.metodo_geracao || estado.metodo_geracao;
+      estado.valoresBase = { ...(pl.atributos_base || estado.valoresBase) };
+      estado.rolagens = mp.rolagens || [];
+      estado.raca_id = pl.raca_id || estado.raca_id;
+      estado.linhagem_meio_elfo = pl.linhagem_meio_elfo || "elfica";
+      estado.atributo_secundario_meio_elfo = pl.atributo_secundario_meio_elfo || "";
+      estado.classe_id = pl.classe_id || estado.classe_id;
+      estado.nivel = Number(pl.nivel || 1);
+      estado.disposicao_id = pl.disposicao_id || "neutro";
+      estado.regra_pv = pl.regra_pv || estado.regra_pv;
+      estado.primariosEscolhidos = [...(pl.primarios_escolhidos || [])];
+      estado.armadura_id = pl.armadura_id || "";
+      estado.escudo_id = pl.escudo_id || "";
+      estado.elmo_id = pl.elmo_id || "";
+      estado.armas_ids = [...(pl.armas_ids || [])];
+      estado.itens_ids = [...(pl.itens_ids || [])];
+      estado.modo_ouro = pl.modo_ouro || "manual";
+      estado.ouro_manual_po = pl.ouro_manual_po ?? null;
+      estado.auto_completar_feiticos = Boolean(pl.auto_completar_feiticos);
+      estado.feiticos_escolhidos = { ...(pl.feiticos_escolhidos || {}) };
+
+      const setVal = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = v ?? "";
+      };
+      setVal("cc-nome", pl.nome);
+      setVal("cc-titulos", pl.titulos);
+      setVal("cc-raca", estado.raca_id);
+      setVal("cc-classe", estado.classe_id);
+      setVal("cc-nivel", estado.nivel);
+      setVal("cc-disposicao", estado.disposicao_id);
+      setVal("cc-regra-pv", estado.regra_pv);
+      setVal("cc-meio-elfo-linhagem", estado.linhagem_meio_elfo);
+      setVal("cc-proc-metodo", estado.metodo_geracao);
+
+      setVal("cc-modo-ouro", estado.modo_ouro);
+      document.getElementById("cc-box-ouro-manual")?.classList.toggle("oculto", estado.modo_ouro !== "manual");
+      if (estado.ouro_manual_po !== null) setVal("cc-ouro-manual", estado.ouro_manual_po);
+
+      const chkAuto = document.getElementById("cc-auto-feiticos");
+      if (chkAuto) chkAuto.checked = estado.auto_completar_feiticos;
+
+      atributosUI.renderizarMetodosAtributos();
+      atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
+      renderizarPrimariosSIEGE();
+      renderizarControlesMeioElfo();
+      renderizarEquipamentosUI();
+      renderizarEtapaMagias();
+      atualizarResumosEtapas();
+    }
+
+    document.getElementById("btn-cc-procedural")?.addEventListener("click", async () => {
+      const erroBox = document.getElementById("cc-erro-geracao");
+      if (erroBox) {
+        erroBox.classList.add("oculto");
+        erroBox.textContent = "";
+      }
+      try {
+        const seedTxt = document.getElementById("cc-proc-seed")?.value?.trim();
+        const nvProc = parseInt(document.getElementById("cc-proc-nivel")?.value || "1", 10) || 1;
+        const body = {
+          metodo_geracao: document.getElementById("cc-proc-metodo")?.value || estado.metodo_geracao,
+          papel: document.getElementById("cc-proc-papel")?.value || "qualquer",
+          classe_id: document.getElementById("cc-proc-classe")?.value || null,
+          raca_id: document.getElementById("cc-proc-raca")?.value || null,
+          nivel: Math.max(1, Math.min(24, nvProc)),
+          regra_pv: estado.regra_pv,
+          seed: seedTxt ? Number(seedTxt) : null,
+        };
+        const r = await fetch("/api/cc/procedural", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const ficha = await r.json();
+        if (!r.ok) throw new Error(ficha.erro || "Erro ao gerar personagem procedural.");
+
+        estado.fichaAtual = ficha;
+        sincronizarEstadoComPayloadProcedural(ficha);
+        renderizarFichaCC(ficha);
+        conectarBotoesFicha();
+        document.getElementById("cc-ficha-pronta")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      } catch (err) {
+        if (erroBox) {
+          erroBox.textContent = err.message || String(err);
+          erroBox.classList.remove("oculto");
+        }
+      }
+    });
+
     // Eventos dos controles
     selRaca?.addEventListener("change", () => {
       estado.raca_id = selRaca.value;
@@ -628,10 +766,7 @@
         renderizarFichaCC(dados);
 
         // Conectar botões de exportação e impressão recém-renderizados
-        document.getElementById("btn-cc-export-pdf")?.addEventListener("click", () => exportarFormato("pdf"));
-        document.getElementById("btn-cc-export-docx")?.addEventListener("click", () => exportarFormato("docx"));
-        document.getElementById("btn-cc-export-txt")?.addEventListener("click", () => exportarFormato("txt"));
-        document.getElementById("btn-cc-imprimir")?.addEventListener("click", () => window.print());
+        conectarBotoesFicha();
 
         document.getElementById("cc-ficha-pronta")?.scrollIntoView({ behavior: "smooth", block: "start" });
       } catch (err) {

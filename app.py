@@ -12,6 +12,7 @@ from motor_cc import (
     exportar_ficha_cc_pdf,
     exportar_ficha_cc_txt,
     gerar_ficha_cc,
+    gerar_personagem_procedural_cc,
     nome_arquivo_seguro_cc,
     obter_opcoes_criacao,
     rolar_atributos,
@@ -433,6 +434,20 @@ def api_cc_gerar():
 
     try:
         ficha = gerar_ficha_cc(payload)
+    except (ValueError, TypeError) as exc:
+        return jsonify({"erro": str(exc)}), 400
+    return jsonify(ficha), 200
+
+
+@app.post("/api/cc/procedural")
+def api_cc_procedural():
+    """Gera uma ficha procedural completa de C&C em qualquer um dos 4 métodos de atributos."""
+    payload = _extrair_payload()
+    if payload is None:
+        return jsonify({"erro": "Corpo da requisição inválido; esperado objeto JSON."}), 400
+
+    try:
+        ficha = gerar_personagem_procedural_cc(payload)
     except (ValueError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
     return jsonify(ficha), 200
