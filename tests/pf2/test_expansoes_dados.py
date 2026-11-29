@@ -1,4 +1,4 @@
-"""Testes unitários do carregador modular de expansões em `motor/dados.py`."""
+"""Testes unitários do carregador modular de expansões em `motor_pf2/dados.py`."""
 
 from __future__ import annotations
 

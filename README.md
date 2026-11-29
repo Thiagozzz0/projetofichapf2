@@ -1,6 +1,9 @@
-# Gerador Procedural de Fichas — Pathfinder 2E (Flask)
+# Portal Multi-Sistema de Fichas RPG — Pathfinder 2E & Castles & Crusades (Flask)
 
-Projeto em **Python + Flask** para geração procedural completa de fichas de jogadores de **Pathfinder 2ª Edição (Livro Básico)** — indo desde a matemática básica dos atributos (sistema ABCD) até todos os detalhes finais (equipamentos, cálculo de volume, classe de armadura, pontos de vida, ataques, perícias, talentos e magias), entregando a ficha pronta para o jogador usar.
+Projeto em **Python + Flask** para criação interativa e procedural de fichas de RPG, unificado pelo portal inicial (`/`) com suporte completo e isolado a dois sistemas:
+
+- **Pathfinder 2ª Edição (`/pf2`):** níveis 1 a 5, sistema ABCD, 72 conceitos procedurais, perícias, talentos, magias/foco/rituais, companheiros/familiares, Regras da Casa (`dados/pf2/houserules/`) e exportação em `.pdf` oficial (4 páginas + referência), `.docx` e `.txt`.
+- **Castles & Crusades — 1ª Edição Brasileira (`/cc`):** níveis 1 a 24, 4 modos de geração de atributos (`Old School 3d6 em ordem`, `Clássico 3d6`, `Heróico 4d6` e `Distribuído 62 pontos`), Sistema SIEGE, 7 raças, 13 classes, Sobrecarga (SB), 378 magias/Grimório e exportação somente leitura em PDF Oficial, Ficha Texto (PDF P&B), `.docx` e `.txt`.
 
 ---
 
@@ -31,12 +34,11 @@ O sistema combina escolhas principais do jogador com automação procedural guia
 .
 ├── app.py                        # Fábrica Flask enxuta (PORTAL, ASSETS e registro de Blueprints)
 ├── rotas/                        # Blueprints modulares (comum.py, hub.py, pf2.py, cc.py)
-├── Prompt.md                     # Contexto e direcionamento inicial do projeto
 ├── README.md                     # Documentação geral do projeto e governança
-├── requirements.txt              # Dependências Python (Flask>=3.0,<4.0 e PyMuPDF>=1.24)
+├── requirements.txt              # Dependências Python (`Flask`, `PyMuPDF` e `gunicorn`)
 ├── controleprojeto/              # Gestão e rastreabilidade das entregas (pf2/ e cc/)
 │   ├── README.md
-│   ├── pf2/                      # Escopo, pendências, finalizado/ e sugestões do PF2E
+│   ├── pf2/                      # Escopo, pendências, finalizado/, sugestões e `Prompt.md` do PF2E
 │   └── cc/                       # Escopo, pendências, finalizado/ e sugestões do C&C
 ├── dados/                        # Regras, tabelas, templates e houserules em JSON por sistema
 │   ├── pf2/                      # Dados PF2E (Livro Básico, expansões/, templates/ e houserules/)
@@ -107,79 +109,29 @@ O sistema combina escolhas principais do jogador com automação procedural guia
 
 ## 3. Sistema de Registro e Controle de Alterações (`controleprojeto/`)
 
-Para manter rastreabilidade total da evolução do projeto e evitar desvios durante o desenvolvimento, toda a documentação viva fica centralizada em [`controleprojeto/`](controleprojeto/):
+Para manter rastreabilidade total da evolução do projeto e evitar desvios durante o desenvolvimento, toda a governança multi-sistema fica centralizada em [`controleprojeto/`](controleprojeto/README.md):
 
-- **[`controleprojeto/escopo.md`](controleprojeto/escopo.md):** Documento-mestre com o escopo completo, fluxo de regras, arquitetura e fases do projeto.
-- **[`controleprojeto/pendencias.md`](controleprojeto/pendencias.md):** Checklist de todas as etapas pendentes (conversões de PDF para JSON, modelagem de conceitos, backend Flask, templates, testes e expansões futuras).
-- **[`controleprojeto/finalizado.md`](controleprojeto/finalizado.md):** Índice cronológico geral das entregas já concluídas.
-- **[`controleprojeto/sugestoes/`](controleprojeto/sugestoes/README.md):** Catálogo de sugestões técnicas e melhorias mapeadas para evoluções futuras (níveis 2–20, motor de regras e interface).
-- **[`controleprojeto/finalizado/`](controleprojeto/finalizado/):** Pasta dedicada para o registro individual de **cada alteração, atualização ou etapa finalizada** no projeto.
-  - **Padrão de nomenclatura:** Arquivos Markdown numerados sequencialmente (`01.md`, `02.md`, `03.md`, ...).
-  - **Conteúdo obrigatório em cada arquivo:**
-    - **Data e hora** exatas da conclusão da alteração/etapa;
-    - **Resumo objetivo** do que foi implementado ou alterado;
-    - **Arquivos criados/modificados** e validações executadas.
-
-> Sempre que uma nova parte do projeto for concluída, um novo arquivo `XX.md` deve ser criado em `controleprojeto/finalizado/` e referenciado no índice `controleprojeto/finalizado.md` (atualizando também `controleprojeto/pendencias.md`).
+- **Pathfinder 2e (`controleprojeto/pf2/`):** [`escopo.md`](controleprojeto/pf2/escopo.md), [`pendencias.md`](controleprojeto/pf2/pendencias.md), [`finalizado.md`](controleprojeto/pf2/finalizado.md), [`sugestoes/`](controleprojeto/pf2/sugestoes/README.md) e o direcionamento inicial em [`Prompt.md`](controleprojeto/pf2/Prompt.md).
+- **Castles & Crusades (`controleprojeto/cc/`):** [`escopo.md`](controleprojeto/cc/escopo.md), [`pendencias.md`](controleprojeto/cc/pendencias.md), [`finalizado.md`](controleprojeto/cc/finalizado.md) e [`sugestoes/`](controleprojeto/cc/sugestoes/README.md).
+- **Histórico numerado (`finalizado/`):** Cada entrega concluída cria um arquivo sequencial `XX.md` com **data e hora**, resumo objetivo, arquivos afetados e validações executadas, referenciado no `finalizado.md` do respectivo sistema.
 
 ---
 
-## 4. Status de Conversão dos Dados (`ref/` → `dados/`)
+## 4. Como Executar e Testar o Projeto
 
-Os PDFs de referência estão sendo convertidos **um por vez** para garantir fidelidade às tabelas, caixas de texto e regras do Pathfinder 2E:
-
-| PDF de Origem (`ref/`) | Destino JSON (`dados/`) | Conteúdo | Status |
-| :--- | :--- | :--- | :--- |
-| `ref/Tools.pdf` | `dados/equipamentos.json` | Moedas, Volume, Armaduras, Escudos, Armas, Equipamentos de Aventura, Kits de Classe, Alquímicos, Mágicos, Fórmulas, Serviços, Animais e Tamanhos | Concluído (`02.md`) |
-| `ref/Anc Race.pdf` | `dados/ancestralidades_biografias.json` | Regras de criação, Ancestralidades, Heranças, Talentos de Ancestralidade e Biografias | Concluído (`04.md`) |
-| `ref/Classes 01.pdf` | `dados/classes01.json` | Regras gerais do Cap. 3, visão geral das 12 classes e dados completos de Alquimista, Bárbaro, Bardo e Campeão (`172` talentos) | Concluído (`06.md` / `07.md`) |
-| `ref/Classes 02.pdf` | `dados/classes02.json` | Dados completos de Clérigo, Druida, Feiticeiro e Guerreiro (`197` talentos) | Concluído (`07.md`) |
-| `ref/Classes 03.pdf` | `dados/classes03.json`, `dados/companheiros_familiares.json`, `dados/arquetipos_multiclasse.json` | Dados completos de Ladino, Mago, Monge e Patrulheiro (`204` talentos), Companheiros Animais/Familiares e Arquétipos Multiclasse (`12` arquétipos, `85` talentos) | Concluído (`08.md`) |
-| `ref/Skill sfots.pdf` | `dados/pericias.json` | Perícias, ações treinadas/destreinadas e graus de proficiência | Concluído (`05.md`) |
-| `ref/Gifts.pdf` | `dados/talentos.json` | Talentos Gerais (`17`) e Talentos de Perícia (`100` em `18` grupos) | Concluído (`09.md`) |
-| `ref/Enchanced 01.pdf` | `dados/magias01.json` | Cap. 7 (Parte 1): regras gerais, 4 listas completas (`779` entradas / `379` únicas) e `220` descrições A–M | Concluído (`10.md`) |
-| `ref/Enchacent02.pdf` | `dados/magias02.json` | Cap. 7 (Parte 2): `159` descrições M–Z (`379/379` combinado), quadro Servo Invisível, `158` Magias de Foco, Regras/Tabelas de Rituais e `20` Rituais | Concluído (`11.md`) |
-| `ref/Compendium specific tools.pdf` | `dados/itens_magicos_tesouros.json` | Runas, materiais preciosos, itens alquímicos completos e tesouros | Adiado (futuro) |
-| `ref/Sheet Update.pdf` | `dados/estrutura_ficha.json` | Estrutura oficial das 4 páginas da ficha (`pp. 580–583`), legendas, fórmulas de cálculo, `18` linhas de perícia cruzadas com `pericias.json` e contrato `modelo_ficha_vazia` | Concluído (`12.md`) |
-| *Etapa 2 (Conceitos)* | `dados/conceitos_subclasses.json` | `72` conceitos ("nortes", `6` por classe) para todas as `12` classes com mapeamento procedural de subclasses PF2E, atributos, biografias, perícias, talentos, equipamentos (`15 po`) e magias | Concluído (`13.md` / `20.md` / `47.md`) |
-| *Etapa 2B (Divindades)* | `dados/divindades.json` | `20` divindades do Livro Básico, `37` domínios, tendências aceitas, armas prediletas, perícias divinas, fontes e magias de clérigo | Concluído (`22.md`) |
-| *Etapa 3B (Companheiros)* | `motor/companheiros.py` | Geração matemática de Companheiro Animal Jovem (Druida/Patrulheiro) e Familiar Aprimorado/Padrão (Mago/Druida/Talentos) | Concluído (`22.md`) |
-| *Etapa 5 (Casos de Borda)* | `scripts/validar_casos_borda_pf2e.py` | Suíte unitária de casos de borda PF2E (CA/Limite DES, `Barulhenta`/`Flexível`/`Ferro Desimpedido`, `Propulsiva`, idiomas, `Duro de Matar`, mochila/carga, divindades obrigatórias/opcionais, efeitos de talentos ancestrais/gerais e companheiros) | Concluído (`21.md` / `23.md`) |
-| *Etapa 3 (Motor & Flask)* | `motor/`, `app.py`, `templates/index.html` | Motor procedural PF2E (1º nível, `seed` opcional), API REST Flask e tela simples de teste | Concluído (`14.md`) |
-| *Etapa 4 (Front-End & Export)* | `templates/`, `static/`, `motor/exportacao/`, `requirements.txt` | Interface completa em 4 páginas inspirada na ficha oficial (`pp. 580–583`), impressão e download `.pdf` oficial do livro (`dados/templates/ficha_oficial_pf2e.pdf`), `.docx` e `.txt` | Concluído (`16.md` / `25.md`) |
-
----
-
-## 5. Como Regenerar e Validar os Dados Atuais
-
-Com **Python 3** instalado, é possível regenerar e validar a integridade dos arquivos JSON executando:
+Com **Python 3** e o ambiente virtual `.venv` configurados:
 
 ```bash
-python scripts/pf2/gerar_equipamentos_json.py
-python scripts/pf2/gerar_ancestralidades_biografias_json.py
-python scripts/pf2/gerar_pericias_json.py
-python scripts/pf2/gerar_classes_01_json.py
-python scripts/pf2/gerar_classes_02_json.py
-python scripts/pf2/gerar_classes_03_json.py
-python scripts/pf2/gerar_companheiros_familiares_json.py
-python scripts/pf2/gerar_arquetipos_multiclasse_json.py
-python scripts/pf2/gerar_talentos_json.py
-python scripts/pf2/gerar_magias_01_json.py
-python scripts/pf2/gerar_magias_02_json.py
-python scripts/pf2/gerar_estrutura_ficha_json.py
-python scripts/pf2/gerar_conceitos_subclasses_json.py
-python scripts/pf2/gerar_divindades_json.py
-python scripts/pf2/gerar_regras_especificas_json.py
-python -m unittest discover -s tests -v
-python scripts/pf2/validar_motor_procedural.py
-python scripts/pf2/validar_casos_borda_pf2e.py
-```
-
-Para instalar dependências e iniciar o servidor Flask local (interface completa com exportação em `.docx`, `.txt` e impressão em `http://127.0.0.1:5000`):
-
-```bash
+# Instalar dependências e iniciar o servidor Flask local (http://127.0.0.1:5000)
 pip install -r requirements.txt
-python app.py
+.venv\Scripts\python.exe app.py
+
+# Executar toda a suíte de testes (PF2e + Castles & Crusades)
+.venv\Scripts\python.exe -m unittest discover tests
+
+# Ou executar separadamente por sistema
+.venv\Scripts\python.exe -m unittest discover tests/pf2
+.venv\Scripts\python.exe -m unittest discover tests/cc
 ```
 
-Os scripts verificam todas as contagens das tabelas dos respectivos capítulos, unicidade de IDs e integridade estrutural dos dados. *(Observação: para executar o aplicativo Web e o motor basta instalar `requirements.txt`; apenas o extrator histórico `scripts/pf2/gerar_magias_01_json.py` requer `PyMuPDF` caso você queira re-extrair esse PDF do zero.)*
+Para regenerar ou validar os JSONs individuais a partir dos PDFs de referência em `ref/pf2/` e `ref/cc/`, utilize os scripts em [`scripts/pf2/`](scripts/pf2) e [`scripts/cc/`](scripts/cc), além das suítes `scripts/pf2/validar_motor_procedural.py` e `scripts/pf2/validar_casos_borda_pf2e.py`.
