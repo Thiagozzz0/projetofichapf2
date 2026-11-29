@@ -21,7 +21,7 @@ Este arquivo é carregado automaticamente em toda execução no workspace. Siga 
 ## 3. Diretrizes de Castles & Crusades (1ª Ed. Brasileira)
 
 - **Atributos:** Suportar os 4 métodos na criação (`Old School: 3d6 em ordem`, `Clássico: 3d6`, `Heróico: 4d6` e `Distribuído: 62 pontos`), sempre estampando o método escolhido no cabeçalho da ficha (Web, `.txt`, `.docx` e `.pdf`).
-- **Identidade Visual e Mobile-First (`/cc`):** Manter estética **Old School / AD&D** (pergaminho quente, couro escuro, lacre carmesim e ouro envelhecido, com suporte ao Modo Escuro) e ergonomia para jogadores de **celular** (alvos de toque `>= 44px`, `font-size: 16px` em inputs mobile, tabelas responsivas e passo inicial enxuto).
+- **Identidade Visual e Mobile-First (`/cc`):** Manter estética **Old School / AD&D Preto & Branco Clássico de Livro** (papel off-white, tinta nanquim preta, faixas sólidas em `Cinzel`, molduras duplas retas, tipografia serifada e suporte ao Modo Escuro em carvão/creme) e ergonomia para jogadores de **celular** (alvos de toque `>= 44px`, `font-size: 16px` em inputs mobile, tabelas responsivas e passo inicial enxuto).
 
 ## 4. Governança e Ambiente Python
 

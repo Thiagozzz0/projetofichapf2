@@ -1,12 +1,12 @@
-/* Castles & Crusades (1ª Ed. Brasileira) — Ficha Pronta, Grimório, Overlay de Download e Impressão */
+/* Castles & Crusades (1ª Ed. Brasileira) — Ficha Pronta, Grimório, Overlay de Download e Impressão (P&B Clássico de Livro) */
 
-/* Ficha Pronta Renderizada — Moldura Old School AD&D */
+/* Ficha Pronta Renderizada — Moldura Dupla Old School P&B */
 .cc-ficha-pronta {
   background: var(--cc-bg-card);
   border: 2px solid var(--cc-border-strong);
-  outline: 2px solid var(--cc-border);
-  outline-offset: -7px;
-  border-radius: 12px;
+  outline: 1px solid var(--cc-border-strong);
+  outline-offset: -6px;
+  border-radius: 0;
   padding: 24px;
   box-shadow: var(--cc-shadow);
 }
@@ -19,7 +19,7 @@
   flex-wrap: wrap;
   padding-bottom: 14px;
   margin-bottom: 16px;
-  border-bottom: 2px double var(--cc-border-strong);
+  border-bottom: 3px double var(--cc-border-strong);
 }
 
 .cc-ficha-export-acoes {
@@ -34,7 +34,7 @@
   align-items: flex-start;
   gap: 12px;
   flex-wrap: wrap;
-  border-bottom: 2px solid var(--cc-accent);
+  border-bottom: 3px double var(--cc-border-strong);
   padding-bottom: 12px;
   margin-bottom: 16px;
 }
@@ -42,7 +42,7 @@
 .cc-ficha-header h2 {
   margin: 0;
   font-size: 1.55rem;
-  color: var(--cc-accent);
+  color: var(--cc-text);
 }
 
 .cc-ficha-selos {
@@ -55,11 +55,14 @@
 
 .cc-metodo-pill {
   background: var(--cc-accent);
-  border: 1px solid var(--cc-gold);
-  color: #fbf3e4;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 0.8rem;
+  border: 1px solid var(--cc-border-strong);
+  color: var(--cc-ink-inverse);
+  padding: 4px 11px;
+  border-radius: 0;
+  font-family: "Cinzel", Georgia, serif;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
@@ -78,21 +81,22 @@
 
 .cc-dado-cell {
   background: var(--cc-bg-soft);
-  border: 1px solid var(--cc-border);
-  border-radius: 8px;
+  border: 1px solid var(--cc-border-strong);
+  border-radius: 0;
   padding: 7px 10px;
 }
 
 .cc-dado-cell small {
   display: block;
-  font-size: 0.7rem;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.66rem;
   text-transform: uppercase;
   color: var(--cc-text-muted);
   font-weight: 700;
 }
 
 .cc-dado-cell strong {
-  font-size: 0.92rem;
+  font-size: 0.98rem;
 }
 
 .cc-ficha-colunas {
@@ -108,19 +112,20 @@
 }
 
 .cc-secao-box {
-  border: 1px solid var(--cc-border-strong);
-  border-radius: 8px;
-  padding: 12px;
+  border: 1.5px solid var(--cc-border-strong);
+  border-radius: 0;
+  padding: 0 12px 12px;
   background: var(--cc-bg-input);
   margin-bottom: 14px;
 }
 
 .cc-secao-box h3 {
-  margin: 0 0 10px;
-  font-size: 0.96rem;
-  color: var(--cc-accent);
-  border-bottom: 1px solid var(--cc-border);
-  padding-bottom: 4px;
+  margin: 0 -12px 10px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+  background: var(--cc-accent);
+  color: var(--cc-ink-inverse);
+  border-bottom: 1px solid var(--cc-border-strong);
 }
 
 .cc-attr-linha-ficha {
@@ -130,7 +135,7 @@
   gap: 6px;
   padding: 7px 0;
   border-bottom: 1px dashed var(--cc-border);
-  font-size: 0.85rem;
+  font-size: 0.92rem;
 }
 
 .cc-attr-linha-ficha:last-child {
@@ -139,14 +144,14 @@
 
 .cc-attr-jp-texto {
   color: var(--cc-text-muted);
-  font-size: 0.76rem;
+  font-size: 0.82rem;
 }
 
 .cc-bolinha {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid var(--cc-accent);
+  border: 2px solid var(--cc-border-strong);
   display: inline-block;
 }
 
@@ -163,7 +168,7 @@
 .cc-tabela {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.84rem;
+  font-size: 0.9rem;
 }
 
 .cc-tabela th,
@@ -175,15 +180,17 @@
 
 .cc-tabela th {
   background: var(--cc-bg-soft);
-  color: var(--cc-accent);
-  font-size: 0.76rem;
+  color: var(--cc-text);
+  border-bottom: 2px solid var(--cc-border-strong);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
   text-transform: uppercase;
 }
 
 .cc-lista-limpa {
   margin: 0;
   padding-left: 18px;
-  font-size: 0.85rem;
+  font-size: 0.94rem;
 }
 
 .cc-lista-limpa li {
@@ -195,29 +202,33 @@
 }
 
 .cc-ref-secao {
-  margin-top: 12px;
+  margin-top: 14px;
   padding-top: 10px;
   border-top: 1px dashed var(--cc-border-strong);
 }
 
 .cc-ref-secao:first-of-type {
   margin-top: 6px;
+  border-top: none;
+  padding-top: 0;
 }
 
 .cc-ref-secao h4 {
-  margin: 0 0 8px;
+  margin: 0 0 10px;
+  padding: 5px 10px;
+  background: var(--cc-accent);
+  color: var(--cc-ink-inverse);
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.9rem;
-  color: var(--cc-accent);
+  font-size: 0.84rem;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.04em;
 }
 
 .cc-ref-lista {
   margin: 0;
   padding-left: 18px;
-  font-size: 0.85rem;
-  line-height: 1.45;
+  font-size: 0.95rem;
+  line-height: 1.48;
 }
 
 .cc-ref-item {
@@ -225,7 +236,7 @@
 }
 
 .cc-ref-item strong {
-  color: var(--cc-accent);
+  color: var(--cc-text);
 }
 
 .cc-grimorio-resumo {
@@ -233,9 +244,10 @@
   margin-bottom: 10px;
   background: var(--cc-bg-soft);
   border: 1px solid var(--cc-border-strong);
-  border-left: 4px solid var(--cc-accent);
-  border-radius: 6px;
-  font-size: 0.82rem;
+  border-left: 4px solid var(--cc-border-strong);
+  border-radius: 0;
+  font-style: italic;
+  font-size: 0.9rem;
   color: var(--cc-text-muted);
 }
 
@@ -245,22 +257,22 @@
 
 .cc-grimorio-circulo-titulo {
   background: var(--cc-bg-soft);
-  border-top: 2px solid var(--cc-accent);
+  border-top: 2px solid var(--cc-border-strong);
   border-bottom: 1px solid var(--cc-border-strong);
   padding: 5px 10px;
   margin-bottom: 8px;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  color: var(--cc-accent);
+  color: var(--cc-text);
   text-transform: uppercase;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
 }
 
 .cc-grimorio-comp {
   font-style: italic;
   color: var(--cc-text-muted);
-  font-size: 0.8rem;
+  font-size: 0.88rem;
 }
 
 @media (max-width: 640px) {
@@ -307,13 +319,13 @@
 
 
 /* =========================================================
-   Overlay de Carregamento / Download (C&C Old School)
+   Overlay de Carregamento / Download (C&C Old School P&B)
    ========================================================= */
 .cc-overlay-download {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: rgba(20, 14, 10, 0.74);
+  background: rgba(12, 12, 11, 0.76);
   backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
@@ -328,11 +340,11 @@
 
 .cc-overlay-download-card {
   background: var(--cc-bg-card);
-  border: 2px solid var(--cc-accent);
-  outline: 1px solid var(--cc-gold);
-  outline-offset: -5px;
-  border-radius: 12px;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  border: 2px solid var(--cc-border-strong);
+  outline: 1px solid var(--cc-border-strong);
+  outline-offset: -6px;
+  border-radius: 0;
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.45);
   padding: 26px 34px;
   display: flex;
   flex-direction: column;
@@ -363,7 +375,7 @@
 
 .cc-overlay-anel-fundo {
   fill: none;
-  stroke: rgba(122, 31, 31, 0.2);
+  stroke: rgba(128, 125, 118, 0.28);
   stroke-width: 4;
 }
 
@@ -380,32 +392,33 @@
   border-radius: 50%;
   object-fit: cover;
   object-position: center;
-  border: 2px solid var(--cc-gold);
+  border: 2px solid var(--cc-border-strong);
   position: relative;
   z-index: 1;
-  background: #0b0908;
+  background: #111111;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 .cc-overlay-download-texto {
   margin: 0;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 0.96rem;
+  text-transform: uppercase;
+  font-size: 0.9rem;
   font-weight: 700;
-  color: var(--cc-accent);
-  letter-spacing: 0.02em;
+  color: var(--cc-text);
+  letter-spacing: 0.04em;
 }
 
 html[data-tema="escuro"] .cc-overlay-anel-fundo {
-  stroke: rgba(207, 163, 85, 0.25);
+  stroke: rgba(240, 238, 232, 0.22);
 }
 
 html[data-tema="escuro"] .cc-overlay-seta-girando {
-  color: var(--cc-gold);
+  color: var(--cc-accent);
 }
 
 html[data-tema="escuro"] .cc-overlay-download-texto {
-  color: var(--cc-gold);
+  color: var(--cc-text);
 }
 
 @keyframes cc-girar-seta {
