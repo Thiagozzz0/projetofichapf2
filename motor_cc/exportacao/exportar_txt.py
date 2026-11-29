@@ -10,6 +10,7 @@ from motor_cc.exportacao.comum import (
     fmt_mod,
     fmt_movimento,
     fmt_parcela_des_ca,
+    formatar_registro_pv,
 )
 
 
@@ -76,9 +77,8 @@ def exportar_ficha_cc_txt(ficha: dict[str, Any]) -> str:
     linhas.append(
         f"Proteções: Armadura: {ca['armadura_nome']} | Escudo: {ca['escudo_nome']} | Elmo: {ca['elmo_nome']}"
     )
-    pv_lista = ", ".join(f"{p['nivel']}º:{p['pv']}" for p in pv.get("por_nivel", []))
     linhas.append(f"PV Total: {pv['total']} ({pv['dado_vida']}) | BpA: {fmt_mod(comb['bpa'])}")
-    linhas.append(f"PV por Nível: {pv_lista}")
+    linhas.append(f"Registro de HP (PV por Nível): {formatar_registro_pv(pv)}")
     if comb.get("ferimentos_e_condicoes"):
         linhas.append(f"Ferimentos e Condições: {comb['ferimentos_e_condicoes']}")
 

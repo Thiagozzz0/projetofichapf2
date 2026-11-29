@@ -43,6 +43,39 @@ def fmt_parcela_des_ca(mod_des: int) -> str:
     return f"+ {iv} (DES)"
 
 
+def formatar_entrada_pv(p: dict[str, Any]) -> str:
+    """Formata um item de PV por nível detalhando dado rolado, modificador de CON e resultado."""
+    nv = int(p.get("nivel") or 1)
+    pv_val = int(p.get("pv") or 0)
+    origem = str(p.get("origem") or "padrao")
+
+    if origem == "fixo_pos_10":
+        return f"{nv}º: +{pv_val} (fixo pós-10)"
+    if origem == "manual":
+        return f"{nv}º: {pv_val} (manual)"
+
+    rol = int(p.get("rolagem") or 0)
+    mod_con = int(p.get("mod_con") or 0)
+    rolagens = p.get("rolagens")
+
+    if origem == "maximo_cheio" and nv == 1:
+        parte_dado = f"{rol} (máx.)"
+    elif origem == "rolar_2x_maior" and isinstance(rolagens, list) and len(rolagens) >= 2:
+        parte_dado = f"[{rolagens[0]},{rolagens[1]}]->{rol}"
+    else:
+        parte_dado = f"{rol}"
+
+    mod_str = f" +{mod_con}" if mod_con > 0 else (f" -{abs(mod_con)}" if mod_con < 0 else " +0")
+    nota_min = " (mín.)" if (rol + mod_con) < 1 and pv_val == 1 else ""
+    return f"{nv}º: {parte_dado}{mod_str} = {pv_val}{nota_min}"
+
+
+def formatar_registro_pv(pv: dict[str, Any], separador: str = " | ") -> str:
+    """Formata a lista completa de rolagens de PV por nível para exibição e auditoria."""
+    itens = [formatar_entrada_pv(p) for p in pv.get("por_nivel", [])]
+    return separador.join(itens)
+
+
 def salvar_pdf_somente_leitura(doc: Any, pymupdf_mod: Any) -> bytes:
     """Grava o PDF com trava de edição (somente leitura AES-256), permitindo abrir, copiar e imprimir."""
     perm = int(

@@ -12,7 +12,13 @@ from typing import Any
 from xml.sax.saxutils import escape
 
 from motor_cc.atributos import ORDEM_ATRIBUTOS
-from motor_cc.exportacao.comum import coletar_referencia_completa_cc, fmt_mod, fmt_movimento, fmt_parcela_des_ca
+from motor_cc.exportacao.comum import (
+    coletar_referencia_completa_cc,
+    fmt_mod,
+    fmt_movimento,
+    fmt_parcela_des_ca,
+    formatar_registro_pv,
+)
 
 _RE_XML_INVALIDO = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
@@ -243,7 +249,7 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
 
     # Combate
     partes.append(_xml_p("Combate, Defesa e Pontos de Vida", estilo="SecaoTitulo"))
-    pv_detalhe = ", ".join(f"{p['nivel']}º: {p['pv']}" for p in pv.get("por_nivel", []))
+    pv_detalhe = formatar_registro_pv(pv)
     comb_rows = [
         [
             "Classe de Armadura (CA)",
@@ -253,7 +259,8 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
             "Proteções Equipadas",
             f"Armadura: {ca['armadura_nome']} | Escudo: {ca['escudo_nome']} | Elmo: {ca['elmo_nome']}",
         ],
-        ["Pontos de Vida (PV)", f"{pv['total']} ({pv['dado_vida']}) — [{pv_detalhe}]"],
+        ["Pontos de Vida (PV)", f"{pv['total']} ({pv['dado_vida']}) — {cab.get('rotulo_pv') or pv['regra_pv']}"],
+        ["Registro de HP (por Nível)", pv_detalhe],
         ["Ferimentos e Condições", comb.get("ferimentos_e_condicoes") or "—"],
     ]
     partes.append(_xml_tabela(["Estatística", "Detalhamento"], comb_rows, [2600, 7866]))

@@ -8,7 +8,7 @@ import pymupdf
 
 from motor_cc.atributos import ORDEM_ATRIBUTOS
 from motor_cc.dados import TEMPLATE_PDF_CC, carregar_estrutura_ficha
-from motor_cc.exportacao.comum import fmt_mod, fmt_movimento, salvar_pdf_somente_leitura
+from motor_cc.exportacao.comum import fmt_mod, fmt_movimento, formatar_registro_pv, salvar_pdf_somente_leitura
 from motor_cc.exportacao.pdf_oldschool import (
     PRETO,
     desenhar_faixa_secao_bw,
@@ -152,15 +152,18 @@ def _adicionar_paginas_complementares_e_referencia_cc(
 
     page, y, num_pag = _nova_pagina_cont()
 
-    if pendencias.get("pv_extra"):
-        y = desenhar_faixa_secao_bw(page, x0, x1, y, "Pontos de Vida por Nível (13º ao 24º)")
-        pv_txt = " | ".join(f"{p['nivel']}º: {p['pv']}" for p in pendencias["pv_extra"])
-        for ln in quebrar_linhas_serif(pv_txt, largura - 8.0, 9.0):
+    if pendencias.get("registro_hp"):
+        reg_hp = pendencias["registro_hp"]
+        y = desenhar_faixa_secao_bw(page, x0, x1, y, "Registro de Pontos de Vida (HP) por Nível")
+        for ln in quebrar_linhas_serif(reg_hp["detalhe"], largura - 8.0, 8.8):
             if y + 12.0 > y_max:
                 page, y, num_pag = _nova_pagina_cont()
-            page.insert_text(pymupdf.Point(x0 + 4.0, y + 7.5), ln, fontsize=9.0, fontname="tiro", color=PRETO)
+            page.insert_text(pymupdf.Point(x0 + 4.0, y + 7.5), ln, fontsize=8.8, fontname="tiro", color=PRETO)
             y += 12.0
-        y += 6.0
+        if y + 13.0 > y_max:
+            page, y, num_pag = _nova_pagina_cont()
+        page.insert_text(pymupdf.Point(x0 + 4.0, y + 7.5), reg_hp["resumo"], fontsize=8.8, fontname="tibo", color=PRETO)
+        y += 16.0
 
     if pendencias.get("armas_extra"):
         if y + 40.0 > y_max:
@@ -361,6 +364,28 @@ def exportar_ficha_cc_pdf(ficha: dict[str, Any]) -> bytes:
                     align=pymupdf.TEXT_ALIGN_CENTER,
                 )
 
+        # Registro compacto logo abaixo do campo PV (ou ponteiro para folha 2 em níveis altos)
+        reg_hp_completo = formatar_registro_pv(pv)
+        reg_hp_curto = " | ".join(
+            f"{p['nivel']}º:{p['rolagem']}{'+' + str(p['mod_con']) if p['mod_con'] > 0 else (str(p['mod_con']) if p['mod_con'] < 0 else '')}"
+            if p.get("origem") != "fixo_pos_10"
+            else f"{p['nivel']}º:+{p['pv']}"
+            for p in pv_lista
+        )
+        linha_hp_p1 = f"DV {pv['dado_vida']} | {reg_hp_curto}"
+        if len(pv_lista) > 3 or len(linha_hp_p1) > 34:
+            linha_hp_p1 = f"DV {pv['dado_vida']} | Reg. HP completo p. 2"
+        _escrever_caixa(
+            page,
+            [185.0, 210.5, 293.0, 219.5],
+            linha_hp_p1,
+            fontsize=5.8,
+            min_fontsize=4.6,
+            fontname="helv",
+            align=pymupdf.TEXT_ALIGN_LEFT,
+            color=_COR_SUBTITULO,
+        )
+
         # 5. Armas (até 2 slots na página 1)
         ataques = comb.get("ataques", [])
         for idx_slot, slot in enumerate(blocos["armas"]["slots"]):
@@ -503,8 +528,11 @@ def exportar_ficha_cc_pdf(ficha: dict[str, Any]) -> bytes:
 
         # Página anexa condicional
         pendencias_anexo: dict[str, Any] = {}
-        if len(pv_lista) > 12:
-            pendencias_anexo["pv_extra"] = pv_lista[12:]
+        if pv_lista:
+            pendencias_anexo["registro_hp"] = {
+                "detalhe": reg_hp_completo,
+                "resumo": f"Total: {pv['total']} PV (DV {pv['dado_vida']} | {cab.get('rotulo_pv') or pv['regra_pv']})",
+            }
         if len(ataques) > 2:
             pendencias_anexo["armas_extra"] = ataques[2:]
         if feiticos_extra_anexo:

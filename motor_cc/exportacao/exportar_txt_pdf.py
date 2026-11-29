@@ -11,6 +11,7 @@ from motor_cc.exportacao.comum import (
     fmt_mod,
     fmt_movimento,
     fmt_parcela_des_ca,
+    formatar_registro_pv,
     salvar_pdf_somente_leitura,
 )
 from motor_cc.exportacao.pdf_oldschool import (
@@ -226,9 +227,8 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
             inserir_texto_alinhado(page, (bx + 4.0, y + 24.0, bx + box_w - 4.0, y + 33.5), sub_b, fontsize=6.6, fontname="tiro", align=pymupdf.TEXT_ALIGN_CENTER, color=CINZA_ESCURO)
         y += box_h + 7.0
 
+        _escrever_bloco_serif(formatar_registro_pv(pv), bold_prefix="Registro de HP (PV por Nível):")
         _escrever_bloco_serif(f"Armadura: {ca['armadura_nome']} | Escudo: {ca['escudo_nome']} | Elmo: {ca['elmo_nome']}", bold_prefix="Proteções:")
-        pv_lista_str = ", ".join(f"{p['nivel']}º: {p['pv']}" for p in pv.get("por_nivel", []))
-        _escrever_bloco_serif(pv_lista_str, bold_prefix="PV por Nível:")
         if comb.get("ferimentos_e_condicoes"):
             _escrever_bloco_serif(comb["ferimentos_e_condicoes"], bold_prefix="Ferimentos/Condições:")
         if comb.get("ataques"):

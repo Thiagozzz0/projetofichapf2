@@ -47,8 +47,36 @@
       `;
     }).join("");
 
+    function formatarEntradaPV(p) {
+      const nv = Number(p.nivel) || 1;
+      const pvVal = Number(p.pv) || 0;
+      const origem = String(p.origem || "padrao");
+
+      if (origem === "fixo_pos_10") {
+        return `${nv}º: +${pvVal} (fixo pós-10)`;
+      }
+      if (origem === "manual") {
+        return `${nv}º: ${pvVal} (manual)`;
+      }
+
+      const rol = Number(p.rolagem) || 0;
+      const modCon = Number(p.mod_con) || 0;
+      let parteDado = String(rol);
+      if (origem === "maximo_cheio" && nv === 1) {
+        parteDado = `${rol} (máx.)`;
+      } else if (origem === "rolar_2x_maior" && Array.isArray(p.rolagens) && p.rolagens.length >= 2) {
+        parteDado = `[${p.rolagens[0]},${p.rolagens[1]}]→${rol}`;
+      }
+      const modStr = modCon > 0 ? ` +${modCon}` : modCon < 0 ? ` -${Math.abs(modCon)}` : " +0";
+      const notaMin = rol + modCon < 1 && pvVal === 1 ? " (mín.)" : "";
+      return `${nv}º: ${parteDado}${modStr} = ${pvVal}${notaMin}`;
+    }
+
     const pvPorNivelHtml = (pv.por_nivel || [])
-      .map((p) => `<span class="cc-badge cc-badge-secundario">${p.nivel}º: <strong>${p.pv}</strong></span>`)
+      .map(
+        (p) =>
+          `<span class="cc-badge cc-badge-secundario cc-pv-item">${escapeHtml(formatarEntradaPV(p))}</span>`
+      )
       .join(" ");
 
     const ataquesHtml =
@@ -271,12 +299,18 @@
                 <strong>${fmtMod(comb.bpa)}</strong>
               </div>
             </div>
+            <div class="cc-pv-registro-box">
+              <div class="cc-pv-registro-topo">
+                <strong>Registro de HP (PV por Nível — ${escapeHtml(pv.dado_vida)})</strong>
+                <span>Total: <strong>${pv.total} PV</strong></span>
+              </div>
+              <div class="cc-pv-registro-lista">${pvPorNivelHtml}</div>
+            </div>
             <p class="cc-nota" style="margin-bottom: 8px">
               <strong>Armadura:</strong> ${escapeHtml(ca.armadura_nome)} |
               <strong>Escudo:</strong> ${escapeHtml(ca.escudo_nome)} |
               <strong>Elmo:</strong> ${escapeHtml(ca.elmo_nome)}
             </p>
-            <div style="margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 4px">${pvPorNivelHtml}</div>
             ${ataquesHtml}
           </div>
 

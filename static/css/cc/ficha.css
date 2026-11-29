@@ -159,6 +159,34 @@
   background: var(--cc-accent);
 }
 
+.cc-pv-registro-box {
+  border: 1px dashed var(--cc-border-strong);
+  background: var(--cc-bg-panel);
+  padding: 8px 10px;
+  margin-bottom: 10px;
+}
+
+.cc-pv-registro-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.82rem;
+  margin-bottom: 6px;
+}
+
+.cc-pv-registro-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cc-pv-item {
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .cc-tabela-wrap {
   width: 100%;
   overflow-x: auto;

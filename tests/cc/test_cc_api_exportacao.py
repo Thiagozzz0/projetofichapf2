@@ -357,6 +357,63 @@ class TestCCApiExportacao(unittest.TestCase):
                 if static_path == "/static/js/cc/render_ficha.js":
                     js_ren = r_st.get_data(as_text=True)
                     self.assertIn("btn-cc-editar-passo", js_ren)
+                    self.assertIn("cc-pv-registro-box", js_ren)
+                    self.assertIn("Registro de HP", js_ren)
+
+    def test_registro_hp_por_nivel_todos_formatos(self) -> None:
+        """Verifica o registro detalhado de HP por nível (incluindo rolagens e pós-10) em TXT, DOCX, TXT-PDF e PDF Oficial."""
+        base_nv13 = self._payload_marcial()
+        base_nv13["nivel"] = 13
+        base_nv13["regra_pv"] = "maximo_cheio"
+        base_nv13["seed"] = 7
+        ficha_cheio = gerar_ficha_cc(base_nv13)
+
+        # 1. TXT
+        txt = exportar_ficha_cc_txt(ficha_cheio)
+        self.assertIn("Registro de HP (PV por Nível):", txt)
+        self.assertIn("(máx.)", txt)
+        self.assertIn("fixo pós-10", txt)
+
+        # 2. Ficha Texto PDF
+        txt_pdf = exportar_ficha_cc_txt_pdf(ficha_cheio)
+        doc_txt = pymupdf.open(stream=txt_pdf, filetype="pdf")
+        try:
+            texto_txt_pdf = "\n".join(p.get_text("text") for p in doc_txt)
+        finally:
+            doc_txt.close()
+        self.assertIn("Registro de HP (PV por Nível):", texto_txt_pdf)
+        self.assertIn("(máx.)", texto_txt_pdf)
+        self.assertIn("fixo pós-10", texto_txt_pdf)
+
+        # 3. DOCX
+        docx_bytes = exportar_ficha_cc_docx(ficha_cheio)
+        with zipfile.ZipFile(io.BytesIO(docx_bytes), "r") as zf:
+            doc_xml = zf.read("word/document.xml").decode("utf-8")
+        self.assertIn("Registro de HP (por Nível)", doc_xml)
+        self.assertIn("(máx.)", doc_xml)
+        self.assertIn("fixo pós-10", doc_xml)
+
+        # 4. PDF Oficial (Pág. 1 indicação abaixo de PV + Pág. 2 registro completo)
+        pdf_bytes = exportar_ficha_cc_pdf(ficha_cheio)
+        doc_of = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+        try:
+            pag1_txt = doc_of[0].get_text("text")
+            pag2_txt = doc_of[1].get_text("text")
+        finally:
+            doc_of.close()
+        self.assertIn("DV d10 | Reg. HP completo p. 2", pag1_txt)
+        self.assertIn("REGISTRO DE PONTOS DE VIDA (HP) POR NÍVEL", pag2_txt)
+        self.assertIn("(máx.)", pag2_txt)
+        self.assertIn("fixo pós-10", pag2_txt)
+
+        # 5. Regra rolar_2x_maior: mostra [r1,r2]->maior no 1º nível
+        base_2x = self._payload_marcial()
+        base_2x["nivel"] = 2
+        base_2x["regra_pv"] = "rolar_2x_maior"
+        base_2x["seed"] = 19
+        ficha_2x = gerar_ficha_cc(base_2x)
+        r1, r2 = ficha_2x["combate"]["pv"]["por_nivel"][0]["rolagens"]
+        self.assertIn(f"[{r1},{r2}]->", exportar_ficha_cc_txt(ficha_2x))
 
 
 if __name__ == "__main__":
