@@ -307,6 +307,9 @@ class TestCCApiExportacao(unittest.TestCase):
         r_cc = self.client.get("/cc")
         self.assertEqual(r_cc.status_code, 200)
         html_cc = r_cc.get_data(as_text=True)
+        self.assertIn('id="cc-modo-tabs"', html_cc)
+        self.assertIn('id="btn-cc-aba-manual"', html_cc)
+        self.assertIn('id="btn-cc-aba-procedural"', html_cc)
         self.assertIn('id="form-cc-gerador"', html_cc)
         self.assertIn('id="cc-ficha-pronta"', html_cc)
         self.assertIn('id="cc-proc-regra-pv"', html_cc)
@@ -325,6 +328,13 @@ class TestCCApiExportacao(unittest.TestCase):
         ):
             r_st = self.client.get(static_path)
             self.assertEqual(r_st.status_code, 200, static_path)
+            if static_path == "/static/js/cc/atributos.js":
+                js_attr = r_st.get_data(as_text=True)
+                self.assertIn("cc-attr-valor-travado", js_attr)
+                self.assertNotIn("ou edite manualmente (3–18)", js_attr)
+            if static_path == "/static/js/cc/render_ficha.js":
+                js_ren = r_st.get_data(as_text=True)
+                self.assertIn("btn-cc-editar-passo", js_ren)
 
 
 if __name__ == "__main__":

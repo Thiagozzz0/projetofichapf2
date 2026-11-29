@@ -707,7 +707,36 @@
           .join("");
     }
 
+    function alternarAbaCriacao(aba) {
+      const modo = aba === "procedural" ? "procedural" : "manual";
+      const formManual = document.getElementById("form-cc-gerador");
+      const painelProc = document.getElementById("cc-painel-procedural");
+      document.querySelectorAll("[data-cc-aba]").forEach((btn) => {
+        const ativo = btn.getAttribute("data-cc-aba") === modo;
+        btn.classList.toggle("ativo", ativo);
+        btn.setAttribute("aria-selected", String(ativo));
+      });
+      if (formManual) formManual.classList.toggle("oculto", modo !== "manual");
+      if (painelProc) painelProc.classList.toggle("oculto", modo !== "procedural");
+      if (modo === "procedural") {
+        if (selProcPV) selProcPV.value = estado.regra_pv;
+        if (selProcMetodo && selProcMetodo.value !== "aleatorio") {
+          selProcMetodo.value = estado.metodo_geracao;
+        }
+      }
+    }
+
+    document.querySelectorAll("[data-cc-aba]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        alternarAbaCriacao(btn.getAttribute("data-cc-aba"));
+      });
+    });
+
     function conectarBotoesFicha() {
+      document.getElementById("btn-cc-editar-passo")?.addEventListener("click", () => {
+        alternarAbaCriacao("manual");
+        document.querySelector(".cc-painel-montador")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       document.getElementById("btn-cc-export-pdf")?.addEventListener("click", () => exportarFormato("pdf"));
       document.getElementById("btn-cc-export-docx")?.addEventListener("click", () => exportarFormato("docx"));
       document.getElementById("btn-cc-export-txt")?.addEventListener("click", () => exportarFormato("txt-pdf"));

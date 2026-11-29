@@ -17,7 +17,7 @@
         <img class="cc-logo" src="{{ url_for('static', filename='img/icone-cc.png') }}?v={{ asset_v }}" alt="Castles &amp; Crusades">
         <div>
           <h1>Gerador de Personagens — Castles &amp; Crusades</h1>
-          <p>Castle and Crusades (1ª Edição Brasileira) • 4 modos de geração de atributos, 7 raças, 13 classes (N1–N24), Sobrecarga SB, 378 magias e exportação em PDF Oficial, DOCX e TXT.</p>
+          <p>Castle and Crusades (1ª Edição Brasileira) • 4 modos de geração de atributos, 7 raças, 13 classes (N1–N24), Sobrecarga SB, 378 magias e exportação em PDF Oficial, Ficha Texto (PDF) e DOCX.</p>
         </div>
       </div>
       <div class="cc-topbar-acoes">
@@ -32,15 +32,42 @@
       <div class="cc-painel-cabecalho">
         <div>
           <h2>Montador de Personagem (C&amp;C)</h2>
-          <p class="cc-nota">Use o <strong>Gerador Procedural</strong> para criar em 1 clique no estilo de dados escolhido, ou personalize passo a passo abaixo.</p>
+          <p class="cc-nota">Escolha entre montar seu personagem passo a passo ou gerar rapidamente de forma procedural.</p>
         </div>
       </div>
 
-      <section id="cc-painel-procedural" class="cc-painel-procedural">
+      <div id="cc-modo-tabs" class="cc-modo-tabs" role="tablist" aria-label="Modo de criação de personagem">
+        <button
+          type="button"
+          id="btn-cc-aba-manual"
+          class="cc-modo-tab ativo"
+          role="tab"
+          aria-selected="true"
+          aria-controls="form-cc-gerador"
+          data-cc-aba="manual"
+        >
+          <strong>⚔️ Montar Passo a Passo</strong>
+          <span>Atributos, raça, classe e detalhes em ordem lógica</span>
+        </button>
+        <button
+          type="button"
+          id="btn-cc-aba-procedural"
+          class="cc-modo-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="cc-painel-procedural"
+          data-cc-aba="procedural"
+        >
+          <strong>🎲 Gerador Rápido (Procedural)</strong>
+          <span>Gere uma ficha completa em 1 clique por estilo ou papel</span>
+        </button>
+      </div>
+
+      <section id="cc-painel-procedural" class="cc-painel-procedural oculto" role="tabpanel" aria-labelledby="btn-cc-aba-procedural">
         <div class="cc-proc-topo">
           <div>
             <h3>🎲 Geração Rápida Procedural</h3>
-            <p class="cc-nota" style="margin: 2px 0 0">A escolha de atributos define o estilo do personagem (dados 100% aleatórios, sem viés). Após gerar, você ainda pode editar qualquer detalhe abaixo.</p>
+            <p class="cc-nota" style="margin: 2px 0 0">Defina apenas o que quiser fixar (o restante será sorteado de forma coerente). Depois de gerar, você pode ajustar qualquer detalhe na aba Montar Passo a Passo.</p>
           </div>
         </div>
         <div class="cc-grid-3" style="margin-top: 10px">
@@ -79,7 +106,7 @@
         </div>
       </section>
 
-      <form id="form-cc-gerador">
+      <form id="form-cc-gerador" role="tabpanel" aria-labelledby="btn-cc-aba-manual">
         <div class="cc-etapas">
           <!-- Etapa 1: Atributos -->
           <div class="cc-etapa-card">
@@ -340,8 +367,6 @@
           </div>
         </div>
 
-        <div id="cc-erro-geracao" class="cc-status-msg erro oculto" role="alert"></div>
-
         <div class="cc-acoes-gerar">
           <button type="button" id="btn-cc-gerar-aleatorio" class="cc-btn cc-btn-secundario">🎲 Sortear Ficha Aleatória</button>
           <button type="submit" id="btn-cc-gerar" class="cc-btn cc-btn-primario" style="padding: 11px 22px; font-size: 0.95rem">
@@ -349,6 +374,8 @@
           </button>
         </div>
       </form>
+
+      <div id="cc-erro-geracao" class="cc-status-msg erro oculto" role="alert"></div>
     </section>
 
     <section id="cc-ficha-pronta" class="cc-ficha-pronta oculto" aria-live="polite"></section>

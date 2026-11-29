@@ -76,6 +76,10 @@
         const novo = btn.getAttribute("data-metodo-id");
         if (!novo || novo === estado.metodo_geracao) return;
         estado.metodo_geracao = novo;
+        const selProcMetodo = document.getElementById("cc-proc-metodo");
+        if (selProcMetodo && selProcMetodo.value !== "aleatorio") {
+          selProcMetodo.value = novo;
+        }
         atributoSelecionadoTroca = null;
         await rolarOuInicializarAtributos();
       });
@@ -93,13 +97,17 @@
 
     const isOldSchool = estado.metodo_geracao === "old_school_3d6_ordem";
     const isDistribuido = estado.metodo_geracao === "distribuido_62";
-    const isAlocacaoLivre = !isOldSchool;
+    const clsAtual = (estado.opcoes?.classes || []).find((c) => c.id === estado.classe_id) || null;
 
     if (btnRolar) {
       btnRolar.textContent = isDistribuido ? "↺ Resetar 62 pts" : "🎲 Rolar Dados";
     }
     if (btnOtimizar) {
       btnOtimizar.classList.toggle("oculto", isOldSchool || isDistribuido);
+      btnOtimizar.disabled = !clsAtual;
+      btnOtimizar.title = clsAtual
+        ? `Alocar maiores valores para ${clsAtual.nome}`
+        : "Selecione uma classe específica na Etapa 2 para otimizar automaticamente";
     }
 
     const soma = ORDEM_ATRIBUTOS.reduce((acc, k) => acc + (Number(estado.valoresBase[k]) || 0), 0);
@@ -113,9 +121,15 @@
           infoBarra.innerHTML = `<strong style="color: var(--cc-warn)">${sinal} ponto(s) — soma atual: ${soma}/62</strong>`;
         }
       } else if (isOldSchool) {
-        infoBarra.textContent = "Ordem fixa FOR → DES → CON → INT → SAB → CAR travada. Use os valores para escolher Raça e Classe!";
+        infoBarra.textContent =
+          "🎲 Modo Old School (3d6 em ordem): valores sorteados travados na ordem FOR → DES → CON → INT → SAB → CAR. Clique em 'Rolar Dados' para sortear novamente ou escolha uma classe sugerida abaixo.";
+      } else if (atributoSelecionadoTroca) {
+        const siglaSel = escapeHtml(SIGLAS_ATRIBUTOS[atributoSelecionadoTroca] || "");
+        const valSel = escapeHtml(String(estado.valoresBase[atributoSelecionadoTroca] ?? ""));
+        infoBarra.innerHTML = `⇄ Selecionado: <strong>${siglaSel} (${valSel})</strong>. Clique em "⇄ Trocar aqui" em outro atributo para permutar.`;
       } else {
-        infoBarra.textContent = "Clique em 'Trocar' em dois atributos para permutar os resultados sorteados ou edite manualmente (3–18).";
+        infoBarra.textContent =
+          "🎲 Valores sorteados travados (não editáveis). Use '⇄ Trocar' em dois atributos para permutar os resultados, '⚡ Otimizar p/ Classe' ou '🎲 Rolar Dados' para sortear novamente.";
       }
     }
 
@@ -132,10 +146,43 @@
       const dadosTxt = rol
         ? `Dados: [${rol.dados.join(", ")}]${rol.descartado !== null && rol.descartado !== undefined ? ` (desc. ${rol.descartado})` : ""}`
         : "";
-      const trocaAtiva = atributoSelecionadoTroca === attr;
+      const podeTrocar = !isOldSchool && !isDistribuido;
+      const trocaAtiva = podeTrocar && atributoSelecionadoTroca === attr;
+      const alvoTroca = podeTrocar && Boolean(atributoSelecionadoTroca) && !trocaAtiva;
+      const classesBox = [
+        "cc-attr-box",
+        isPrim ? "primario" : "",
+        trocaAtiva ? "em-troca" : "",
+        alvoTroca ? "alvo-troca" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+
+      const badgeTravadoTitle = isOldSchool
+        ? "Valor sorteado travado em ordem fixa"
+        : "Valor sorteado nos dados — use Trocar para permutar";
+
+      const controleValorHtml = isDistribuido
+        ? `<div class="cc-stepper">
+            <button type="button" class="cc-btn cc-btn-secundario cc-stepper-btn" data-attr-step="${attr}:-1" aria-label="Diminuir ${escapeHtml(NOMES_ATRIBUTOS[attr])}">-</button>
+            <input
+              type="number"
+              min="3"
+              max="18"
+              value="${base}"
+              data-attr-input="${attr}"
+              aria-label="${escapeHtml(NOMES_ATRIBUTOS[attr])} base"
+            >
+            <button type="button" class="cc-btn cc-btn-secundario cc-stepper-btn" data-attr-step="${attr}:1" aria-label="Aumentar ${escapeHtml(NOMES_ATRIBUTOS[attr])}">+</button>
+          </div>`
+        : `<span class="cc-attr-valor-travado" title="${badgeTravadoTitle}" aria-label="${escapeHtml(NOMES_ATRIBUTOS[attr])} base ${base}">${base}</span>`;
+
+      const botaoTrocaHtml = podeTrocar
+        ? `<button type="button" class="cc-btn cc-btn-secundario cc-btn-mini${trocaAtiva ? " cc-btn-troca-ativa" : alvoTroca ? " cc-btn-troca-alvo" : ""}" data-attr-troca="${attr}">${trocaAtiva ? "✕ Cancelar" : alvoTroca ? "⇄ Trocar aqui" : "⇄ Trocar"}</button>`
+        : "";
 
       return `
-        <div class="cc-attr-box${isPrim ? " primario" : ""}">
+        <div class="${classesBox}">
           <div class="cc-attr-topo">
             <span class="cc-attr-sigla" title="${escapeHtml(NOMES_ATRIBUTOS[attr])}">${SIGLAS_ATRIBUTOS[attr]}</span>
             <span class="cc-badge ${isPrim ? "cc-badge-primario" : "cc-badge-secundario"}">
@@ -143,47 +190,20 @@
             </span>
           </div>
           <div class="cc-attr-controles">
-            ${
-              isDistribuido
-                ? `<div class="cc-stepper">
-                    <button type="button" class="cc-btn cc-btn-secundario cc-stepper-btn" data-attr-step="${attr}:-1" aria-label="Diminuir ${escapeHtml(NOMES_ATRIBUTOS[attr])}">-</button>
-                    <input
-                      type="number"
-                      min="3"
-                      max="18"
-                      value="${base}"
-                      data-attr-input="${attr}"
-                      aria-label="${escapeHtml(NOMES_ATRIBUTOS[attr])} base"
-                    >
-                    <button type="button" class="cc-btn cc-btn-secundario cc-stepper-btn" data-attr-step="${attr}:1" aria-label="Aumentar ${escapeHtml(NOMES_ATRIBUTOS[attr])}">+</button>
-                  </div>`
-                : `<input
-                    type="number"
-                    min="3"
-                    max="18"
-                    value="${base}"
-                    data-attr-input="${attr}"
-                    ${isOldSchool ? "readonly" : ""}
-                    aria-label="${escapeHtml(NOMES_ATRIBUTOS[attr])} base"
-                  >`
-            }
+            ${controleValorHtml}
             <span>→ <strong>${finalV}</strong> (${fmtMod(modF)})</span>
           </div>
           <div class="cc-attr-meta">
             <span>Raça: ${ajR === 0 ? "0" : fmtMod(ajR)}</span>
-            ${
-              isAlocacaoLivre && !isDistribuido
-                ? `<button type="button" class="cc-btn cc-btn-secundario cc-btn-mini" data-attr-troca="${attr}">${trocaAtiva ? "Cancelar" : "⇄ Trocar"}</button>`
-                : ""
-            }
+            ${botaoTrocaHtml}
           </div>
           ${dadosTxt ? `<small style="color: var(--cc-text-muted); font-size: 0.72rem">${escapeHtml(dadosTxt)}</small>` : ""}
         </div>
       `;
     }).join("");
 
-    // Listeners de input manual / distribuído
-    if (!isOldSchool) {
+    // Listeners exclusivos para distribuição manual de 62 pontos
+    if (isDistribuido) {
       grid.querySelectorAll("[data-attr-input]").forEach((inp) => {
         inp.addEventListener("change", () => {
           const attr = inp.getAttribute("data-attr-input");
@@ -225,6 +245,21 @@
           const tmp = estado.valoresBase[atributoSelecionadoTroca];
           estado.valoresBase[atributoSelecionadoTroca] = estado.valoresBase[alvo];
           estado.valoresBase[alvo] = tmp;
+
+          const idxA = ORDEM_ATRIBUTOS.indexOf(atributoSelecionadoTroca);
+          const idxB = ORDEM_ATRIBUTOS.indexOf(alvo);
+          if (
+            Array.isArray(estado.rolagens) &&
+            idxA >= 0 &&
+            idxB >= 0 &&
+            estado.rolagens[idxA] &&
+            estado.rolagens[idxB]
+          ) {
+            const tmpRol = estado.rolagens[idxA];
+            estado.rolagens[idxA] = estado.rolagens[idxB];
+            estado.rolagens[idxB] = tmpRol;
+          }
+
           atributoSelecionadoTroca = null;
           renderizarGridAtributos(onMudancaValores);
           if (onMudancaValores) onMudancaValores();
@@ -303,17 +338,35 @@
     if (!cls) return;
 
     const attrPrincipal = cls.atributo_principal;
-    const todosValores = ORDEM_ATRIBUTOS.map((a) => Number(estado.valoresBase[a]) || 10).sort((a, b) => b - a);
-    const restantes = ORDEM_ATRIBUTOS.filter((a) => a !== attrPrincipal);
+    const paresOrdenados = ORDEM_ATRIBUTOS.map((a, idx) => ({
+      valor: Number(estado.valoresBase[a]) || 10,
+      rolagem: Array.isArray(estado.rolagens) ? estado.rolagens[idx] || null : null,
+    })).sort((a, b) => b.valor - a.valor);
 
-    estado.valoresBase[attrPrincipal] = todosValores[0];
-    // Coloca os demais valores na melhor ordem natural: CON, DES, restante
+    const restantes = ORDEM_ATRIBUTOS.filter((a) => a !== attrPrincipal);
     const ordemSec = ["constituicao", "destreza", "forca", "sabedoria", "inteligencia", "carisma"].filter(
       (a) => restantes.includes(a)
     );
-    ordemSec.forEach((a, idx) => {
-      estado.valoresBase[a] = todosValores[idx + 1];
+    const ordemDestino = [attrPrincipal, ...ordemSec];
+
+    const novasRolagens = Array.isArray(estado.rolagens) && estado.rolagens.length === ORDEM_ATRIBUTOS.length
+      ? new Array(ORDEM_ATRIBUTOS.length).fill(null)
+      : null;
+
+    ordemDestino.forEach((attr, pos) => {
+      const item = paresOrdenados[pos];
+      if (!item) return;
+      estado.valoresBase[attr] = item.valor;
+      if (novasRolagens) {
+        const idxDestino = ORDEM_ATRIBUTOS.indexOf(attr);
+        if (idxDestino >= 0) novasRolagens[idxDestino] = item.rolagem;
+      }
     });
+    if (novasRolagens) {
+      estado.rolagens = novasRolagens;
+    }
+
+    atributoSelecionadoTroca = null;
     renderizarGridAtributos(window.CCApp._onAtributosAlterados);
     if (window.CCApp._onAtributosAlterados) window.CCApp._onAtributosAlterados();
   }

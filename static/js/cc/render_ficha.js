@@ -202,6 +202,7 @@
           <div class="cc-nota">Método de atributos e estilo de HP no cabeçalho; PDF Oficial, Ficha Texto (PDF) e DOCX exportam com trava somente leitura contra edição.</div>
         </div>
         <div class="cc-ficha-export-acoes">
+          <button type="button" id="btn-cc-editar-passo" class="cc-btn cc-btn-secundario">✏️ Editar no Passo a Passo</button>
           <button type="button" id="btn-cc-export-pdf" class="cc-btn cc-btn-primario">📄 Baixar PDF Oficial</button>
           <button type="button" id="btn-cc-export-docx" class="cc-btn cc-btn-secundario">📝 Baixar DOCX</button>
           <button type="button" id="btn-cc-export-txt" class="cc-btn cc-btn-secundario">📃 Baixar Ficha Texto (PDF)</button>
