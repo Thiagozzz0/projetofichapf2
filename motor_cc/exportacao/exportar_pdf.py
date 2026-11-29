@@ -8,18 +8,19 @@ import pymupdf
 
 from motor_cc.atributos import ORDEM_ATRIBUTOS
 from motor_cc.dados import TEMPLATE_PDF_CC, carregar_estrutura_ficha
-from motor_cc.exportacao.comum import (
-    coletar_referencia_completa_cc,
-    fmt_mod,
-    fmt_movimento,
-    salvar_pdf_somente_leitura,
+from motor_cc.exportacao.comum import fmt_mod, fmt_movimento, salvar_pdf_somente_leitura
+from motor_cc.exportacao.pdf_oldschool import (
+    PRETO,
+    desenhar_faixa_secao_bw,
+    desenhar_moldura_dupla,
+    desenhar_rodape_bw,
+    quebrar_linhas_serif,
+    renderizar_secoes_referencia_bw,
+    sanitizar_bw,
 )
 
 _COR_TINTA = (0.08, 0.11, 0.17)
 _COR_SUBTITULO = (0.28, 0.33, 0.40)
-_COR_BORDA_OLD = (0.48, 0.12, 0.12)
-_COR_FUNDO_PERGAMINHO = (0.95, 0.92, 0.85)
-_COR_FUNDO_SEC = (0.93, 0.89, 0.82)
 
 
 def _escrever_caixa(
@@ -85,256 +86,163 @@ def _desenhar_losango_preenchido(page: pymupdf.Page, rect_coords: list[float]) -
 
 
 def _adicionar_pagina_anexa(doc: pymupdf.Document, ficha: dict[str, Any], pendencias: dict[str, Any]) -> None:
-    page = doc.new_page(width=612.0, height=792.0)
+    """Adiciona página(s) anexa(s) em estilo Old School Preto e Branco para PV N13–24, armas e magias extras."""
+    x0, x1 = 34.0, 578.0
+    largura = x1 - x0
+    page_h = 792.0
+    y_max = page_h - 34.0
     cab = ficha["cabecalho"]
-    y = 40.0
+    rodape_txt = f"Castles & Crusades (1ª Ed. BR) | {cab['nome']} ({cab['classe_nome']} Nv. {cab['nivel']})"
+    num_pag = 0
+    page: pymupdf.Page | None = None
 
-    _escrever_caixa(
-        page,
-        [40.0, y, 572.0, y + 20.0],
-        f"ANEXO DA FICHA - {cab['nome']} ({cab['raca_nome']} {cab['classe_nome']} Nv. {cab['nivel']})",
-        fontsize=12.0,
-        fontname="hebo",
-    )
-    y += 18.0
-    _escrever_caixa(
-        page,
-        [40.0, y, 572.0, y + 14.0],
-        f"Método de Atributos: {cab['rotulo_metodo']} | {cab.get('rotulo_pv') or '—'}",
-        fontsize=8.5,
-        fontname="helv",
-        color=_COR_SUBTITULO,
-    )
-    y += 20.0
-    page.draw_line(pymupdf.Point(40.0, y), pymupdf.Point(572.0, y), color=_COR_SUBTITULO, width=0.8)
-    y += 10.0
-
-    if pendencias.get("pv_extra"):
-        _escrever_caixa(page, [40.0, y, 572.0, y + 14.0], "Pontos de Vida por Nível (13º ao 24º):", fontsize=9.5, fontname="hebo")
-        y += 14.0
-        pv_txt = " | ".join(f"{p['nivel']}º: {p['pv']}" for p in pendencias["pv_extra"])
-        _escrever_caixa(page, [48.0, y, 572.0, y + 24.0], pv_txt, fontsize=8.5)
-        y += 28.0
-
-    if pendencias.get("armas_extra"):
-        _escrever_caixa(page, [40.0, y, 572.0, y + 14.0], "Armas Adicionais:", fontsize=9.5, fontname="hebo")
-        y += 14.0
-        linhas_a = [
-            f"- {a['nome']} - Ataque: {fmt_mod(a['total_ataque'])} (BpA {a['bpa']} + Mod {fmt_mod(a['mod_ataque'])}) | Dano: {a['total_dano']} | Alcance: {a['alcance']}"
-            for a in pendencias["armas_extra"]
-        ]
-        bloco_h = max(18.0, 12.0 * len(linhas_a) + 4.0)
-        _escrever_caixa(page, [48.0, y, 572.0, y + bloco_h], "\n".join(linhas_a), fontsize=8.5)
-        y += bloco_h + 8.0
-
-    if pendencias.get("feiticos_extra"):
+    def _nova_anexo(primeira: bool = False) -> float:
+        nonlocal page, num_pag
+        num_pag += 1
+        page = doc.new_page(width=612.0, height=page_h)
+        desenhar_rodape_bw(page, x0, x1, page_h, rodape_txt, len(doc))
+        if primeira:
+            desenhar_moldura_dupla(page, (x0, 24.0, x1, 66.0))
+            _escrever_caixa(
+                page,
+                [x0 + 8.0, 28.0, x1 - 8.0, 45.0],
+                sanitizar_bw(f"ANEXO DA FICHA - {cab['nome']} ({cab['raca_nome']} {cab['classe_nome']} Nv. {cab['nivel']})"),
+                fontsize=11.0,
+                fontname="tibo",
+                align=pymupdf.TEXT_ALIGN_CENTER,
+                color=PRETO,
+            )
+            _escrever_caixa(
+                page,
+                [x0 + 8.0, 46.0, x1 - 8.0, 61.0],
+                sanitizar_bw(f"{cab['rotulo_metodo']} | {cab.get('rotulo_pv') or '-'}"),
+                fontsize=8.5,
+                fontname="tiit",
+                align=pymupdf.TEXT_ALIGN_CENTER,
+                color=PRETO,
+            )
+            return 76.0
+        desenhar_moldura_dupla(page, (x0, 24.0, x1, 46.0))
         _escrever_caixa(
             page,
-            [40.0, y, 572.0, y + 14.0],
-            "Feitiços Conhecidos / Preparados (Círculos 4-9 e Excedentes):",
+            [x0 + 8.0, 28.0, x1 - 8.0, 43.0],
+            sanitizar_bw(f"ANEXO DA FICHA (CONTINUAÇÃO) - {cab['nome']}"),
             fontsize=9.5,
-            fontname="hebo",
+            fontname="tibo",
+            align=pymupdf.TEXT_ALIGN_CENTER,
+            color=PRETO,
         )
-        y += 16.0
+        return 56.0
+
+    y = _nova_anexo(primeira=True)
+
+    if pendencias.get("pv_extra"):
+        y = desenhar_faixa_secao_bw(page, x0, x1, y, "Pontos de Vida por Nível (13º ao 24º)")
+        pv_txt = " | ".join(f"{p['nivel']}º: {p['pv']}" for p in pendencias["pv_extra"])
+        for ln in quebrar_linhas_serif(pv_txt, largura - 8.0, 9.0):
+            page.insert_text(pymupdf.Point(x0 + 4.0, y + 7.5), ln, fontsize=9.0, fontname="tiro", color=PRETO)
+            y += 12.0
+        y += 6.0
+
+    if pendencias.get("armas_extra"):
+        if y + 40.0 > y_max:
+            y = _nova_anexo()
+        y = desenhar_faixa_secao_bw(page, x0, x1, y, "Armas Adicionais")
+        for a in pendencias["armas_extra"]:
+            linha_a = (
+                f"* {a['nome']} - Ataque: {fmt_mod(a['total_ataque'])} "
+                f"(BpA {a['bpa']} + Mod {fmt_mod(a['mod_ataque'])}) | Dano: {a['total_dano']} | Alcance: {a['alcance']}"
+            )
+            for ln in quebrar_linhas_serif(linha_a, largura - 8.0, 9.0):
+                if y + 12.0 > y_max:
+                    y = _nova_anexo()
+                page.insert_text(pymupdf.Point(x0 + 4.0, y + 7.5), ln, fontsize=9.0, fontname="tiro", color=PRETO)
+                y += 12.0
+        y += 6.0
+
+    if pendencias.get("feiticos_extra"):
+        if y + 40.0 > y_max:
+            y = _nova_anexo()
+        y = desenhar_faixa_secao_bw(page, x0, x1, y, "Feitiços Conhecidos / Preparados (Círculos 4-9 e Excedentes)")
         for circ_str, info_esp, lista_f in pendencias["feiticos_extra"]:
-            if y > 740.0:
-                page = doc.new_page(width=612.0, height=792.0)
-                y = 40.0
+            if y + 28.0 > y_max:
+                y = _nova_anexo()
             cab_circ = f"Nível {circ_str} ({info_esp['total']}/dia):"
-            _escrever_caixa(page, [48.0, y, 572.0, y + 13.0], cab_circ, fontsize=9.0, fontname="hebo")
-            y += 13.0
+            page.insert_text(pymupdf.Point(x0 + 4.0, y + 7.5), cab_circ, fontsize=9.0, fontname="tibo", color=PRETO)
+            y += 12.5
             nomes_f = ", ".join(f"{f['nome'].title()}{'*' if f.get('reversivel') else ''}" for f in lista_f) or "(Nenhum selecionado)"
-            est_h = max(14.0, 12.0 * (1 + len(nomes_f) // 85))
-            _escrever_caixa(page, [56.0, y, 572.0, y + est_h], nomes_f, fontsize=8.2)
-            y += est_h + 6.0
-
-
-def _sanitizar_pdf_cc(texto: str) -> str:
-    rep = {
-        "—": "-",
-        "–": "-",
-        "•": "*",
-        "“": '"',
-        "”": '"',
-        "‘": "'",
-        "’": "'",
-        "…": "...",
-    }
-    out = texto or ""
-    for k, v in rep.items():
-        out = out.replace(k, v)
-    return out
-
-
-_FONT_REG = pymupdf.Font("helv")
-_FONT_BOLD = pymupdf.Font("hebo")
-
-
-def _quebrar_linhas_prefixo_cc(
-    prefixo_bold: str,
-    texto_normal: str,
-    max_w: float,
-    fontsize: float,
-) -> list[tuple[str, str]]:
-    """Quebra texto longo preservando `prefixo_bold` em negrito no início da 1ª linha."""
-    pref = _sanitizar_pdf_cc(prefixo_bold).strip()
-    corpo = _sanitizar_pdf_cc(texto_normal.replace("\r\n", "\n")).strip()
-    if not pref:
-        return []
-    if not corpo:
-        return [(pref, "")]
-
-    gap = 6.0
-    larg_pref = _FONT_BOLD.text_length(pref, fontsize=fontsize) + gap
-    limite_geral = max_w - 4.0
-    larg_l1 = max(50.0, limite_geral - larg_pref)
-    linhas_out: list[tuple[str, str]] = []
-    eh_primeira = True
-
-    for parag in [p.strip() for p in corpo.split("\n") if p.strip()]:
-        palavras = parag.split()
-        idx = 0
-        while idx < len(palavras):
-            limite = larg_l1 if eh_primeira else limite_geral
-            atual = palavras[idx]
-            idx += 1
-            while idx < len(palavras):
-                cand = f"{atual} {palavras[idx]}"
-                if _FONT_REG.text_length(cand, fontsize=fontsize) <= limite:
-                    atual = cand
-                    idx += 1
-                else:
-                    break
-            linhas_out.append((pref if eh_primeira else "", atual))
-            eh_primeira = False
-    return linhas_out or [(pref, "")]
+            for ln in quebrar_linhas_serif(nomes_f, largura - 14.0, 8.8):
+                if y + 12.0 > y_max:
+                    y = _nova_anexo()
+                page.insert_text(pymupdf.Point(x0 + 10.0, y + 7.5), ln, fontsize=8.8, fontname="tiro", color=PRETO)
+                y += 11.8
+            y += 4.0
 
 
 def _adicionar_paginas_referencia_cc(doc: pymupdf.Document, ficha: dict[str, Any]) -> None:
-    """Adiciona folha(s) final(is) com Raça, Classe, Magias e Outras Particularidades."""
-    secoes = coletar_referencia_completa_cc(ficha)
-    if not secoes:
-        return
-
+    """Adiciona folha(s) final(is) em estilo Old School P&B com Raça, Classe, Magias e Particularidades."""
     base_rect = doc[0].rect
-    x0 = 28.0
-    x1 = base_rect.width - 28.0
-    largura = x1 - x0
-    y_max = base_rect.height - 28.0
+    x0 = 30.0
+    x1 = base_rect.width - 30.0
+    page_h = base_rect.height
+    y_max = page_h - 32.0
     cab = ficha["cabecalho"]
-    fontsize = 7.6
-    line_h = 10.4
+    rodape_txt = f"Castles & Crusades (1ª Ed. BR) | Referência de Mesa - {cab['nome']}"
     num_folha = 0
-    page: pymupdf.Page | None = None
-    y = 0.0
 
-    def _nova_pagina_ref(continuacao: bool = False) -> None:
-        nonlocal page, y, num_folha
+    def _nova_pagina_ref() -> tuple[pymupdf.Page, float, int]:
+        nonlocal num_folha
         num_folha += 1
-        page = doc.new_page(width=base_rect.width, height=base_rect.height)
-        if not continuacao:
-            page.draw_rect(
-                pymupdf.Rect(x0, 22.0, x1, 60.0),
-                color=_COR_BORDA_OLD,
-                fill=_COR_FUNDO_PERGAMINHO,
-                width=1.2,
-            )
+        pag = doc.new_page(width=base_rect.width, height=page_h)
+        desenhar_rodape_bw(pag, x0, x1, page_h, rodape_txt, len(doc))
+        if num_folha == 1:
+            desenhar_moldura_dupla(pag, (x0, 22.0, x1, 62.0))
             _escrever_caixa(
-                page,
-                [x0 + 8.0, 25.0, x1 - 8.0, 41.0],
+                pag,
+                [x0 + 8.0, 26.0, x1 - 8.0, 42.0],
                 "REFERÊNCIA COMPLETA - RAÇA, CLASSE, MAGIAS E PARTICULARIDADES",
                 fontsize=10.5,
-                fontname="hebo",
+                fontname="tibo",
                 align=pymupdf.TEXT_ALIGN_CENTER,
-                color=_COR_BORDA_OLD,
+                color=PRETO,
             )
             _escrever_caixa(
-                page,
-                [x0 + 8.0, 41.0, x1 - 8.0, 56.0],
-                _sanitizar_pdf_cc(
+                pag,
+                [x0 + 8.0, 43.0, x1 - 8.0, 58.0],
+                sanitizar_bw(
                     f"{cab['nome']} | {cab['raca_nome']} {cab['classe_nome']} Nv. {cab['nivel']} | "
                     f"{cab['rotulo_metodo']} | {cab.get('rotulo_pv') or '-'}"
                 ),
-                fontsize=7.8,
+                fontsize=8.2,
+                fontname="tiit",
                 align=pymupdf.TEXT_ALIGN_CENTER,
-                color=_COR_TINTA,
+                color=PRETO,
             )
-            y = 70.0
-        else:
-            page.draw_rect(
-                pymupdf.Rect(x0, 22.0, x1, 44.0),
-                color=_COR_BORDA_OLD,
-                fill=_COR_FUNDO_PERGAMINHO,
-                width=0.9,
-            )
-            _escrever_caixa(
-                page,
-                [x0 + 8.0, 25.0, x1 - 8.0, 41.0],
-                _sanitizar_pdf_cc(f"REFERÊNCIA COMPLETA (CONTINUAÇÃO - FOLHA {num_folha}) | {cab['nome']}"),
-                fontsize=9.0,
-                fontname="hebo",
-                align=pymupdf.TEXT_ALIGN_CENTER,
-                color=_COR_BORDA_OLD,
-            )
-            y = 54.0
+            return pag, 72.0, len(doc)
 
-    _nova_pagina_ref(continuacao=False)
-
-    for sec_idx, secao in enumerate(secoes):
-        if y + 36.0 > y_max:
-            _nova_pagina_ref(continuacao=True)
-        if sec_idx > 0:
-            y += 4.0
-            page.draw_line(pymupdf.Point(x0, y), pymupdf.Point(x1, y), color=_COR_BORDA_OLD, width=0.8)
-            y += 6.0
-
-        page.draw_rect(
-            pymupdf.Rect(x0, y, x1, y + 15.0),
-            color=(0.55, 0.45, 0.35),
-            fill=_COR_FUNDO_SEC,
-            width=0.6,
-        )
+        desenhar_moldura_dupla(pag, (x0, 22.0, x1, 44.0))
         _escrever_caixa(
-            page,
-            [x0 + 6.0, y + 2.0, x1 - 6.0, y + 14.0],
-            _sanitizar_pdf_cc(secao["titulo"].upper()),
-            fontsize=8.2,
-            fontname="hebo",
-            color=_COR_BORDA_OLD,
+            pag,
+            [x0 + 8.0, 26.0, x1 - 8.0, 41.0],
+            sanitizar_bw(f"REFERÊNCIA COMPLETA (CONTINUAÇÃO - FOLHA {num_folha}) | {cab['nome']}"),
+            fontsize=9.2,
+            fontname="tibo",
+            align=pymupdf.TEXT_ALIGN_CENTER,
+            color=PRETO,
         )
-        y += 19.0
+        return pag, 54.0, len(doc)
 
-        for item in secao["itens"]:
-            linhas = _quebrar_linhas_prefixo_cc(f"{item['titulo']}:", item["descricao"], largura, fontsize)
-            if not linhas:
-                continue
-            if y + min(2, len(linhas)) * line_h > y_max:
-                _nova_pagina_ref(continuacao=True)
-
-            for pref, texto_ln in linhas:
-                if y + line_h > y_max:
-                    _nova_pagina_ref(continuacao=True)
-                base_y = y + fontsize * 0.85
-                px_texto = x0
-                if pref:
-                    page.insert_text(
-                        pymupdf.Point(x0, base_y),
-                        pref,
-                        fontsize=fontsize,
-                        fontname="hebo",
-                        color=_COR_BORDA_OLD,
-                    )
-                    px_texto = x0 + _FONT_BOLD.text_length(pref, fontsize=fontsize) + 6.0
-                if texto_ln:
-                    page.insert_text(
-                        pymupdf.Point(px_texto, base_y),
-                        texto_ln,
-                        fontsize=fontsize,
-                        fontname="helv",
-                        color=_COR_TINTA,
-                    )
-                y += line_h
-            y += 4.0
+    renderizar_secoes_referencia_bw(
+        doc=doc,
+        ficha=ficha,
+        nova_pagina_fn=_nova_pagina_ref,
+        y_inicial=72.0,
+        x0=x0,
+        x1=x1,
+        y_max=y_max,
+        page_atual=None,
+        num_pag_inicial=len(doc),
+    )
 
 
 def exportar_ficha_cc_pdf(ficha: dict[str, Any]) -> bytes:
