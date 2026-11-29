@@ -311,7 +311,7 @@
         },
         "classe_armadura": {
           "rotulo_oficial": "CA",
-          "formula": "10 + Armadura + Escudo + Mod + Magia + Var",
+          "formula": "10 + Armadura + Escudo + Des + Magia + Var",
           "ca_total_rect": [
             184.7,
             124.9,
@@ -341,7 +341,7 @@
             },
             {
               "id": "mod_destreza",
-              "rotulo": "Mod",
+              "rotulo": "Des",
               "rect": [
                 342.2,
                 134.0,

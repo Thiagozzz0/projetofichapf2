@@ -134,6 +134,7 @@ class TestCCApiExportacao(unittest.TestCase):
             self.assertIn("Método: Distribuído: 62 pontos", texto_p1)
             self.assertIn("HP: Padrão (rolado)", texto_p1)
             self.assertIn("Sir Roland", texto_p1)
+            self.assertIn("Des", texto_p1)
             self.assertIn("Espada, Longa", texto_p1)
             self.assertIn("Arco, Longo", texto_p1)
             self.assertIn("REFERÊNCIA COMPLETA", texto_ref)

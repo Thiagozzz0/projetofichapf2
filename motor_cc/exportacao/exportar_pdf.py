@@ -297,6 +297,21 @@ def exportar_ficha_cc_pdf(ficha: dict[str, Any]) -> bytes:
 
         # 3. Classe de Armadura e Equipamento Defensivo
         bl_ca = blocos["classe_armadura"]
+        # Substitui o rótulo 'Mod' da parcela de Destreza na CA por 'Des' (mais autoexplicativo)
+        page.add_redact_annot(pymupdf.Rect(344.0, 125.4, 364.5, 133.1), fill=(1, 1, 1))
+        page.apply_redactions(
+            images=pymupdf.PDF_REDACT_IMAGE_NONE,
+            graphics=pymupdf.PDF_REDACT_LINE_ART_NONE,
+        )
+        _escrever_caixa(
+            page,
+            [342.2, 125.6, 366.1, 133.1],
+            "Des",
+            fontsize=5.4,
+            fontname="tiro",
+            align=pymupdf.TEXT_ALIGN_CENTER,
+            color=(0.137, 0.122, 0.125),
+        )
         _escrever_caixa(
             page,
             bl_ca["ca_total_rect"],
