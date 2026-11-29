@@ -114,29 +114,66 @@ def _resolver_idiomas(raca: dict[str, Any], classe: dict[str, Any], mod_int: int
 
 def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     """Gera a ficha completa e validada de um personagem de Castles & Crusades."""
-    raca_id = str(payload.get("raca_id", "")).strip()
-    classe_id = str(payload.get("classe_id", "")).strip()
-    nivel = int(payload.get("nivel", 1))
-    metodo_geracao = str(payload.get("metodo_geracao", "classico_3d6_livre")).strip()
+    import random
+
+    from motor_cc.equipamentos import obter_ouro_inicial
+    from motor_cc.procedural import (
+        NOMES_POR_RACA,
+        eh_aleatorio,
+        escolher_disposicao_cc,
+        escolher_raca_cc,
+        montar_kit_equipamentos,
+        resolver_nivel_cc,
+    )
+
+    seed_raw = payload.get("seed")
+    seed_efetiva = int(seed_raw) if (seed_raw is not None and str(seed_raw).strip() != "") else random.SystemRandom().randint(1, 2_147_483_647)
+    rng = random.Random(seed_efetiva)
 
     racas = mapa_racas()
     classes = mapa_classes()
     disposicoes = mapa_disposicoes()
 
-    if raca_id not in racas:
-        raise ValueError(f"Raça inválida ou não informada: {raca_id!r}")
+    metodo_raw = str(payload.get("metodo_geracao", "classico_3d6_livre")).strip()
+    metodo_geracao = rng.choice(sorted(METODOS_GERACAO.keys())) if eh_aleatorio(metodo_raw) else metodo_raw
+
+    raca_raw = str(payload.get("raca_id", "")).strip()
+    classe_raw = str(payload.get("classe_id", "")).strip()
+
+    if not classe_raw:
+        raise ValueError("Classe inválida ou não informada: ''")
+    if eh_aleatorio(classe_raw):
+        classe_id = rng.choice(sorted(classes.keys()))
+    else:
+        classe_id = classe_raw
+
     if classe_id not in classes:
         raise ValueError(f"Classe inválida ou não informada: {classe_id!r}")
-    if nivel < 1 or nivel > 24:
-        raise ValueError(f"Nível deve estar entre 1 e 24 (recebido: {nivel}).")
 
+    if not raca_raw:
+        raise ValueError("Raça inválida ou não informada: ''")
+    if eh_aleatorio(raca_raw):
+        raca_id = escolher_raca_cc(classe_id, "aleatorio", rng, uniforme=True)
+    else:
+        raca_id = raca_raw
+
+    if raca_id not in racas:
+        raise ValueError(f"Raça inválida ou não informada: {raca_id!r}")
+
+    nivel = resolver_nivel_cc(payload.get("nivel", 1), rng)
     raca = racas[raca_id]
     classe = classes[classe_id]
+
+    regra_pv_raw = str(payload.get("regra_pv", "opcional_1_maximo_n1")).strip()
+    regra_pv = rng.choice(sorted(REGRAS_PV.keys())) if eh_aleatorio(regra_pv_raw) else regra_pv_raw
+
+    linhagem_raw = payload.get("linhagem_meio_elfo")
+    linhagem_meio_elfo = rng.choice(["elfica", "humana"]) if (raca_id == "meio_elfo" and eh_aleatorio(linhagem_raw)) else linhagem_raw
 
     # 1. Atributos, modificadores C&C e Sistema SIEGE
     valores_base = payload.get("atributos_base")
     if not valores_base:
-        rol = rolar_atributos(metodo=metodo_geracao, seed=payload.get("seed"))
+        rol = rolar_atributos(metodo=metodo_geracao, seed=seed_efetiva)
         valores_base = rol["valores"]
 
     bloco_attr = resolver_atributos_personagem(
@@ -145,7 +182,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         classe_id=classe_id,
         primarios_escolhidos=payload.get("primarios_escolhidos"),
         metodo_geracao=metodo_geracao,
-        linhagem_meio_elfo=payload.get("linhagem_meio_elfo"),
+        linhagem_meio_elfo=linhagem_meio_elfo,
         atributo_secundario_meio_elfo=payload.get("atributo_secundario_meio_elfo"),
     )
     attrs = bloco_attr["atributos"]
@@ -157,20 +194,39 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     prox_ppe = obter_proximo_ppe(classe, nivel)
 
     # 3. Equipamentos, Moedas e Sobrecarga (SB)
+    modo_equip = str(payload.get("modo_equipamentos") or "manual").strip().lower()
+    armadura_in = payload.get("armadura_id")
+    escudo_in = payload.get("escudo_id")
+    elmo_in = payload.get("elmo_id")
+    armas_in = payload.get("armas_ids") or []
+    itens_in = payload.get("itens_ids") or []
+    modo_ouro_in = str(payload.get("modo_ouro", "media"))
+    ouro_manual_in = payload.get("ouro_manual_po")
+
+    tem_equip_manual = bool(armadura_in or escudo_in or elmo_in or armas_in or itens_in)
+    if modo_equip in {"procedural", "aleatorio", "aleatoria"} and not tem_equip_manual:
+        ouro_tmp = obter_ouro_inicial(classe_id, modo=modo_ouro_in if modo_ouro_in != "manual" else "rolar", ouro_manual_po=ouro_manual_in, seed=seed_efetiva)
+        kit_auto = montar_kit_equipamentos(classe_id, ouro_tmp["inicial_pc"], rng, modo=modo_equip)
+        armadura_in = kit_auto["armadura_id"]
+        escudo_in = kit_auto["escudo_id"]
+        elmo_in = kit_auto["elmo_id"]
+        armas_in = kit_auto["armas_ids"]
+        itens_in = kit_auto["itens_ids"]
+
     bloco_eq = processar_equipamentos(
         classe_id=classe_id,
         valor_forca=attrs["forca"]["valor"],
         forca_primario=attrs["forca"]["primario"],
         constituicao_primario=attrs["constituicao"]["primario"],
         movimento_base_m=float(raca["movimento_m"]),
-        armadura_id=payload.get("armadura_id"),
-        escudo_id=payload.get("escudo_id"),
-        elmo_id=payload.get("elmo_id"),
-        armas_ids=payload.get("armas_ids") or [],
-        itens_ids=payload.get("itens_ids") or [],
-        modo_ouro=str(payload.get("modo_ouro", "media")),
-        ouro_manual_po=payload.get("ouro_manual_po"),
-        seed=payload.get("seed"),
+        armadura_id=armadura_in,
+        escudo_id=escudo_in,
+        elmo_id=elmo_in,
+        armas_ids=armas_in,
+        itens_ids=itens_in,
+        modo_ouro=modo_ouro_in,
+        ouro_manual_po=ouro_manual_in,
+        seed=seed_efetiva,
     )
 
     # 4. PV, CA e Ataques
@@ -178,9 +234,9 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         classe=classe,
         nivel=nivel,
         mod_con=attrs["constituicao"]["modificador"],
-        regra_pv=str(payload.get("regra_pv", "opcional_1_maximo_n1")),
+        regra_pv=regra_pv,
         pv_por_nivel_manual=payload.get("pv_por_nivel_manual"),
-        seed=payload.get("seed"),
+        seed=seed_efetiva,
     )
 
     bloco_ca = calcular_ca(
@@ -209,18 +265,25 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     )
 
     # 6. Conjuração / Magias
+    modo_feiticos = payload.get("modo_feiticos")
     bloco_magias = calcular_conjuracao(
         classe=classe,
         nivel=nivel,
         atributos_detalhes=attrs,
         feiticos_escolhidos=payload.get("feiticos_escolhidos"),
         auto_completar=bool(payload.get("auto_completar_feiticos", False)),
+        modo_feiticos=str(modo_feiticos) if modo_feiticos else None,
+        seed=seed_efetiva,
     )
 
-    # 7. Disposição e Idiomas
-    disp_id = str(payload.get("disposicao_id", "neutro")).strip()
+    # 7. Disposição, Nome e Idiomas
+    disp_raw = str(payload.get("disposicao_id", "neutro")).strip()
+    disp_id = escolher_disposicao_cc(classe_id, "aleatorio", rng) if eh_aleatorio(disp_raw) else disp_raw
     disp_obj = disposicoes.get(disp_id)
     disp_nome = disp_obj["nome"] if disp_obj else disp_id
+
+    nome_raw = str(payload.get("nome") or "").strip()
+    nome_final = nome_raw or rng.choice(NOMES_POR_RACA.get(raca_id, NOMES_POR_RACA["humano"]))
 
     idiomas = _resolver_idiomas(
         raca=raca,
@@ -234,7 +297,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     return {
         "sistema": "Castles & Crusades (1ª Edição Brasileira)",
         "cabecalho": {
-            "nome": str(payload.get("nome") or "Sem Nome").strip(),
+            "nome": nome_final,
             "titulos": str(payload.get("titulos") or "").strip(),
             "jogador": str(payload.get("jogador") or "").strip(),
             "raca_id": raca_id,

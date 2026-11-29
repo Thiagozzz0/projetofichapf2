@@ -11,6 +11,7 @@ from motor_cc import (
     exportar_ficha_cc_docx,
     exportar_ficha_cc_pdf,
     exportar_ficha_cc_txt,
+    gerar_ficha_cc,
     gerar_personagem_procedural_cc,
 )
 from motor_cc.atributos import ORDEM_ATRIBUTOS, rolar_atributos
@@ -108,6 +109,68 @@ class TestCCProcedural(unittest.TestCase):
 
         r_err = self.client.post("/api/cc/procedural", json={"metodo_geracao": "inexistente"})
         self.assertEqual(r_err.status_code, 400)
+
+    def test_opcoes_aleatorio_totais_procedural_gerador_e_ui(self) -> None:
+        # 1. Tudo "aleatorio" em gerar_personagem_procedural_cc com várias seeds
+        metodos_vistos = set()
+        racas_vistas = set()
+        classes_vistas = set()
+        for sd in range(100, 125):
+            f = gerar_personagem_procedural_cc(
+                {
+                    "metodo_geracao": "aleatorio",
+                    "raca_id": "aleatorio",
+                    "classe_id": "aleatorio",
+                    "nivel": "aleatorio",
+                    "disposicao_id": "aleatorio",
+                    "regra_pv": "aleatorio",
+                    "modo_equipamentos": "aleatorio",
+                    "modo_feiticos": "aleatorio",
+                    "seed": sd,
+                }
+            )
+            self.assertEqual(f["equipamentos"]["avisos"], [])
+            self.assertGreaterEqual(f["cabecalho"]["nivel"], 1)
+            self.assertLessEqual(f["cabecalho"]["nivel"], 12)
+            metodos_vistos.add(f["cabecalho"]["metodo_geracao"])
+            racas_vistas.add(f["cabecalho"]["raca_id"])
+            classes_vistas.add(f["cabecalho"]["classe_id"])
+
+        self.assertGreaterEqual(len(metodos_vistos), 3)
+        self.assertGreaterEqual(len(racas_vistas), 3)
+        self.assertGreaterEqual(len(classes_vistas), 4)
+
+        # 2. Suporte a "aleatorio" em gerar_ficha_cc e /api/cc/gerar (estilo PF2e)
+        r_ger = self.client.post(
+            "/api/cc/gerar",
+            json={
+                "raca_id": "aleatorio",
+                "classe_id": "aleatorio",
+                "nivel": "aleatorio_24",
+                "disposicao_id": "aleatorio",
+                "regra_pv": "aleatorio",
+                "metodo_geracao": "aleatorio",
+                "modo_equipamentos": "aleatorio",
+                "modo_feiticos": "aleatorio",
+                "seed": 42,
+            },
+        )
+        self.assertEqual(r_ger.status_code, 200)
+        ficha_g = r_ger.get_json()
+        self.assertGreaterEqual(ficha_g["cabecalho"]["nivel"], 1)
+        self.assertLessEqual(ficha_g["cabecalho"]["nivel"], 24)
+
+        # 3. Controles "Aleatório" presentes em GET /cc
+        r_ui = self.client.get("/cc")
+        self.assertEqual(r_ui.status_code, 200)
+        html = r_ui.get_data(as_text=True)
+        for elem_id in (
+            'id="btn-cc-aleatorio-total"',
+            'id="cc-modo-equipamentos"',
+            'id="cc-modo-feiticos"',
+            'id="btn-cc-gerar-aleatorio"',
+        ):
+            self.assertIn(elem_id, html)
 
 
 if __name__ == "__main__":

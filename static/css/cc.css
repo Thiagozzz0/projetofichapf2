@@ -191,6 +191,8 @@ h1, h2, h3, .cc-titulo-serif {
 .cc-proc-acoes {
   display: flex;
   justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
   margin-top: 12px;
 }
 
@@ -198,9 +200,12 @@ h1, h2, h3, .cc-titulo-serif {
   .cc-painel-procedural {
     padding: 12px;
   }
-  #btn-cc-procedural {
+  .cc-proc-acoes {
+    flex-direction: column;
+  }
+  .cc-proc-acoes .cc-btn {
     width: 100%;
-    min-height: 48px;
+    min-height: 46px;
   }
 }
 

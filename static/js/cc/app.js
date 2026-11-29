@@ -45,34 +45,59 @@
     const raca = obterRacaAtual();
     const cls = obterClasseAtual();
     const resRC = document.getElementById("resumo-cc-raca-classe");
-    if (resRC && raca && cls) {
-      resRC.textContent = `${raca.nome} • ${cls.nome} Nv. ${estado.nivel}`;
+    if (resRC) {
+      const rTxt = estado.raca_id === "aleatorio" ? "Raça Aleatória" : (raca ? raca.nome : "Raça");
+      const cTxt = estado.classe_id === "aleatorio" ? "Classe Aleatória" : (cls ? cls.nome : "Classe");
+      const nTxt =
+        estado.nivel === "aleatorio"
+          ? "Nv. 1–12"
+          : estado.nivel === "aleatorio_24"
+            ? "Nv. 1–24"
+            : `Nv. ${estado.nivel}`;
+      resRC.textContent = `${rTxt} • ${cTxt} ${nTxt}`;
     }
 
     const resPrim = document.getElementById("resumo-cc-primarios");
-    if (resPrim && raca && cls) {
-      const total = raca.total_atributos_primarios || 2;
-      resPrim.textContent = `${total} Primários (${SIGLAS_ATRIBUTOS[cls.atributo_principal]} + livres)`;
+    if (resPrim) {
+      if (!raca || !cls) {
+        resPrim.textContent = "Automático (sorteio)";
+      } else {
+        const total = raca.total_atributos_primarios || 2;
+        resPrim.textContent = `${total} Primários (${SIGLAS_ATRIBUTOS[cls.atributo_principal]} + livres)`;
+      }
     }
 
     const resEq = document.getElementById("resumo-cc-equipamentos");
     if (resEq) {
-      const qtd =
-        (estado.armadura_id ? 1 : 0) +
-        (estado.escudo_id ? 1 : 0) +
-        (estado.elmo_id ? 1 : 0) +
-        estado.armas_ids.length +
-        estado.itens_ids.length;
-      resEq.textContent = `${qtd} ite${qtd === 1 ? "m" : "ns"} selecionado${qtd === 1 ? "" : "s"}`;
+      if (estado.modo_equipamentos === "procedural") {
+        resEq.textContent = "Procedural (kit classe)";
+      } else if (estado.modo_equipamentos === "aleatorio") {
+        resEq.textContent = "Aleatório (dentro do ouro)";
+      } else {
+        const qtd =
+          (estado.armadura_id ? 1 : 0) +
+          (estado.escudo_id ? 1 : 0) +
+          (estado.elmo_id ? 1 : 0) +
+          estado.armas_ids.length +
+          estado.itens_ids.length;
+        resEq.textContent = `${qtd} ite${qtd === 1 ? "m" : "ns"} manual`;
+      }
     }
 
     const resMag = document.getElementById("resumo-cc-magias");
-    if (resMag && cls) {
-      resMag.textContent = cls.conjurador
-        ? estado.auto_completar_feiticos
-          ? "Automático"
-          : "Seleção manual"
-        : "Não conjurador";
+    if (resMag) {
+      if (estado.classe_id === "aleatorio") {
+        resMag.textContent = estado.modo_feiticos === "aleatorio" ? "Aleatório (se conjurador)" : "Procedural (se conjurador)";
+      } else if (!cls || !cls.conjurador) {
+        resMag.textContent = "Não conjurador";
+      } else {
+        resMag.textContent =
+          estado.modo_feiticos === "aleatorio"
+            ? "Aleatório"
+            : estado.modo_feiticos === "manual"
+              ? "Manual"
+              : "Procedural";
+      }
     }
   }
 
@@ -109,7 +134,13 @@
 
     const raca = obterRacaAtual();
     const cls = obterClasseAtual();
-    if (!raca || !cls) return;
+    if (!raca || !cls) {
+      if (info) {
+        info.textContent = "Como a Raça ou Classe está em Aleatório, os Atributos Primários serão escolhidos automaticamente ao gerar a ficha.";
+      }
+      container.innerHTML = "";
+      return;
+    }
 
     const obrigatorio = cls.atributo_principal;
     const qtdLivres = Number(raca.primarios_escolha_jogador || 1);
@@ -202,16 +233,18 @@
     const cls = obterClasseAtual();
     if (!card || !boxLista) return;
 
-    if (!cls || !cls.conjurador) {
+    const podeConjurarOuAleatorio = estado.classe_id === "aleatorio" || (cls && cls.conjurador);
+    if (!podeConjurarOuAleatorio) {
       card.classList.add("oculto");
       atualizarResumosEtapas();
       return;
     }
 
     card.classList.remove("oculto");
-    boxLista.classList.toggle("oculto", Boolean(estado.auto_completar_feiticos));
+    const isManual = estado.modo_feiticos === "manual" && cls && cls.conjurador;
+    boxLista.classList.toggle("oculto", !isManual);
 
-    if (!estado.auto_completar_feiticos) {
+    if (isManual) {
       const espacos = calcularEspacosConjuracaoCliente();
       const listaClasse = estado.opcoes?.listas_magias?.[cls.id] || {};
       const circs = Object.keys(espacos).sort((a, b) => Number(a) - Number(b));
@@ -422,15 +455,17 @@
       regra_pv: estado.regra_pv,
       atributos_base: { ...estado.valoresBase },
       primarios_escolhidos: [...estado.primariosEscolhidos],
-      armadura_id: estado.armadura_id || null,
-      escudo_id: estado.escudo_id || null,
-      elmo_id: estado.elmo_id || null,
-      armas_ids: [...estado.armas_ids],
-      itens_ids: [...estado.itens_ids],
+      armadura_id: estado.modo_equipamentos === "manual" ? (estado.armadura_id || null) : null,
+      escudo_id: estado.modo_equipamentos === "manual" ? (estado.escudo_id || null) : null,
+      elmo_id: estado.modo_equipamentos === "manual" ? (estado.elmo_id || null) : null,
+      armas_ids: estado.modo_equipamentos === "manual" ? [...estado.armas_ids] : [],
+      itens_ids: estado.modo_equipamentos === "manual" ? [...estado.itens_ids] : [],
+      modo_equipamentos: estado.modo_equipamentos,
       modo_ouro: estado.modo_ouro === "manual" ? "media" : estado.modo_ouro,
       ouro_manual_po: ouroManualVal,
-      auto_completar_feiticos: estado.auto_completar_feiticos,
-      feiticos_escolhidos: estado.auto_completar_feiticos ? {} : estado.feiticos_escolhidos,
+      modo_feiticos: estado.modo_feiticos,
+      auto_completar_feiticos: estado.modo_feiticos === "procedural",
+      feiticos_escolhidos: estado.modo_feiticos === "manual" ? estado.feiticos_escolhidos : {},
       itens_magicos: parseListaTxt("cc-itens-magicos"),
       pocoes: parseListaTxt("cc-pocoes"),
       anotacoes: document.getElementById("cc-anotacoes")?.value || "",
@@ -475,49 +510,90 @@
     const opcoes = await resp.json();
     estado.opcoes = opcoes;
 
-    // Popular selects principais
+    function popularSelectNiveis(selId, valorInicial = "1") {
+      const sel = document.getElementById(selId);
+      if (!sel) return;
+      let opts = "";
+      for (let nv = 1; nv <= 24; nv += 1) {
+        opts += `<option value="${nv}">${nv}º Nível</option>`;
+      }
+      opts += `<option value="aleatorio">Aleatório (Níveis 1 a 12)</option>`;
+      opts += `<option value="aleatorio_24">Aleatório (Níveis 1 a 24)</option>`;
+      sel.innerHTML = opts;
+      sel.value = String(valorInicial);
+    }
+
+    function atualizarVisibilidadeModoEquipamentos() {
+      const isManual = estado.modo_equipamentos === "manual";
+      document.getElementById("cc-equip-manual-painel")?.classList.toggle("oculto", !isManual);
+      const notaEl = document.getElementById("cc-equip-auto-nota");
+      if (notaEl) {
+        notaEl.classList.toggle("oculto", isManual);
+        notaEl.textContent =
+          estado.modo_equipamentos === "aleatorio"
+            ? "Armadura, escudo, armas e itens permitidos pela classe serão sorteados aleatoriamente dentro do ouro inicial."
+            : "Armadura, escudo, armas e kit de aventura serão selecionados automaticamente dentro do ouro inicial da classe.";
+      }
+    }
+
+    // Popular selects principais (com opções Aleatório iguais ao PF2e)
     const selRaca = document.getElementById("cc-raca");
     if (selRaca) {
-      selRaca.innerHTML = opcoes.racas
-        .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.nome)} (${r.total_atributos_primarios} Primários, Mov. ${r.movimento_m}m)</option>`)
-        .join("");
+      selRaca.innerHTML =
+        `<option value="aleatorio">Aleatória (sortear raça)</option>` +
+        opcoes.racas
+          .map((r) => `<option value="${escapeHtml(r.id)}">${escapeHtml(r.nome)} (${r.total_atributos_primarios} Primários, Mov. ${r.movimento_m}m)</option>`)
+          .join("");
       selRaca.value = estado.raca_id;
     }
 
     const selClasse = document.getElementById("cc-classe");
     if (selClasse) {
-      selClasse.innerHTML = opcoes.classes
-        .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)} (${SIGLAS_ATRIBUTOS[c.atributo_principal]}, ${c.dado_vida})</option>`)
-        .join("");
+      selClasse.innerHTML =
+        `<option value="aleatorio">Aleatória (sortear classe)</option>` +
+        opcoes.classes
+          .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)} (${SIGLAS_ATRIBUTOS[c.atributo_principal]}, ${c.dado_vida})</option>`)
+          .join("");
       selClasse.value = estado.classe_id;
     }
 
+    popularSelectNiveis("cc-nivel", "1");
+    popularSelectNiveis("cc-proc-nivel", "1");
+
     const selDisp = document.getElementById("cc-disposicao");
     if (selDisp) {
-      selDisp.innerHTML = opcoes.disposicoes
-        .map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.nome)}</option>`)
-        .join("");
+      selDisp.innerHTML =
+        `<option value="aleatorio">Aleatória (compatível com a classe)</option>` +
+        opcoes.disposicoes
+          .map((d) => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.nome)}</option>`)
+          .join("");
       selDisp.value = estado.disposicao_id;
     }
 
     const selPV = document.getElementById("cc-regra-pv");
     if (selPV) {
-      selPV.innerHTML = opcoes.regras_pv
-        .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nome)}</option>`)
-        .join("");
+      selPV.innerHTML =
+        `<option value="aleatorio">Aleatória (sortear regra de PV)</option>` +
+        opcoes.regras_pv
+          .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nome)}</option>`)
+          .join("");
       selPV.value = estado.regra_pv;
     }
 
     // Painel Geração Rápida Procedural
     const selProcMetodo = document.getElementById("cc-proc-metodo");
     if (selProcMetodo) {
-      selProcMetodo.innerHTML = (opcoes.metodos_atributos || [])
-        .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)}</option>`)
-        .join("");
+      selProcMetodo.innerHTML =
+        `<option value="aleatorio">Aleatório (sortear estilo de dados)</option>` +
+        (opcoes.metodos_atributos || [])
+          .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)}</option>`)
+          .join("");
       selProcMetodo.value = estado.metodo_geracao;
       selProcMetodo.addEventListener("change", () => {
-        estado.metodo_geracao = selProcMetodo.value;
-        atributosUI.rolarOuInicializarAtributos();
+        if (selProcMetodo.value !== "aleatorio") {
+          estado.metodo_geracao = selProcMetodo.value;
+          atributosUI.rolarOuInicializarAtributos();
+        }
       });
     }
 
@@ -574,7 +650,9 @@
       estado.itens_ids = [...(pl.itens_ids || [])];
       estado.modo_ouro = pl.modo_ouro || "manual";
       estado.ouro_manual_po = pl.ouro_manual_po ?? null;
-      estado.auto_completar_feiticos = Boolean(pl.auto_completar_feiticos);
+      estado.modo_equipamentos = pl.modo_equipamentos || "procedural";
+      estado.modo_feiticos = pl.modo_feiticos || "procedural";
+      estado.auto_completar_feiticos = estado.modo_feiticos === "procedural";
       estado.feiticos_escolhidos = { ...(pl.feiticos_escolhidos || {}) };
 
       const setVal = (id, v) => {
@@ -595,8 +673,9 @@
       document.getElementById("cc-box-ouro-manual")?.classList.toggle("oculto", estado.modo_ouro !== "manual");
       if (estado.ouro_manual_po !== null) setVal("cc-ouro-manual", estado.ouro_manual_po);
 
-      const chkAuto = document.getElementById("cc-auto-feiticos");
-      if (chkAuto) chkAuto.checked = estado.auto_completar_feiticos;
+      setVal("cc-modo-equipamentos", estado.modo_equipamentos);
+      atualizarVisibilidadeModoEquipamentos();
+      setVal("cc-modo-feiticos", estado.modo_feiticos);
 
       atributosUI.renderizarMetodosAtributos();
       atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
@@ -607,7 +686,7 @@
       atualizarResumosEtapas();
     }
 
-    document.getElementById("btn-cc-procedural")?.addEventListener("click", async () => {
+    async function executarProcedural(tudoAleatorio = false) {
       const erroBox = document.getElementById("cc-erro-geracao");
       if (erroBox) {
         erroBox.classList.add("oculto");
@@ -615,16 +694,31 @@
       }
       try {
         const seedTxt = document.getElementById("cc-proc-seed")?.value?.trim();
-        const nvProc = parseInt(document.getElementById("cc-proc-nivel")?.value || "1", 10) || 1;
-        const body = {
-          metodo_geracao: document.getElementById("cc-proc-metodo")?.value || estado.metodo_geracao,
-          papel: document.getElementById("cc-proc-papel")?.value || "qualquer",
-          classe_id: document.getElementById("cc-proc-classe")?.value || null,
-          raca_id: document.getElementById("cc-proc-raca")?.value || null,
-          nivel: Math.max(1, Math.min(24, nvProc)),
-          regra_pv: estado.regra_pv,
-          seed: seedTxt ? Number(seedTxt) : null,
-        };
+        const nvProcRaw = document.getElementById("cc-proc-nivel")?.value || "1";
+        const body = tudoAleatorio
+          ? {
+              metodo_geracao: "aleatorio",
+              papel: "qualquer",
+              classe_id: "aleatorio",
+              raca_id: "aleatorio",
+              nivel: nvProcRaw.startsWith("aleatorio") ? nvProcRaw : "aleatorio",
+              disposicao_id: "aleatorio",
+              regra_pv: "aleatorio",
+              modo_equipamentos: "aleatorio",
+              modo_feiticos: "aleatorio",
+              seed: seedTxt ? Number(seedTxt) : null,
+            }
+          : {
+              metodo_geracao: document.getElementById("cc-proc-metodo")?.value || estado.metodo_geracao,
+              papel: document.getElementById("cc-proc-papel")?.value || "qualquer",
+              classe_id: document.getElementById("cc-proc-classe")?.value || null,
+              raca_id: document.getElementById("cc-proc-raca")?.value || null,
+              nivel: nvProcRaw.startsWith("aleatorio") ? nvProcRaw : (parseInt(nvProcRaw, 10) || 1),
+              regra_pv: estado.regra_pv,
+              modo_equipamentos: estado.modo_equipamentos === "manual" ? "procedural" : estado.modo_equipamentos,
+              modo_feiticos: estado.modo_feiticos === "manual" ? "procedural" : estado.modo_feiticos,
+              seed: seedTxt ? Number(seedTxt) : null,
+            };
         const r = await fetch("/api/cc/procedural", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -644,7 +738,11 @@
           erroBox.classList.remove("oculto");
         }
       }
-    });
+    }
+
+    document.getElementById("btn-cc-procedural")?.addEventListener("click", () => executarProcedural(false));
+    document.getElementById("btn-cc-aleatorio-total")?.addEventListener("click", () => executarProcedural(true));
+    document.getElementById("btn-cc-gerar-aleatorio")?.addEventListener("click", () => executarProcedural(true));
 
     // Eventos dos controles
     selRaca?.addEventListener("change", () => {
@@ -680,10 +778,15 @@
     });
 
     document.getElementById("cc-nivel")?.addEventListener("change", (e) => {
-      let nv = parseInt(e.target.value, 10) || 1;
-      nv = Math.max(1, Math.min(24, nv));
-      e.target.value = String(nv);
-      estado.nivel = nv;
+      const val = e.target.value;
+      if (val === "aleatorio" || val === "aleatorio_24") {
+        estado.nivel = val;
+      } else {
+        let nv = parseInt(val, 10) || 1;
+        nv = Math.max(1, Math.min(24, nv));
+        e.target.value = String(nv);
+        estado.nivel = nv;
+      }
       renderizarEtapaMagias();
       atualizarResumosEtapas();
     });
@@ -737,8 +840,15 @@
       document.getElementById("cc-box-ouro-manual")?.classList.toggle("oculto", estado.modo_ouro !== "manual");
     });
 
-    document.getElementById("cc-auto-feiticos")?.addEventListener("change", (e) => {
-      estado.auto_completar_feiticos = e.target.checked;
+    document.getElementById("cc-modo-equipamentos")?.addEventListener("change", (e) => {
+      estado.modo_equipamentos = e.target.value;
+      atualizarVisibilidadeModoEquipamentos();
+      atualizarResumosEtapas();
+    });
+
+    document.getElementById("cc-modo-feiticos")?.addEventListener("change", (e) => {
+      estado.modo_feiticos = e.target.value;
+      estado.auto_completar_feiticos = estado.modo_feiticos === "procedural";
       renderizarEtapaMagias();
     });
 
@@ -781,6 +891,7 @@
     atributosUI.renderizarMetodosAtributos();
     renderizarPrimariosSIEGE();
     renderizarControlesMeioElfo();
+    atualizarVisibilidadeModoEquipamentos();
     renderizarEquipamentosUI();
     renderizarEtapaMagias();
     atualizarResumosEtapas();

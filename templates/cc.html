@@ -61,8 +61,8 @@
             <select id="cc-proc-raca"></select>
           </div>
           <div class="cc-campo">
-            <label for="cc-proc-nivel">Nível (1–24)</label>
-            <input type="number" id="cc-proc-nivel" min="1" max="24" value="1">
+            <label for="cc-proc-nivel">Nível</label>
+            <select id="cc-proc-nivel"></select>
           </div>
           <div class="cc-campo">
             <label for="cc-proc-seed">Seed (opcional)</label>
@@ -70,6 +70,7 @@
           </div>
         </div>
         <div class="cc-proc-acoes">
+          <button type="button" id="btn-cc-aleatorio-total" class="cc-btn cc-btn-secundario">🎲 100% Aleatório</button>
           <button type="button" id="btn-cc-procedural" class="cc-btn cc-btn-primario">⚡ Gerar Personagem Procedural</button>
         </div>
       </section>
@@ -152,8 +153,8 @@
                   <select id="cc-classe"></select>
                 </div>
                 <div class="cc-campo">
-                  <label for="cc-nivel">Nível (1–24)</label>
-                  <input type="number" id="cc-nivel" min="1" max="24" value="1">
+                  <label for="cc-nivel">Nível</label>
+                  <select id="cc-nivel"></select>
                 </div>
                 <div class="cc-campo">
                   <label for="cc-disposicao">Disposição</label>
@@ -218,6 +219,17 @@
               </span>
             </button>
             <div id="cc-corpo-equipamentos" class="cc-etapa-corpo oculto">
+              <div class="cc-campo" style="margin-bottom: 12px">
+                <label for="cc-modo-equipamentos">Modo de Equipamentos</label>
+                <select id="cc-modo-equipamentos">
+                  <option value="procedural" selected>Procedural (kit recomendado para a classe dentro do ouro)</option>
+                  <option value="aleatorio">Aleatório (sortear equipamentos permitidos dentro do ouro)</option>
+                  <option value="manual">Manual (escolher armadura, armas e itens abaixo)</option>
+                </select>
+              </div>
+              <p id="cc-equip-auto-nota" class="cc-nota">Armadura, escudo, armas e kit de aventura serão selecionados automaticamente dentro do ouro inicial da classe.</p>
+
+              <div id="cc-equip-manual-painel" class="oculto">
               <div id="cc-equip-resumo-ao-vivo" class="cc-attr-barra"></div>
 
               <div class="cc-grid-3" style="margin-bottom: 12px">
@@ -287,6 +299,7 @@
                   <input type="text" id="cc-anotacoes" placeholder="Notas livres do personagem">
                 </div>
               </div>
+              </div>
             </div>
           </div>
 
@@ -306,10 +319,14 @@
               </span>
             </button>
             <div id="cc-corpo-magias" class="cc-etapa-corpo oculto">
-              <label class="cc-check-pill">
-                <input type="checkbox" id="cc-auto-feiticos" checked>
-                <span>Completar feitiços disponíveis automaticamente conforme os espaços diários</span>
-              </label>
+              <div class="cc-campo">
+                <label for="cc-modo-feiticos">Modo de Seleção de Feitiços</label>
+                <select id="cc-modo-feiticos">
+                  <option value="procedural" selected>Procedural (completar automaticamente conforme espaços)</option>
+                  <option value="aleatorio">Aleatório (sorteio puro da lista oficial da classe)</option>
+                  <option value="manual">Manual (escolher feitiços por círculo)</option>
+                </select>
+              </div>
               <div id="cc-magias-selecao" class="oculto"></div>
             </div>
           </div>
@@ -318,6 +335,7 @@
         <div id="cc-erro-geracao" class="cc-status-msg erro oculto" role="alert"></div>
 
         <div class="cc-acoes-gerar">
+          <button type="button" id="btn-cc-gerar-aleatorio" class="cc-btn cc-btn-secundario">🎲 Sortear Ficha Aleatória</button>
           <button type="submit" id="btn-cc-gerar" class="cc-btn cc-btn-primario" style="padding: 11px 22px; font-size: 0.95rem">
             ⚔️ Gerar Ficha de Castles &amp; Crusades
           </button>

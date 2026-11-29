@@ -83,6 +83,8 @@
     itens_ids: [],
     modo_ouro: "media",
     ouro_manual_po: null,
+    modo_equipamentos: "procedural",
+    modo_feiticos: "procedural",
     auto_completar_feiticos: true,
     feiticos_escolhidos: {},
     fichaAtual: null,

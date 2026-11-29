@@ -1,12 +1,13 @@
 """Gerador procedural de personagens para Castles & Crusades (1ª Edição Brasileira).
 
-Suporta os 4 estilos de geração de atributos:
+Suporta os 4 estilos de geração de atributos + seleção "aleatorio" em qualquer campo:
 - old_school_3d6_ordem: rola 3d6 puro na ordem FOR -> DES -> CON -> INT -> SAB -> CAR e escolhe classe/raça compatíveis
 - classico_3d6_livre: rola 3d6 puro x6 e aloca os resultados segundo a prioridade da classe
 - heroico_4d6: rola 4d6 (descarta menor) puro x6 e aloca segundo a prioridade da classe
 - distribuido_62: distribui exatamente 62 pontos (entre 3 e 18) com foco na classe e variação aleatória
 
-Garantia de aleatoriedade: nas rolagens de dados não há reroll oculto, piso artificial nem viés numérico.
+Garantia de aleatoriedade: nas rolagens de dados e sorteios "aleatorio" não há reroll oculto,
+piso artificial nem preferência por números.
 """
 
 from __future__ import annotations
@@ -17,14 +18,13 @@ from typing import Any
 from motor_cc.atributos import (
     METODOS_GERACAO,
     ORDEM_ATRIBUTOS,
-    PONTOS_DISTRIBUIDOS_PADRAO,
     VALOR_MAXIMO_BASE,
     VALOR_MINIMO_BASE,
     rolar_atributos,
 )
+from motor_cc.combate import REGRAS_PV
 from motor_cc.dados import (
     carregar_listas_magias,
-    listar_classes,
     listar_disposicoes,
     listar_racas,
     mapa_classes,
@@ -32,7 +32,8 @@ from motor_cc.dados import (
     mapa_todos_equipamentos,
 )
 from motor_cc.equipamentos import obter_ouro_inicial
-from motor_cc.gerador import gerar_ficha_cc
+
+_VALORES_ALEATORIO = {"aleatorio", "aleatoria"}
 
 PAPEIS_PROCEDURAIS: dict[str, dict[str, Any]] = {
     "qualquer": {
@@ -133,7 +134,7 @@ _MAGIAS_FAVORITAS: dict[str, dict[str, list[str]]] = {
         "3": ["conjurar_relampago", "curar_ferimentos_leves", "dissipar_magia"],
     },
     "mago": {
-        "0": ["luz", "detectar_magia", "discernir_magia", "abrir_fechar", "mensagem", "prestidigitacao"],
+        "0": ["luz", "discernir_magia", "abrir_fechar", "mensagem", "prestidigitacao"],
         "1": ["armadura_arcana", "misseis_arcanos", "sono", "decifrar_escrita_arcana", "escudo", "compreensao"],
         "2": ["invisibilidade", "teia", "arrombar", "imagem_espelhada", "esfera_flamejante"],
         "3": ["bola_de_fogo", "relampago", "voar", "dissipar_magia", "acelerar"],
@@ -147,17 +148,30 @@ _MAGIAS_FAVORITAS: dict[str, dict[str, list[str]]] = {
 }
 
 
+def eh_aleatorio(valor: Any) -> bool:
+    return str(valor or "").strip().lower() in _VALORES_ALEATORIO
+
+
+def resolver_nivel_cc(nivel_raw: Any, rng: random.Random) -> int:
+    s = str(nivel_raw if nivel_raw is not None else 1).strip().lower()
+    if s in _VALORES_ALEATORIO:
+        return rng.randint(1, 12)
+    if s in {"aleatorio_24", "aleatorio_1_24"}:
+        return rng.randint(1, 24)
+    nv = int(nivel_raw)
+    if nv < 1 or nv > 24:
+        raise ValueError(f"Nível deve estar entre 1 e 24 (recebido: {nv}).")
+    return nv
+
+
 def _distribuir_62_aleatorio(prioridade: tuple[str, ...], rng: random.Random) -> dict[str, int]:
     """Gera 6 atributos somando exatamente 62 pontos, cada um entre 3 e 18, seguindo a prioridade da classe."""
-    # Base inicial respeitando o foco da classe, depois perturba aleatoriamente mantendo soma = 62
     perfis_base = [15, 13, 11, 9, 8, 6]  # soma = 62
     valores = {attr: perfis_base[i] for i, attr in enumerate(prioridade)}
 
-    # Perturbações aleatórias justas preservando os limites [3, 18]
     for _ in range(14):
         origem, destino = rng.sample(ORDEM_ATRIBUTOS, 2)
         if valores[origem] > VALOR_MINIMO_BASE and valores[destino] < VALOR_MAXIMO_BASE:
-            # Evita destruir completamente o atributo principal da classe (mantém ao menos 12 quando possível)
             if origem == prioridade[0] and valores[origem] <= 13:
                 continue
             valores[origem] -= 1
@@ -180,26 +194,26 @@ def _escolher_classe_e_atributos(
     candidatas = list(PAPEIS_PROCEDURAIS[papel]["classes"])
     classes_map = mapa_classes()
 
-    if classe_forcada:
+    if classe_forcada and not eh_aleatorio(classe_forcada):
         if classe_forcada not in classes_map:
             raise ValueError(f"Classe desconhecida: {classe_forcada!r}")
         candidatas = [classe_forcada]
 
     if metodo == "old_school_3d6_ordem":
-        # Rolagem 3d6 em ordem fixa, 100% pura
         rol = rolar_atributos("old_school_3d6_ordem", seed=seed_rolagem)
         valores_base = dict(rol["valores"])
 
-        if classe_forcada:
-            classe_id = classe_forcada
+        if len(candidatas) == 1:
+            classe_id = candidatas[0]
+        elif eh_aleatorio(classe_forcada):
+            # Sorteio puramente aleatório quando explicitamente pedido "aleatorio"
+            classe_id = rng.choice(candidatas)
         else:
-            # Escolhe dentre as candidatas as que mais aproveitam os atributos que saíram nos dados
             melhor_val = max(valores_base[classes_map[c]["atributo_principal"]] for c in candidatas)
             top = [c for c in candidatas if valores_base[classes_map[c]["atributo_principal"]] == melhor_val]
             classe_id = rng.choice(top)
         return classe_id, valores_base, rol.get("rolagens", [])
 
-    # Demais métodos: escolhe a classe (ou usa a escolhida) e aplica o método respectivo
     classe_id = rng.choice(candidatas)
     prioridade = PRIORIDADE_ATRIBUTOS_CLASSE[classe_id]
 
@@ -207,31 +221,38 @@ def _escolher_classe_e_atributos(
         valores_base = _distribuir_62_aleatorio(prioridade, rng)
         return classe_id, valores_base, []
 
-    # classico_3d6_livre ou heroico_4d6: rolagem 100% pura dos dados, apenas alocando os resultados na prioridade da classe
     rol = rolar_atributos(metodo, seed=seed_rolagem)
     totais_ordenados = sorted(rol["valores_lista"], reverse=True)
     valores_base = {attr: totais_ordenados[i] for i, attr in enumerate(prioridade)}
     return classe_id, valores_base, rol.get("rolagens", [])
 
 
-def _escolher_raca(classe_id: str, raca_forcada: str | None, rng: random.Random) -> str:
+def escolher_raca_cc(
+    classe_id: str,
+    raca_forcada: str | None,
+    rng: random.Random,
+    uniforme: bool = False,
+) -> str:
     racas_map = mapa_racas()
-    if raca_forcada:
+    if raca_forcada and not eh_aleatorio(raca_forcada):
         if raca_forcada not in racas_map:
             raise ValueError(f"Raça desconhecida: {raca_forcada!r}")
         return raca_forcada
 
-    pesos: list[tuple[str, int]] = []
+    if uniforme or eh_aleatorio(raca_forcada):
+        return rng.choice(sorted(racas_map.keys()))
+
+    pesos: list[str] = []
     for r in listar_racas():
         tipicas = [_CLASSES_TIPICAS_MAPA.get(x.lower(), "") for x in r.get("classes_tipicas", [])]
         peso = 3 if (classe_id in tipicas or r["id"] == "humano") else 1
-        pesos.extend([(r["id"], peso)] * peso)
-    return rng.choice(pesos)[0]
+        pesos.extend([r["id"]] * peso)
+    return rng.choice(pesos)
 
 
-def _escolher_disposicao(classe_id: str, disposicao_forcada: str | None, rng: random.Random) -> str:
+def escolher_disposicao_cc(classe_id: str, disposicao_forcada: str | None, rng: random.Random) -> str:
     validos = {d["id"] for d in listar_disposicoes()}
-    if disposicao_forcada:
+    if disposicao_forcada and not eh_aleatorio(disposicao_forcada):
         if disposicao_forcada not in validos:
             raise ValueError(f"Disposição inválida: {disposicao_forcada!r}")
         return disposicao_forcada
@@ -245,23 +266,25 @@ def _escolher_disposicao(classe_id: str, disposicao_forcada: str | None, rng: ra
     return rng.choice(sorted(validos))
 
 
-def _montar_kit_equipamentos(
+def montar_kit_equipamentos(
     classe_id: str,
     saldo_inicial_pc: int,
     rng: random.Random,
+    modo: str = "procedural",
 ) -> dict[str, Any]:
     """Seleciona armadura, escudo, armas e itens dentro do orçamento rolado e proficiências da classe."""
     catalogo = mapa_todos_equipamentos()
     restante = int(saldo_inicial_pc)
+    aleatorio = modo.strip().lower() in _VALORES_ALEATORIO
 
     def _custo(iid: str) -> int:
         return int(catalogo[iid].get("custo_pc") or 0) if iid in catalogo else 9999999
 
-    def _pegar_primeiro_que_cabe(opcoes: list[str], reserva_pc: int = 0) -> str | None:
-        for iid in opcoes:
-            if iid in catalogo and _custo(iid) <= (restante - reserva_pc):
-                return iid
-        return None
+    def _pegar_que_cabe(opcoes: list[str], reserva_pc: int = 0) -> str | None:
+        viaveis = [iid for iid in opcoes if iid in catalogo and _custo(iid) <= (restante - reserva_pc)]
+        if not viaveis:
+            return None
+        return rng.choice(viaveis) if aleatorio else viaveis[0]
 
     # 1. Armadura respeitando proficiência e deixando reserva mínima para arma + mochila
     if classe_id in {"mago", "ilusionista", "lutador"}:
@@ -273,16 +296,16 @@ def _montar_kit_equipamentos(
     else:
         opcoes_arm = ["camisa_de_cota_de_malha", "cota_de_escamas", "armadura_de_couro", "armadura_acolchoada"]
 
-    armadura_id = _pegar_primeiro_que_cabe(opcoes_arm, reserva_pc=1200)
+    armadura_id = _pegar_que_cabe(opcoes_arm, reserva_pc=1200)
     if armadura_id:
         restante -= _custo(armadura_id)
 
     # 2. Escudo (quando aplicável)
     escudo_id: str | None = None
     if classe_id in {"combatente", "cavaleiro", "paladino", "clerigo"}:
-        escudo_id = _pegar_primeiro_que_cabe(["escudo_medio_de_aco", "escudo_medio_de_madeira", "broquel"], reserva_pc=800)
+        escudo_id = _pegar_que_cabe(["escudo_medio_de_aco", "escudo_medio_de_madeira", "broquel"], reserva_pc=800)
     elif classe_id == "druida":
-        escudo_id = _pegar_primeiro_que_cabe(["escudo_pequeno_de_madeira", "escudo_medio_de_madeira"], reserva_pc=600)
+        escudo_id = _pegar_que_cabe(["escudo_pequeno_de_madeira", "escudo_medio_de_madeira"], reserva_pc=600)
     if escudo_id:
         restante -= _custo(escudo_id)
 
@@ -305,20 +328,16 @@ def _montar_kit_equipamentos(
     prim_opcoes, sec_opcoes = armas_por_classe.get(classe_id, (["espada_curta", "adaga"], ["funda"]))
     armas_ids: list[str] = []
 
-    arma1 = _pegar_primeiro_que_cabe(prim_opcoes, reserva_pc=300) or _pegar_primeiro_que_cabe(prim_opcoes, reserva_pc=0)
+    arma1 = _pegar_que_cabe(prim_opcoes, reserva_pc=300) or _pegar_que_cabe(prim_opcoes, reserva_pc=0)
     if arma1:
         armas_ids.append(arma1)
         restante -= _custo(arma1)
 
-    arma2 = _pegar_primeiro_que_cabe([a for a in sec_opcoes if a not in armas_ids], reserva_pc=300)
+    arma2 = _pegar_que_cabe([a for a in sec_opcoes if a not in armas_ids], reserva_pc=300)
     if arma2:
         armas_ids.append(arma2)
         restante -= _custo(arma2)
 
-    # Se for arco ou besta, inclui munição se couber
-    if "arco_longo" in armas_ids or "arco_curto" in armas_ids:
-        if _custo("flechas_20") <= restante:
-            pass  # vai como item geral abaixo
     # 4. Itens de classe + kit de aventura básico
     itens_ids: list[str] = []
     especiais_classe: dict[str, list[str]] = {
@@ -329,7 +348,10 @@ def _montar_kit_equipamentos(
         "trapaceiro": ["ferramentas_de_chaveiro"],
         "bardo": ["flauta", "bandolim"],
     }
-    for eid in especiais_classe.get(classe_id, []):
+    esp_opcoes = list(especiais_classe.get(classe_id, []))
+    if aleatorio and len(esp_opcoes) > 1:
+        rng.shuffle(esp_opcoes)
+    for eid in esp_opcoes:
         if eid in catalogo and _custo(eid) <= restante:
             itens_ids.append(eid)
             restante -= _custo(eid)
@@ -337,14 +359,15 @@ def _montar_kit_equipamentos(
                 break
 
     if ("arco_longo" in armas_ids or "arco_curto" in armas_ids) and "flechas_20" in catalogo and _custo("flechas_20") <= restante:
-        armas_ids_extra = "flechas_20"
-        armas_ids.append(armas_ids_extra)
-        restante -= _custo(armas_ids_extra)
+        armas_ids.append("flechas_20")
+        restante -= _custo("flechas_20")
     elif "besta_leve" in armas_ids and "virotes_12" in catalogo and _custo("virotes_12") <= restante:
         armas_ids.append("virotes_12")
         restante -= _custo("virotes_12")
 
     basicos = ["mochila", "cantil", "racoes_1_semana", "pederneira_e_isqueiro", "corda_de_canhamo_15_metros", "tocha"]
+    if aleatorio:
+        rng.shuffle(basicos)
     for bid in basicos:
         if bid in catalogo and _custo(bid) <= restante:
             itens_ids.append(bid)
@@ -366,6 +389,7 @@ def _escolher_feiticos_procedurais(
     raca_id: str,
     linhagem_meio_elfo: str | None,
     rng: random.Random,
+    modo_feiticos: str = "procedural",
 ) -> dict[str, list[str]]:
     classes_map = mapa_classes()
     cls = classes_map[classe_id]
@@ -382,7 +406,6 @@ def _escolher_feiticos_procedurais(
     base_circ = tabela.get(chave_nv, {})
     attr_conj = conj.get("atributo_conjuracao", cls["atributo_principal"])
 
-    # Calcula atributo final aproximado para considerar bônus de INT/SAB
     raca = mapa_racas()[raca_id]
     ajuste = int(raca.get("modificadores_atributos", {}).get(attr_conj, 0))
     if raca_id == "meio_elfo" and linhagem_meio_elfo == "elfica":
@@ -392,6 +415,7 @@ def _escolher_feiticos_procedurais(
     listas = carregar_listas_magias().get(classe_id, {})
     favs_cls = _MAGIAS_FAVORITAS.get(classe_id, {})
     escolhidos: dict[str, list[str]] = {}
+    aleatorio_puro = modo_feiticos.strip().lower() in _VALORES_ALEATORIO
 
     for circ_str, qtd_base in base_circ.items():
         if int(qtd_base) <= 0:
@@ -406,8 +430,12 @@ def _escolher_feiticos_procedurais(
         if not disponiveis:
             continue
 
+        if aleatorio_puro:
+            qtd = min(len(disponiveis), total_esp)
+            escolhidos[circ_str] = rng.sample(disponiveis, qtd) if qtd > 0 else []
+            continue
+
         sels: list[str] = []
-        # Pega até metade dos espaços de favoritas válidas para identidade da classe, e preenche o resto aleatoriamente
         favs = [fid for fid in favs_cls.get(circ_str, []) if fid in disponiveis]
         rng.shuffle(favs)
         for fid in favs[: max(1, total_esp // 2)]:
@@ -428,15 +456,9 @@ def _escolher_feiticos_procedurais(
 
 def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dict[str, Any]:
     """Gera uma ficha procedural completa de Castles & Crusades em qualquer um dos 4 estilos de atributos."""
-    dados_in = payload or {}
-    metodo = str(dados_in.get("metodo_geracao") or "classico_3d6_livre").strip()
-    if metodo not in METODOS_GERACAO:
-        raise ValueError(f"Método de geração inválido: {metodo!r}. Use um de {list(METODOS_GERACAO)}")
+    from motor_cc.gerador import gerar_ficha_cc
 
-    papel = str(dados_in.get("papel") or "qualquer").strip()
-    nivel = int(dados_in.get("nivel") or 1)
-    if nivel < 1 or nivel > 24:
-        raise ValueError(f"Nível fora da faixa permitida (1–24): {nivel}")
+    dados_in = payload or {}
 
     seed_raw = dados_in.get("seed")
     if seed_raw is not None and str(seed_raw).strip() != "":
@@ -446,10 +468,26 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
 
     rng = random.Random(seed)
 
+    metodo_raw = str(dados_in.get("metodo_geracao") or "classico_3d6_livre").strip()
+    if eh_aleatorio(metodo_raw):
+        metodo = rng.choice(sorted(METODOS_GERACAO.keys()))
+    elif metodo_raw in METODOS_GERACAO:
+        metodo = metodo_raw
+    else:
+        raise ValueError(f"Método de geração inválido: {metodo_raw!r}. Use um de {list(METODOS_GERACAO)} ou 'aleatorio'")
+
+    papel = str(dados_in.get("papel") or "qualquer").strip()
+    nivel = resolver_nivel_cc(dados_in.get("nivel") if dados_in.get("nivel") is not None else 1, rng)
+
     classe_forcada = str(dados_in.get("classe_id") or "").strip() or None
     raca_forcada = str(dados_in.get("raca_id") or "").strip() or None
     disp_forcada = str(dados_in.get("disposicao_id") or "").strip() or None
-    regra_pv = str(dados_in.get("regra_pv") or "opcional_1_maximo_n1").strip()
+
+    regra_pv_raw = str(dados_in.get("regra_pv") or "opcional_1_maximo_n1").strip()
+    regra_pv = rng.choice(sorted(REGRAS_PV.keys())) if eh_aleatorio(regra_pv_raw) else regra_pv_raw
+
+    modo_equipamentos = str(dados_in.get("modo_equipamentos") or "procedural").strip().lower()
+    modo_feiticos = str(dados_in.get("modo_feiticos") or "procedural").strip().lower()
 
     # 1. Atributos e Classe
     classe_id, valores_base, rolagens = _escolher_classe_e_atributos(
@@ -461,17 +499,18 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
     )
 
     # 2. Raça, Linhagem, Nome e Disposição
-    raca_id = _escolher_raca(classe_id, raca_forcada, rng)
+    raca_id = escolher_raca_cc(classe_id, raca_forcada, rng, uniforme=eh_aleatorio(raca_forcada))
     linhagem_meio_elfo = None
     atributo_secundario_meio_elfo = None
     if raca_id == "meio_elfo":
-        linhagem_meio_elfo = str(dados_in.get("linhagem_meio_elfo") or rng.choice(["elfica", "humana"])).strip()
+        lin_raw = str(dados_in.get("linhagem_meio_elfo") or "").strip()
+        linhagem_meio_elfo = rng.choice(["elfica", "humana"]) if (not lin_raw or eh_aleatorio(lin_raw)) else lin_raw
 
     nome = str(dados_in.get("nome") or "").strip()
     if not nome:
         nome = rng.choice(NOMES_POR_RACA.get(raca_id, NOMES_POR_RACA["humano"]))
 
-    disposicao_id = _escolher_disposicao(classe_id, disp_forcada, rng)
+    disposicao_id = escolher_disposicao_cc(classe_id, disp_forcada, rng)
 
     # 3. Primários livres coerentes com a prioridade da classe
     raca_obj = mapa_racas()[raca_id]
@@ -489,7 +528,7 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
 
     # 4. Ouro inicial rolado e kit dentro do orçamento
     ouro_rol = obter_ouro_inicial(classe_id, modo="rolar", seed=seed ^ 0x13579)
-    kit = _montar_kit_equipamentos(classe_id, ouro_rol["inicial_pc"], rng)
+    kit = montar_kit_equipamentos(classe_id, ouro_rol["inicial_pc"], rng, modo=modo_equipamentos)
 
     # 5. Feitiços (se conjurador)
     feiticos_escolhidos = _escolher_feiticos_procedurais(
@@ -499,6 +538,7 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         raca_id=raca_id,
         linhagem_meio_elfo=linhagem_meio_elfo,
         rng=rng,
+        modo_feiticos=modo_feiticos,
     )
 
     payload_geracao: dict[str, Any] = {
@@ -520,6 +560,8 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         "elmo_id": kit["elmo_id"],
         "armas_ids": kit["armas_ids"],
         "itens_ids": kit["itens_ids"],
+        "modo_equipamentos": modo_equipamentos,
+        "modo_feiticos": modo_feiticos,
         "modo_ouro": "manual",
         "ouro_manual_po": ouro_rol["inicial_po"],
         "auto_completar_feiticos": False,

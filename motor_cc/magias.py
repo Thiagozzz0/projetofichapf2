@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from typing import Any
 
 from motor_cc.dados import carregar_listas_magias, mapa_magias
@@ -13,6 +14,8 @@ def calcular_conjuracao(
     atributos_detalhes: dict[str, dict[str, Any]],
     feiticos_escolhidos: dict[str, list[str]] | None = None,
     auto_completar: bool = False,
+    modo_feiticos: str | None = None,
+    seed: int | None = None,
 ) -> dict[str, Any]:
     """Calcula espaços diários (incluindo feitiços bônus por INT/SAB) e resolve os feitiços escolhidos."""
     if not classe.get("conjurador"):
@@ -78,14 +81,21 @@ def calcular_conjuracao(
     escolhidos_in = feiticos_escolhidos or {}
     feiticos_resolvidos: dict[str, list[dict[str, Any]]] = {}
     avisos: list[str] = []
+    rng = random.Random(seed)
+    modo_norm = (modo_feiticos or ("procedural" if auto_completar else "manual")).strip().lower()
 
     for circ, info_esp in espacos_totais.items():
         disponiveis = lista_classe.get(circ, [])
         por_id = {f["id"]: f for f in disponiveis}
         ids_sel = list(escolhidos_in.get(circ, []))
 
-        if auto_completar and not ids_sel:
-            ids_sel = [f["id"] for f in disponiveis[: info_esp["total"]]]
+        if not ids_sel and (auto_completar or modo_norm in {"procedural", "aleatorio", "aleatoria"}):
+            if modo_norm in {"aleatorio", "aleatoria"}:
+                pool = [f["id"] for f in disponiveis]
+                qtd = min(len(pool), info_esp["total"])
+                ids_sel = rng.sample(pool, qtd) if qtd > 0 else []
+            else:
+                ids_sel = [f["id"] for f in disponiveis[: info_esp["total"]]]
 
         resolvidos_circ: list[dict[str, Any]] = []
         for fid in ids_sel:
