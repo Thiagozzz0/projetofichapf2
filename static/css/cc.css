@@ -387,6 +387,24 @@ h1, h2, h3, .cc-titulo-serif {
   color: var(--cc-text-muted);
 }
 
+.cc-hp-etapa1-box {
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--cc-bg-soft);
+  border: 1px solid var(--cc-border);
+  display: grid;
+  grid-template-columns: minmax(220px, 360px) 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 720px) {
+  .cc-hp-etapa1-box {
+    grid-template-columns: 1fr;
+  }
+}
+
 .cc-attr-barra {
   display: flex;
   justify-content: space-between;
@@ -727,6 +745,14 @@ h1, h2, h3, .cc-titulo-serif {
   color: var(--cc-accent);
 }
 
+.cc-ficha-selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+}
+
 .cc-metodo-pill {
   background: var(--cc-accent);
   border: 1px solid var(--cc-gold);
@@ -735,6 +761,12 @@ h1, h2, h3, .cc-titulo-serif {
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 700;
+}
+
+.cc-metodo-pill-hp {
+  background: var(--cc-bg-soft);
+  border: 1px solid var(--cc-border-strong);
+  color: var(--cc-text);
 }
 
 .cc-ficha-id-grid {
@@ -966,6 +998,10 @@ h1, h2, h3, .cc-titulo-serif {
 
   .cc-ficha-header h2 {
     font-size: 1.3rem;
+  }
+
+  .cc-ficha-selos {
+    justify-content: flex-start;
   }
 
   .cc-ficha-export-acoes {

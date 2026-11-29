@@ -144,7 +144,7 @@
       <div class="cc-ficha-toolbar nao-imprimir">
         <div>
           <strong>Ficha Pronta para Mesa e Exportação</strong>
-          <div class="cc-nota">O método de criação dos atributos fica registrado no cabeçalho em todos os formatos.</div>
+          <div class="cc-nota">O método de atributos e o estilo de HP ficam estampados no cabeçalho em todos os formatos.</div>
         </div>
         <div class="cc-ficha-export-acoes">
           <button type="button" id="btn-cc-export-pdf" class="cc-btn cc-btn-primario">📄 Baixar PDF Oficial</button>
@@ -159,7 +159,10 @@
           <h2>${escapeHtml(cab.nome)}</h2>
           <div class="cc-nota">${escapeHtml(cab.titulos || "Aventureiro de Castles & Crusades")}${cab.jogador ? ` • Jogador: ${escapeHtml(cab.jogador)}` : ""}</div>
         </div>
-        <span class="cc-metodo-pill">${escapeHtml(cab.rotulo_metodo)}</span>
+        <div class="cc-ficha-selos">
+          <span class="cc-metodo-pill">${escapeHtml(cab.rotulo_metodo)}</span>
+          <span class="cc-metodo-pill cc-metodo-pill-hp">${escapeHtml(cab.rotulo_pv || "")}</span>
+        </div>
       </div>
 
       <div class="cc-ficha-id-grid">

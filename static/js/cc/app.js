@@ -570,14 +570,28 @@
       selDisp.value = estado.disposicao_id;
     }
 
+    function atualizarDescricaoHP(regraId) {
+      const descEl = document.getElementById("cc-regra-pv-desc");
+      if (!descEl) return;
+      if (regraId === "aleatorio") {
+        descEl.textContent = "Sorteia aleatoriamente uma das regras de Pontos de Vida disponíveis no momento da geração.";
+        return;
+      }
+      const encontrada = (opcoes.regras_pv || []).find((p) => p.id === regraId);
+      if (encontrada?.descricao) descEl.textContent = encontrada.descricao;
+    }
+
+    const htmlOpcoesPV =
+      `<option value="aleatorio">Aleatória (sortear estilo de HP)</option>` +
+      opcoes.regras_pv
+        .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nome)}</option>`)
+        .join("");
+
     const selPV = document.getElementById("cc-regra-pv");
     if (selPV) {
-      selPV.innerHTML =
-        `<option value="aleatorio">Aleatória (sortear regra de PV)</option>` +
-        opcoes.regras_pv
-          .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nome)}</option>`)
-          .join("");
+      selPV.innerHTML = htmlOpcoesPV;
       selPV.value = estado.regra_pv;
+      atualizarDescricaoHP(estado.regra_pv);
     }
 
     // Painel Geração Rápida Procedural
@@ -594,6 +608,17 @@
           estado.metodo_geracao = selProcMetodo.value;
           atributosUI.rolarOuInicializarAtributos();
         }
+      });
+    }
+
+    const selProcPV = document.getElementById("cc-proc-regra-pv");
+    if (selProcPV) {
+      selProcPV.innerHTML = htmlOpcoesPV;
+      selProcPV.value = estado.regra_pv;
+      selProcPV.addEventListener("change", () => {
+        estado.regra_pv = selProcPV.value;
+        if (selPV) selPV.value = estado.regra_pv;
+        atualizarDescricaoHP(estado.regra_pv);
       });
     }
 
@@ -666,6 +691,8 @@
       setVal("cc-nivel", estado.nivel);
       setVal("cc-disposicao", estado.disposicao_id);
       setVal("cc-regra-pv", estado.regra_pv);
+      setVal("cc-proc-regra-pv", estado.regra_pv);
+      atualizarDescricaoHP(estado.regra_pv);
       setVal("cc-meio-elfo-linhagem", estado.linhagem_meio_elfo);
       setVal("cc-proc-metodo", estado.metodo_geracao);
 
@@ -714,7 +741,7 @@
               classe_id: document.getElementById("cc-proc-classe")?.value || null,
               raca_id: document.getElementById("cc-proc-raca")?.value || null,
               nivel: nvProcRaw.startsWith("aleatorio") ? nvProcRaw : (parseInt(nvProcRaw, 10) || 1),
-              regra_pv: estado.regra_pv,
+              regra_pv: document.getElementById("cc-proc-regra-pv")?.value || estado.regra_pv,
               modo_equipamentos: estado.modo_equipamentos === "manual" ? "procedural" : estado.modo_equipamentos,
               modo_feiticos: estado.modo_feiticos === "manual" ? "procedural" : estado.modo_feiticos,
               seed: seedTxt ? Number(seedTxt) : null,
@@ -797,6 +824,8 @@
 
     selPV?.addEventListener("change", () => {
       estado.regra_pv = selPV.value;
+      if (selProcPV) selProcPV.value = estado.regra_pv;
+      atualizarDescricaoHP(estado.regra_pv);
     });
 
     document.getElementById("btn-cc-rolar-atributos")?.addEventListener("click", () => {

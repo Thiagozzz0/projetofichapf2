@@ -92,7 +92,7 @@ def _adicionar_pagina_anexa(doc: pymupdf.Document, ficha: dict[str, Any], penden
     _escrever_caixa(
         page,
         [40.0, y, 572.0, y + 14.0],
-        f"Método de Atributos: {cab['rotulo_metodo']}",
+        f"Método de Atributos: {cab['rotulo_metodo']} | {cab.get('rotulo_pv') or '—'}",
         fontsize=8.5,
         fontname="helv",
         color=_COR_SUBTITULO,
@@ -162,12 +162,13 @@ def exportar_ficha_cc_pdf(ficha: dict[str, Any]) -> bytes:
         magias = ficha["magias"]
         notas = ficha.get("notas", {})
 
-        # 0. Campo explícito do Método de Geração de Atributos na margem superior do cabeçalho
+        # 0. Campo explícito do Método de Geração de Atributos e Estilo de HP na margem superior do cabeçalho
         _escrever_caixa(
             page,
             [196.0, 19.0, 562.2, 33.0],
-            f"Método: {cab['rotulo_metodo']}",
+            f"Método: {cab['rotulo_metodo']} | {cab.get('rotulo_pv') or '—'}",
             fontsize=8.0,
+            min_fontsize=5.5,
             fontname="hebo",
             align=pymupdf.TEXT_ALIGN_RIGHT,
             color=_COR_SUBTITULO,

@@ -315,6 +315,8 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             "prox_exp": prox_ppe,
             "metodo_geracao": bloco_attr["metodo_geracao"],
             "rotulo_metodo": bloco_attr["rotulo_metodo"],
+            "regra_pv": bloco_pv["regra_pv"],
+            "rotulo_pv": bloco_pv["rotulo_pv"],
         },
         "atributos": bloco_attr,
         "combate": {

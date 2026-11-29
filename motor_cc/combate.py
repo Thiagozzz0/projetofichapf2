@@ -9,22 +9,38 @@ from typing import Any
 REGRAS_PV: dict[str, dict[str, str]] = {
     "padrao": {
         "id": "padrao",
-        "nome": "Padrão (rolar DV a cada nível)",
-        "descricao": "Rola o Dado de Vida da classe + Modificador de Constituição em cada nível (mínimo 1 por nível).",
+        "nome": "Padrão (rolar DV desde o 1º nível)",
+        "rotulo_ficha": "HP: Padrão (rolado)",
+        "descricao": "Rola o Dado de Vida da classe + Modificador de Constituição em cada nível desde o 1º (mínimo 1 por nível).",
+    },
+    "maximo_cheio": {
+        "id": "maximo_cheio",
+        "nome": "Cheio (máximo do DV em todos os níveis)",
+        "rotulo_ficha": "HP: Cheio (máximo do DV)",
+        "descricao": "Recebe sempre o valor máximo do Dado de Vida + Modificador de Constituição em cada nível (1º–10º).",
+    },
+    "rolar_2x_maior": {
+        "id": "rolar_2x_maior",
+        "nome": "Rolar 2x e pegar o maior",
+        "rotulo_ficha": "HP: Rolar 2x (maior)",
+        "descricao": "Rola o Dado de Vida duas vezes em cada nível (1º–10º) e fica com o maior resultado + Mod CON.",
     },
     "opcional_1_maximo_n1": {
         "id": "opcional_1_maximo_n1",
         "nome": "Opcional #1 (Máximo no 1º Nível)",
+        "rotulo_ficha": "HP: Máximo no 1º Nv.",
         "descricao": "Recebe o valor máximo do Dado de Vida no 1º nível + Mod CON; rola nos níveis 2–10.",
     },
     "opcional_2_multiplas_rolagens_con": {
         "id": "opcional_2_multiplas_rolagens_con",
         "nome": "Opcional #2 (Múltiplas Rolagens por CON)",
+        "rotulo_ficha": "HP: Múltiplas rol. CON",
         "descricao": "Rola o DV (1 + bônus de CON) vezes em cada nível e fica com o maior resultado + Mod CON.",
     },
     "media_fixa": {
         "id": "media_fixa",
         "nome": "Média Fixa (sem aleatoriedade)",
+        "rotulo_ficha": "HP: Média Fixa",
         "descricao": "Máximo no 1º nível e média arredondada para cima nos níveis 2–10 + Mod CON.",
     },
 }
@@ -84,7 +100,15 @@ def calcular_pv(
             por_nivel.append({"nivel": nv, "rolagem": pv_pos_10, "mod_con": 0, "pv": pv_pos_10, "origem": "fixo_pos_10"})
             continue
 
-        if regra_pv == "opcional_1_maximo_n1" and nv == 1:
+        rolagens_detalhe: list[int] | None = None
+        if regra_pv == "maximo_cheio":
+            rol = faces
+        elif regra_pv == "rolar_2x_maior":
+            r1 = rng.randint(1, faces)
+            r2 = rng.randint(1, faces)
+            rol = max(r1, r2)
+            rolagens_detalhe = [r1, r2]
+        elif regra_pv == "opcional_1_maximo_n1" and nv == 1:
             rol = faces
         elif regra_pv == "media_fixa":
             rol = faces if nv == 1 else (faces // 2) + 1
@@ -95,13 +119,17 @@ def calcular_pv(
             rol = rng.randint(1, faces)
 
         ganho = max(1, rol + mod_con)
-        por_nivel.append({"nivel": nv, "rolagem": rol, "mod_con": mod_con, "pv": ganho, "origem": regra_pv})
+        entrada = {"nivel": nv, "rolagem": rol, "mod_con": mod_con, "pv": ganho, "origem": regra_pv}
+        if rolagens_detalhe is not None:
+            entrada["rolagens"] = rolagens_detalhe
+        por_nivel.append(entrada)
 
     total = sum(x["pv"] for x in por_nivel)
     return {
         "dado_vida": classe["dado_vida"],
         "pv_apos_nivel_10": pv_pos_10,
         "regra_pv": regra_pv,
+        "rotulo_pv": REGRAS_PV[regra_pv]["rotulo_ficha"],
         "total": total,
         "por_nivel": por_nivel,
     }

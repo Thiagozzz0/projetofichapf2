@@ -181,11 +181,12 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
             estilo="SubtituloFicha",
         )
     )
-    partes.append(_xml_p(f"Método de Atributos: {cab['rotulo_metodo']}", negrito=True, cor="1C3D5A"))
+    partes.append(_xml_p(f"Método de Atributos: {cab['rotulo_metodo']} • {cab.get('rotulo_pv') or '—'}", negrito=True, cor="1C3D5A"))
 
     prox = cab["prox_exp"] if cab.get("prox_exp") is not None else "Máx."
     info_geral = [
         ["Método de Atributos", cab["rotulo_metodo"], "Títulos", cab.get("titulos") or "—"],
+        ["Estilo de HP", cab.get("rotulo_pv") or "—", "Classe / Nível", f"{cab['classe_nome']} Nv. {cab['nivel']}"],
         ["Disposição", cab["disposicao_nome"], "Idiomas", ", ".join(cab.get("idiomas", [])) or "Comum"],
         ["Movimento", fmt_movimento(cab["movimento_m"]), "Exp / Próx", f"{cab['exp']} / {prox}"],
         ["Jogador", cab.get("jogador") or "—", "BpA", fmt_mod(comb["bpa"])],

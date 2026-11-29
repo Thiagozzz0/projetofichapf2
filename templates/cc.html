@@ -49,6 +49,10 @@
             <select id="cc-proc-metodo"></select>
           </div>
           <div class="cc-campo">
+            <label for="cc-proc-regra-pv">Estilo de HP (Pontos de Vida)</label>
+            <select id="cc-proc-regra-pv"></select>
+          </div>
+          <div class="cc-campo">
             <label for="cc-proc-papel">Papel na Mesa</label>
             <select id="cc-proc-papel"></select>
           </div>
@@ -83,8 +87,8 @@
               <span class="cc-etapa-esq">
                 <span class="cc-etapa-num">1</span>
                 <span>
-                  <span class="cc-etapa-titulo">Atributos &amp; Método de Geração</span>
-                  <span class="cc-etapa-sub">Old School (3d6 em ordem), Clássico (3d6 livre), Heróico (4d6) ou Distribuído (62 pts)</span>
+                  <span class="cc-etapa-titulo">Atributos &amp; Estilo de HP</span>
+                  <span class="cc-etapa-sub">Escolha o método de rolagem dos atributos e o estilo de Pontos de Vida logo no início</span>
                 </span>
               </span>
               <span class="cc-etapa-dir">
@@ -94,6 +98,14 @@
             </button>
             <div id="cc-corpo-atributos" class="cc-etapa-corpo">
               <div id="cc-metodos-grid" class="cc-metodos-grid"></div>
+
+              <div class="cc-hp-etapa1-box">
+                <div class="cc-campo">
+                  <label for="cc-regra-pv">Estilo de HP (Pontos de Vida)</label>
+                  <select id="cc-regra-pv"></select>
+                </div>
+                <p id="cc-regra-pv-desc" class="cc-nota" style="margin: 0">Rola o Dado de Vida desde o 1º nível, pega o valor cheio, rola 2x ficando com o maior ou usa as regras opcionais.</p>
+              </div>
 
               <div class="cc-attr-barra">
                 <span id="cc-attr-status-texto" class="cc-nota" style="margin: 0"></span>
@@ -118,8 +130,8 @@
               <span class="cc-etapa-esq">
                 <span class="cc-etapa-num">2</span>
                 <span>
-                  <span class="cc-etapa-titulo">Identificação, Raça, Classe &amp; Pontos de Vida</span>
-                  <span class="cc-etapa-sub">Nome, Raça (com linhagem de Meio-Elfo), Classe, Nível (1–24), Disposição e regra de PV</span>
+                  <span class="cc-etapa-titulo">Identificação, Raça &amp; Classe</span>
+                  <span class="cc-etapa-sub">Nome, Raça (com linhagem de Meio-Elfo), Classe, Nível (1–24) e Disposição</span>
                 </span>
               </span>
               <span class="cc-etapa-dir">
@@ -159,10 +171,6 @@
                 <div class="cc-campo">
                   <label for="cc-disposicao">Disposição</label>
                   <select id="cc-disposicao"></select>
-                </div>
-                <div class="cc-campo">
-                  <label for="cc-regra-pv">Regra de Pontos de Vida</label>
-                  <select id="cc-regra-pv"></select>
                 </div>
               </div>
 

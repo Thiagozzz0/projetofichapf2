@@ -247,6 +247,62 @@ class TestMotorCC(unittest.TestCase):
                 self.assertGreater(ficha["combate"]["pv"]["total"], 0)
                 self.assertGreaterEqual(ficha["combate"]["ca"]["total"], 9)
 
+    def test_regras_hp_cheio_rolar_2x_e_padrao(self) -> None:
+        base = {
+            "forca": 14,
+            "destreza": 12,
+            "constituicao": 14,  # +1 mod CON
+            "inteligencia": 10,
+            "sabedoria": 10,
+            "carisma": 10,
+        }
+        # Combatente (d10) nível 4 com +1 CON -> 4 * (10 + 1) = 44 no Cheio
+        ficha_cheio = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 4,
+                "atributos_base": base,
+                "regra_pv": "maximo_cheio",
+            }
+        )
+        self.assertEqual(ficha_cheio["cabecalho"]["regra_pv"], "maximo_cheio")
+        self.assertEqual(ficha_cheio["cabecalho"]["rotulo_pv"], "HP: Cheio (máximo do DV)")
+        self.assertEqual(ficha_cheio["combate"]["pv"]["total"], 44)
+        self.assertEqual([n["rolagem"] for n in ficha_cheio["combate"]["pv"]["por_nivel"]], [10, 10, 10, 10])
+
+        # Rolar 2x e pegar o maior
+        ficha_2x = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 5,
+                "atributos_base": base,
+                "regra_pv": "rolar_2x_maior",
+                "seed": 42,
+            }
+        )
+        self.assertEqual(ficha_2x["cabecalho"]["regra_pv"], "rolar_2x_maior")
+        self.assertEqual(ficha_2x["cabecalho"]["rotulo_pv"], "HP: Rolar 2x (maior)")
+        for nivel_pv in ficha_2x["combate"]["pv"]["por_nivel"]:
+            self.assertEqual(len(nivel_pv["rolagens"]), 2)
+            self.assertEqual(nivel_pv["rolagem"], max(nivel_pv["rolagens"]))
+            self.assertTrue(1 <= nivel_pv["rolagem"] <= 10)
+            self.assertEqual(nivel_pv["pv"], max(1, nivel_pv["rolagem"] + 1))
+
+        # Padrão rola desde nível 1
+        ficha_pad = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "nivel": 3,
+                "atributos_base": base,
+                "regra_pv": "padrao",
+                "seed": 7,
+            }
+        )
+        self.assertEqual(ficha_pad["cabecalho"]["rotulo_pv"], "HP: Padrão (rolado)")
+
 
 if __name__ == "__main__":
     unittest.main()
