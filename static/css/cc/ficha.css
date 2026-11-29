@@ -423,8 +423,8 @@
   border: 2px solid var(--cc-border-strong);
   position: relative;
   z-index: 1;
-  background: #111111;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  background: #2b2824;
+  box-shadow: 0 4px 12px rgba(42, 39, 35, 0.3);
 }
 
 .cc-overlay-download-texto {

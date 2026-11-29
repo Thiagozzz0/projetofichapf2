@@ -1,43 +1,45 @@
-/* Castles & Crusades (1ª Ed. Brasileira) — Estética Old School Preto & Branco Clássico de Livro + Mobile-First */
+/* Castles & Crusades (1ª Ed. Brasileira) — Estética Old School Marfim Quente & Nanquim Suave + Mobile-First */
 
 :root {
-  --cc-bg: #eceae4;
-  --cc-bg-card: #faf9f5;
-  --cc-bg-soft: #efede7;
-  --cc-bg-input: #ffffff;
-  --cc-text: #111111;
-  --cc-text-muted: #454545;
-  --cc-accent: #111111;
-  --cc-accent-dark: #2c2c2c;
-  --cc-accent-soft: #e6e4de;
-  --cc-ink-inverse: #faf9f5;
-  --cc-gold: #111111;
-  --cc-border: #8c8982;
-  --cc-border-strong: #111111;
-  --cc-ok: #1b4d28;
-  --cc-warn: #6b3b00;
-  --cc-err: #7a1414;
-  --cc-shadow: 4px 4px 0 rgba(17, 17, 17, 0.16);
+  --cc-bg: #ebe5d8;
+  --cc-bg-card: #f5f0e6;
+  --cc-bg-soft: #ede6d8;
+  --cc-bg-input: #f9f6ee;
+  --cc-bg-panel: #efe9dc;
+  --cc-text: #2a2723;
+  --cc-text-muted: #5a544b;
+  --cc-accent: #2f2c27;
+  --cc-accent-dark: #433e37;
+  --cc-accent-soft: #e3dbcc;
+  --cc-ink-inverse: #f5f0e6;
+  --cc-gold: #2f2c27;
+  --cc-border: #9f9687;
+  --cc-border-strong: #3a3630;
+  --cc-ok: #1f542d;
+  --cc-warn: #734408;
+  --cc-err: #801f1f;
+  --cc-shadow: 3px 3px 0 rgba(42, 39, 35, 0.12);
 }
 
 html[data-tema="escuro"] {
-  --cc-bg: #0d0d0c;
-  --cc-bg-card: #161614;
-  --cc-bg-soft: #22221f;
-  --cc-bg-input: #111110;
-  --cc-text: #f0eee8;
-  --cc-text-muted: #b5b2a8;
-  --cc-accent: #f0eee8;
-  --cc-accent-dark: #d8d5cc;
-  --cc-accent-soft: #2a2a26;
-  --cc-ink-inverse: #111110;
-  --cc-gold: #e6e3da;
-  --cc-border: #55534d;
-  --cc-border-strong: #d8d5cc;
-  --cc-ok: #7cd493;
-  --cc-warn: #f0c26e;
-  --cc-err: #f28b82;
-  --cc-shadow: 4px 4px 0 rgba(0, 0, 0, 0.55);
+  --cc-bg: #171614;
+  --cc-bg-card: #201e1b;
+  --cc-bg-soft: #2a2723;
+  --cc-bg-input: #1b1917;
+  --cc-bg-panel: #25221e;
+  --cc-text: #e6dfd2;
+  --cc-text-muted: #aba396;
+  --cc-accent: #dcd4c5;
+  --cc-accent-dark: #c7beae;
+  --cc-accent-soft: #312d28;
+  --cc-ink-inverse: #1e1c19;
+  --cc-gold: #dcd4c5;
+  --cc-border: #59534a;
+  --cc-border-strong: #9e9688;
+  --cc-ok: #82d197;
+  --cc-warn: #ebc174;
+  --cc-err: #eb9088;
+  --cc-shadow: 3px 3px 0 rgba(0, 0, 0, 0.38);
 }
 
 * {
@@ -63,13 +65,13 @@ h1, h2, h3, .cc-titulo-serif {
   display: none !important;
 }
 
-/* Topbar Clássica P&B */
+/* Topbar Clássica Marfim & Nanquim Suave */
 .cc-topbar {
-  background: #111111;
-  color: #faf9f5;
-  border-bottom: 4px double #faf9f5;
+  background: #2b2824;
+  color: #f5f0e6;
+  border-bottom: 4px double #f5f0e6;
   padding: 14px 20px;
-  box-shadow: 0 3px 0 rgba(17, 17, 17, 0.25);
+  box-shadow: 0 3px 0 rgba(42, 39, 35, 0.18);
 }
 
 .cc-topbar-inner {
@@ -95,8 +97,8 @@ h1, h2, h3, .cc-titulo-serif {
   height: 52px;
   object-fit: contain;
   border-radius: 0;
-  background: #1c1c1a;
-  border: 1.5px solid #faf9f5;
+  background: #23201c;
+  border: 1.5px solid #f5f0e6;
   padding: 3px;
   flex-shrink: 0;
 }
@@ -104,13 +106,13 @@ h1, h2, h3, .cc-titulo-serif {
 .cc-marca h1 {
   margin: 0;
   font-size: 1.2rem;
-  color: #faf9f5;
+  color: #f5f0e6;
 }
 
 .cc-marca p {
   margin: 2px 0 0;
   font-size: 0.92rem;
-  color: #d6d3cb;
+  color: #d8d1c5;
 }
 
 .cc-topbar-acoes {
@@ -122,8 +124,8 @@ h1, h2, h3, .cc-titulo-serif {
 
 .btn-tema {
   background: transparent;
-  color: #faf9f5;
-  border: 1px solid #faf9f5;
+  color: #f5f0e6;
+  border: 1px solid #f5f0e6;
   border-radius: 0;
   padding: 8px 14px;
   min-height: 40px;
@@ -141,8 +143,8 @@ h1, h2, h3, .cc-titulo-serif {
 }
 
 .btn-tema:hover {
-  background: #faf9f5;
-  color: #111111;
+  background: #f5f0e6;
+  color: #2b2824;
 }
 
 /* Main container */
