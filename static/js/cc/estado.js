@@ -74,7 +74,7 @@
     classe_id: "combatente",
     nivel: 1,
     disposicao_id: "neutro",
-    regra_pv: "opcional_1_maximo_n1",
+    regra_pv: "padrao",
     primariosEscolhidos: [],
     armadura_id: "",
     escudo_id: "",

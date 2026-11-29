@@ -164,7 +164,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     raca = racas[raca_id]
     classe = classes[classe_id]
 
-    regra_pv_raw = str(payload.get("regra_pv", "opcional_1_maximo_n1")).strip()
+    regra_pv_raw = str(payload.get("regra_pv", "padrao")).strip()
     regra_pv = rng.choice(sorted(REGRAS_PV.keys())) if eh_aleatorio(regra_pv_raw) else regra_pv_raw
 
     linhagem_raw = payload.get("linhagem_meio_elfo")

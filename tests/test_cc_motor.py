@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from motor_cc import METODOS_GERACAO, gerar_ficha_cc, obter_opcoes_criacao, rolar_atributos
+from motor_cc import METODOS_GERACAO, REGRAS_PV, gerar_ficha_cc, obter_opcoes_criacao, rolar_atributos
 from motor_cc.atributos import calcular_modificador
 from motor_cc.dados import (
     listar_classes,
@@ -147,16 +147,26 @@ class TestMotorCC(unittest.TestCase):
                 "raca_id": "humano",
                 "classe_id": "combatente",
                 "nivel": 12,
-                "regra_pv": "media_fixa",
+                "regra_pv": "maximo_cheio",
+                "seed": 10,
                 "atributos_base": base,
                 "armadura_id": "camisa_de_cota_de_malha",
                 "escudo_id": "escudo_medio_de_aco",
                 "armas_ids": ["espada_longa", "arco_longo"],
             }
         )
-        # N1 = 10+1=11, N2..10 = 9*(6+1)=63, N11..12 = 2*4=8 => total 82
-        self.assertEqual(ficha["combate"]["pv"]["total"], 82)
-        self.assertEqual(len(ficha["combate"]["pv"]["por_nivel"]), 12)
+        # N1 cheio (10+1=11), N2..10 rolados (1..10 + 1), N11..12 = 4 cada fixo pos-10
+        por_nivel = ficha["combate"]["pv"]["por_nivel"]
+        self.assertEqual(len(por_nivel), 12)
+        self.assertEqual(por_nivel[0]["rolagem"], 10)
+        self.assertEqual(por_nivel[0]["pv"], 11)
+        for p in por_nivel[1:10]:
+            self.assertTrue(1 <= p["rolagem"] <= 10)
+            self.assertEqual(p["pv"], max(1, p["rolagem"] + 1))
+        for p in por_nivel[10:]:
+            self.assertEqual(p["pv"], 4)
+            self.assertEqual(p["origem"], "fixo_pos_10")
+        self.assertEqual(ficha["combate"]["pv"]["total"], sum(x["pv"] for x in por_nivel))
         self.assertEqual(len(ficha["combate"]["ataques"]), 2)
         self.assertEqual(ficha["combate"]["ca"]["total"], 10 + 4 + 1 + 2)  # 17
 
@@ -240,7 +250,7 @@ class TestMotorCC(unittest.TestCase):
                         "classe_id": classe["id"],
                         "nivel": 3,
                         "atributos_base": base,
-                        "regra_pv": "media_fixa",
+                        "regra_pv": "padrao",
                         "auto_completar_feiticos": True,
                     }
                 )
@@ -248,6 +258,7 @@ class TestMotorCC(unittest.TestCase):
                 self.assertGreaterEqual(ficha["combate"]["ca"]["total"], 9)
 
     def test_regras_hp_cheio_rolar_2x_e_padrao(self) -> None:
+        self.assertEqual(set(REGRAS_PV.keys()), {"padrao", "maximo_cheio", "rolar_2x_maior"})
         base = {
             "forca": 14,
             "destreza": 12,
@@ -256,7 +267,20 @@ class TestMotorCC(unittest.TestCase):
             "sabedoria": 10,
             "carisma": 10,
         }
-        # Combatente (d10) nível 4 com +1 CON -> 4 * (10 + 1) = 44 no Cheio
+        # Opcionais antigas devem ser rejeitadas
+        for regra_removida in ("opcional_1_maximo_n1", "opcional_2_multiplas_rolagens_con", "media_fixa"):
+            with self.assertRaises(ValueError):
+                gerar_ficha_cc(
+                    {
+                        "raca_id": "humano",
+                        "classe_id": "combatente",
+                        "nivel": 1,
+                        "atributos_base": base,
+                        "regra_pv": regra_removida,
+                    }
+                )
+
+        # Combatente (d10) nível 4 com +1 CON -> Nv. 1 cheio (10+1=11), Nv. 2–4 rolados normalmente
         ficha_cheio = gerar_ficha_cc(
             {
                 "raca_id": "humano",
@@ -264,14 +288,20 @@ class TestMotorCC(unittest.TestCase):
                 "nivel": 4,
                 "atributos_base": base,
                 "regra_pv": "maximo_cheio",
+                "seed": 42,
             }
         )
         self.assertEqual(ficha_cheio["cabecalho"]["regra_pv"], "maximo_cheio")
-        self.assertEqual(ficha_cheio["cabecalho"]["rotulo_pv"], "HP: Cheio (máximo do DV)")
-        self.assertEqual(ficha_cheio["combate"]["pv"]["total"], 44)
-        self.assertEqual([n["rolagem"] for n in ficha_cheio["combate"]["pv"]["por_nivel"]], [10, 10, 10, 10])
+        self.assertEqual(ficha_cheio["cabecalho"]["rotulo_pv"], "HP: Cheio no 1º Nv.")
+        por_nv_cheio = ficha_cheio["combate"]["pv"]["por_nivel"]
+        self.assertEqual(por_nv_cheio[0]["rolagem"], 10)
+        self.assertEqual(por_nv_cheio[0]["pv"], 11)
+        for p in por_nv_cheio[1:]:
+            self.assertTrue(1 <= p["rolagem"] <= 10)
+            self.assertEqual(p["pv"], max(1, p["rolagem"] + 1))
+        self.assertTrue(any(p["rolagem"] < 10 for p in por_nv_cheio[1:]))
 
-        # Rolar 2x e pegar o maior
+        # Rolar 2x e pegar o maior apenas no 1º nível; níveis 2–5 rolam 1x normalmente
         ficha_2x = gerar_ficha_cc(
             {
                 "raca_id": "humano",
@@ -283,10 +313,13 @@ class TestMotorCC(unittest.TestCase):
             }
         )
         self.assertEqual(ficha_2x["cabecalho"]["regra_pv"], "rolar_2x_maior")
-        self.assertEqual(ficha_2x["cabecalho"]["rotulo_pv"], "HP: Rolar 2x (maior)")
-        for nivel_pv in ficha_2x["combate"]["pv"]["por_nivel"]:
-            self.assertEqual(len(nivel_pv["rolagens"]), 2)
-            self.assertEqual(nivel_pv["rolagem"], max(nivel_pv["rolagens"]))
+        self.assertEqual(ficha_2x["cabecalho"]["rotulo_pv"], "HP: Rolar 2x no 1º Nv.")
+        por_nv_2x = ficha_2x["combate"]["pv"]["por_nivel"]
+        self.assertEqual(len(por_nv_2x[0]["rolagens"]), 2)
+        self.assertEqual(por_nv_2x[0]["rolagem"], max(por_nv_2x[0]["rolagens"]))
+        self.assertEqual(por_nv_2x[0]["pv"], max(1, por_nv_2x[0]["rolagem"] + 1))
+        for nivel_pv in por_nv_2x[1:]:
+            self.assertNotIn("rolagens", nivel_pv)
             self.assertTrue(1 <= nivel_pv["rolagem"] <= 10)
             self.assertEqual(nivel_pv["pv"], max(1, nivel_pv["rolagem"] + 1))
 

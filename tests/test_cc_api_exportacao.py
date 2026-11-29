@@ -32,7 +32,7 @@ class TestCCApiExportacao(unittest.TestCase):
             "nivel": 3,
             "disposicao_id": "lei_bem",
             "metodo_geracao": "distribuido_62",
-            "regra_pv": "media_fixa",
+            "regra_pv": "padrao",
             "atributos_base": {
                 "forca": 16,
                 "destreza": 12,
@@ -59,7 +59,7 @@ class TestCCApiExportacao(unittest.TestCase):
             "nivel": 9,
             "disposicao_id": "neutro_bem",
             "metodo_geracao": "old_school_3d6_ordem",
-            "regra_pv": "media_fixa",
+            "regra_pv": "padrao",
             "atributos_base": {
                 "forca": 8,
                 "destreza": 14,
@@ -79,7 +79,7 @@ class TestCCApiExportacao(unittest.TestCase):
         # 1. TXT
         txt = exportar_ficha_cc_txt(ficha)
         self.assertIn("Método de Atributos: Distribuído: 62 pontos", txt)
-        self.assertIn("Estilo de HP: HP: Média Fixa", txt)
+        self.assertIn("Estilo de HP: HP: Padrão (rolado)", txt)
         self.assertIn("Sir Roland", txt)
         self.assertIn("Espada, Longa", txt)
 
@@ -91,7 +91,7 @@ class TestCCApiExportacao(unittest.TestCase):
             doc_xml = zf.read("word/document.xml").decode("utf-8")
             ET.fromstring(doc_xml)
             self.assertIn("Distribuído: 62 pontos", doc_xml)
-            self.assertIn("HP: Média Fixa", doc_xml)
+            self.assertIn("HP: Padrão (rolado)", doc_xml)
             self.assertIn("Sir Roland", doc_xml)
 
         # 3. PDF (1 página oficial preenchida)
@@ -101,17 +101,17 @@ class TestCCApiExportacao(unittest.TestCase):
             self.assertEqual(len(doc), 1)
             texto_p1 = doc[0].get_text()
             self.assertIn("Método: Distribuído: 62 pontos", texto_p1)
-            self.assertIn("HP: Média Fixa", texto_p1)
+            self.assertIn("HP: Padrão (rolado)", texto_p1)
             self.assertIn("Sir Roland", texto_p1)
             self.assertIn("Espada, Longa", texto_p1)
             self.assertIn("Arco, Longo", texto_p1)
         finally:
             doc.close()
 
-        # 4. Estampa explícita dos novos estilos de HP (Cheio e Rolar 2x) em TXT, DOCX e PDF
+        # 4. Estampa explícita dos novos estilos de HP (Cheio e Rolar 2x no 1º Nv.) em TXT, DOCX e PDF
         for regra, rotulo in (
-            ("maximo_cheio", "HP: Cheio (máximo do DV)"),
-            ("rolar_2x_maior", "HP: Rolar 2x (maior)"),
+            ("maximo_cheio", "HP: Cheio no 1º Nv."),
+            ("rolar_2x_maior", "HP: Rolar 2x no 1º Nv."),
         ):
             p_hp = self._payload_marcial()
             p_hp["regra_pv"] = regra
@@ -161,7 +161,7 @@ class TestCCApiExportacao(unittest.TestCase):
         self.assertEqual(len(dados_op["classes"]), 13)
         self.assertEqual(len(dados_op["metodos_atributos"]), 4)
         ids_pv = {p["id"] for p in dados_op["regras_pv"]}
-        self.assertTrue({"padrao", "maximo_cheio", "rolar_2x_maior"}.issubset(ids_pv))
+        self.assertEqual(ids_pv, {"padrao", "maximo_cheio", "rolar_2x_maior"})
 
         # POST /api/cc/rolar-atributos
         r_rol = self.client.post("/api/cc/rolar-atributos", json={"metodo": "heroico_4d6", "seed": 7})

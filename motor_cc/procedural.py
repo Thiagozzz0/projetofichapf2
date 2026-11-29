@@ -483,7 +483,7 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
     raca_forcada = str(dados_in.get("raca_id") or "").strip() or None
     disp_forcada = str(dados_in.get("disposicao_id") or "").strip() or None
 
-    regra_pv_raw = str(dados_in.get("regra_pv") or "opcional_1_maximo_n1").strip()
+    regra_pv_raw = str(dados_in.get("regra_pv") or "padrao").strip()
     regra_pv = rng.choice(sorted(REGRAS_PV.keys())) if eh_aleatorio(regra_pv_raw) else regra_pv_raw
 
     modo_equipamentos = str(dados_in.get("modo_equipamentos") or "procedural").strip().lower()

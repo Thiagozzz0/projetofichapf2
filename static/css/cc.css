@@ -313,12 +313,14 @@ h1, h2, h3, .cc-titulo-serif {
 .cc-grid-2 {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  align-items: end;
   gap: 14px;
 }
 
 .cc-grid-3 {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  align-items: end;
   gap: 12px;
 }
 
@@ -326,11 +328,13 @@ h1, h2, h3, .cc-titulo-serif {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  min-width: 0;
 }
 
 .cc-campo label {
   font-size: 0.82rem;
   font-weight: 700;
+  line-height: 1.25;
   color: var(--cc-text-muted);
 }
 
@@ -338,6 +342,10 @@ h1, h2, h3, .cc-titulo-serif {
 .cc-campo input[type="number"],
 .cc-campo select,
 .cc-campo textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   min-height: 44px;
   padding: 8px 10px;
   border-radius: 8px;
@@ -957,6 +965,11 @@ h1, h2, h3, .cc-titulo-serif {
   .cc-campo textarea,
   .cc-attr-controles input {
     font-size: 16px;
+  }
+
+  .cc-grid-2,
+  .cc-grid-3 {
+    grid-template-columns: 1fr;
   }
 
   .cc-metodos-grid {
