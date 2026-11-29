@@ -328,14 +328,22 @@ class TestCCApiExportacao(unittest.TestCase):
         self.assertIn('id="cc-overlay-download"', html_cc)
         self.assertIn("img/icone-cc.png", html_cc)
         self.assertIn("static/css/cc/cc.css", html_cc)
+        self.assertIn("static/css/cc/ficha.css", html_cc)
         self.assertIn("static/js/shared/tema.js", html_cc)
+        self.assertIn("static/js/cc/equipamentos.js", html_cc)
+        self.assertIn("static/js/cc/magias.js", html_cc)
+        self.assertIn("static/js/cc/exportacao.js", html_cc)
         self.assertIn("static/js/cc/app.js", html_cc)
 
         for static_path in (
             "/static/css/cc/cc.css",
+            "/static/css/cc/ficha.css",
             "/static/js/shared/tema.js",
             "/static/js/cc/estado.js",
             "/static/js/cc/atributos.js",
+            "/static/js/cc/equipamentos.js",
+            "/static/js/cc/magias.js",
+            "/static/js/cc/exportacao.js",
             "/static/js/cc/render_ficha.js",
             "/static/js/cc/app.js",
         ):

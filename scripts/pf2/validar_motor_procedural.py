@@ -301,6 +301,10 @@ def main() -> None:
 
     with client.get("/static/css/pf2/ficha.css") as r_css:
         assert r_css.status_code == 200
+    with client.get("/static/css/pf2/montador.css") as r_css_m:
+        assert r_css_m.status_code == 200
+    with client.get("/static/css/pf2/mobile.css") as r_css_mob:
+        assert r_css_mob.status_code == 200
     with client.get("/static/js/shared/tema.js") as r_tema:
         assert r_tema.status_code == 200
     with client.get("/static/js/pf2/render_ficha.js") as r_rf:

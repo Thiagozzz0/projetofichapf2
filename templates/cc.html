@@ -9,6 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/icone-cc.png') }}?v={{ asset_v }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/cc/cc.css') }}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cc/ficha.css') }}?v={{ asset_v }}">
 </head>
 <body class="cc-page">
   <header class="cc-topbar nao-imprimir">
@@ -402,6 +403,9 @@
   <script src="{{ url_for('static', filename='js/shared/tema.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/estado.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/atributos.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/equipamentos.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/magias.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/exportacao.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/render_ficha.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/app.js') }}?v={{ asset_v }}"></script>
 </body>

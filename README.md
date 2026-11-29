@@ -73,6 +73,7 @@ O sistema combina escolhas principais do jogador com automação procedural guia
 │   │   ├── exportar_docx.py
 │   │   ├── exportar_pdf.py
 │   │   ├── exportar_txt.py
+│   │   ├── exportar_txt_pdf.py
 │   │   └── pdf_oldschool.py
 │   ├── gerador.py
 │   ├── magias.py
@@ -85,8 +86,8 @@ O sistema combina escolhas principais do jogador com automação procedural guia
 ├── static/                       # Ativos estáticos do Front-End (convenção padrão Flask)
 │   ├── css/
 │   │   ├── hub.css               # Estilo do portal inicial (`/`)
-│   │   ├── pf2/                  # `ficha.css` e `tema.css`
-│   │   └── cc/                   # `cc.css` (estética Old School AD&D + Mobile-First)
+│   │   ├── pf2/                  # `ficha.css`, `montador.css`, `mobile.css` e `tema.css`
+│   │   └── cc/                   # `cc.css` e `ficha.css` (Old School AD&D + Mobile-First)
 │   ├── img/                      # Brasões e ícones (`pf2e-logo.png`, `icone-pf2.png`, `icone-cc.png`)
 │   └── js/
 │       ├── shared/               # `tema.js` (alternância de tema claro/escuro compartilhada)

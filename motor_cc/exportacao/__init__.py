@@ -3,7 +3,8 @@
 from motor_cc.exportacao.comum import nome_arquivo_seguro_cc
 from motor_cc.exportacao.exportar_docx import exportar_ficha_cc_docx
 from motor_cc.exportacao.exportar_pdf import exportar_ficha_cc_pdf
-from motor_cc.exportacao.exportar_txt import exportar_ficha_cc_txt, exportar_ficha_cc_txt_pdf
+from motor_cc.exportacao.exportar_txt import exportar_ficha_cc_txt
+from motor_cc.exportacao.exportar_txt_pdf import exportar_ficha_cc_txt_pdf
 
 __all__ = [
     "exportar_ficha_cc_docx",
