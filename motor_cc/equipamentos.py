@@ -67,6 +67,56 @@ def converter_pc_em_moedas(total_pc: int) -> dict[str, int]:
     return {"ouro": ouro, "prata": prata, "cobre": cobre, "total_pc": int(total_pc)}
 
 
+def rolar_ouro_detalhado(
+    classe_id: str,
+    modo: str = "rolar",
+    seed: int | None = None,
+) -> dict[str, Any]:
+    """Rola ou calcula o ouro inicial da classe retornando os dados individuais, faixa e moedas."""
+    modo_norm = str(modo or "rolar").strip().lower()
+    if modo_norm not in {"rolar", "media", "maximo"}:
+        raise ValueError(f"Modo de ouro inválido: {modo!r}. Use 'rolar', 'media' ou 'maximo'.")
+
+    eq = carregar_equipamentos()
+    tabela = eq.get("moedas", {}).get("ouro_inicial_por_classe", {})
+    if classe_id not in tabela:
+        raise ValueError(f"Classe desconhecida para rolagem de ouro: {classe_id!r}")
+
+    regra = tabela[classe_id]
+    expr = str(regra["rolagem"]).strip()
+    m = re.match(r"^(\d+)d(\d+)(?:x(\d+))?$", expr, re.IGNORECASE)
+    if not m:
+        raise ValueError(f"Expressão de ouro inicial inválida: {expr!r}")
+    qtd = int(m.group(1))
+    faces = int(m.group(2))
+    mult = int(m.group(3) or 1)
+
+    if modo_norm == "maximo":
+        dados: list[int] = []
+        valor_po = float(qtd * faces * mult)
+    elif modo_norm == "media":
+        dados = []
+        valor_po = float(int(round(qtd * ((faces + 1) / 2.0) * mult)))
+    else:
+        rng = random.Random(seed) if seed is not None else random.SystemRandom()
+        dados = [rng.randint(1, faces) for _ in range(qtd)]
+        valor_po = float(sum(dados) * mult)
+
+    inicial_pc = int(round(valor_po * 100))
+    return {
+        "classe_id": classe_id,
+        "rolagem_oficial": expr,
+        "dados": dados,
+        "multiplicador": mult,
+        "min_po": regra.get("min_po"),
+        "max_po": regra.get("max_po"),
+        "inicial_po": round(valor_po, 2),
+        "inicial_pc": inicial_pc,
+        "moedas": converter_pc_em_moedas(inicial_pc),
+        "origem": modo_norm,
+    }
+
+
 def calcular_categoria_sobrecarga(
     valor_forca: int,
     forca_primario: bool,

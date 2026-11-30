@@ -38,9 +38,9 @@ Lista viva e priorizada de pendências, melhorias planejadas e expansões do mó
 
 ## 3. Inventário Interativo, Ouro Inicial & Gestão de Sobrecarga (EV/SB)
 
-- [ ] **Lojinha de Compras Interativa com Dinheiro Inicial** *(Backlog)*
-  - Rolar riqueza inicial por classe (ex.: Guerreiro `3d4 × 10 PO`, Mago `2d4 × 10 PO`) antes ou durante a compra de equipamentos.
-  - Dedução dinâmica de PO, PP e PC à medida que armas, armaduras e suprimentos são comprados.
+- [x] **Lojinha de Compras Interativa com Dinheiro Inicial** *(Concluído na Etapa 39)*
+  - Rolagem oficial de riqueza inicial por classe (`POST /api/cc/rolar-ouro`, incluindo Multiclasse) com exibição dos dados rolados na Etapa 4.
+  - Carteira ao vivo exibindo Ouro Inicial, Gasto, Saldo Restante em `po • pp • pc` e Sobrecarga `SB / CS`, com vitrine categorizada e filtro "apenas itens que cabem no saldo".
 - [ ] **Gestão Inteligente de Recipientes e Capacidade (EV/SB)** *(Backlog)*
   - Regra de mitigação de sobrecarga por recipientes (Mochila, Sacola, Cinturão) conforme regras oficiais de capacidade.
   - Cálculo em tempo real do Total de EV vs Limites de Sobrecarga (SB) e Carga Significativa (CS), com alertas de penalidade de movimento e desvantagens.

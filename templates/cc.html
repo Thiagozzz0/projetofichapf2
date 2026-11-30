@@ -290,10 +290,10 @@
               <p id="cc-equip-auto-nota" class="cc-nota">Armadura, escudo, armas e kit de aventura serão selecionados automaticamente dentro do ouro inicial da classe.</p>
 
               <div id="cc-equip-manual-painel" class="oculto">
-              <div id="cc-equip-resumo-ao-vivo" class="cc-attr-barra"></div>
+              <div id="cc-equip-resumo-ao-vivo" class="cc-loja-carteira"></div>
 
-              <div class="cc-grid-3" style="margin-bottom: 12px">
-                <div class="cc-campo">
+              <div class="cc-loja-ouro-barra">
+                <div class="cc-campo" style="min-width: 220px; flex: 1">
                   <label for="cc-modo-ouro">Ouro Inicial</label>
                   <select id="cc-modo-ouro">
                     <option value="media">Média da Classe</option>
@@ -302,11 +302,16 @@
                     <option value="manual">Informar Ouro Manualmente (po)</option>
                   </select>
                 </div>
-                <div id="cc-box-ouro-manual" class="cc-campo oculto">
+                <div id="cc-box-ouro-manual" class="cc-campo oculto" style="max-width: 170px">
                   <label for="cc-ouro-manual">Ouro Manual (po)</label>
                   <input type="number" id="cc-ouro-manual" min="0" step="1" value="100">
                 </div>
+                <div class="cc-loja-ouro-acoes">
+                  <button type="button" id="btn-cc-rolar-ouro" class="cc-btn cc-btn-primario cc-btn-mini">🎲 Rolar Ouro Inicial</button>
+                  <button type="button" id="btn-cc-limpar-compras" class="cc-btn cc-btn-secundario cc-btn-mini">🧹 Limpar Compras</button>
+                </div>
               </div>
+              <p id="cc-ouro-rolagem-info" class="cc-nota oculto" style="margin: 0 0 12px"></p>
 
               <div class="cc-grid-3" style="margin-bottom: 14px">
                 <div class="cc-campo">
@@ -337,9 +342,22 @@
 
                 <div>
                   <div class="cc-campo">
-                    <label for="cc-busca-item">Buscar Itens Gerais, Roupas e Provisões</label>
-                    <input type="text" id="cc-busca-item" placeholder="Ex.: Mochila, Corda, Tocha, Ração...">
+                    <label for="cc-busca-item">Lojinha Interativa — Buscar &amp; Filtrar Itens</label>
+                    <input type="text" id="cc-busca-item" placeholder="Ex.: Mochila, Corda, Tocha, Espada, Ração...">
                   </div>
+                  <div id="cc-loja-categorias" class="cc-loja-tabs" role="group" aria-label="Categorias da Lojinha">
+                    <button type="button" class="cc-loja-tab ativo" data-loja-cat="todos">Todos</button>
+                    <button type="button" class="cc-loja-tab" data-loja-cat="geral">Geral</button>
+                    <button type="button" class="cc-loja-tab" data-loja-cat="armas">Armas</button>
+                    <button type="button" class="cc-loja-tab" data-loja-cat="defesa">Armaduras/Escudos</button>
+                    <button type="button" class="cc-loja-tab" data-loja-cat="roupas">Roupas</button>
+                    <button type="button" class="cc-loja-tab" data-loja-cat="provisoes">Provisões</button>
+                    <button type="button" class="cc-loja-tab" data-loja-cat="transporte">Transporte</button>
+                  </div>
+                  <label class="cc-loja-filtro-saldo">
+                    <input type="checkbox" id="cc-loja-apenas-saldo">
+                    <span>Mostrar apenas itens que cabem no saldo</span>
+                  </label>
                   <div id="cc-catalogo-itens" class="cc-catalogo-lista"></div>
                   <div id="cc-itens-chips" class="cc-chips"></div>
                 </div>

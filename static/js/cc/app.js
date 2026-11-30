@@ -18,6 +18,8 @@
     atualizarVisibilidadeModoEquipamentos,
     atualizarResumoEquipamentosAoVivo,
     renderizarEquipamentosUI,
+    rolarOuroInicialLoja,
+    limparComprasLoja,
   } = equipamentosUI;
   const { renderizarEtapaMagias } = magiasUI;
   const { exportarFormato } = exportacaoUI;
@@ -399,7 +401,9 @@
     const ouroManualVal =
       estado.modo_ouro === "manual" && ouroManualEl && ouroManualEl.value !== ""
         ? Number(ouroManualEl.value)
-        : null;
+        : estado.modo_ouro === "rolar" && estado.ouro_rolado_po !== null && estado.ouro_rolado_po !== undefined
+          ? Number(estado.ouro_rolado_po)
+          : null;
 
     return {
       nome: document.getElementById("cc-nome")?.value || "Herói de C&C",
@@ -797,8 +801,13 @@
       renderizarControlesMeioElfo();
       atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
       renderizarEtapaMagias();
-      atualizarResumoEquipamentosAoVivo();
+      renderizarEquipamentosUI();
       atualizarResumosEtapas();
+    }
+
+    function limparOuroRoladoSeClasseMudou() {
+      estado.ouro_rolado_po = null;
+      estado.ouro_rolagem_detalhe = "";
     }
 
     // Eventos dos controles
@@ -819,12 +828,14 @@
     selClasse?.addEventListener("change", () => {
       estado.classe_id = selClasse.value;
       estado.feiticos_escolhidos = {};
+      limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
     });
 
     selModoClasse?.addEventListener("change", () => {
       estado.modo_classe = selModoClasse.value;
       estado.feiticos_escolhidos = {};
+      limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
     });
 
@@ -832,6 +843,7 @@
       const sec2 = estado.classes_secundarias_ids?.[1] || "";
       estado.classes_secundarias_ids = [e.target.value, sec2].filter((x, i, arr) => x && arr.indexOf(x) === i);
       estado.feiticos_escolhidos = {};
+      limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
     });
 
@@ -839,12 +851,14 @@
       const sec1 = estado.classes_secundarias_ids?.[0] || "";
       estado.classes_secundarias_ids = [sec1, e.target.value].filter(Boolean);
       estado.feiticos_escolhidos = {};
+      limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
     });
 
     document.getElementById("cc-classe-apoio")?.addEventListener("change", (e) => {
       estado.classe_apoio_id = e.target.value;
       estado.feiticos_escolhidos = {};
+      limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
     });
 
@@ -883,18 +897,15 @@
 
     document.getElementById("cc-armadura")?.addEventListener("change", (e) => {
       estado.armadura_id = e.target.value;
-      atualizarResumoEquipamentosAoVivo();
-      atualizarResumosEtapas();
+      renderizarEquipamentosUI();
     });
     document.getElementById("cc-escudo")?.addEventListener("change", (e) => {
       estado.escudo_id = e.target.value;
-      atualizarResumoEquipamentosAoVivo();
-      atualizarResumosEtapas();
+      renderizarEquipamentosUI();
     });
     document.getElementById("cc-elmo")?.addEventListener("change", (e) => {
       estado.elmo_id = e.target.value;
-      atualizarResumoEquipamentosAoVivo();
-      atualizarResumosEtapas();
+      renderizarEquipamentosUI();
     });
 
     document.getElementById("btn-cc-add-arma")?.addEventListener("click", () => {
@@ -909,9 +920,35 @@
       renderizarEquipamentosUI();
     });
 
+    document.getElementById("cc-loja-categorias")?.addEventListener("click", (e) => {
+      const btn = e.target?.closest?.("[data-loja-cat]");
+      if (!btn) return;
+      estado.loja_categoria = btn.getAttribute("data-loja-cat") || "todos";
+      renderizarEquipamentosUI();
+    });
+
+    document.getElementById("cc-loja-apenas-saldo")?.addEventListener("change", (e) => {
+      estado.loja_apenas_saldo = Boolean(e.target.checked);
+      renderizarEquipamentosUI();
+    });
+
+    document.getElementById("btn-cc-rolar-ouro")?.addEventListener("click", () => {
+      rolarOuroInicialLoja();
+    });
+
+    document.getElementById("btn-cc-limpar-compras")?.addEventListener("click", () => {
+      limparComprasLoja();
+    });
+
     document.getElementById("cc-modo-ouro")?.addEventListener("change", (e) => {
       estado.modo_ouro = e.target.value;
       document.getElementById("cc-box-ouro-manual")?.classList.toggle("oculto", estado.modo_ouro !== "manual");
+      renderizarEquipamentosUI();
+    });
+
+    document.getElementById("cc-ouro-manual")?.addEventListener("input", (e) => {
+      estado.ouro_manual_po = e.target.value !== "" ? Number(e.target.value) : 0;
+      renderizarEquipamentosUI();
     });
 
     document.getElementById("cc-modo-equipamentos")?.addEventListener("change", (e) => {

@@ -11,7 +11,7 @@ from motor_cc.combate import (
     obter_proximo_ppe,
 )
 from motor_cc.dados import carregar_multiclasse, mapa_classes, mapa_racas
-from motor_cc.equipamentos import obter_ouro_inicial
+from motor_cc.equipamentos import converter_pc_em_moedas, obter_ouro_inicial, rolar_ouro_detalhado
 
 MODOS_CLASSE: dict[str, dict[str, Any]] = {
     "simples": {
@@ -312,6 +312,61 @@ def obter_ouro_inicial_combinado(
         "inicial_po": media_po,
         "inicial_pc": int(round(media_po * 100)),
         "origem": modo,
+    }
+
+
+def rolar_ouro_inicial_combinado(
+    modo_classe: str,
+    classes_ids: list[str],
+    modo: str = "rolar",
+    seed: int | None = None,
+) -> dict[str, Any]:
+    """Rola o ouro inicial com detalhamento de dados para Classe Única, Multiclasse ou Classe-e-Meia."""
+    if not classes_ids:
+        raise ValueError("Nenhuma classe informada para rolar ouro inicial.")
+
+    classes_map = mapa_classes()
+    modo_c = str(modo_classe or "simples").strip().lower()
+    if modo_c != "multiclasse" or len(classes_ids) <= 1:
+        cid = classes_ids[0]
+        res = rolar_ouro_detalhado(cid, modo=modo, seed=seed)
+        res["classe_nome"] = classes_map[cid]["nome"] if cid in classes_map else cid
+        res["modo_classe"] = modo_c
+        res["detalhes_classes"] = [dict(res)]
+        return res
+
+    individuais: list[dict[str, Any]] = []
+    for idx, cid in enumerate(classes_ids):
+        det = rolar_ouro_detalhado(
+            cid,
+            modo=modo,
+            seed=(seed + idx) if seed is not None else None,
+        )
+        det["classe_nome"] = classes_map[cid]["nome"] if cid in classes_map else cid
+        individuais.append(det)
+
+    n = len(individuais)
+    soma_po = sum(float(x["inicial_po"]) for x in individuais)
+    media_po = round(soma_po / n, 2)
+    inicial_pc = int(round(media_po * 100))
+    exprs = " + ".join(str(x["rolagem_oficial"]) for x in individuais)
+    mins = [x["min_po"] for x in individuais if x.get("min_po") is not None]
+    maxs = [x["max_po"] for x in individuais if x.get("max_po") is not None]
+
+    return {
+        "classe_id": classes_ids[0],
+        "classe_nome": " / ".join(x["classe_nome"] for x in individuais),
+        "modo_classe": "multiclasse",
+        "rolagem_oficial": f"({exprs}) / {n}",
+        "dados": [d for x in individuais for d in x.get("dados", [])],
+        "multiplicador": None,
+        "min_po": round(sum(mins) / n, 2) if mins else None,
+        "max_po": round(sum(maxs) / n, 2) if maxs else None,
+        "inicial_po": media_po,
+        "inicial_pc": inicial_pc,
+        "moedas": converter_pc_em_moedas(inicial_pc),
+        "origem": str(modo).strip().lower(),
+        "detalhes_classes": individuais,
     }
 
 

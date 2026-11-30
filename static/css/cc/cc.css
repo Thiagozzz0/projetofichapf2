@@ -778,6 +778,106 @@ h1, h2, h3, .cc-titulo-serif {
   border-bottom: none;
 }
 
+.cc-loja-carteira {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cc-loja-card {
+  border: 1.5px solid var(--cc-border-strong);
+  background: var(--cc-bg-soft);
+  padding: 8px 10px;
+}
+
+.cc-loja-card small {
+  display: block;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  color: var(--cc-text-muted);
+  font-weight: 700;
+}
+
+.cc-loja-card strong {
+  display: block;
+  font-size: 0.96rem;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cc-loja-card.cc-loja-saldo-ok {
+  border-color: var(--cc-ok);
+}
+
+.cc-loja-card.cc-loja-saldo-ok strong {
+  color: var(--cc-ok);
+}
+
+.cc-loja-card.cc-loja-saldo-neg {
+  border-color: var(--cc-err);
+  background: rgba(128, 31, 31, 0.08);
+}
+
+.cc-loja-card.cc-loja-saldo-neg strong {
+  color: var(--cc-err);
+}
+
+.cc-loja-ouro-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cc-loja-ouro-acoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cc-loja-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cc-loja-tab {
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-bg-card);
+  color: var(--cc-text);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.cc-loja-tab.ativo {
+  background: var(--cc-accent);
+  color: var(--cc-ink-inverse);
+}
+
+.cc-loja-filtro-saldo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.cc-loja-acima-saldo {
+  color: var(--cc-err);
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
 .cc-primarios-lista {
   display: flex;
   flex-wrap: wrap;

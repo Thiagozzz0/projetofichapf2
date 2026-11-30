@@ -16,6 +16,7 @@ from motor_cc import (
     nome_arquivo_seguro_cc,
     obter_opcoes_criacao,
     rolar_atributos,
+    rolar_ouro_inicial_combinado,
     subir_nivel_ficha_cc,
 )
 from .comum import criar_resposta_download, extrair_payload
@@ -70,6 +71,38 @@ def api_cc_rolar_atributos():
     seed = payload.get("seed")
     try:
         resultado = rolar_atributos(metodo=metodo, seed=seed)
+    except (ValueError, TypeError) as exc:
+        return jsonify({"erro": str(exc)}), 400
+    return jsonify(resultado), 200
+
+
+@bp_cc.post("/api/cc/rolar-ouro")
+def api_cc_rolar_ouro():
+    """Rola ou calcula o ouro inicial oficial da classe (ou classes em Multiclasse)."""
+    payload = extrair_payload()
+    if payload is None:
+        return jsonify({"erro": "Corpo da requisição inválido; esperado objeto JSON."}), 400
+
+    classe_id = str(payload.get("classe_id") or "").strip()
+    if not classe_id:
+        return jsonify({"erro": "Informe classe_id para rolar o ouro inicial."}), 400
+
+    modo_classe = str(payload.get("modo_classe") or "simples").strip().lower()
+    if modo_classe not in {"simples", "multiclasse", "classe_e_meia"}:
+        return jsonify({"erro": f"Modo de classe inválido: {modo_classe!r}"}), 400
+
+    secs = [str(cid).strip() for cid in (payload.get("classes_secundarias_ids") or []) if str(cid).strip()]
+    classes_ids = [classe_id] + secs if modo_classe == "multiclasse" else [classe_id]
+    modo = str(payload.get("modo") or "rolar").strip().lower()
+    seed = payload.get("seed")
+
+    try:
+        resultado = rolar_ouro_inicial_combinado(
+            modo_classe=modo_classe,
+            classes_ids=classes_ids,
+            modo=modo,
+            seed=seed,
+        )
     except (ValueError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
     return jsonify(resultado), 200
