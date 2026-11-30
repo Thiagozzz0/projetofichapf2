@@ -878,6 +878,27 @@ h1, h2, h3, .cc-titulo-serif {
   font-weight: 700;
 }
 
+.cc-loja-bloco {
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--cc-border);
+}
+
+.cc-loja-vitrine {
+  max-height: 360px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  align-content: start;
+}
+
+.cc-loja-vitrine .cc-catalogo-item {
+  border-right: 1px solid var(--cc-border);
+}
+
+.cc-loja-vitrine .cc-catalogo-item:last-child {
+  border-bottom: 1px solid var(--cc-border);
+}
+
 .cc-primarios-lista {
   display: flex;
   flex-wrap: wrap;

@@ -328,39 +328,37 @@
                 </div>
               </div>
 
-              <div class="cc-grid-2">
-                <div>
-                  <div class="cc-campo">
-                    <label for="cc-select-arma">Adicionar Arma (Corpo a Corpo / Projétil)</label>
-                    <div style="display: flex; gap: 8px">
-                      <select id="cc-select-arma" style="flex: 1"></select>
-                      <button type="button" id="btn-cc-add-arma" class="cc-btn cc-btn-secundario cc-btn-mini">+ Arma</button>
-                    </div>
+              <div style="margin-bottom: 14px">
+                <div class="cc-campo">
+                  <label for="cc-select-arma">Adicionar Arma (Corpo a Corpo / Projétil)</label>
+                  <div style="display: flex; gap: 8px">
+                    <select id="cc-select-arma" style="flex: 1"></select>
+                    <button type="button" id="btn-cc-add-arma" class="cc-btn cc-btn-secundario cc-btn-mini">+ Arma</button>
                   </div>
-                  <div id="cc-armas-chips" class="cc-chips"></div>
                 </div>
+                <div id="cc-armas-chips" class="cc-chips"></div>
+              </div>
 
-                <div>
-                  <div class="cc-campo">
-                    <label for="cc-busca-item">Lojinha Interativa — Buscar &amp; Filtrar Itens</label>
-                    <input type="text" id="cc-busca-item" placeholder="Ex.: Mochila, Corda, Tocha, Espada, Ração...">
-                  </div>
-                  <div id="cc-loja-categorias" class="cc-loja-tabs" role="group" aria-label="Categorias da Lojinha">
-                    <button type="button" class="cc-loja-tab ativo" data-loja-cat="todos">Todos</button>
-                    <button type="button" class="cc-loja-tab" data-loja-cat="geral">Geral</button>
-                    <button type="button" class="cc-loja-tab" data-loja-cat="armas">Armas</button>
-                    <button type="button" class="cc-loja-tab" data-loja-cat="defesa">Armaduras/Escudos</button>
-                    <button type="button" class="cc-loja-tab" data-loja-cat="roupas">Roupas</button>
-                    <button type="button" class="cc-loja-tab" data-loja-cat="provisoes">Provisões</button>
-                    <button type="button" class="cc-loja-tab" data-loja-cat="transporte">Transporte</button>
-                  </div>
-                  <label class="cc-loja-filtro-saldo">
-                    <input type="checkbox" id="cc-loja-apenas-saldo">
-                    <span>Mostrar apenas itens que cabem no saldo</span>
-                  </label>
-                  <div id="cc-catalogo-itens" class="cc-catalogo-lista"></div>
-                  <div id="cc-itens-chips" class="cc-chips"></div>
+              <div class="cc-loja-bloco">
+                <div class="cc-campo">
+                  <label for="cc-busca-item">Lojinha Interativa — Buscar &amp; Filtrar Itens</label>
+                  <input type="text" id="cc-busca-item" placeholder="Ex.: Mochila, Corda, Tocha, Espada, Ração...">
                 </div>
+                <div id="cc-loja-categorias" class="cc-loja-tabs" role="group" aria-label="Categorias da Lojinha">
+                  <button type="button" class="cc-loja-tab ativo" data-loja-cat="todos">Todos</button>
+                  <button type="button" class="cc-loja-tab" data-loja-cat="geral">Geral</button>
+                  <button type="button" class="cc-loja-tab" data-loja-cat="armas">Armas</button>
+                  <button type="button" class="cc-loja-tab" data-loja-cat="defesa">Armaduras/Escudos</button>
+                  <button type="button" class="cc-loja-tab" data-loja-cat="roupas">Roupas</button>
+                  <button type="button" class="cc-loja-tab" data-loja-cat="provisoes">Provisões</button>
+                  <button type="button" class="cc-loja-tab" data-loja-cat="transporte">Transporte</button>
+                </div>
+                <label class="cc-loja-filtro-saldo">
+                  <input type="checkbox" id="cc-loja-apenas-saldo">
+                  <span>Mostrar apenas itens que cabem no saldo</span>
+                </label>
+                <div id="cc-catalogo-itens" class="cc-catalogo-lista cc-loja-vitrine"></div>
+                <div id="cc-itens-chips" class="cc-chips"></div>
               </div>
 
               <div class="cc-grid-3" style="margin-top: 14px">
