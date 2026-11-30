@@ -235,15 +235,74 @@
     renderizarEquipamentosUI();
   }
 
+  function obterProficienciasPermitidasCliente() {
+    if (estado.classe_id === "aleatorio") return null;
+    const classesAtuais = window.CCApp.obterClassesAtuais?.() || [];
+    if (!classesAtuais.length) return null;
+
+    const armaduras = new Set();
+    const escudos = new Set();
+    const elmos = new Set();
+    const armas = new Set();
+    let possuiProf = false;
+
+    classesAtuais.forEach((cls, idx) => {
+      const p = cls?.proficiencias_ids;
+      if (!p) return;
+      possuiProf = true;
+      (p.armaduras || []).forEach((id) => armaduras.add(id));
+      (p.elmos || []).forEach((id) => elmos.add(id));
+      (p.armas || []).forEach((id) => armas.add(id));
+      // Classe-e-Meia: escudos apenas se permitidos pela classe principal (idx === 0)
+      if (estado.modo_classe !== "classe_e_meia" || idx === 0) {
+        (p.escudos || []).forEach((id) => escudos.add(id));
+      }
+    });
+
+    return possuiProf ? { armaduras, escudos, elmos, armas, classesAtuais } : null;
+  }
+
+  function sanitizarEquipamentosPorProficiencia(prof) {
+    if (!prof) return;
+    if (estado.armadura_id && !prof.armaduras.has(estado.armadura_id)) {
+      estado.armadura_id = "";
+    }
+    if (estado.escudo_id && !prof.escudos.has(estado.escudo_id)) {
+      estado.escudo_id = "";
+    }
+    if (estado.elmo_id && !prof.elmos.has(estado.elmo_id)) {
+      estado.elmo_id = "";
+    }
+    if (Array.isArray(estado.armas_ids) && estado.armas_ids.length) {
+      estado.armas_ids = estado.armas_ids.filter((aid) => prof.armas.has(aid));
+    }
+  }
+
   function renderizarEquipamentosUI() {
     const eq = estado.opcoes?.equipamentos;
     if (!eq) return;
 
-    const popSelect = (selId, lista, atual, placeholder) => {
+    const prof = obterProficienciasPermitidasCliente();
+    sanitizarEquipamentosPorProficiencia(prof);
+
+    const armadurasPermitidas = prof
+      ? (eq.armaduras || []).filter((it) => prof.armaduras.has(it.id))
+      : (eq.armaduras || []);
+    const escudosPermitidos = prof
+      ? (eq.escudos || []).filter((it) => prof.escudos.has(it.id))
+      : (eq.escudos || []);
+    const elmosPermitidos = prof
+      ? (eq.elmos || []).filter((it) => prof.elmos.has(it.id))
+      : (eq.elmos || []);
+
+    const popSelect = (selId, lista, atual, placeholder, placeholderVazio) => {
       const sel = document.getElementById(selId);
       if (!sel) return;
+      const vazia = !lista || !lista.length;
+      sel.disabled = vazia;
+      const ph = vazia ? placeholderVazio : placeholder;
       sel.innerHTML =
-        `<option value="">${escapeHtml(placeholder)}</option>` +
+        `<option value="">${escapeHtml(ph)}</option>` +
         (lista || [])
           .map(
             (it) =>
@@ -252,19 +311,33 @@
           .join("");
     };
 
-    popSelect("cc-armadura", eq.armaduras, estado.armadura_id, "Nenhuma armadura (CA base 10)");
-    popSelect("cc-escudo", eq.escudos, estado.escudo_id, "Nenhum escudo");
-    popSelect("cc-elmo", eq.elmos, estado.elmo_id, "Nenhum elmo");
+    popSelect("cc-armadura", armadurasPermitidas, estado.armadura_id, "Nenhuma armadura (CA base 10)", "Nenhuma permitida pela classe");
+    popSelect("cc-escudo", escudosPermitidos, estado.escudo_id, "Nenhum escudo", "Nenhum permitido pela classe");
+    popSelect("cc-elmo", elmosPermitidos, estado.elmo_id, "Nenhum elmo", "Nenhum permitido pela classe");
 
     const todasArmas = [...(eq.armas_corpo_a_corpo || []), ...(eq.armas_projeteis || [])];
+    const armasPermitidas = prof ? todasArmas.filter((a) => prof.armas.has(a.id)) : todasArmas;
     const selArma = document.getElementById("cc-select-arma");
     if (selArma) {
-      selArma.innerHTML = todasArmas
+      selArma.disabled = !armasPermitidas.length;
+      selArma.innerHTML = armasPermitidas
         .map(
           (a) =>
             `<option value="${escapeHtml(a.id)}">${escapeHtml(a.nome)} (${escapeHtml(a.dano)}, ${escapeHtml(a.custo)}, SB ${a.sb})</option>`
         )
         .join("");
+    }
+
+    const profInfoEl = document.getElementById("cc-loja-prof-info");
+    if (profInfoEl) {
+      if (prof) {
+        const nomeCls = prof.classesAtuais.map((c) => c.nome).join(" / ");
+        profInfoEl.classList.remove("oculto");
+        profInfoEl.textContent = `🛡️ Catálogo filtrado pelas proficiências de ${nomeCls}: ${armadurasPermitidas.length} armadura(s), ${escudosPermitidos.length} escudo(s), ${elmosPermitidos.length} elmo(s) e ${armasPermitidas.length} arma(s) disponíveis.`;
+      } else {
+        profInfoEl.classList.add("oculto");
+        profInfoEl.textContent = "";
+      }
     }
 
     const renderChips = (containerId, ids, arrTarget) => {
@@ -307,11 +380,10 @@
 
       const todosItensLoja = [
         ...marcar(eq.equipamento_geral, "geral", "item"),
-        ...marcar(eq.armas_corpo_a_corpo, "armas", "arma"),
-        ...marcar(eq.armas_projeteis, "armas", "arma"),
-        ...marcar(eq.armaduras, "defesa", "armadura"),
-        ...marcar(eq.escudos, "defesa", "escudo"),
-        ...marcar(eq.elmos, "defesa", "elmo"),
+        ...marcar(armasPermitidas, "armas", "arma"),
+        ...marcar(armadurasPermitidas, "defesa", "armadura"),
+        ...marcar(escudosPermitidos, "defesa", "escudo"),
+        ...marcar(elmosPermitidos, "defesa", "elmo"),
         ...marcar(eq.roupas, "roupas", "item"),
         ...marcar(eq.provisoes_e_alojamento, "provisoes", "item"),
         ...marcar(eq.transporte_e_arreios, "transporte", "item"),

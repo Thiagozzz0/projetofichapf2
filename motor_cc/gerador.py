@@ -41,6 +41,7 @@ from motor_cc.multiclasse import (
     resolver_dado_vida_combinado,
     validar_combinacao_classes,
 )
+from motor_cc.proficiencias import obter_proficiencias_classe_cc
 
 
 def obter_opcoes_criacao() -> dict[str, Any]:
@@ -90,6 +91,7 @@ def obter_opcoes_criacao() -> dict[str, Any]:
                 "atributo_conjuracao": c.get("conjuracao", {}).get("atributo_conjuracao") if c.get("conjurador") else None,
                 "conjuracao": c.get("conjuracao") if c.get("conjurador") else None,
                 "ouro_inicial": eq.get("moedas", {}).get("ouro_inicial_por_classe", {}).get(c["id"]),
+                "proficiencias_ids": obter_proficiencias_classe_cc(c["id"]),
             }
             for c in listar_classes()
         ],

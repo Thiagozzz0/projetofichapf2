@@ -12,6 +12,7 @@ from motor_cc.exportacao import (
 from motor_cc.gerador import gerar_ficha_cc, obter_opcoes_criacao
 from motor_cc.multiclasse import MODOS_CLASSE, rolar_ouro_inicial_combinado
 from motor_cc.procedural import PAPEIS_PROCEDURAIS, gerar_personagem_procedural_cc
+from motor_cc.proficiencias import obter_proficiencias_classe_cc, obter_proficiencias_combinadas_cc
 from motor_cc.progressao import subir_nivel_ficha_cc
 
 __all__ = [
@@ -27,6 +28,8 @@ __all__ = [
     "gerar_personagem_procedural_cc",
     "nome_arquivo_seguro_cc",
     "obter_opcoes_criacao",
+    "obter_proficiencias_classe_cc",
+    "obter_proficiencias_combinadas_cc",
     "rolar_atributos",
     "rolar_ouro_inicial_combinado",
     "subir_nivel_ficha_cc",
