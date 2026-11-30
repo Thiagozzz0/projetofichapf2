@@ -12,6 +12,7 @@ from motor_cc.exportacao import (
 from motor_cc.gerador import gerar_ficha_cc, obter_opcoes_criacao
 from motor_cc.multiclasse import MODOS_CLASSE
 from motor_cc.procedural import PAPEIS_PROCEDURAIS, gerar_personagem_procedural_cc
+from motor_cc.progressao import subir_nivel_ficha_cc
 
 __all__ = [
     "METODOS_GERACAO",
@@ -27,4 +28,5 @@ __all__ = [
     "nome_arquivo_seguro_cc",
     "obter_opcoes_criacao",
     "rolar_atributos",
+    "subir_nivel_ficha_cc",
 ]

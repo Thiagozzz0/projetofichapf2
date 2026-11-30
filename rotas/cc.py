@@ -16,6 +16,7 @@ from motor_cc import (
     nome_arquivo_seguro_cc,
     obter_opcoes_criacao,
     rolar_atributos,
+    subir_nivel_ficha_cc,
 )
 from .comum import criar_resposta_download, extrair_payload
 
@@ -100,6 +101,29 @@ def api_cc_procedural():
     except (ValueError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
     return jsonify(ficha), 200
+
+
+@bp_cc.post("/api/cc/subir-nivel")
+def api_cc_subir_nivel():
+    """Evolui uma ficha existente de C&C para o próximo nível (ou `novo_nivel` informado) até o 24º nível."""
+    payload = extrair_payload()
+    if payload is None:
+        return jsonify({"erro": "Corpo da requisição inválido; esperado objeto JSON."}), 400
+
+    ficha_in = payload.get("ficha") if isinstance(payload.get("ficha"), dict) else payload
+    novo_nivel = payload.get("novo_nivel")
+    seed = payload.get("seed")
+    auto_completar = payload.get("auto_completar_novos_feiticos", True)
+    try:
+        ficha_evoluida = subir_nivel_ficha_cc(
+            ficha_in,
+            novo_nivel=novo_nivel,
+            seed=seed,
+            auto_completar_novos_feiticos=bool(auto_completar),
+        )
+    except (ValueError, KeyError, TypeError) as exc:
+        return jsonify({"erro": str(exc)}), 400
+    return jsonify(ficha_evoluida), 200
 
 
 @bp_cc.post("/api/cc/exportar/txt-pdf")

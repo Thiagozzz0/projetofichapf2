@@ -1,0 +1,212 @@
+"""Testes unitários e de integração da progressão de nível (1º ao 24º) e botão Subir de Nível em C&C."""
+
+from __future__ import annotations
+
+import io
+import unittest
+import zipfile
+
+import pymupdf
+
+from app import app
+from motor_cc import (
+    exportar_ficha_cc_docx,
+    exportar_ficha_cc_pdf,
+    exportar_ficha_cc_txt,
+    gerar_ficha_cc,
+    subir_nivel_ficha_cc,
+)
+
+
+class TestCCProgressaoNivel(unittest.TestCase):
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def _ficha_combatente_nv1(self) -> dict:
+        return gerar_ficha_cc(
+            {
+                "nome": "Gareth",
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 1,
+                "regra_pv": "maximo_cheio",
+                "atributos_base": {
+                    "forca": 16,
+                    "destreza": 12,
+                    "constituicao": 16,
+                    "inteligencia": 10,
+                    "sabedoria": 10,
+                    "carisma": 10,
+                },
+                "armas_ids": ["espada_longa"],
+                "seed": 42,
+            }
+        )
+
+    def test_evolucao_sequencial_1_ate_24_preserva_hp_e_pos10(self) -> None:
+        """Evolução 1 -> 2 -> 10 -> 11 -> 24 preserva rolagens anteriores e aplica PV fixo pós-10 sem Mod CON."""
+        f1 = self._ficha_combatente_nv1()
+        self.assertEqual(f1["cabecalho"]["nivel"], 1)
+        # Combatente DV d10 máximo (10) + CON 16 (+2) = 12
+        self.assertEqual(f1["combate"]["pv"]["total"], 12)
+        pv_nv1_entrada = dict(f1["combate"]["pv"]["por_nivel"][0])
+
+        # 1 -> 2
+        f2 = subir_nivel_ficha_cc(f1, seed=101)
+        self.assertEqual(f2["cabecalho"]["nivel"], 2)
+        self.assertEqual(f2["combate"]["pv"]["por_nivel"][0], pv_nv1_entrada)
+        ent_nv2 = f2["combate"]["pv"]["por_nivel"][1]
+        self.assertEqual(ent_nv2["nivel"], 2)
+        self.assertEqual(ent_nv2["mod_con"], 2)
+        self.assertEqual(ent_nv2["pv"], max(1, ent_nv2["rolagem"] + 2))
+        self.assertEqual(f2["combate"]["pv"]["total"], pv_nv1_entrada["pv"] + ent_nv2["pv"])
+        self.assertEqual(f2["combate"]["bpa"], 2)
+        self.assertEqual(f2["combate"]["ataques"][0]["bpa"], 2)
+        self.assertGreater(f2["ultimo_avanco_nivel"]["bpa_novo"], f2["ultimo_avanco_nivel"]["bpa_anterior"])
+
+        # 2 -> 10 -> 11 -> 24
+        f10 = subir_nivel_ficha_cc(f2, novo_nivel=10, seed=102)
+        self.assertEqual(f10["cabecalho"]["nivel"], 10)
+        self.assertEqual(len(f10["combate"]["pv"]["por_nivel"]), 10)
+        self.assertEqual(f10["combate"]["pv"]["por_nivel"][0], pv_nv1_entrada)
+        self.assertEqual(f10["combate"]["pv"]["por_nivel"][1], ent_nv2)
+
+        f11 = subir_nivel_ficha_cc(f10, seed=103)
+        self.assertEqual(f11["cabecalho"]["nivel"], 11)
+        ent_nv11 = f11["combate"]["pv"]["por_nivel"][10]
+        self.assertEqual(ent_nv11["origem"], "fixo_pos_10")
+        self.assertEqual(ent_nv11["mod_con"], 0)
+        self.assertEqual(ent_nv11["pv"], 4)  # Combatente pv_apos_nivel_10 == 4
+
+        f24 = subir_nivel_ficha_cc(f11, novo_nivel=24, seed=104)
+        self.assertEqual(f24["cabecalho"]["nivel"], 24)
+        self.assertIsNone(f24["cabecalho"]["prox_exp"])
+        self.assertEqual(len(f24["combate"]["pv"]["por_nivel"]), 24)
+        for p in f24["combate"]["pv"]["por_nivel"][10:]:
+            self.assertEqual(p["origem"], "fixo_pos_10")
+            self.assertEqual(p["mod_con"], 0)
+            self.assertEqual(p["pv"], 4)
+        self.assertEqual(
+            f24["combate"]["pv"]["total"],
+            sum(p["pv"] for p in f24["combate"]["pv"]["por_nivel"]),
+        )
+        # No 24º nível não pode subir mais
+        with self.assertRaises(ValueError):
+            subir_nivel_ficha_cc(f24)
+
+    def test_conjurador_preserva_feiticos_e_desbloqueia_novos_circulos(self) -> None:
+        """Mago subindo do Nv. 1 ao Nv. 3 mantém seus feitiços antigos e desbloqueia espaços/círculo 2."""
+        f1 = gerar_ficha_cc(
+            {
+                "nome": "Alatar",
+                "raca_id": "elfo",
+                "classe_id": "mago",
+                "nivel": 1,
+                "atributos_base": {
+                    "forca": 8,
+                    "destreza": 14,
+                    "constituicao": 12,
+                    "inteligencia": 16,
+                    "sabedoria": 11,
+                    "carisma": 10,
+                },
+                "feiticos_escolhidos": {
+                    "0": ["discernir_magia", "alcance_arcano", "luz"],
+                    "1": ["misseis_arcanos", "sono"],
+                },
+                "seed": 31,
+            }
+        )
+        ids_nv1_c0 = [f["id"] for f in f1["magias"]["feiticos_por_circulo"]["0"]]
+        ids_nv1_c1 = [f["id"] for f in f1["magias"]["feiticos_por_circulo"]["1"]]
+        self.assertEqual(ids_nv1_c0, ["discernir_magia", "alcance_arcano", "luz"])
+        self.assertEqual(ids_nv1_c1, ["misseis_arcanos", "sono"])
+
+        f3 = subir_nivel_ficha_cc(f1, novo_nivel=3, seed=32)
+        self.assertEqual(f3["cabecalho"]["nivel"], 3)
+        # Todos os feitiços anteriores permanecem presentes
+        ids_nv3_c0 = [f["id"] for f in f3["magias"]["feiticos_por_circulo"]["0"]]
+        ids_nv3_c1 = [f["id"] for f in f3["magias"]["feiticos_por_circulo"]["1"]]
+        for fid in ids_nv1_c0:
+            self.assertIn(fid, ids_nv3_c0)
+        for fid in ids_nv1_c1:
+            self.assertIn(fid, ids_nv3_c1)
+        # 2º círculo desbloqueado e preenchido no Nv. 3
+        self.assertIn("2", f3["magias"]["espacos_por_circulo"])
+        self.assertGreater(len(f3["magias"]["feiticos_por_circulo"]["2"]), 0)
+        self.assertIn("2", f3["ultimo_avanco_nivel"]["novos_espacos_magia"])
+
+    def test_classe_e_meia_subir_nivel_apoio_nv0_para_nv1(self) -> None:
+        """Classe-e-Meia (Combatente / ½ Mago) Nv. 1 -> Nv. 2: apoio sobe de Nv. 0 para Nv. 1 mantendo DV d8/3."""
+        f1 = gerar_ficha_cc(
+            {
+                "nome": "Kaelen",
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "classe_e_meia",
+                "classe_apoio_id": "mago",
+                "nivel": 1,
+                "atributos_base": {
+                    "forca": 15,
+                    "destreza": 13,
+                    "constituicao": 14,
+                    "inteligencia": 15,
+                    "sabedoria": 10,
+                    "carisma": 10,
+                },
+                "auto_completar_feiticos": True,
+                "seed": 55,
+            }
+        )
+        self.assertEqual(f1["cabecalho"]["nivel_apoio"], 0)
+        self.assertEqual(f1["combate"]["pv"]["dado_vida"], "d8")
+        self.assertNotIn("1", f1["magias"]["espacos_por_circulo"])
+
+        f2 = subir_nivel_ficha_cc(f1, seed=56)
+        self.assertEqual(f2["cabecalho"]["nivel"], 2)
+        self.assertEqual(f2["cabecalho"]["nivel_apoio"], 1)
+        self.assertEqual(f2["combate"]["pv"]["dado_vida"], "d8")
+        # Apoio Mago Nv. 1 desbloqueia 1º círculo!
+        self.assertIn("1", f2["magias"]["espacos_por_circulo"])
+        self.assertEqual(f2["ultimo_avanco_nivel"]["nivel_apoio_anterior"], 0)
+        self.assertEqual(f2["ultimo_avanco_nivel"]["nivel_apoio_novo"], 1)
+
+    def test_rota_flask_subir_nivel_exportadores_e_ui(self) -> None:
+        """Endpoint POST /api/cc/subir-nivel, validação Nv. 24, exportadores e botão na UI /cc."""
+        f1 = self._ficha_combatente_nv1()
+        resp = self.client.post("/api/cc/subir-nivel", json={"ficha": f1, "seed": 77})
+        self.assertEqual(resp.status_code, 200)
+        f2 = resp.get_json()
+        self.assertEqual(f2["cabecalho"]["nivel"], 2)
+        self.assertEqual(len(f2["combate"]["pv"]["por_nivel"]), 2)
+
+        # Exporta ficha evoluída em TXT, DOCX e PDF Oficial
+        self.assertIn("Nível: 2", exportar_ficha_cc_txt(f2))
+        docx_bytes = exportar_ficha_cc_docx(f2)
+        with zipfile.ZipFile(io.BytesIO(docx_bytes), "r") as zf:
+            self.assertIn("Nv. 2", zf.read("word/document.xml").decode("utf-8"))
+        pdf_bytes = exportar_ficha_cc_pdf(f2)
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+        try:
+            self.assertIn(str(f2["combate"]["pv"]["total"]), doc[0].get_text("text"))
+        finally:
+            doc.close()
+
+        # Limite Nv. 24 retorna HTTP 400
+        f24 = subir_nivel_ficha_cc(f1, novo_nivel=24, seed=88)
+        resp_err = self.client.post("/api/cc/subir-nivel", json={"ficha": f24})
+        self.assertEqual(resp_err.status_code, 400)
+        self.assertIn("24", resp_err.get_json()["erro"])
+
+        # Front-end possui o botão e endpoint wired
+        with self.client.get("/static/js/cc/render_ficha.js") as r_ren:
+            self.assertEqual(r_ren.status_code, 200)
+            self.assertIn("btn-cc-subir-nivel", r_ren.get_data(as_text=True))
+            self.assertIn("cc-avanco-nivel-banner", r_ren.get_data(as_text=True))
+        with self.client.get("/static/js/cc/app.js") as r_app:
+            self.assertEqual(r_app.status_code, 200)
+            self.assertIn("/api/cc/subir-nivel", r_app.get_data(as_text=True))
+
+
+if __name__ == "__main__":
+    unittest.main()

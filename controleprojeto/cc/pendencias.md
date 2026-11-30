@@ -29,10 +29,10 @@ Lista viva e priorizada de pendências, melhorias planejadas e expansões do mó
 - [x] **Multiclasse e Classe-e-Meia (Regras Oficiais)** *(Concluído na Etapa 34)*
   - Dados oficiais em `dados/cc/classes03.json` (`multiclasse_e_classe_e_meia`) integrados ao motor `motor_cc/multiclasse.py` e UI `/cc`.
   - Suporte a 2 ou 3 classes (Humanos), Classe-e-Meia (Principal + Apoio), cálculo de XP combinado, DV pelas tabelas oficiais, primários obrigatórios, conjuração combinada e filtros de habilidades de apoio.
-- [ ] **Progressão de Nível e Botão "Subir de Nível" (Níveis 1 ao 24)** *(Backlog)*
-  - Permitir criar o personagem diretamente em qualquer nível ou avançar nível na ficha pronta.
-  - Rolagem/adição de PV por nível (com respeito à virada pós-nível 9/10 para acréscimo fixo sem modificador de Con).
-  - Recálculo progressivo do BpA, slots de magias e habilidades destravadas por nível.
+- [x] **Progressão de Nível e Botão "Subir de Nível" (Níveis 1 ao 24)** *(Concluído na Etapa 37)*
+  - Criação direta em qualquer nível (1–24) e evolução incremental/por salto via botão **"⬆️ Subir de Nível"** na ficha pronta (`/api/cc/subir-nivel`).
+  - Rolagem/adição de PV preservando histórico anterior e aplicando incremento fixo pós-nível 10 sem modificador de Constituição.
+  - Recálculo progressivo de BpA, ataques, PPE, habilidades desbloqueadas, nível de apoio (Classe-e-Meia) e novos espaços/círculos de magia preservando os feitiços antigos.
 
 ---
 

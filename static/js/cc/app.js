@@ -612,6 +612,54 @@
     });
 
     function conectarBotoesFicha() {
+      document.getElementById("btn-cc-subir-nivel")?.addEventListener("click", async () => {
+        if (!estado.fichaAtual) return;
+        const btnSubir = document.getElementById("btn-cc-subir-nivel");
+        const erroBox = document.getElementById("cc-erro-geracao");
+        if (erroBox) {
+          erroBox.classList.add("oculto");
+          erroBox.textContent = "";
+        }
+        if (btnSubir) btnSubir.disabled = true;
+        try {
+          const resp = await fetch("/api/cc/subir-nivel", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ficha: estado.fichaAtual }),
+          });
+          const dados = await resp.json();
+          if (!resp.ok) throw new Error(dados.erro || "Não foi possível subir o nível do personagem.");
+
+          estado.fichaAtual = dados;
+          estado.nivel = Number(dados.cabecalho?.nivel || estado.nivel);
+          const selNv = document.getElementById("cc-nivel");
+          if (selNv) selNv.value = String(estado.nivel);
+
+          if (dados.magias?.conjurador && dados.magias.feiticos_por_circulo) {
+            const mapaFeit = {};
+            Object.entries(dados.magias.feiticos_por_circulo).forEach(([c, lista]) => {
+              mapaFeit[c] = (lista || []).map((f) => f.id).filter(Boolean);
+            });
+            estado.feiticos_escolhidos = mapaFeit;
+          }
+
+          renderizarControlesModoClasse();
+          renderizarEtapaMagias();
+          atualizarResumosEtapas();
+          renderizarFichaCC(dados);
+          conectarBotoesFicha();
+        } catch (err) {
+          if (btnSubir) btnSubir.disabled = false;
+          if (erroBox) {
+            erroBox.textContent = err.message || String(err);
+            erroBox.classList.remove("oculto");
+          }
+        }
+      });
+      document.getElementById("btn-cc-fechar-avanco")?.addEventListener("click", () => {
+        document.getElementById("cc-avanco-nivel-banner")?.remove();
+        if (estado.fichaAtual) delete estado.fichaAtual.ultimo_avanco_nivel;
+      });
       document.getElementById("btn-cc-editar-passo")?.addEventListener("click", () => {
         alternarAbaCriacao("manual");
         document.querySelector(".cc-painel-montador")?.scrollIntoView({ behavior: "smooth", block: "start" });

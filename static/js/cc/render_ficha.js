@@ -226,6 +226,51 @@
         ? `<small style="text-transform:none">(base ${escapeHtml(fmtMov(cab.movimento_base_m))} — ${escapeHtml(sc.categoria_nome)})</small>`
         : "";
 
+    const nivelAtualNum = Number(cab.nivel) || 1;
+    const botaoSubirNivelHtml =
+      nivelAtualNum < 24
+        ? `<button type="button" id="btn-cc-subir-nivel" class="cc-btn cc-btn-primario">⬆️ Subir de Nível (${nivelAtualNum} → ${nivelAtualNum + 1})</button>`
+        : `<button type="button" id="btn-cc-subir-nivel" class="cc-btn cc-btn-secundario" disabled>★ Nível Máximo (24º)</button>`;
+
+    let avancoBannerHtml = "";
+    const av = ficha.ultimo_avanco_nivel;
+    if (av && av.nivel_novo) {
+      const novPvTxt = (av.entradas_pv_novas || []).map((p) => formatarEntradaPV(p)).join(" | ");
+      const bpaTxt =
+        av.bpa_novo > av.bpa_anterior
+          ? `BpA: ${fmtMod(av.bpa_anterior)} → <strong>${fmtMod(av.bpa_novo)}</strong>`
+          : `BpA: ${fmtMod(av.bpa_novo)}`;
+      const apoioTxt =
+        av.nivel_apoio_novo !== null &&
+        av.nivel_apoio_novo !== undefined &&
+        av.nivel_apoio_novo > (av.nivel_apoio_anterior ?? -1)
+          ? ` • Apoio: Nv. ${av.nivel_apoio_anterior ?? 0} → <strong>Nv. ${av.nivel_apoio_novo}</strong>`
+          : "";
+      const habsTxt =
+        Array.isArray(av.habilidades_novas) && av.habilidades_novas.length
+          ? `<div class="cc-avanco-linha"><strong>Novas Habilidades:</strong> ${av.habilidades_novas.map((h) => escapeHtml(h)).join(" • ")}</div>`
+          : "";
+      const espNovosEnt = Object.entries(av.novos_espacos_magia || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
+      const magTxt = espNovosEnt.length
+        ? `<div class="cc-avanco-linha"><strong>Novos Espaços de Magia:</strong> ${espNovosEnt
+            .map(([c, q]) => `${c === "0" ? "Truques (N0)" : `${escapeHtml(c)}º Círculo`} (+${q})`)
+            .join(", ")}</div>`
+        : "";
+      avancoBannerHtml = `
+        <div id="cc-avanco-nivel-banner" class="cc-avanco-nivel-banner nao-imprimir" role="status">
+          <div class="cc-avanco-topo">
+            <strong>⬆️ Avanço de Nível: ${av.nivel_anterior}º → ${av.nivel_novo}º Nível</strong>
+            <button type="button" id="btn-cc-fechar-avanco" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar resumo de avanço">✕</button>
+          </div>
+          <div class="cc-avanco-linha">
+            <strong>+${av.pv_ganho} PV</strong> (${escapeHtml(novPvTxt)}) • ${bpaTxt}${apoioTxt}
+          </div>
+          ${habsTxt}
+          ${magTxt}
+        </div>
+      `;
+    }
+
     container.innerHTML = `
       <div class="cc-ficha-toolbar nao-imprimir">
         <div>
@@ -233,6 +278,7 @@
           <div class="cc-nota">Método de atributos e estilo de HP no cabeçalho; PDF Oficial, Ficha Texto (PDF) e DOCX exportam com trava somente leitura contra edição.</div>
         </div>
         <div class="cc-ficha-export-acoes">
+          ${botaoSubirNivelHtml}
           <button type="button" id="btn-cc-editar-passo" class="cc-btn cc-btn-secundario">✏️ Editar no Passo a Passo</button>
           <button type="button" id="btn-cc-export-pdf" class="cc-btn cc-btn-primario">📄 Baixar PDF Oficial</button>
           <button type="button" id="btn-cc-export-docx" class="cc-btn cc-btn-secundario">📝 Baixar DOCX</button>
@@ -240,6 +286,7 @@
           <button type="button" id="btn-cc-imprimir" class="cc-btn cc-btn-secundario">🖨 Imprimir</button>
         </div>
       </div>
+      ${avancoBannerHtml}
 
       <div class="cc-ficha-header">
         <div>
