@@ -81,15 +81,21 @@ class TestCCProcedural(unittest.TestCase):
             self.assertIsNone(f["equipamentos"]["armadura"])
             self.assertIsNone(f["equipamentos"]["escudo"])
 
-        # Todos os 5 papéis retornam classe válida do grupo
+        # Todos os 6 papéis retornam classe válida do grupo
         for papel_id, info in PAPEIS_PROCEDURAIS.items():
             f = gerar_personagem_procedural_cc({"papel": papel_id, "seed": 55, "nivel": 4})
             self.assertIn(f["cabecalho"]["classe_id"], info["classes"])
 
+        # Papel Social & Carisma sorteia apenas classes de Carisma com carisma primário
+        for sd in (10, 20, 30, 40):
+            f_soc = gerar_personagem_procedural_cc({"papel": "social_carisma", "seed": sd, "nivel": 3})
+            self.assertIn(f_soc["cabecalho"]["classe_id"], ("bardo", "cavaleiro", "paladino"))
+            self.assertTrue(f_soc["atributos"]["atributos"]["carisma"]["primario"])
+
     def test_exportacao_e_rota_flask_procedural(self) -> None:
         r_op = self.client.get("/api/cc/opcoes")
         self.assertEqual(r_op.status_code, 200)
-        self.assertEqual(len(r_op.get_json()["papeis_procedurais"]), 5)
+        self.assertEqual(len(r_op.get_json()["papeis_procedurais"]), 6)
 
         r_ui = self.client.get("/cc")
         self.assertEqual(r_ui.status_code, 200)

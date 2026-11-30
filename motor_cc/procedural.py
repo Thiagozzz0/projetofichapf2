@@ -69,6 +69,11 @@ PAPEIS_PROCEDURAIS: dict[str, dict[str, Any]] = {
         "nome": "Furtivo & Explorador",
         "classes": ["trapaceiro", "assassino", "explorador", "bardo"],
     },
+    "social_carisma": {
+        "id": "social_carisma",
+        "nome": "Social & Carisma (Líder / Diplomata)",
+        "classes": ["bardo", "cavaleiro", "paladino"],
+    },
     "arcano": {
         "id": "arcano",
         "nome": "Conjurador Arcano",
