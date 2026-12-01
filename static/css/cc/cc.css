@@ -899,6 +899,178 @@ h1, h2, h3, .cc-titulo-serif {
   border-bottom: 1px solid var(--cc-border);
 }
 
+/* Gestão Inteligente de Recipientes & Capacidade (SB / CS) */
+.cc-loja-card.cc-carga-ok {
+  border-color: var(--cc-ok);
+}
+
+.cc-loja-card.cc-carga-ok strong {
+  color: var(--cc-ok);
+}
+
+.cc-loja-card.cc-carga-alerta {
+  border-color: var(--cc-warn);
+  background: rgba(115, 68, 8, 0.08);
+}
+
+.cc-loja-card.cc-carga-alerta strong {
+  color: var(--cc-warn);
+}
+
+.cc-loja-card.cc-carga-perigo {
+  border-color: var(--cc-err);
+  background: rgba(128, 31, 31, 0.1);
+}
+
+.cc-loja-card.cc-carga-perigo strong {
+  color: var(--cc-err);
+}
+
+.cc-recipientes-painel {
+  border: 1.5px solid var(--cc-border-strong);
+  background: var(--cc-bg-soft);
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.cc-recipientes-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cc-carga-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 7px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+}
+
+.cc-carga-badge.cc-carga-ok {
+  color: var(--cc-ok);
+}
+
+.cc-carga-badge.cc-carga-alerta {
+  color: var(--cc-warn);
+}
+
+.cc-carga-badge.cc-carga-perigo {
+  color: var(--cc-err);
+}
+
+.cc-sb-barra-wrap {
+  position: relative;
+  height: 10px;
+  margin-top: 8px;
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-bg-input);
+  overflow: hidden;
+}
+
+.cc-sb-barra-fill {
+  height: 100%;
+  transition: width 0.2s ease;
+}
+
+.cc-sb-barra-fill.cc-carga-ok {
+  background: var(--cc-ok);
+}
+
+.cc-sb-barra-fill.cc-carga-alerta {
+  background: var(--cc-warn);
+}
+
+.cc-sb-barra-fill.cc-carga-perigo {
+  background: var(--cc-err);
+}
+
+.cc-sb-barra-marcador {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--cc-border-strong);
+}
+
+.cc-sb-legenda {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  font-size: 0.74rem;
+  color: var(--cc-text-muted);
+}
+
+.cc-recipiente-efeito-alerta {
+  color: var(--cc-err);
+  font-weight: 600;
+}
+
+.cc-recipiente-alertas {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.cc-recipiente-alerta {
+  padding: 6px 8px;
+  border: 1px solid var(--cc-warn);
+  background: rgba(115, 68, 8, 0.08);
+  color: var(--cc-warn);
+  font-size: 0.84rem;
+}
+
+.cc-recipientes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.cc-recipiente-card {
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-bg-card);
+  padding: 7px 9px;
+}
+
+.cc-recipiente-card-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.86rem;
+}
+
+.cc-recipiente-card-topo span {
+  font-size: 0.76rem;
+  color: var(--cc-text-muted);
+  white-space: nowrap;
+}
+
+.cc-recipiente-rapidos {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--cc-border);
+}
+
+.cc-chip-badge {
+  font-size: 0.74rem;
+  color: var(--cc-text-muted);
+  font-weight: 600;
+}
+
 .cc-primarios-lista {
   display: flex;
   flex-wrap: wrap;

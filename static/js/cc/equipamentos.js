@@ -88,9 +88,123 @@
     return { inicialPc: Math.round(finalPo * 100), subtexto };
   }
 
+  function _parseCapacidadeNumericaCliente(cap) {
+    if (cap === null || cap === undefined || typeof cap === "boolean") return null;
+    const txt = String(cap).trim();
+    if (!/^\d+$/.test(txt)) return null;
+    const val = parseInt(txt, 10);
+    return val > 0 ? val : null;
+  }
+
+  function calcularGestaoRecipientesCliente(eqEquipados, eqOutros) {
+    const sbEquipados = eqEquipados.reduce((acc, it) => acc + Number(it.sb || 0), 0);
+    const sbBruta = sbEquipados + eqOutros.reduce((acc, it) => acc + Number(it.sb || 0), 0);
+
+    const recs = [];
+    const avulsos = [];
+    let sbRecs = 0;
+    let qtdBg = 0;
+    let qtdBp = 0;
+
+    eqOutros.forEach((it, idx) => {
+      if (it.id === "bolsa_de_cinto_grande") qtdBg += 1;
+      else if (it.id === "bolsa_de_cinto_pequena") qtdBp += 1;
+
+      const cap = _parseCapacidadeNumericaCliente(it.capacidade);
+      const sb = Number(it.sb || 0);
+      if (cap !== null) {
+        recs.push({
+          idx,
+          id: it.id,
+          nome: it.nome,
+          sb,
+          capacidade: cap,
+          livres: cap,
+          usados: 0,
+          sbMitigada: 0,
+          itensGuardados: [],
+        });
+        sbRecs += sb;
+      } else {
+        avulsos.push({ idx, it, sb });
+      }
+    });
+
+    recs.sort((a, b) => b.capacidade - a.capacidade || a.idx - b.idx);
+    avulsos.sort((a, b) => b.sb - a.sb || a.idx - b.idx);
+
+    const mapaGuardados = {};
+    const avulsosFora = [];
+    let sbAvulsosFora = 0;
+    let qtdMiudosFora = 0;
+
+    avulsos.forEach(({ idx, it, sb }) => {
+      if (sb <= 0) {
+        const sbTexto = String(it.sb_texto || "").trim();
+        if (sbTexto === "*" || (sb === 0 && sbTexto !== "—")) {
+          qtdMiudosFora += 1;
+        }
+        return;
+      }
+
+      const rec = recs.find((r) => r.livres > 0 && sb < r.capacidade);
+      if (rec) {
+        rec.livres -= 1;
+        rec.usados += 1;
+        rec.sbMitigada = Math.round((rec.sbMitigada + sb) * 100) / 100;
+        rec.itensGuardados.push({ id: it.id, nome: it.nome, sb });
+        mapaGuardados[idx] = rec.nome;
+      } else {
+        sbAvulsosFora += sb;
+        let motivo = "Recipientes cheios";
+        if (!recs.length) motivo = "Sem recipiente";
+        else if (!recs.some((r) => sb < r.capacidade)) motivo = "SB >= capacidade dos recipientes";
+        avulsosFora.push({ id: it.id, nome: it.nome, sb, motivo });
+      }
+    });
+
+    const sbItensMiudos = qtdMiudosFora > 10 ? Math.floor(qtdMiudosFora / 10) : 0;
+    const alertas = [];
+    if (sbItensMiudos > 0) {
+      alertas.push(
+        `Regra de itens miúdos (*): ${qtdMiudosFora} itens sem SB apreciável fora de recipientes adicionam +${sbItensMiudos} SB (1 SB a cada 10 unidades acima de 10).`
+      );
+    }
+    if (qtdBg > 2 || qtdBp > 1) {
+      alertas.push(
+        `Limite de cinto excedido: personagem humano pode levar no cinto no máximo 2 bolsas grandes e 1 bolsa pequena (atual: ${qtdBg} grande(s), ${qtdBp} pequena(s)).`
+      );
+    }
+
+    const sbTotal = sbEquipados + sbRecs + sbAvulsosFora + sbItensMiudos;
+    const sbMitigada = Math.max(0, Math.round((sbBruta - (sbEquipados + sbRecs + sbAvulsosFora)) * 100) / 100);
+    const recipientesPorIdx = {};
+    const recipientesOrdenados = [...recs].sort((a, b) => a.idx - b.idx);
+    recipientesOrdenados.forEach((r) => {
+      recipientesPorIdx[r.idx] = r;
+    });
+
+    return {
+      sbTotal,
+      sbBruta,
+      sbMitigada,
+      sbEquipados,
+      sbRecipientes: sbRecs,
+      sbAvulsosFora,
+      sbItensMiudos,
+      qtdMiudosFora,
+      recipientes: recipientesOrdenados,
+      recipientesPorIdx,
+      avulsosFora,
+      mapaGuardados,
+      alertas,
+    };
+  }
+
   function atualizarResumoEquipamentosAoVivo() {
     const box = document.getElementById("cc-equip-resumo-ao-vivo");
-    if (!box || !estado.opcoes) return { gastoPc: 0, saldoPc: 0, inicialPc: 0 };
+    const painelRec = document.getElementById("cc-gestao-recipientes-painel");
+    if (!box || !estado.opcoes) return { gastoPc: 0, saldoPc: 0, inicialPc: 0, gestao: null };
 
     const eq = estado.opcoes.equipamentos;
     const mapa = {};
@@ -116,31 +230,8 @@
     const { inicialPc, subtexto } = obterOuroInicialCliente();
     const saldoPc = inicialPc - gastoPc;
 
-    const parseCap = (c) =>
-      c !== null && c !== undefined && /^\d+$/.test(String(c).trim()) ? parseInt(String(c).trim(), 10) : null;
-    const recs = [];
-    const avulsos = [];
-    let sbRecs = 0;
-    eqOutros.forEach((it, idx) => {
-      const cap = parseCap(it.capacidade);
-      const sb = Number(it.sb || 0);
-      if (cap && cap > 0) {
-        recs.push({ idx, cap, livres: cap });
-        sbRecs += sb;
-      } else {
-        avulsos.push({ idx, sb });
-      }
-    });
-    recs.sort((a, b) => b.cap - a.cap || a.idx - b.idx);
-    avulsos.sort((a, b) => b.sb - a.sb || a.idx - b.idx);
-    let sbAvulsosFora = 0;
-    avulsos.forEach(({ sb }) => {
-      if (sb <= 0) return;
-      const rec = recs.find((r) => r.livres > 0 && sb < r.cap);
-      if (rec) rec.livres -= 1;
-      else sbAvulsosFora += sb;
-    });
-    const sbTotal = eqEquipados.reduce((acc, it) => acc + Number(it.sb || 0), 0) + sbRecs + sbAvulsosFora;
+    const gestao = calcularGestaoRecipientesCliente(eqEquipados, eqOutros);
+    const { sbTotal, recipientes: recs } = gestao;
 
     const modsRaciais = atributosUI.obterAjustesRaciaisAtuais();
     const forFinal = (Number(estado.valoresBase.forca) || 10) + Number(modsRaciais.forca || 0);
@@ -148,8 +239,29 @@
     const prims = new Set([...obrs, ...estado.primariosEscolhidos].filter(Boolean));
     const bonusCS = prims.has("forca") && prims.has("constituicao") ? 6 : prims.has("forca") || prims.has("constituicao") ? 3 : 0;
     const cs = Math.max(1, forFinal + bonusCS);
-    const catCarga = sbTotal <= cs ? "Descarregado" : sbTotal <= cs * 3 ? "Carregado" : "Sobrecarregado";
+
+    const racaAtual = window.CCApp.obterRacaAtual?.();
+    const movBaseM = Number(racaAtual?.movimento_m || 9);
+    let catCarga = "Descarregado";
+    let classeCarga = "cc-carga-ok";
+    let movAjustadoM = movBaseM;
+    let efeitoCarga = "Sem penalidades de carga.";
+    if (sbTotal > cs * 3) {
+      catCarga = "Sobrecarregado";
+      classeCarga = "cc-carga-perigo";
+      movAjustadoM = 1.5;
+      efeitoCarga = "Movimento reduzido para 1,5 m, falha automática em testes de Destreza e perde bônus positivo de DES na CA.";
+    } else if (sbTotal > cs) {
+      catCarga = "Carregado";
+      classeCarga = "cc-carga-alerta";
+      movAjustadoM = Math.max(1.5, movBaseM - 3);
+      efeitoCarga = "-3 m no Movimento (mín. 1,5 m) e +2 no ND de testes baseados em Destreza.";
+    }
+
     const saldoClasse = saldoPc >= 0 ? "cc-loja-saldo-ok" : "cc-loja-saldo-neg";
+    const subCarga = recs.length
+      ? `${recs.length} recip. • -${gestao.sbMitigada.toFixed(1)} SB mitigada`
+      : "Sem recipiente";
 
     box.innerHTML = `
       <div class="cc-loja-card">
@@ -167,12 +279,98 @@
         <strong>${escapeHtml(fmtMoedasCliente(saldoPc))}</strong>
         <small style="text-transform:none; font-weight:400">${saldoPc >= 0 ? "Dentro do orçamento" : "Orçamento excedido"}</small>
       </div>
-      <div class="cc-loja-card">
+      <div class="cc-loja-card ${classeCarga}">
         <small>Sobrecarga (${escapeHtml(catCarga)})</small>
         <strong>SB ${sbTotal.toFixed(1)} / CS ${cs}</strong>
-        <small style="text-transform:none; font-weight:400">${recs.length ? `${recs.length} recipiente(s)` : "Sem recipiente"}</small>
+        <small style="text-transform:none; font-weight:400">${escapeHtml(subCarga)}</small>
       </div>
     `;
+
+    if (painelRec) {
+      const limiteMaxBarra = Math.max(1, cs * 3);
+      const pctBarra = Math.min(100, Math.round((sbTotal / limiteMaxBarra) * 1000) / 10);
+      const fmtMov = (m) => `${String(m).replace(".", ",")} m`;
+      const movTxt =
+        movAjustadoM < movBaseM
+          ? `Movimento: ${fmtMov(movBaseM)} → <strong>${fmtMov(movAjustadoM)}</strong>`
+          : `Movimento: <strong>${fmtMov(movBaseM)}</strong>`;
+
+      const recsHtml = recs.length
+        ? `<div class="cc-recipientes-grid">${recs
+            .map((r) => {
+              const dentro = r.itensGuardados.length
+                ? r.itensGuardados.map((g) => `${escapeHtml(g.nome)} (SB ${g.sb})`).join(", ")
+                : `Vazio — acomoda itens com SB &lt; ${r.capacidade}`;
+              return `
+                <div class="cc-recipiente-card">
+                  <div class="cc-recipiente-card-topo">
+                    <strong>${escapeHtml(r.nome)}</strong>
+                    <span>Slots ${r.usados}/${r.capacidade} • SB ${r.sb}</span>
+                  </div>
+                  <div class="cc-nota" style="margin: 3px 0 0">
+                    ${r.sbMitigada > 0 ? `<strong>-${r.sbMitigada.toFixed(1)} SB mitigada</strong> • ` : ""}${dentro}
+                  </div>
+                </div>
+              `;
+            })
+            .join("")}</div>`
+        : `<p class="cc-nota" style="margin: 6px 0 0">Nenhum recipiente adquirido. Itens avulsos somam sua SB integralmente até você comprar uma Mochila, Saco ou Bolsa de Cinto.</p>`;
+
+      const foraHtml = gestao.avulsosFora.length
+        ? `<p class="cc-nota" style="margin: 6px 0 0"><strong>Fora de recipientes:</strong> ${gestao.avulsosFora
+            .map((f) => `${escapeHtml(f.nome)} (SB ${f.sb} — ${escapeHtml(f.motivo)})`)
+            .join(" • ")}</p>`
+        : "";
+
+      const alertasHtml = gestao.alertas.length
+        ? `<div class="cc-recipiente-alertas">${gestao.alertas
+            .map((al) => `<div class="cc-recipiente-alerta">⚠️ ${escapeHtml(al)}</div>`)
+            .join("")}</div>`
+        : "";
+
+      painelRec.innerHTML = `
+        <div class="cc-recipientes-topo">
+          <div>
+            <strong>🎒 Gestão de Recipientes &amp; Capacidade (SB / CS)</strong>
+            <span class="cc-carga-badge ${classeCarga}">${escapeHtml(catCarga)}</span>
+          </div>
+          <div class="cc-nota" style="margin: 0">
+            ${movTxt}${gestao.sbMitigada > 0 ? ` • <strong>-${gestao.sbMitigada.toFixed(1)} SB</strong> mitigada (bruta ${gestao.sbBruta.toFixed(1)})` : ""}
+          </div>
+        </div>
+        <div class="cc-sb-barra-wrap" aria-label="Medidor de Sobrecarga">
+          <div class="cc-sb-barra-fill ${classeCarga}" style="width: ${pctBarra}%"></div>
+          <span class="cc-sb-barra-marcador" style="left: 33.33%" title="Limite Descarregado (1× CS = ${cs})"></span>
+        </div>
+        <div class="cc-sb-legenda">
+          <span>0 • Descarregado até ${cs} SB</span>
+          <span>Carregado até ${cs * 3} SB</span>
+          <span>Sobrecarregado &gt; ${cs * 3} SB</span>
+        </div>
+        <p class="cc-nota ${classeCarga === "cc-carga-ok" ? "" : "cc-recipiente-efeito-alerta"}" style="margin: 6px 0 0">
+          <strong>Impacto:</strong> ${escapeHtml(efeitoCarga)}
+        </p>
+        ${alertasHtml}
+        ${recsHtml}
+        ${foraHtml}
+        <div class="cc-recipiente-rapidos">
+          <span class="cc-nota" style="margin: 0">Adicionar recipiente rápido:</span>
+          <button type="button" class="cc-btn cc-btn-secundario cc-btn-mini" data-add-recipiente="mochila">+ Mochila (2 po, Cap. 8)</button>
+          <button type="button" class="cc-btn cc-btn-secundario cc-btn-mini" data-add-recipiente="saco_grande">+ Saco Grande (2 pp, Cap. 10)</button>
+          <button type="button" class="cc-btn cc-btn-secundario cc-btn-mini" data-add-recipiente="bolsa_de_cinto_grande">+ Bolsa Cinto Grande (1 po, Cap. 2)</button>
+        </div>
+      `;
+
+      painelRec.querySelectorAll("[data-add-recipiente]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const rid = btn.getAttribute("data-add-recipiente");
+          if (rid && mapa[rid]) {
+            estado.itens_ids.push(rid);
+            renderizarEquipamentosUI();
+          }
+        });
+      });
+    }
 
     const rolInfoEl = document.getElementById("cc-ouro-rolagem-info");
     if (rolInfoEl) {
@@ -181,7 +379,7 @@
       rolInfoEl.textContent = temDet ? `🎲 ${estado.ouro_rolagem_detalhe}` : "";
     }
 
-    return { gastoPc, saldoPc, inicialPc };
+    return { gastoPc, saldoPc, inicialPc, gestao };
   }
 
   async function rolarOuroInicialLoja() {
@@ -340,16 +538,32 @@
       }
     }
 
-    const renderChips = (containerId, ids, arrTarget) => {
+    const { saldoPc, gestao } = atualizarResumoEquipamentosAoVivo() || { saldoPc: 0, gestao: null };
+
+    const renderChips = (containerId, ids, arrTarget, ehOutros = false) => {
       const el = document.getElementById(containerId);
       if (!el) return;
       const mapa = {};
       Object.values(eq).forEach((l) => (l || []).forEach((it) => (mapa[it.id] = it)));
+      let outrosIdx = 0;
       el.innerHTML = ids
         .map((id, idx) => {
           const it = mapa[id];
           if (!it) return "";
-          return `<span class="cc-chip">${escapeHtml(it.nome)} (${escapeHtml(it.custo)}) <button type="button" data-rem-idx="${idx}" aria-label="Remover">×</button></span>`;
+          let badgeExtra = "";
+          if (ehOutros && gestao) {
+            const rec = gestao.recipientesPorIdx?.[outrosIdx];
+            const guardadoEm = gestao.mapaGuardados?.[outrosIdx];
+            if (rec) {
+              badgeExtra = ` <span class="cc-chip-badge">Cap. ${rec.usados}/${rec.capacidade}</span>`;
+            } else if (guardadoEm) {
+              badgeExtra = ` <span class="cc-chip-badge">[em ${escapeHtml(guardadoEm)}]</span>`;
+            } else if (Number(it.sb || 0) > 0) {
+              badgeExtra = ` <span class="cc-chip-badge">SB ${it.sb}</span>`;
+            }
+            outrosIdx += 1;
+          }
+          return `<span class="cc-chip">${escapeHtml(it.nome)} (${escapeHtml(it.custo)})${badgeExtra} <button type="button" data-rem-idx="${idx}" aria-label="Remover">×</button></span>`;
         })
         .join("");
       el.querySelectorAll("[data-rem-idx]").forEach((btn) => {
@@ -361,10 +575,8 @@
       });
     };
 
-    renderChips("cc-armas-chips", estado.armas_ids, estado.armas_ids);
-    renderChips("cc-itens-chips", estado.itens_ids, estado.itens_ids);
-
-    const { saldoPc } = atualizarResumoEquipamentosAoVivo();
+    renderChips("cc-armas-chips", estado.armas_ids, estado.armas_ids, false);
+    renderChips("cc-itens-chips", estado.itens_ids, estado.itens_ids, true);
 
     // Atualizar abas de categoria da Lojinha
     document.querySelectorAll("#cc-loja-categorias [data-loja-cat]").forEach((btn) => {
@@ -391,7 +603,11 @@
 
       const catAtual = estado.loja_categoria || "todos";
       let filtrados = todosItensLoja.filter((it) => {
-        if (catAtual !== "todos" && it._lojaGrupo !== catAtual) return false;
+        if (catAtual === "recipientes") {
+          if (_parseCapacidadeNumericaCliente(it.capacidade) === null) return false;
+        } else if (catAtual !== "todos" && it._lojaGrupo !== catAtual) {
+          return false;
+        }
         if (filtro && !it.nome.toLowerCase().includes(filtro)) return false;
         if (estado.loja_apenas_saldo && Number(it.custo_pc || 0) > saldoPc) return false;
         return true;
@@ -405,7 +621,9 @@
             .map((it) => {
               const custoPc = Number(it.custo_pc || 0);
               const acimaSaldo = custoPc > saldoPc;
-              const detalheExtra = it.dano ? `${escapeHtml(it.dano)} • ` : it.ca ? `CA ${it.ca} • ` : "";
+              const capNum = _parseCapacidadeNumericaCliente(it.capacidade);
+              const capTxt = capNum !== null ? `Cap. ${capNum} • ` : it.capacidade ? `Cap. ${escapeHtml(String(it.capacidade))} • ` : "";
+              const detalheExtra = it.dano ? `${escapeHtml(it.dano)} • ` : it.ca ? `CA ${it.ca} • ` : capTxt;
               const lblAcao =
                 it._slotTipo === "armadura" || it._slotTipo === "escudo" || it._slotTipo === "elmo"
                   ? "Equipar"
@@ -413,7 +631,7 @@
               const tagSaldo = acimaSaldo ? ` <span class="cc-loja-acima-saldo">(acima do saldo)</span>` : "";
               return `
                 <div class="cc-catalogo-item">
-                  <span><strong>${escapeHtml(it.nome)}</strong> — ${detalheExtra}${escapeHtml(it.custo)} (SB ${it.sb ?? 0})${tagSaldo}</span>
+                  <span><strong>${escapeHtml(it.nome)}</strong> — ${detalheExtra}${escapeHtml(it.custo)} (SB ${it.sb_texto || it.sb || 0})${tagSaldo}</span>
                   <button
                     type="button"
                     class="cc-btn cc-btn-secundario cc-btn-mini"

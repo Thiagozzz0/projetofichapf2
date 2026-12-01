@@ -125,9 +125,26 @@
 
     const itensHtml = (eq.todos_itens_resumo || []).length
       ? `<ul class="cc-lista-limpa">${eq.todos_itens_resumo
-          .map((it) => `<li>${escapeHtml(it.nome)} <small>(SB ${it.sb}, ${escapeHtml(it.custo)})</small></li>`)
+          .map((it) => {
+            const locTxt = it.guardado_em ? ` <small>[em ${escapeHtml(it.guardado_em)}]</small>` : "";
+            return `<li>${escapeHtml(it.nome)} <small>(SB ${it.sb}, ${escapeHtml(it.custo)})</small>${locTxt}</li>`;
+          })
           .join("")}</ul>`
       : `<p class="cc-nota">Nenhum equipamento comprado.</p>`;
+
+    const recsFicha = sc.gestao_recipientes?.recipientes || [];
+    const recsFichaHtml = recsFicha.length
+      ? `<p class="cc-nota" style="margin-bottom: 8px"><strong>Recipientes:</strong> ${recsFicha
+          .map(
+            (r) =>
+              `${escapeHtml(r.nome)} (${r.usados}/${r.capacidade} slots${r.sb_mitigada > 0 ? ` • -${r.sb_mitigada} SB` : ""})`
+          )
+          .join(" | ")}</p>`
+      : "";
+    const mitigacaoTxt =
+      Number(sc.sb_mitigada || 0) > 0
+        ? ` <small>(SB bruta ${sc.sb_bruta} • -${sc.sb_mitigada} SB em recipientes)</small>`
+        : "";
 
     let magiasHtml = "";
     if (magias && magias.conjurador) {
@@ -319,8 +336,9 @@
           <div class="cc-secao-box">
             <h3>Equipamentos &amp; Moedas</h3>
             <p class="cc-nota" style="margin-bottom: 8px">
-              <strong>Sobrecarga:</strong> SB ${sc.sb_total} / CS ${sc.categoria_sobrecarga_cs} (<strong>${escapeHtml(sc.categoria_nome)}</strong>) — ${escapeHtml(sc.efeito)}
+              <strong>Sobrecarga:</strong> SB ${sc.sb_total} / CS ${sc.categoria_sobrecarga_cs} (<strong>${escapeHtml(sc.categoria_nome)}</strong>)${mitigacaoTxt} — ${escapeHtml(sc.efeito)}
             </p>
+            ${recsFichaHtml}
             ${itensHtml}
             <p style="margin: 10px 0 0; font-size: 0.86rem">
               <strong>Moedas:</strong> ${moedas.ouro} po • ${moedas.prata} pp • ${moedas.cobre} pc

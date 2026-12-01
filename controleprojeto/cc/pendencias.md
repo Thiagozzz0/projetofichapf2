@@ -41,9 +41,9 @@ Lista viva e priorizada de pendências, melhorias planejadas e expansões do mó
 - [x] **Lojinha de Compras Interativa com Dinheiro Inicial** *(Concluído na Etapa 39)*
   - Rolagem oficial de riqueza inicial por classe (`POST /api/cc/rolar-ouro`, incluindo Multiclasse) com exibição dos dados rolados na Etapa 4.
   - Carteira ao vivo exibindo Ouro Inicial, Gasto, Saldo Restante em `po • pp • pc` e Sobrecarga `SB / CS`, com vitrine categorizada e filtro "apenas itens que cabem no saldo".
-- [ ] **Gestão Inteligente de Recipientes e Capacidade (EV/SB)** *(Backlog)*
-  - Regra de mitigação de sobrecarga por recipientes (Mochila, Sacola, Cinturão) conforme regras oficiais de capacidade.
-  - Cálculo em tempo real do Total de EV vs Limites de Sobrecarga (SB) e Carga Significativa (CS), com alertas de penalidade de movimento e desvantagens.
+- [x] **Gestão Inteligente de Recipientes e Capacidade (EV/SB)** *(Concluído na Etapa 42)*
+  - Regra oficial de mitigação de sobrecarga por recipientes (Mochila, Saco, Bolsa de Cinto, Baú, etc.), regra Nota `*` (itens miúdos acima de 10 unidades) e limite de bolsas no cinto (Nota `2`).
+  - Painel em tempo real na Etapa 4 (`/cc`) com medidor visual `SB / CS`, impacto no Movimento/Destreza/CA, ocupação por recipiente, aba rápida `Recipientes` na Lojinha, badges nos chips e detalhamento na ficha renderizada (`82/82` testes OK).
 
 ---
 

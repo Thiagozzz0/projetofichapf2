@@ -145,6 +145,151 @@ def _parse_capacidade_numerica(cap: Any) -> int | None:
     return None
 
 
+def analisar_capacidade_e_recipientes(
+    itens_equipados: list[dict[str, Any]],
+    outros_itens: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Aplica a regra oficial de Itens de Capacidade, Nota `*` e limite de cinto (pp. 109–111).
+
+    Retorna dicionário completo com `sb_efetiva`, `sb_bruta`, `sb_mitigada`,
+    `mapa_guardados` e `gestao_recipientes`.
+    """
+    sb_equipados = sum(float(x.get("sb") or 0) for x in itens_equipados)
+    sb_bruta = sb_equipados + sum(float(x.get("sb") or 0) for x in outros_itens)
+
+    recipientes: list[dict[str, Any]] = []
+    avulsos: list[tuple[int, dict[str, Any], float]] = []
+    sb_recipientes = 0.0
+    qtd_bg = 0
+    qtd_bp = 0
+
+    for idx, it in enumerate(outros_itens):
+        item_id = str(it.get("id") or "")
+        if item_id == "bolsa_de_cinto_grande":
+            qtd_bg += 1
+        elif item_id == "bolsa_de_cinto_pequena":
+            qtd_bp += 1
+
+        cap = _parse_capacidade_numerica(it.get("capacidade"))
+        sb_it = float(it.get("sb") or 0)
+        if cap is not None:
+            recipientes.append(
+                {
+                    "idx": idx,
+                    "id": item_id,
+                    "nome": it["nome"],
+                    "cap": cap,
+                    "livres": cap,
+                    "usados": 0,
+                    "sb": sb_it,
+                    "sb_mitigada": 0.0,
+                    "itens_guardados": [],
+                }
+            )
+            sb_recipientes += sb_it
+        else:
+            avulsos.append((idx, it, sb_it))
+
+    # Prioriza os recipientes de maior capacidade e acomoda primeiro os itens avulsos mais pesados
+    recipientes.sort(key=lambda r: (-r["cap"], r["idx"]))
+    avulsos_ordenados = sorted(avulsos, key=lambda x: (-x[2], x[0]))
+
+    mapa_guardados: dict[int, str] = {}
+    avulsos_fora: list[dict[str, Any]] = []
+    sb_avulsos_fora = 0.0
+    qtd_itens_miudos_fora = 0
+
+    for idx, it, sb_it in avulsos_ordenados:
+        if sb_it <= 0:
+            sb_texto = str(it.get("sb_texto") or "").strip()
+            if sb_texto == "*" or (sb_it == 0 and sb_texto != "—"):
+                qtd_itens_miudos_fora += 1
+            continue
+
+        guardado = False
+        for rec in recipientes:
+            if rec["livres"] > 0 and sb_it < rec["cap"]:
+                rec["livres"] -= 1
+                rec["usados"] += 1
+                rec["sb_mitigada"] = round(rec["sb_mitigada"] + sb_it, 2)
+                rec["itens_guardados"].append(
+                    {"id": str(it.get("id") or ""), "nome": it["nome"], "sb": round(sb_it, 1)}
+                )
+                mapa_guardados[idx] = rec["nome"]
+                guardado = True
+                break
+
+        if not guardado:
+            sb_avulsos_fora += sb_it
+            if not recipientes:
+                motivo = "Sem recipiente"
+            elif not any(sb_it < rec["cap"] for rec in recipientes):
+                motivo = "SB igual ou maior que a capacidade dos recipientes"
+            else:
+                motivo = "Recipientes cheios"
+            avulsos_fora.append(
+                {
+                    "id": str(it.get("id") or ""),
+                    "nome": it["nome"],
+                    "sb": round(sb_it, 1),
+                    "motivo": motivo,
+                }
+            )
+
+    sb_itens_miudos = (qtd_itens_miudos_fora // 10) if qtd_itens_miudos_fora > 10 else 0
+    alertas: list[str] = []
+    if sb_itens_miudos > 0:
+        alertas.append(
+            f"Regra de itens miúdos (*): {qtd_itens_miudos_fora} itens sem SB apreciável fora de recipientes "
+            f"adicionam +{sb_itens_miudos} SB (1 SB a cada 10 unidades acima de 10)."
+        )
+    if qtd_bg > 2 or qtd_bp > 1:
+        alertas.append(
+            "Limite de cinto excedido: personagem de tamanho humano pode levar no cinto no máximo "
+            f"2 bolsas grandes e 1 bolsa pequena (atual: {qtd_bg} grande(s), {qtd_bp} pequena(s))."
+        )
+
+    sb_efetiva = sb_equipados + sb_recipientes + sb_avulsos_fora + sb_itens_miudos
+    sb_mitigada = max(0.0, sb_bruta - (sb_equipados + sb_recipientes + sb_avulsos_fora))
+
+    recipientes_saida = [
+        {
+            "id": r["id"],
+            "nome": r["nome"],
+            "sb": round(r["sb"], 1),
+            "capacidade": r["cap"],
+            "usados": r["usados"],
+            "livres": r["livres"],
+            "sb_mitigada": round(r["sb_mitigada"], 1),
+            "itens_guardados": r["itens_guardados"],
+        }
+        for r in sorted(recipientes, key=lambda item: item["idx"])
+    ]
+
+    capacidade_total_slots = sum(r["capacidade"] for r in recipientes_saida)
+    capacidade_usada_slots = sum(r["usados"] for r in recipientes_saida)
+
+    return {
+        "sb_efetiva": sb_efetiva,
+        "sb_bruta": sb_bruta,
+        "sb_mitigada": sb_mitigada,
+        "mapa_guardados": mapa_guardados,
+        "gestao_recipientes": {
+            "sb_equipados": round(sb_equipados, 1),
+            "sb_recipientes": round(sb_recipientes, 1),
+            "sb_avulsos_fora": round(sb_avulsos_fora, 1),
+            "sb_itens_miudos": sb_itens_miudos,
+            "qtd_itens_miudos_fora": qtd_itens_miudos_fora,
+            "sb_mitigada": round(sb_mitigada, 1),
+            "capacidade_total_slots": capacidade_total_slots,
+            "capacidade_usada_slots": capacidade_usada_slots,
+            "recipientes": recipientes_saida,
+            "avulsos_fora": avulsos_fora,
+            "alertas": alertas,
+        },
+    }
+
+
 def calcular_sb_com_capacidade(
     itens_equipados: list[dict[str, Any]],
     outros_itens: list[dict[str, Any]],
@@ -155,44 +300,8 @@ def calcular_sb_com_capacidade(
 
     Retorna `(sb_efetiva, mapa_indice_outros_para_nome_recipiente, sb_bruta)`.
     """
-    sb_equipados = sum(float(x.get("sb") or 0) for x in itens_equipados)
-    sb_bruta = sb_equipados + sum(float(x.get("sb") or 0) for x in outros_itens)
-
-    recipientes: list[dict[str, Any]] = []
-    avulsos: list[tuple[int, dict[str, Any], float]] = []
-    sb_recipientes = 0.0
-
-    for idx, it in enumerate(outros_itens):
-        cap = _parse_capacidade_numerica(it.get("capacidade"))
-        sb_it = float(it.get("sb") or 0)
-        if cap is not None:
-            recipientes.append({"idx": idx, "nome": it["nome"], "cap": cap, "livres": cap})
-            sb_recipientes += sb_it
-        else:
-            avulsos.append((idx, it, sb_it))
-
-    # Prioriza os recipientes de maior capacidade e acomoda primeiro os itens avulsos mais pesados
-    recipientes.sort(key=lambda r: (-r["cap"], r["idx"]))
-    avulsos_ordenados = sorted(avulsos, key=lambda x: (-x[2], x[0]))
-
-    mapa_guardados: dict[int, str] = {}
-    sb_avulsos_fora = 0.0
-    for idx, _it, sb_it in avulsos_ordenados:
-        if sb_it <= 0:
-            # Itens sem SB apreciável ('*') não desperdiçam slots de capacidade numérica
-            continue
-        guardado = False
-        for rec in recipientes:
-            if rec["livres"] > 0 and sb_it < rec["cap"]:
-                rec["livres"] -= 1
-                mapa_guardados[idx] = rec["nome"]
-                guardado = True
-                break
-        if not guardado:
-            sb_avulsos_fora += sb_it
-
-    sb_efetiva = sb_equipados + sb_recipientes + sb_avulsos_fora
-    return sb_efetiva, mapa_guardados, sb_bruta
+    res = analisar_capacidade_e_recipientes(itens_equipados, outros_itens)
+    return res["sb_efetiva"], res["mapa_guardados"], res["sb_bruta"]
 
 
 def classificar_sobrecarga(
@@ -290,7 +399,10 @@ def processar_equipamentos(
     todos_itens = itens_equipados + outros_itens
 
     custo_total_pc = sum(int(x.get("custo_pc") or 0) for x in todos_itens)
-    sb_total, mapa_guardados, sb_bruta = calcular_sb_com_capacidade(itens_equipados, outros_itens)
+    analise_cap = analisar_capacidade_e_recipientes(itens_equipados, outros_itens)
+    sb_total = analise_cap["sb_efetiva"]
+    mapa_guardados = analise_cap["mapa_guardados"]
+    sb_bruta = analise_cap["sb_bruta"]
 
     ouro_info = ouro_info_override if ouro_info_override is not None else obter_ouro_inicial(
         classe_id, modo=modo_ouro, ouro_manual_po=ouro_manual_po, seed=seed
@@ -301,7 +413,9 @@ def processar_equipamentos(
     cs = calcular_categoria_sobrecarga(valor_forca, forca_primario, constituicao_primario)
     sobrecarga = classificar_sobrecarga(sb_total, cs, movimento_base_m)
     sobrecarga["sb_bruta"] = round(sb_bruta, 1)
+    sobrecarga["sb_mitigada"] = round(analise_cap["sb_mitigada"], 1)
     sobrecarga["itens_em_recipientes"] = len(mapa_guardados)
+    sobrecarga["gestao_recipientes"] = analise_cap["gestao_recipientes"]
 
     avisos: list[str] = []
     if saldo_pc < 0:
@@ -309,6 +423,7 @@ def processar_equipamentos(
             f"O custo total dos equipamentos ({custo_total_pc / 100:.2f} po) excede o ouro inicial "
             f"({ouro_info['inicial_po']:.2f} po) em {abs(saldo_pc) / 100:.2f} po."
         )
+    avisos.extend(analise_cap["gestao_recipientes"]["alertas"])
 
     offset_outros = len(itens_equipados)
     todos_itens_resumo = []
