@@ -191,6 +191,47 @@
     return `${c.dado_vida}/${c.pv_apos_nivel_10 ?? 2}`;
   }
 
+  const CONCEITOS_MULTICLASSE = [
+    { id: "guerreiro_arcano", nome: "Guerreiro Arcano (Combatente + Mago)", classe_id: "combatente", secs: ["mago"] },
+    { id: "sacerdote_guerra", nome: "Sacerdote de Guerra (Clérigo + Combatente)", classe_id: "clerigo", secs: ["combatente"] },
+    { id: "ladrao_arcano", nome: "Ladrão Arcano (Trapaceiro + Mago)", classe_id: "trapaceiro", secs: ["mago"] },
+    { id: "patrulheiro_druidico", nome: "Patrulheiro Druídico (Explorador + Druida)", classe_id: "explorador", secs: ["druida"] },
+    { id: "lamina_sombria", nome: "Lâmina Sombria (Assassino + Ilusionista)", classe_id: "assassino", secs: ["ilusionista"] },
+    { id: "aventureiro_completo", nome: "Aventureiro Completo — Humano (Combatente + Trapaceiro + Mago)", classe_id: "combatente", secs: ["trapaceiro", "mago"], requer_humano: true },
+  ];
+
+  const CONCEITOS_CLASSE_MEIA = [
+    { id: "espada_feitico", nome: "Espada & Feitiço (Combatente / ½ Mago)", classe_id: "combatente", apoio_id: "mago" },
+    { id: "templario_devoto", nome: "Templário Devoto (Clérigo / ½ Cavaleiro)", classe_id: "clerigo", apoio_id: "cavaleiro" },
+    { id: "batedor_furtivo", nome: "Batedor Furtivo (Explorador / ½ Trapaceiro)", classe_id: "explorador", apoio_id: "trapaceiro" },
+    { id: "menestrel_ilusionista", nome: "Menestrel Ilusionista (Bardo / ½ Ilusionista)", classe_id: "bardo", apoio_id: "ilusionista" },
+    { id: "vigilante_sagrado", nome: "Vigilante Sagrado (Paladino / ½ Clérigo)", classe_id: "paladino", apoio_id: "clerigo" },
+  ];
+
+  const DESCRICOES_MODO_CLASSE = {
+    simples:
+      "Classe Única (Padrão): Evolui apenas uma classe com custo normal de XP, Dado de Vida integral e 1 Atributo Primário obrigatório da classe.",
+    multiclasse:
+      "Multiclasse (Híbrido): Evolui 2 classes ao mesmo tempo (ou até 3 para Humanos). Impacto: soma o XP necessário das classes (evolução mais lenta), usa o DV combinado da tabela oficial, exige os Atributos Primários de todas as classes e divide o ouro inicial.",
+    classe_e_meia:
+      "Classe-e-Meia (Principal + ½ Apoio): Mantém a Classe Principal no nível cheio e uma Classe de Apoio na metade do nível (⌊Nv ÷ 2⌋). Impacto: exige o Primário apenas da Principal, soma metade do XP da Apoio (penalidade menor) e usa o DV combinado.",
+  };
+
+  function popularConceitosClasse() {
+    const selConcMulti = document.getElementById("cc-conceito-multiclasse");
+    if (selConcMulti && !selConcMulti.options.length) {
+      selConcMulti.innerHTML =
+        `<option value="">Personalizado (escolha as classes abaixo)</option>` +
+        CONCEITOS_MULTICLASSE.map((c) => `<option value="${c.id}">${escapeHtml(c.nome)}</option>`).join("");
+    }
+    const selConcMeia = document.getElementById("cc-conceito-classe-meia");
+    if (selConcMeia && !selConcMeia.options.length) {
+      selConcMeia.innerHTML =
+        `<option value="">Personalizado (escolha as classes abaixo)</option>` +
+        CONCEITOS_CLASSE_MEIA.map((c) => `<option value="${c.id}">${escapeHtml(c.nome)}</option>`).join("");
+    }
+  }
+
   function renderizarControlesModoClasse() {
     const selModo = document.getElementById("cc-modo-classe");
     const boxMulti = document.getElementById("cc-box-multiclasse");
@@ -214,6 +255,7 @@
     const isMeia = !classeAleatoria && estado.modo_classe === "classe_e_meia";
     boxMulti?.classList.toggle("oculto", !isMulti);
     boxMeia?.classList.toggle("oculto", !isMeia);
+    popularConceitosClasse();
 
     const classes = estado.opcoes.classes || [];
     const regras = estado.opcoes.multiclasse_regras || {};
@@ -590,6 +632,17 @@
           .join("");
     }
 
+    const selProcModo = document.getElementById("cc-proc-modo-classe");
+    const descProcModo = document.getElementById("cc-proc-modo-desc");
+    function atualizarDescProcModo() {
+      if (!descProcModo || !selProcModo) return;
+      descProcModo.textContent = DESCRICOES_MODO_CLASSE[selProcModo.value] || DESCRICOES_MODO_CLASSE.simples;
+    }
+    if (selProcModo) {
+      atualizarDescProcModo();
+      selProcModo.addEventListener("change", atualizarDescProcModo);
+    }
+
     function alternarAbaCriacao(aba) {
       const modo = aba === "procedural" ? "procedural" : "manual";
       const formManual = document.getElementById("form-cc-gerador");
@@ -763,6 +816,7 @@
               metodo_geracao: document.getElementById("cc-proc-metodo")?.value || estado.metodo_geracao,
               papel: document.getElementById("cc-proc-papel")?.value || "qualquer",
               classe_id: document.getElementById("cc-proc-classe")?.value || null,
+              modo_classe: document.getElementById("cc-proc-modo-classe")?.value || "simples",
               raca_id: document.getElementById("cc-proc-raca")?.value || null,
               nivel: nvProcRaw.startsWith("aleatorio") ? nvProcRaw : (parseInt(nvProcRaw, 10) || 1),
               regra_pv: document.getElementById("cc-proc-regra-pv")?.value || estado.regra_pv,
@@ -857,6 +911,32 @@
 
     document.getElementById("cc-classe-apoio")?.addEventListener("change", (e) => {
       estado.classe_apoio_id = e.target.value;
+      estado.feiticos_escolhidos = {};
+      limparOuroRoladoSeClasseMudou();
+      atualizarTudoPorClasseOuRaca();
+    });
+
+    document.getElementById("cc-conceito-multiclasse")?.addEventListener("change", (e) => {
+      const conc = CONCEITOS_MULTICLASSE.find((c) => c.id === e.target.value);
+      if (!conc) return;
+      if (conc.requer_humano && estado.raca_id !== "humano") {
+        estado.raca_id = "humano";
+        if (selRaca) selRaca.value = "humano";
+      }
+      estado.classe_id = conc.classe_id;
+      if (selClasse) selClasse.value = conc.classe_id;
+      estado.classes_secundarias_ids = [...conc.secs];
+      estado.feiticos_escolhidos = {};
+      limparOuroRoladoSeClasseMudou();
+      atualizarTudoPorClasseOuRaca();
+    });
+
+    document.getElementById("cc-conceito-classe-meia")?.addEventListener("change", (e) => {
+      const conc = CONCEITOS_CLASSE_MEIA.find((c) => c.id === e.target.value);
+      if (!conc) return;
+      estado.classe_id = conc.classe_id;
+      if (selClasse) selClasse.value = conc.classe_id;
+      estado.classe_apoio_id = conc.apoio_id;
       estado.feiticos_escolhidos = {};
       limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();

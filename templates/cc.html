@@ -89,6 +89,14 @@
             <select id="cc-proc-classe"></select>
           </div>
           <div class="cc-campo">
+            <label for="cc-proc-modo-classe">Modo de Classe</label>
+            <select id="cc-proc-modo-classe">
+              <option value="simples">Classe Única (Padrão)</option>
+              <option value="multiclasse">Multiclasse (Híbrido)</option>
+              <option value="classe_e_meia">Classe-e-Meia (Principal + ½ Apoio)</option>
+            </select>
+          </div>
+          <div class="cc-campo">
             <label for="cc-proc-raca">Raça</label>
             <select id="cc-proc-raca"></select>
           </div>
@@ -101,6 +109,7 @@
             <input type="number" id="cc-proc-seed" placeholder="Aleatória">
           </div>
         </div>
+        <p id="cc-proc-modo-desc" class="cc-nota" style="margin: 8px 0 0"></p>
         <div class="cc-proc-acoes">
           <button type="button" id="btn-cc-aleatorio-total" class="cc-btn cc-btn-secundario">🎲 100% Aleatório</button>
           <button type="button" id="btn-cc-procedural" class="cc-btn cc-btn-primario">⚡ Gerar Personagem Procedural</button>
@@ -207,6 +216,13 @@
               </div>
 
               <div id="cc-box-multiclasse" class="cc-grid-2 oculto" style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--cc-border)">
+                <p id="cc-multiclasse-regras-desc" class="cc-nota" style="grid-column: 1 / -1; margin: 0 0 4px">
+                  <strong>Como funciona (Multiclasse):</strong> Evolui 2 classes ao mesmo tempo (ou até 3 para Humanos). <strong>Impacto nas regras:</strong> soma o XP necessário das classes (evolução mais lenta), usa o Dado de Vida combinado da tabela oficial, exige os Atributos Primários de todas as classes escolhidas e divide o ouro inicial.
+                </p>
+                <div class="cc-campo" style="grid-column: 1 / -1">
+                  <label for="cc-conceito-multiclasse">💡 Conceito Sugerido (Opcional)</label>
+                  <select id="cc-conceito-multiclasse"></select>
+                </div>
                 <div class="cc-campo">
                   <label for="cc-classe-sec-1">2ª Classe (Multiclasse)</label>
                   <select id="cc-classe-sec-1"></select>
@@ -219,6 +235,13 @@
               </div>
 
               <div id="cc-box-classe-e-meia" class="cc-grid-2 oculto" style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--cc-border)">
+                <p id="cc-classe-meia-regras-desc" class="cc-nota" style="grid-column: 1 / -1; margin: 0 0 4px">
+                  <strong>Como funciona (Classe-e-Meia):</strong> Mantém uma Classe Principal no nível cheio e adiciona uma Classe de Apoio que evolui à metade do nível (⌊Nível ÷ 2⌋). <strong>Impacto nas regras:</strong> exige o Primário apenas da Principal, soma metade do XP da Apoio ao custo da Principal (penalidade menor), usa o DV combinado e concede as habilidades de apoio da tabela oficial.
+                </p>
+                <div class="cc-campo">
+                  <label for="cc-conceito-classe-meia">💡 Conceito Sugerido (Opcional)</label>
+                  <select id="cc-conceito-classe-meia"></select>
+                </div>
                 <div class="cc-campo">
                   <label for="cc-classe-apoio">Classe de Apoio (evolui à metade do nível)</label>
                   <select id="cc-classe-apoio"></select>
