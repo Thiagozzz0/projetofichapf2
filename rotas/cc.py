@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from flask import Blueprint, Response, jsonify, render_template
+from flask import Blueprint, Response, jsonify, render_template, request
 
 from motor_cc import (
     exportar_ficha_cc_docx,
@@ -19,6 +19,7 @@ from motor_cc import (
     rolar_ouro_inicial_combinado,
     subir_nivel_ficha_cc,
 )
+from motor_cc.dados import listar_magias
 from .comum import criar_resposta_download, extrair_payload
 
 bp_cc = Blueprint("cc", __name__)
@@ -58,6 +59,51 @@ def cc_index():
 def api_cc_opcoes():
     """Retorna todas as opções de criação de personagens de Castles & Crusades."""
     return jsonify(obter_opcoes_criacao())
+
+
+@bp_cc.get("/api/cc/magias")
+def api_cc_magias():
+    """Retorna o catálogo de feitiços de C&C com filtros opcionais (`classe`, `circulo`, `q`)."""
+    classe = str(request.args.get("classe") or "").strip().lower()
+    circ_raw = str(request.args.get("circulo") or "").strip()
+    busca = str(request.args.get("q") or "").strip().lower()
+
+    circulo: int | None = None
+    if circ_raw != "":
+        try:
+            circulo = int(circ_raw)
+        except ValueError:
+            return jsonify({"erro": f"Círculo inválido: {circ_raw!r}"}), 400
+
+    filtradas: list[dict[str, Any]] = []
+    for mag in listar_magias():
+        cls_niveis = mag.get("classes_niveis") or {}
+        if classe:
+            if classe not in cls_niveis:
+                continue
+            if circulo is not None and cls_niveis.get(classe) != circulo:
+                continue
+        elif circulo is not None:
+            if circulo not in cls_niveis.values():
+                continue
+
+        if busca:
+            reverso = mag.get("reverso") or {}
+            texto_busca = " ".join(
+                [
+                    str(mag.get("nome") or ""),
+                    str(mag.get("descricao") or ""),
+                    str(mag.get("componentes") or ""),
+                    str(reverso.get("nome") or ""),
+                ]
+            ).lower()
+            if busca not in texto_busca:
+                continue
+
+        filtradas.append(mag)
+
+    filtradas.sort(key=lambda m: str(m.get("nome") or "").lower())
+    return jsonify({"total": len(filtradas), "magias": filtradas}), 200
 
 
 @bp_cc.post("/api/cc/rolar-atributos")

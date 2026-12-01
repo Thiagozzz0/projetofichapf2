@@ -1071,6 +1071,223 @@ h1, h2, h3, .cc-titulo-serif {
   font-weight: 600;
 }
 
+/* Modal do Grimório Interativo */
+.cc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(20, 18, 15, 0.74);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.cc-modal-card {
+  width: min(1080px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--cc-bg-card);
+  color: var(--cc-text);
+  border: 2px solid var(--cc-border-strong);
+  outline: 1px solid var(--cc-border-strong);
+  outline-offset: -5px;
+  box-shadow: 6px 6px 0 rgba(17, 17, 17, 0.35);
+  padding: 16px 18px;
+  overflow: hidden;
+}
+
+.cc-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--cc-border-strong);
+}
+
+.cc-modal-header h2 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.cc-grimorio-slots-barra {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: var(--cc-bg-soft);
+  border: 1px solid var(--cc-border-strong);
+}
+
+.cc-grimorio-slots-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.85rem;
+}
+
+.cc-grimorio-slots-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cc-grimorio-slot-pill {
+  padding: 2px 7px;
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-bg-card);
+  font-size: 0.78rem;
+}
+
+.cc-grimorio-slot-pill.cheio {
+  border-color: var(--cc-ok);
+  color: var(--cc-ok);
+}
+
+.cc-grimorio-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.cc-grimorio-circulos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.cc-grimorio-layout {
+  display: grid;
+  grid-template-columns: minmax(240px, 340px) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 10px;
+  min-height: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.cc-grimorio-lista {
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-bg-input);
+  overflow-y: auto;
+  max-height: 52vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.cc-grimorio-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: none;
+  border-bottom: 1px solid var(--cc-border);
+  background: transparent;
+  color: var(--cc-text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cc-grimorio-item:hover {
+  background: var(--cc-bg-soft);
+}
+
+.cc-grimorio-item.ativo {
+  background: var(--cc-accent);
+  color: var(--cc-ink-inverse);
+}
+
+.cc-grimorio-item small {
+  font-size: 0.74rem;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+
+.cc-grimorio-prep-tag {
+  color: var(--cc-ok);
+  font-weight: 700;
+}
+
+.cc-grimorio-item.ativo .cc-grimorio-prep-tag {
+  color: var(--cc-ink-inverse);
+}
+
+.cc-grimorio-vazio {
+  padding: 16px 12px;
+  color: var(--cc-text-muted);
+  font-size: 0.9rem;
+}
+
+.cc-grimorio-detalhe {
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-bg-input);
+  padding: 12px 14px;
+  overflow-y: auto;
+  max-height: 52vh;
+}
+
+.cc-grimorio-detalhe-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--cc-border);
+}
+
+.cc-grimorio-detalhe-topo h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.cc-grimorio-comp {
+  margin: 8px 0;
+  font-size: 0.9rem;
+}
+
+.cc-grimorio-texto p {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+}
+
+.cc-grimorio-reverso {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px dashed var(--cc-border-strong);
+  background: var(--cc-bg-soft);
+  font-size: 0.9rem;
+}
+
+.cc-magia-link {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  color: var(--cc-text);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  cursor: pointer;
+}
+
+.cc-magia-link:hover {
+  color: var(--cc-accent-dark);
+}
+
 .cc-primarios-lista {
   display: flex;
   flex-wrap: wrap;
@@ -1242,6 +1459,28 @@ h1, h2, h3, .cc-titulo-serif {
   #btn-cc-gerar {
     width: 100%;
     min-height: 48px;
+  }
+
+  .cc-modal-backdrop {
+    padding: 8px;
+  }
+
+  .cc-modal-card {
+    padding: 12px;
+    max-height: 94vh;
+  }
+
+  .cc-grimorio-layout {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+
+  .cc-grimorio-lista {
+    max-height: 28vh;
+  }
+
+  .cc-grimorio-detalhe {
+    max-height: 36vh;
   }
 
 }

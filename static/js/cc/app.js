@@ -721,11 +721,24 @@
         alternarAbaCriacao("manual");
         document.querySelector(".cc-painel-montador")?.scrollIntoView({ behavior: "smooth", block: "start" });
       });
+      document.getElementById("btn-cc-abrir-grimorio-ficha")?.addEventListener("click", () => {
+        window.CCApp.grimorioUI?.abrirGrimorio({ origem: "ficha" });
+      });
+      document.querySelectorAll("[data-ver-magia-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          window.CCApp.grimorioUI?.abrirGrimorio({
+            origem: "ficha",
+            magiaId: btn.getAttribute("data-ver-magia-id"),
+            circulo: btn.getAttribute("data-ver-magia-circ"),
+          });
+        });
+      });
       document.getElementById("btn-cc-export-pdf")?.addEventListener("click", () => exportarFormato("pdf"));
       document.getElementById("btn-cc-export-docx")?.addEventListener("click", () => exportarFormato("docx"));
       document.getElementById("btn-cc-export-txt")?.addEventListener("click", () => exportarFormato("txt-pdf"));
       document.getElementById("btn-cc-imprimir")?.addEventListener("click", () => window.print());
     }
+    window.CCApp.conectarBotoesFicha = conectarBotoesFicha;
 
     function sincronizarEstadoComPayloadProcedural(ficha) {
       const mp = ficha.meta_procedural || {};
@@ -1041,6 +1054,14 @@
       estado.modo_feiticos = e.target.value;
       estado.auto_completar_feiticos = estado.modo_feiticos === "procedural";
       renderizarEtapaMagias();
+    });
+
+    document.getElementById("btn-cc-abrir-grimorio-topo")?.addEventListener("click", () => {
+      window.CCApp.grimorioUI?.abrirGrimorio({ origem: "etapa5" });
+    });
+
+    document.getElementById("btn-cc-abrir-grimorio-etapa5")?.addEventListener("click", () => {
+      window.CCApp.grimorioUI?.abrirGrimorio({ origem: "etapa5" });
     });
 
     // Submissão do formulário

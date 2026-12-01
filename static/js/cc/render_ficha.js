@@ -150,19 +150,27 @@
     if (magias && magias.conjurador) {
       const espacos = magias.espacos_por_circulo || {};
       const porCirc = magias.feiticos_por_circulo || {};
+      const prepPorCirc = magias.preparadas_por_circulo || null;
       const linhasMag = Object.keys(espacos)
         .sort((a, b) => Number(a) - Number(b))
         .map((circ) => {
           const info = espacos[circ];
           const lista = porCirc[circ] || [];
+          const prepIds = prepPorCirc ? (prepPorCirc[circ] || []) : null;
           const bonusTxt = info.bonus_atributo ? ` (+${info.bonus_atributo} bônus)` : "";
+          const prepContTxt = prepIds !== null ? ` • Prep. ${prepIds.length}/${info.total}` : "";
           const nomes = lista.length
-            ? lista.map((f) => `${escapeHtml(f.nome)}${f.reversivel ? "*" : ""}`).join(", ")
+            ? lista
+                .map((f) => {
+                  const marcado = prepIds !== null && prepIds.includes(f.id) ? "★ " : "";
+                  return `<button type="button" class="cc-magia-link" data-ver-magia-id="${escapeHtml(f.id)}" data-ver-magia-circ="${escapeHtml(circ)}">${marcado}${escapeHtml(f.nome)}${f.reversivel ? "*" : ""}</button>`;
+                })
+                .join(", ")
             : "<em>(Nenhum feitiço selecionado)</em>";
           return `
             <tr>
-              <td><strong>Nível ${escapeHtml(circ)}</strong></td>
-              <td>${info.total}/dia${escapeHtml(bonusTxt)}</td>
+              <td><strong>${circ === "0" ? "Truques (0)" : `Nível ${escapeHtml(circ)}`}</strong></td>
+              <td>${info.total}/dia${escapeHtml(bonusTxt)}${escapeHtml(prepContTxt)}</td>
               <td>${nomes}</td>
             </tr>
           `;
@@ -171,7 +179,10 @@
 
       magiasHtml = `
         <div class="cc-secao-box">
-          <h3>Feitiços Conhecidos / Preparados (${escapeHtml(String(magias.tradicao || "").toUpperCase())} — ${escapeHtml(String(magias.atributo_conjuracao || "").toUpperCase())} ${magias.valor_atributo_conjuracao})</h3>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px">
+            <h3 style="margin:0">Feitiços Conhecidos / Preparados (${escapeHtml(String(magias.tradicao || "").toUpperCase())} — ${escapeHtml(String(magias.atributo_conjuracao || "").toUpperCase())} ${magias.valor_atributo_conjuracao})</h3>
+            <button type="button" id="btn-cc-abrir-grimorio-ficha" class="cc-btn cc-btn-secundario cc-btn-mini nao-imprimir">📖 Grimório &amp; Preparação</button>
+          </div>
           <div class="cc-tabela-wrap">
             <table class="cc-tabela">
               <thead><tr><th>Círculo</th><th>Espaços</th><th>Feitiços</th></tr></thead>

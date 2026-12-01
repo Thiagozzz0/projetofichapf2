@@ -23,6 +23,7 @@
       </div>
       <div class="cc-topbar-acoes">
         <a href="{{ url_for('hub.index') }}" class="btn-tema">← Sistemas</a>
+        <button type="button" id="btn-cc-abrir-grimorio-topo" class="btn-tema">📖 Grimório</button>
         <button type="button" id="btn-alternar-tema" class="btn-tema" aria-pressed="false">🌙 Grimório Noturno</button>
       </div>
     </div>
@@ -428,6 +429,9 @@
                   <option value="aleatorio">Aleatório (sorteio puro da lista oficial da classe)</option>
                   <option value="manual">Manual (escolher feitiços por círculo)</option>
                 </select>
+                <div style="margin-top: 8px">
+                  <button type="button" id="btn-cc-abrir-grimorio-etapa5" class="cc-btn cc-btn-secundario cc-btn-mini">📖 Abrir Grimório Interativo &amp; Preparar Magias</button>
+                </div>
               </div>
               <div id="cc-magias-selecao" class="oculto"></div>
             </div>
@@ -466,11 +470,67 @@
     </div>
   </div>
 
+  <div id="cc-modal-grimorio" class="cc-modal-backdrop oculto nao-imprimir" role="dialog" aria-modal="true" aria-labelledby="cc-grimorio-titulo" hidden>
+    <div class="cc-modal-card">
+      <div class="cc-modal-header">
+        <div>
+          <h2 id="cc-grimorio-titulo">📖 Tomo de Feitiços — Grimório Interativo</h2>
+          <p id="cc-grimorio-subtitulo" class="cc-nota" style="margin: 2px 0 0">Consulte os 378 feitiços do Livro do Jogador e gerencie suas magias preparadas no dia.</p>
+        </div>
+        <button type="button" id="btn-cc-fechar-grimorio" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar Grimório">✕ Fechar</button>
+      </div>
+
+      <div id="cc-grimorio-slots-barra" class="cc-grimorio-slots-barra oculto"></div>
+
+      <div class="cc-grimorio-filtros">
+        <div class="cc-campo" style="flex: 2; min-width: 190px">
+          <label for="cc-grimorio-busca">Pesquisar Feitiço (nome, efeito ou componente)</label>
+          <input type="text" id="cc-grimorio-busca" placeholder="Ex.: Bola de Fogo, Curar, Invisibilidade...">
+        </div>
+        <div class="cc-campo" style="flex: 1; min-width: 170px">
+          <label for="cc-grimorio-classe">Lista de Classe</label>
+          <select id="cc-grimorio-classe">
+            <option value="todas">Todas as Classes (378)</option>
+            <option value="minhas">Minhas Classes Conjuradoras</option>
+            <option value="mago">Mago</option>
+            <option value="clerigo">Clérigo</option>
+            <option value="druida">Druida</option>
+            <option value="ilusionista">Ilusionista</option>
+          </select>
+        </div>
+        <label class="cc-loja-filtro-saldo" style="margin-top: 18px">
+          <input type="checkbox" id="cc-grimorio-so-preparados">
+          <span>Somente preparados no dia</span>
+        </label>
+      </div>
+
+      <div id="cc-grimorio-circulos" class="cc-grimorio-circulos" role="group" aria-label="Filtrar por círculo">
+        <button type="button" class="cc-loja-tab ativo" data-grim-circ="todos">Todos</button>
+        <button type="button" class="cc-loja-tab" data-grim-circ="0">Truques (0)</button>
+        <button type="button" class="cc-loja-tab" data-grim-circ="1">1º</button>
+        <button type="button" class="cc-loja-tab" data-grim-circ="2">2º</button>
+        <button type="button" class="cc-loja-tab" data-grim-circ="3">3º</button>
+        <button type="button" class="cc-loja-tab" data-grim-circ="4">4º</button>
+        <button type="button" class="cc-loja-tab" data-grim-circ="5">5º</button>
+        <button type="button" class="cc-loja-tab" data-grim-circ="6">6º</button>
+        <button type="button" class="cc-loja-tab" data-grim-circ="7">7º</button>
+        <button type="button" class="cc-loja-tab" data-grim-circ="8">8º</button>
+        <button type="button" class="cc-loja-tab" data-grim-circ="9">9º</button>
+      </div>
+
+      <div class="cc-grimorio-layout">
+        <div id="cc-grimorio-lista" class="cc-grimorio-lista" role="listbox" aria-label="Lista de feitiços"></div>
+        <div id="cc-grimorio-detalhe" class="cc-grimorio-detalhe"></div>
+      </div>
+    </div>
+  </div>
+
   <script src="{{ url_for('static', filename='js/shared/tema.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/estado.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/atributos.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/equipamentos.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/magias.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/grimorio.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/exportacao.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/render_ficha.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/app.js') }}?v={{ asset_v }}"></script>
