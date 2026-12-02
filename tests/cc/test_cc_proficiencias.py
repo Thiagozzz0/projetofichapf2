@@ -161,6 +161,41 @@ class TestCCProficienciasEquipamentos(unittest.TestCase):
             self.assertIn("obterProficienciasPermitidasCliente", js_txt)
             self.assertIn("sanitizarEquipamentosPorProficiencia", js_txt)
 
+    def test_regressao_procedural_respeita_proficiencias_e_magias(self) -> None:
+        """Garante que o procedural respeita 100% das proficiências nas 13 classes e que todos os feitiços têm descrição."""
+        from motor_cc import gerar_personagem_procedural_cc
+        from motor_cc.dados import carregar_listas_magias, mapa_magias
+        from motor_cc.procedural import _MAGIAS_FAVORITAS
+
+        for cls in listar_classes():
+            cid = cls["id"]
+            prof = obter_proficiencias_classe_cc(cid)
+            for seed in range(1, 13):
+                f = gerar_personagem_procedural_cc({"classe_id": cid, "nivel": 3, "seed": seed})
+                eq = f["equipamentos"]
+                if eq["armadura"]:
+                    self.assertIn(eq["armadura"]["id"], prof["armaduras"], (cid, seed, eq["armadura"]["id"]))
+                if eq["escudo"]:
+                    self.assertIn(eq["escudo"]["id"], prof["escudos"], (cid, seed, eq["escudo"]["id"]))
+                if eq["elmo"]:
+                    self.assertIn(eq["elmo"]["id"], prof["elmos"], (cid, seed, eq["elmo"]["id"]))
+                for arma in eq["armas"]:
+                    self.assertIn(arma["id"], prof["armas"], (cid, seed, arma["id"]))
+
+        listas = carregar_listas_magias()
+        mapa_m = mapa_magias()
+        for cid, circs in _MAGIAS_FAVORITAS.items():
+            for circ, fids in circs.items():
+                valid = {f["id"] for f in listas.get(cid, {}).get(circ, [])}
+                for fid in fids:
+                    self.assertIn(fid, valid, (cid, circ, fid))
+
+        for cid, circs in listas.items():
+            for circ, lst in circs.items():
+                for entry in lst:
+                    self.assertIn(entry["id"], mapa_m, (cid, circ, entry["id"]))
+                    self.assertTrue(str(mapa_m[entry["id"]].get("descricao") or "").strip(), entry["id"])
+
 
 if __name__ == "__main__":
     unittest.main()

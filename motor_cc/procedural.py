@@ -139,20 +139,20 @@ _MAGIAS_FAVORITAS: dict[str, dict[str, list[str]]] = {
     "druida": {
         "0": ["conhecer_o_caminho", "primeiros_socorros", "luz", "criar_agua"],
         "1": ["bom_fruto", "vegetacao_enredadora", "aura_das_fadas", "bordao_magico", "acalmar_animais"],
-        "2": ["pele_de_arvore", "chama_flamejante", "aquecer_ligas", "lufada_de_vento"],
-        "3": ["conjurar_relampago", "curar_ferimentos_leves", "dissipar_magia"],
+        "2": ["pele_arborea", "curar_ferimentos_leves", "aquecer_ligas", "lufada_de_vento"],
+        "3": ["conjurar_relampago", "crescimento_vegetal", "dissipar_magia"],
     },
     "mago": {
         "0": ["luz", "discernir_magia", "abrir_fechar", "mensagem", "prestidigitacao"],
         "1": ["armadura_arcana", "misseis_arcanos", "sono", "decifrar_escrita_arcana", "escudo", "compreensao"],
-        "2": ["invisibilidade", "teia", "arrombar", "imagem_espelhada", "esfera_flamejante"],
+        "2": ["invisibilidade", "teia", "destrancar", "imagem_espelhada", "dardo_acido"],
         "3": ["bola_de_fogo", "relampago", "voar", "dissipar_magia", "acelerar"],
     },
     "ilusionista": {
         "0": ["luz", "som_fantasma", "prestidigitacao", "discernir_ilusao", "glamour_arcano"],
         "1": ["armadura_arcana", "cores", "ilusao", "encantar_humanoide", "decifrar_escrita_arcana"],
         "2": ["invisibilidade", "imagem_espelhada", "borrao", "curar_ferimentos_leves"],
-        "3": ["dissipar_magia", "ajuda_ilusoria", "deslocamento", "ilusao_maior"],
+        "3": ["dissipar_ilusao", "ajuda_ilusoria", "deslocar", "ilusao"],
     },
 }
 
@@ -339,10 +339,14 @@ def montar_kit_equipamentos(
     # 2. Armadura respeitando proficiência e mantendo margem de SB e ouro para arma
     if classe_id in {"mago", "ilusionista", "lutador"}:
         opcoes_arm: list[str] = []
-    elif classe_id in {"druida", "trapaceiro", "assassino"}:
-        opcoes_arm = ["armadura_de_couro", "armadura_acolchoada"]
-    elif classe_id in {"bardo", "explorador"}:
-        opcoes_arm = ["cota_de_escamas", "armadura_de_couro", "armadura_acolchoada"]
+    elif classe_id == "druida":
+        opcoes_arm = ["armadura_de_couro", "peles", "casaco_de_couro"]
+    elif classe_id in {"trapaceiro", "assassino"}:
+        opcoes_arm = ["armadura_de_couro", "armadura_acolchoada", "casaco_de_couro"]
+    elif classe_id == "bardo":
+        opcoes_arm = ["camisa_de_cota_de_malha", "cota_de_aneis", "armadura_de_couro", "armadura_acolchoada"]
+    elif classe_id == "explorador":
+        opcoes_arm = ["cota_de_escamas", "camisa_de_cota_de_malha", "armadura_de_couro"]
     else:
         opcoes_arm = ["camisa_de_cota_de_malha", "cota_de_escamas", "armadura_de_couro", "armadura_acolchoada"]
 
@@ -381,24 +385,24 @@ def montar_kit_equipamentos(
         "combatente": (["espada_longa", "machado_de_batalha", "espada_curta", "lanca", "adaga"], ["arco_longo", "arco_curto", "adaga"]),
         "barbaro": (["machado_de_batalha", "espada_bastarda", "espada_longa", "clava", "adaga"], ["arco_curto", "lanca", "adaga"]),
         "cavaleiro": (["espada_longa", "espada_bastarda", "lanca", "adaga"], ["adaga"]),
-        "paladino": (["espada_longa", "espada_bastarda", "martelo_de_guerra", "maca_pesada", "adaga"], ["adaga"]),
+        "paladino": (["espada_longa", "espada_bastarda", "martelo_guerra", "maca_pesada", "adaga"], ["adaga"]),
         "lutador": (["cajado", "clava", "adaga"], ["funda"]),
         "explorador": (["espada_longa", "espada_curta", "machado_de_batalha", "adaga"], ["arco_longo", "arco_curto", "adaga"]),
-        "clerigo": (["maca_pesada", "maca_leve", "martelo_de_guerra", "clava"], ["funda"]),
-        "druida": (["cajado", "cimitarra", "clava", "lanca", "adaga"], ["funda", "adaga"]),
-        "bardo": (["espada_curta", "rapiera", "adaga"], ["arco_curto", "funda"]),
+        "clerigo": (["maca_pesada", "maca_leve", "martelo_guerra", "clava"], ["adaga", "clava"]),
+        "druida": (["cajado", "espada_cimitarra", "clava", "lanca", "adaga"], ["funda", "adaga"]),
+        "bardo": (["espada_curta", "espada_rapieira", "adaga"], ["arco_curto", "funda"]),
         "trapaceiro": (["espada_curta", "adaga"], ["arco_curto", "besta_leve", "funda"]),
         "assassino": (["espada_curta", "espada_longa", "adaga"], ["besta_leve", "arco_curto", "adaga"]),
-        "mago": (["cajado", "adaga"], ["funda"]),
-        "ilusionista": (["cajado", "adaga"], ["funda"]),
+        "mago": (["cajado", "adaga"], ["adaga", "clava"]),
+        "ilusionista": (["cajado", "adaga"], ["adaga", "clava"]),
     }
-    prim_opcoes, sec_opcoes = armas_por_classe.get(classe_id, (["espada_curta", "adaga"], ["funda"]))
+    prim_opcoes, sec_opcoes = armas_por_classe.get(classe_id, (["espada_curta", "adaga"], ["adaga", "clava"]))
     armas_ids: list[str] = []
 
     arma1 = (
         _pegar_que_cabe(prim_opcoes, reserva_pc=200, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
         or _pegar_que_cabe(prim_opcoes, reserva_pc=0, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
-        or _pegar_que_cabe(["adaga", "clava", "funda"], reserva_pc=0, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
+        or _pegar_que_cabe(["adaga", "clava"], reserva_pc=0, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
     )
     if arma1:
         armas_ids.append(arma1)

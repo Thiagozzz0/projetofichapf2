@@ -106,9 +106,28 @@ def listar_magias() -> tuple[dict[str, Any], ...]:
     return tuple(magias)
 
 
+_ALIASES_MAGIAS: dict[str, str] = {
+    "abencoar_agua": "abencoar_a_agua",
+    "circulo_magico_contra_bem_mal_caos_ou_lei": "circulo_magico",
+    "caminhar_no_ar_agua": "caminhar_no_ar_ou_na_agua",
+    "criar_mortos_vivos_comuns_e_ext": "criar_mortos_vivos_comuns_e_extraordinario",
+    "remover_enfermidade": "remover_enfermidades",
+    "convocar_bestas_e_plantas": "convocar_bestas_ou_plantas",
+    "transporte_atraves_de_plantas": "transporte_atraves_das_plantas",
+    "muralha_elemental_de_terra": "muralha_elemental_da_terra",
+    "marca_do_dragao": "marca_de_dragao",
+    "armadura_do_dragao": "armadura_de_dragao",
+    "sombra_do_dragao": "sombra_de_dragao",
+}
+
+
 @lru_cache(maxsize=1)
 def mapa_magias() -> dict[str, dict[str, Any]]:
-    return {m["id"]: m for m in listar_magias()}
+    mapa = {m["id"]: m for m in listar_magias()}
+    for alias_id, destino_id in _ALIASES_MAGIAS.items():
+        if alias_id not in mapa and destino_id in mapa:
+            mapa[alias_id] = mapa[destino_id]
+    return mapa
 
 
 @lru_cache(maxsize=1)
