@@ -24,7 +24,7 @@ Ordem planejada do menor para o maior volume:
 - [x] **Perícias** (`ref/3.5/3.5 - Perícias.pdf`) — atributo-chave, treinada/destreinada, penalidade de armadura e sinergias (`+2` com 5+ graduações) (`dados/dnd35/pericias.json`)
 - [x] **Classes Básicas** (`ref/3.5/3.5 - classes básico.pdf`) — BBA, Fort/Ref/Von, DV, perícias/nível, perícias de classe, proficiências, magias/dia e habilidades (`dados/dnd35/classes.json`)
 - [x] **Talentos** (`ref/3.5/3.5 - Talentos.pdf`) — pré-requisitos estruturados declarativamente em JSON (`bba_min`, `atributos_min`, `talentos_req`, `pericias_req`) (`dados/dnd35/talentos.json`)
-- [ ] **Equipamentos** (`ref/3.5/3.5 Equipamentos.pdf`) — armas, armaduras (bônus máx. DES, falha arcana, penalidade), escudos e itens gerais
+- [x] **Equipamentos** (`ref/3.5/3.5 Equipamentos.pdf`) — `dados/dnd35/equipamentos.json` gerado via `scripts/dnd35/gerar_equipamentos_json.py` (76 armas/munições, 12 armaduras, 6 escudos, 3 acessórios, 170 itens/serviços em 8 categorias e regras/tabelas 7-1 a 7-8) e validado contra `classes.json` e `pericias.json`
 - [ ] **Magias** (`ref/3.5/3.5 magias parte 1.pdf`, `3.5 magias 2.pdf`, `3.5 magias 3.pdf`, `3.5 magias 4.pdf`)
 
 ---
