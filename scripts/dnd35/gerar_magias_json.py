@@ -14,6 +14,7 @@ RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
 CAMINHO_PDF_P1 = RAIZ_PROJETO / "ref" / "3.5" / "3.5 magias parte 1.pdf"
 CAMINHO_PDF_P2 = RAIZ_PROJETO / "ref" / "3.5" / "3.5 magias 2.pdf"
 CAMINHO_PDF_P3 = RAIZ_PROJETO / "ref" / "3.5" / "3.5 magias 3.pdf"
+CAMINHO_PDF_P4 = RAIZ_PROJETO / "ref" / "3.5" / "3.5 magias 4.pdf"
 CAMINHO_SAIDA = RAIZ_PROJETO / "dados" / "dnd35" / "magias.json"
 CAMINHO_DESCRICAO = RAIZ_PROJETO / "dados" / "dnd35" / "descricao.json"
 
@@ -192,7 +193,9 @@ def _extrair_linhas_pagina(
             if not spans:
                 continue
             fonts = {s["font"] for s in spans if s["text"].strip()}
-            if fonts and fonts.issubset({"AlchemyGoldA24", "P22DaVinciForward", "Historical-FellTypeRoman"}):
+            if fonts and fonts.issubset({"AlchemyGoldA24", "P22DaVinciForward", "Historical-FellTypeRoman", "Wingdings-Regular"}):
+                continue
+            if "Wingdings-Regular" in fonts:
                 continue
 
             # Ignora glifo isolado 'º' em Cambria para não vazar para a linha abaixo
@@ -635,18 +638,24 @@ def _parse_escola(escola_txt: str) -> tuple[str, str | None, list[str]]:
     """Extrai escola principal, subescola entre parênteses e descritores entre colchetes."""
     descritores: list[str] = []
     sem_colchetes = escola_txt
-    for m in re.finditer(r"\[([^\[\]\)]+)[\]\)]", escola_txt):
-        for parte in m.group(1).split(","):
+    for m in re.finditer(r"[\[\(]([^\[\]\(\)]+)\]|\[([^\[\]\)]+)[\]\)]", escola_txt):
+        conteudo = m.group(1) if m.group(1) is not None else m.group(2)
+        for parte in conteudo.split(","):
             d = parte.strip()
             if d:
                 descritores.append(d)
-    sem_colchetes = re.sub(r"\[[^\[\]\)]+[\]\)]", "", sem_colchetes).strip()
+    sem_colchetes = re.sub(r"[\[\(][^\[\]\(\)]+\]|\[[^\[\]\)]+[\]\)]", "", sem_colchetes).strip()
 
     subescola: str | None = None
     m_sub = re.search(r"\(([^)]+)\)", sem_colchetes)
     if m_sub:
         subescola = m_sub.group(1).strip()
         sem_colchetes = re.sub(r"\([^)]+\)", "", sem_colchetes).strip()
+    else:
+        m_sub_aberto = re.search(r"\(([^)]+)$", sem_colchetes)
+        if m_sub_aberto:
+            subescola = m_sub_aberto.group(1).strip()
+            sem_colchetes = sem_colchetes[: m_sub_aberto.start()].strip()
 
     escola = _limpar_espacos(sem_colchetes).rstrip(" *").strip()
     return escola, subescola, descritores
@@ -722,6 +731,10 @@ def _extrair_magias_descricoes(
 
     for idx_ln, ln in enumerate(linhas_desc):
         if ln["pterra_size"] == 9.0:
+            heading_x = (68.0, 235.3, 402.5) if (ln["pno"] % 2 == 0) else (36.85, 204.1, 371.3)
+            if abs(ln["x_texto"] - heading_x[ln["col"]]) > 3.5:
+                # Rótulo de diagrama/ilustração em Pterra-dactyl 9.0 fora da margem de título (ex.: planta na pág. 283)
+                continue
             # Se uma linha em Pterra-dactyl 9.0 ocorre imediatamente abaixo do título (antes da escola/nível):
             # ou é a escola (ex.: 'Transmutação') ou a segunda linha do título (ex.: '... em\nMassa').
             prim_palavra = re.split(r"[\s(\[*]", ln["texto"].strip())[0]
@@ -890,7 +903,7 @@ def _extrair_magias_descricoes(
                 if bloco["pagina_inicio"] == bloco["pagina_fim"]
                 else f"{bloco['pagina_inicio']}–{bloco['pagina_fim']}"
             ),
-            "continua_proxima_parte": idx == len(blocos) - 1,
+            "continua_proxima_parte": False,
         }
         for chave_comp in ("alvo_ou_efeito", "alvo_ou_area", "alvo_efeito_area", "area_ou_efeito"):
             if chave_comp in campos:
@@ -901,10 +914,11 @@ def _extrair_magias_descricoes(
 
 
 def construir_magias() -> dict[str, Any]:
-    """Extrai e monta dados/dnd35/magias.json a partir das Partes 1, 2 e 3 de Magias."""
+    """Extrai e monta dados/dnd35/magias.json completo (Partes 1 a 4)."""
     doc1 = pymupdf.open(CAMINHO_PDF_P1)
     doc2 = pymupdf.open(CAMINHO_PDF_P2)
     doc3 = pymupdf.open(CAMINHO_PDF_P3)
+    doc4 = pymupdf.open(CAMINHO_PDF_P4)
     listas_por_classe, dominios = _extrair_listas_e_dominios(doc1)
 
     resumos_lista: dict[str, str] = {}
@@ -925,6 +939,9 @@ def construir_magias() -> dict[str, Any]:
     # Parte 3 repete a pág. 235 na pág. 1; continua continuamente a partir da pág. 2 (236)
     for pno in range(2, len(doc3) + 1):
         paginas_desc.append((234 + pno, doc3[pno - 1]))
+    # Parte 4 começa diretamente na pág. 266 até a pág. 303
+    for pno in range(1, len(doc4) + 1):
+        paginas_desc.append((265 + pno, doc4[pno - 1]))
 
     dominios_ids_map = {_slugify(d["nome"]): d["id"] for d in dominios}
     magias = _extrair_magias_descricoes(paginas_desc, resumos_lista, dominios_ids_map)
@@ -934,13 +951,14 @@ def construir_magias() -> dict[str, Any]:
             "sistema": "Dungeons & Dragons 3.5",
             "edicao": "Livro do Jogador (Edição Revisada em Português)",
             "capitulo": "Capítulo 11: Magias",
-            "partes_integradas": ["parte_1", "parte_2", "parte_3"],
-            "partes_pendentes": ["parte_4"],
-            "paginas_extraidas": "181–265",
+            "partes_integradas": ["parte_1", "parte_2", "parte_3", "parte_4"],
+            "partes_pendentes": [],
+            "paginas_extraidas": "181–303",
             "fontes_pdf": [
                 "ref/3.5/3.5 magias parte 1.pdf",
                 "ref/3.5/3.5 magias 2.pdf",
                 "ref/3.5/3.5 magias 3.pdf",
+                "ref/3.5/3.5 magias 4.pdf",
             ],
             "legendas_componentes_lista": {
                 "M": "Componente Material caro ou especial (anotado no texto da magia).",
@@ -1044,7 +1062,7 @@ def main() -> None:
         f"magias.json gerado e validado com sucesso! "
         f"({total_lista} entradas nas listas por classe, "
         f"{len(recarregado['dominios'])} domínios, "
-        f"{len(recarregado['magias'])} magias detalhadas nas Partes 1–3)"
+        f"{len(recarregado['magias'])} magias detalhadas — Capítulo 11 completo (Partes 1–4)"
     )
 
 
