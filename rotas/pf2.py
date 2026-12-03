@@ -6,7 +6,7 @@ from typing import Any
 
 from flask import Blueprint, Response, jsonify, render_template
 
-from motor_pf2 import (
+from motor.motor_pf2 import (
     CLASSES_DIVINDADE_OBRIGATORIA,
     ErroValidacao,
     carregar_dados,

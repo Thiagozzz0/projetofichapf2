@@ -5,8 +5,8 @@ from __future__ import annotations
 import unittest
 
 from app import app
-from motor_cc import gerar_ficha_cc
-from motor_cc.equipamentos import processar_equipamentos
+from motor.motor_cc import gerar_ficha_cc
+from motor.motor_cc.equipamentos import processar_equipamentos
 
 
 class TestCCRecipientesCapacidade(unittest.TestCase):

@@ -6,7 +6,7 @@ import random
 import re
 from typing import Any
 
-from motor_cc.dados import carregar_equipamentos, mapa_todos_equipamentos
+from motor.motor_cc.dados import carregar_equipamentos, mapa_todos_equipamentos
 
 
 def _rolar_expressao_ouro(expr: str, modo: str = "media", seed: int | None = None) -> int:

@@ -9,15 +9,15 @@ import zipfile
 import pymupdf
 
 from app import app
-from motor_cc import (
+from motor.motor_cc import (
     exportar_ficha_cc_docx,
     exportar_ficha_cc_pdf,
     exportar_ficha_cc_txt,
     exportar_ficha_cc_txt_pdf,
     gerar_ficha_cc,
 )
-from motor_cc.combate import obter_linha_progressao
-from motor_cc.dados import mapa_classes
+from motor.motor_cc.combate import obter_linha_progressao
+from motor.motor_cc.dados import mapa_classes
 
 
 class TestCCMulticlasseEClasseMeia(unittest.TestCase):

@@ -12,7 +12,7 @@ from ..util import formatar_bonus, formatar_metros, normalizar, slugify
 from .comum import _formatar_custo_acao, _formatar_item_inventario, _tem_conjuracao
 
 
-_RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
+_RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent.parent
 _TEMPLATE_PDF_DADOS = _RAIZ_PROJETO / "dados" / "pf2" / "templates" / "ficha_oficial_pf2e.pdf"
 _TEMPLATE_PDF_OFICIAL = _TEMPLATE_PDF_DADOS if _TEMPLATE_PDF_DADOS.exists() else (_RAIZ_PROJETO / "ref" / "pf2" / "Sheet Update.pdf")
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 
 from app import app
-from motor_cc import gerar_ficha_cc, rolar_ouro_inicial_combinado
+from motor.motor_cc import gerar_ficha_cc, rolar_ouro_inicial_combinado
 
 
 class TestCCLojaDinheiroInicial(unittest.TestCase):

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import unittest
 
-from motor_cc import METODOS_GERACAO, REGRAS_PV, gerar_ficha_cc, obter_opcoes_criacao, rolar_atributos
-from motor_cc.atributos import calcular_modificador
-from motor_cc.dados import (
+from motor.motor_cc import METODOS_GERACAO, REGRAS_PV, gerar_ficha_cc, obter_opcoes_criacao, rolar_atributos
+from motor.motor_cc.atributos import calcular_modificador
+from motor.motor_cc.dados import (
     listar_classes,
     listar_disposicoes,
     listar_magias,

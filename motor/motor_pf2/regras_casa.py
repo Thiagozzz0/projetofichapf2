@@ -12,7 +12,7 @@ from typing import Any
 
 from .util import normalizar
 
-DIR_HOUSERULES_PADRAO = Path(__file__).resolve().parent.parent / "dados" / "pf2" / "houserules"
+DIR_HOUSERULES_PADRAO = Path(__file__).resolve().parent.parent.parent / "dados" / "pf2" / "houserules"
 ARQUIVO_ACESSO_MESTRE = "acesso_mestre.json"
 ITENS_LEVES_OFICIAL = 10
 

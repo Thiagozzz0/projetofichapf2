@@ -10,7 +10,7 @@ import zipfile
 import pymupdf
 
 from app import app
-from motor_cc import (
+from motor.motor_cc import (
     exportar_ficha_cc_docx,
     exportar_ficha_cc_pdf,
     exportar_ficha_cc_txt,

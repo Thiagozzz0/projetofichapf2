@@ -6,7 +6,7 @@ from typing import Any
 
 from flask import Blueprint, Response, jsonify, render_template, request
 
-from motor_cc import (
+from motor.motor_cc import (
     exportar_ficha_cc_docx,
     exportar_ficha_cc_pdf,
     exportar_ficha_cc_txt,
@@ -19,7 +19,7 @@ from motor_cc import (
     rolar_ouro_inicial_combinado,
     subir_nivel_ficha_cc,
 )
-from motor_cc.dados import listar_magias
+from motor.motor_cc.dados import listar_magias
 from .comum import criar_resposta_download, extrair_payload
 
 bp_cc = Blueprint("cc", __name__)

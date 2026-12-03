@@ -1,19 +1,19 @@
 """Motor de regras e exportadores de Castles & Crusades (1ª Edição Brasileira)."""
 
-from motor_cc.atributos import METODOS_GERACAO, rolar_atributos
-from motor_cc.combate import REGRAS_PV
-from motor_cc.exportacao import (
+from motor.motor_cc.atributos import METODOS_GERACAO, rolar_atributos
+from motor.motor_cc.combate import REGRAS_PV
+from motor.motor_cc.exportacao import (
     exportar_ficha_cc_docx,
     exportar_ficha_cc_pdf,
     exportar_ficha_cc_txt,
     exportar_ficha_cc_txt_pdf,
     nome_arquivo_seguro_cc,
 )
-from motor_cc.gerador import gerar_ficha_cc, obter_opcoes_criacao
-from motor_cc.multiclasse import MODOS_CLASSE, rolar_ouro_inicial_combinado
-from motor_cc.procedural import PAPEIS_PROCEDURAIS, gerar_personagem_procedural_cc
-from motor_cc.proficiencias import obter_proficiencias_classe_cc, obter_proficiencias_combinadas_cc
-from motor_cc.progressao import subir_nivel_ficha_cc
+from motor.motor_cc.gerador import gerar_ficha_cc, obter_opcoes_criacao
+from motor.motor_cc.multiclasse import MODOS_CLASSE, rolar_ouro_inicial_combinado
+from motor.motor_cc.procedural import PAPEIS_PROCEDURAIS, gerar_personagem_procedural_cc
+from motor.motor_cc.proficiencias import obter_proficiencias_classe_cc, obter_proficiencias_combinadas_cc
+from motor.motor_cc.progressao import subir_nivel_ficha_cc
 
 __all__ = [
     "METODOS_GERACAO",

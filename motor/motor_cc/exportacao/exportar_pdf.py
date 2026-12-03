@@ -6,10 +6,10 @@ from typing import Any
 
 import pymupdf
 
-from motor_cc.atributos import ORDEM_ATRIBUTOS
-from motor_cc.dados import TEMPLATE_PDF_CC, carregar_estrutura_ficha
-from motor_cc.exportacao.comum import fmt_mod, fmt_movimento, formatar_registro_pv, salvar_pdf_somente_leitura
-from motor_cc.exportacao.pdf_oldschool import (
+from motor.motor_cc.atributos import ORDEM_ATRIBUTOS
+from motor.motor_cc.dados import TEMPLATE_PDF_CC, carregar_estrutura_ficha
+from motor.motor_cc.exportacao.comum import fmt_mod, fmt_movimento, formatar_registro_pv, salvar_pdf_somente_leitura
+from motor.motor_cc.exportacao.pdf_oldschool import (
     PRETO,
     desenhar_faixa_secao_bw,
     desenhar_moldura_dupla,

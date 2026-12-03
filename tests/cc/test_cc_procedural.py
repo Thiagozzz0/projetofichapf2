@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 
 from app import app
-from motor_cc import (
+from motor.motor_cc import (
     METODOS_GERACAO,
     PAPEIS_PROCEDURAIS,
     exportar_ficha_cc_docx,
@@ -14,7 +14,7 @@ from motor_cc import (
     gerar_ficha_cc,
     gerar_personagem_procedural_cc,
 )
-from motor_cc.atributos import ORDEM_ATRIBUTOS, rolar_atributos
+from motor.motor_cc.atributos import ORDEM_ATRIBUTOS, rolar_atributos
 
 
 class TestCCProcedural(unittest.TestCase):

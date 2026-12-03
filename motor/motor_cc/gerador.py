@@ -4,19 +4,19 @@ from __future__ import annotations
 
 from typing import Any
 
-from motor_cc.atributos import (
+from motor.motor_cc.atributos import (
     METODOS_GERACAO,
     ORDEM_ATRIBUTOS,
     resolver_atributos_personagem,
     rolar_atributos,
 )
-from motor_cc.combate import (
+from motor.motor_cc.combate import (
     REGRAS_PV,
     calcular_ataques,
     calcular_ca,
     calcular_pv,
 )
-from motor_cc.dados import (
+from motor.motor_cc.dados import (
     CATEGORIAS_EQUIPAMENTOS,
     carregar_equipamentos,
     carregar_listas_magias,
@@ -28,10 +28,10 @@ from motor_cc.dados import (
     mapa_disposicoes,
     mapa_racas,
 )
-from motor_cc.equipamentos import calcular_categoria_sobrecarga, processar_equipamentos
-from motor_cc.exportacao.comum import coletar_referencia_completa_cc
-from motor_cc.magias import calcular_conjuracao_combinada
-from motor_cc.multiclasse import (
+from motor.motor_cc.equipamentos import calcular_categoria_sobrecarga, processar_equipamentos
+from motor.motor_cc.exportacao.comum import coletar_referencia_completa_cc
+from motor.motor_cc.magias import calcular_conjuracao_combinada
+from motor.motor_cc.multiclasse import (
     MODOS_CLASSE,
     calcular_bpa_e_ppe_combinados,
     calcular_nivel_apoio,
@@ -41,12 +41,12 @@ from motor_cc.multiclasse import (
     resolver_dado_vida_combinado,
     validar_combinacao_classes,
 )
-from motor_cc.proficiencias import obter_proficiencias_classe_cc
+from motor.motor_cc.proficiencias import obter_proficiencias_classe_cc
 
 
 def obter_opcoes_criacao() -> dict[str, Any]:
     """Retorna todas as opções estruturadas para popular o formulário /cc."""
-    from motor_cc.procedural import PAPEIS_PROCEDURAIS
+    from motor.motor_cc.procedural import PAPEIS_PROCEDURAIS
 
     eq = carregar_equipamentos()
     equipamentos_por_categoria = {cat: eq.get(cat, []) for cat in CATEGORIAS_EQUIPAMENTOS}
@@ -138,7 +138,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     """Gera a ficha completa e validada de um personagem de Castles & Crusades."""
     import random
 
-    from motor_cc.procedural import (
+    from motor.motor_cc.procedural import (
         NOMES_POR_RACA,
         eh_aleatorio,
         escolher_disposicao_cc,

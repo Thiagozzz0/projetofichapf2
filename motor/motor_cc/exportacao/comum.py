@@ -6,8 +6,8 @@ import re
 import unicodedata
 from typing import Any
 
-from motor_cc.atributos import ORDEM_ATRIBUTOS
-from motor_cc.dados import mapa_classes, mapa_magias, mapa_racas
+from motor.motor_cc.atributos import ORDEM_ATRIBUTOS
+from motor.motor_cc.dados import mapa_classes, mapa_magias, mapa_racas
 
 
 def nome_arquivo_seguro_cc(nome: str | None, classe: str | None, nivel: int, extensao: str) -> str:

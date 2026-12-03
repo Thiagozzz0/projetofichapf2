@@ -11,8 +11,8 @@ import zipfile
 from typing import Any
 from xml.sax.saxutils import escape
 
-from motor_cc.atributos import ORDEM_ATRIBUTOS
-from motor_cc.exportacao.comum import (
+from motor.motor_cc.atributos import ORDEM_ATRIBUTOS
+from motor.motor_cc.exportacao.comum import (
     coletar_referencia_completa_cc,
     fmt_mod,
     fmt_movimento,

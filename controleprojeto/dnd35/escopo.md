@@ -36,7 +36,7 @@ O D&D 3.5 posiciona-se entre os dois motores já existentes no portal:
 Seguindo o isolamento multi-sistema definido em [`AGENTS.md`](../../AGENTS.md):
 
 - **Slug único:** `dnd35` (identificador Python válido e rota limpa `/dnd35`).
-- **Backend & Motor de Regras:** Python 3 + Flask (`motor_dnd35/`, integrado via Blueprint em `rotas/dnd35.py` para `/dnd35` e `/api/dnd35/*`).
+- **Backend & Motor de Regras:** Python 3 + Flask (`motor/motor_dnd35/`, integrado via Blueprint em `rotas/dnd35.py` para `/dnd35` e `/api/dnd35/*`).
 - **Front-End:** `templates/dnd35.html`, `static/css/dnd35/`, `static/js/dnd35/` (reaproveitando `static/js/shared/tema.js`), com design **Mobile-First** e suporte ao Modo Escuro.
 - **Base de Dados em JSON (`dados/dnd35/`):** Regras, raças, tendências, divindades, classes, perícias, talentos, equipamentos e magias convertidos e validados.
 - **Materiais de Referência (`ref/3.5/`):**
@@ -60,7 +60,7 @@ Seguindo o isolamento multi-sistema definido em [`AGENTS.md`](../../AGENTS.md):
 | :--- | :--- | :--- |
 | **Fase 0** | Escopo, Governança e Identidade Visual | Definir escopo do MVP (11 classes básicas e 7 raças do *Livro do Jogador*, níveis 1–20; Classes de Prestígio na Fase 2), métodos de atributo e estética da ficha `/dnd35` (ex.: pergaminho clássico anos 2000 estilo PHB 3.5, mobile-first). |
 | **Fase 1** | Conversão dos PDFs de `ref/3.5/` para `dados/dnd35/` | Extrair do **menor para o maior**: 1) Tendências/Deuses/Características + Raças; 2) Perícias; 3) Classes básicas; 4) Talentos (pré-requisitos declarativos em JSON); 5) Equipamentos; 6) Magias (partes 1–4 por último para não travar o motor). |
-| **Fase 2** | Motor de Regras (`motor_dnd35/`) guiado por Testes (`tests/dnd35/`) | Construir e validar em Python puro: atributos + bônus raciais e aumentos de nível (`4/8/12/16/20`), progressão multiclasse nível a nível, validador de perícias (`nível+3`, cruzadas, sinergia `+2`), validador de pré-requisitos de talentos, combate (CA normal/toque/surpreso, ataques, agarrar, carga) e magia (slots, bônus por atributo, CDs, falha arcana). |
+| **Fase 2** | Motor de Regras (`motor/motor_dnd35/`) guiado por Testes (`tests/dnd35/`) | Construir e validar em Python puro: atributos + bônus raciais e aumentos de nível (`4/8/12/16/20`), progressão multiclasse nível a nível, validador de perícias (`nível+3`, cruzadas, sinergia `+2`), validador de pré-requisitos de talentos, combate (CA normal/toque/surpreso, ataques, agarrar, carga) e magia (slots, bônus por atributo, CDs, falha arcana). |
 | **Fase 3** | Rotas (`/dnd35`), Interface Web e Gerador Procedural | Criar Blueprint `rotas/dnd35.py`, card no `templates/hub.html`, montador passo a passo + gerador procedural em `templates/dnd35.html`. |
 | **Fase 4** | Exportadores (`.txt`, `.docx` e `.pdf`) | Geração de fichas prontas para mesa com o mesmo padrão de qualidade e travas dos módulos existentes. |
 | **Fase 5** | Suíte Integrada, Casos de Borda e Expansões | Cobertura completa de testes integrados, revisão visual mobile/desktop e eventual suporte a Classes de Prestígio/suplementos. |

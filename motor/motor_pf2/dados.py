@@ -11,7 +11,7 @@ from typing import Any, Iterable
 
 from .util import normalizar, slugify
 
-DIR_DADOS_PADRAO = Path(__file__).resolve().parent.parent / "dados" / "pf2"
+DIR_DADOS_PADRAO = Path(__file__).resolve().parent.parent.parent / "dados" / "pf2"
 SUBDIR_EXPANSOES = "expansoes"
 FONTE_BASE_ID = "livro_basico"
 

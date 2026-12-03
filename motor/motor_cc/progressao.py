@@ -6,11 +6,11 @@ import copy
 import random
 from typing import Any
 
-from motor_cc.combate import _faces_dado, calcular_ataques
-from motor_cc.dados import carregar_listas_magias, mapa_classes, mapa_racas
-from motor_cc.exportacao.comum import coletar_referencia_completa_cc
-from motor_cc.magias import calcular_conjuracao_combinada
-from motor_cc.multiclasse import (
+from motor.motor_cc.combate import _faces_dado, calcular_ataques
+from motor.motor_cc.dados import carregar_listas_magias, mapa_classes, mapa_racas
+from motor.motor_cc.exportacao.comum import coletar_referencia_completa_cc
+from motor.motor_cc.magias import calcular_conjuracao_combinada
+from motor.motor_cc.multiclasse import (
     calcular_bpa_e_ppe_combinados,
     calcular_nivel_apoio,
     coletar_habilidades_combinadas,

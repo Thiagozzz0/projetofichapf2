@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-RAIZ_PROJETO = Path(__file__).resolve().parent.parent
+RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
 DIR_DADOS_CC = RAIZ_PROJETO / "dados" / "cc"
 TEMPLATE_PDF_CC = DIR_DADOS_CC / "templates" / "ficha_oficial_cc.pdf"
 

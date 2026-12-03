@@ -6,15 +6,15 @@ from typing import Any
 
 import pymupdf
 
-from motor_cc.atributos import ORDEM_ATRIBUTOS
-from motor_cc.exportacao.comum import (
+from motor.motor_cc.atributos import ORDEM_ATRIBUTOS
+from motor.motor_cc.exportacao.comum import (
     fmt_mod,
     fmt_movimento,
     fmt_parcela_des_ca,
     formatar_registro_pv,
     salvar_pdf_somente_leitura,
 )
-from motor_cc.exportacao.pdf_oldschool import (
+from motor.motor_cc.exportacao.pdf_oldschool import (
     CINZA_BORDA,
     CINZA_CLARO,
     CINZA_ESCURO,

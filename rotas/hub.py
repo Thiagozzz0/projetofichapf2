@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from flask import Blueprint, jsonify, render_template
 
-from motor_cc.dados import (
+from motor.motor_cc.dados import (
     listar_classes as listar_classes_cc,
     listar_magias as listar_magias_cc,
     listar_racas as listar_racas_cc,
     mapa_todos_equipamentos as mapa_equipamentos_cc,
 )
-from motor_pf2 import carregar_dados as carregar_dados_pf2
+from motor.motor_pf2 import carregar_dados as carregar_dados_pf2
 
 bp_hub = Blueprint("hub", __name__)
 

@@ -43,43 +43,45 @@ O sistema combina escolhas principais do jogador com automação procedural guia
 ├── dados/                        # Regras, tabelas, templates e houserules em JSON por sistema
 │   ├── pf2/                      # Dados PF2E (Livro Básico, expansões/, templates/ e houserules/)
 │   └── cc/                       # Dados Castles & Crusades (JSONs e templates/ficha_oficial_cc.pdf)
-├── motor_pf2/                    # Pacote Python do motor procedural de regras PF2E
+├── motor/                        # Pacote central dos motores de regras por sistema
 │   ├── __init__.py
-│   ├── biografia_pericias.py
-│   ├── combate_matematica.py
-│   ├── companheiros.py
-│   ├── dados.py
-│   ├── divindades.py
-│   ├── equipamentos.py
-│   ├── exportacao/               # Exportadores modulares (.txt, .docx e .pdf oficial)
+│   ├── motor_pf2/                # Motor procedural de regras PF2E
 │   │   ├── __init__.py
-│   │   ├── comum.py
-│   │   ├── exportar_docx.py
-│   │   ├── exportar_pdf.py
-│   │   └── exportar_txt.py
-│   ├── gerador.py
-│   ├── magias.py
-│   ├── regras_atributos.py
-│   ├── regras_casa.py
-│   ├── talentos.py
-│   └── util.py
-├── motor_cc/                     # Pacote Python do motor Castles & Crusades
-│   ├── __init__.py
-│   ├── atributos.py
-│   ├── combate.py
-│   ├── dados.py
-│   ├── equipamentos.py
-│   ├── exportacao/               # Exportadores modulares (.txt, Ficha Texto PDF, .docx e .pdf oficial)
-│   │   ├── __init__.py
-│   │   ├── comum.py
-│   │   ├── exportar_docx.py
-│   │   ├── exportar_pdf.py
-│   │   ├── exportar_txt.py
-│   │   ├── exportar_txt_pdf.py
-│   │   └── pdf_oldschool.py
-│   ├── gerador.py
-│   ├── magias.py
-│   └── procedural.py
+│   │   ├── biografia_pericias.py
+│   │   ├── combate_matematica.py
+│   │   ├── companheiros.py
+│   │   ├── dados.py
+│   │   ├── divindades.py
+│   │   ├── equipamentos.py
+│   │   ├── exportacao/           # Exportadores modulares (.txt, .docx e .pdf oficial)
+│   │   │   ├── __init__.py
+│   │   │   ├── comum.py
+│   │   │   ├── exportar_docx.py
+│   │   │   ├── exportar_pdf.py
+│   │   │   └── exportar_txt.py
+│   │   ├── gerador.py
+│   │   ├── magias.py
+│   │   ├── regras_atributos.py
+│   │   ├── regras_casa.py
+│   │   ├── talentos.py
+│   │   └── util.py
+│   └── motor_cc/                 # Motor Castles & Crusades
+│       ├── __init__.py
+│       ├── atributos.py
+│       ├── combate.py
+│       ├── dados.py
+│       ├── equipamentos.py
+│       ├── exportacao/           # Exportadores modulares (.txt, Ficha Texto PDF, .docx e .pdf oficial)
+│       │   ├── __init__.py
+│       │   ├── comum.py
+│       │   ├── exportar_docx.py
+│       │   ├── exportar_pdf.py
+│       │   ├── exportar_txt.py
+│       │   ├── exportar_txt_pdf.py
+│       │   └── pdf_oldschool.py
+│       ├── gerador.py
+│       ├── magias.py
+│       └── procedural.py
 ├── pdf_fonte/                    # PDFs completos fonte (não versionados no Git)
 ├── ref/                          # PDFs fragmentados por sistema (`pf2/` e `cc/`) para conversão
 ├── scripts/                      # Scripts Python de extração e validação por sistema

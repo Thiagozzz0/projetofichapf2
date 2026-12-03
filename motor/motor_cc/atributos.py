@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from motor_cc.dados import carregar_introducao, listar_classes, mapa_classes, mapa_racas
+from motor.motor_cc.dados import carregar_introducao, listar_classes, mapa_classes, mapa_racas
 
 ORDEM_ATRIBUTOS: tuple[str, ...] = (
     "forca",

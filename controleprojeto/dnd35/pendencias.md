@@ -11,7 +11,7 @@ Lista viva e priorizada com o que falta ser planejado e implementado no módulo 
   - Definir métodos de geração de atributos suportados (ex.: Arranjo Padrão `15/14/13/12/10/8`, *Point Buy*, `4d6` descartando o menor, `3d6`).
   - Definir paleta e identidade visual da ficha `/dnd35` (ex.: pergaminho clássico estilo PHB 3.5, mobile-first).
 - [ ] **Criar estrutura inicial de pastas e Blueprint**
-  - `dados/dnd35/`, `motor_dnd35/`, `scripts/dnd35/`, `static/css/dnd35/`, `static/js/dnd35/`, `tests/dnd35/`, `rotas/dnd35.py`, `templates/dnd35.html` e card no `templates/hub.html`.
+  - `dados/dnd35/`, `motor/motor_dnd35/`, `scripts/dnd35/`, `static/css/dnd35/`, `static/js/dnd35/`, `tests/dnd35/`, `rotas/dnd35.py`, `templates/dnd35.html` e card no `templates/hub.html`.
 
 ---
 
@@ -29,7 +29,7 @@ Ordem planejada do menor para o maior volume:
 
 ---
 
-## Fase 2 — Motor de Regras (`motor_dnd35/`) + Testes (`tests/dnd35/`)
+## Fase 2 — Motor de Regras (`motor/motor_dnd35/`) + Testes (`tests/dnd35/`)
 
 - [ ] **Atributos e Modificadores** (rolagens/Point Buy, bônus raciais, aumentos nos níveis `4, 8, 12, 16, 20`)
 - [ ] **Progressão Nível a Nível e Multiclasse** (BBA + ataques iterativos, Fort/Ref/Von, DV/PV, pontos de perícia com ×4 no 1º nível)
@@ -50,4 +50,4 @@ Ordem planejada do menor para o maior volume:
 
 ## Fase 4 — Exportação de Fichas
 
-- [ ] **Exportadores `.txt`, `.docx` e `.pdf`** em `motor_dnd35/exportacao/`
+- [ ] **Exportadores `.txt`, `.docx` e `.pdf`** em `motor/motor_dnd35/exportacao/`

@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Any
 
-from motor_cc.dados import carregar_equipamentos, mapa_classes
+from motor.motor_cc.dados import carregar_equipamentos, mapa_classes
 
 _TODOS = "__TODOS__"
 

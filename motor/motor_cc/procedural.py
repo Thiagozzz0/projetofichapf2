@@ -15,15 +15,15 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from motor_cc.atributos import (
+from motor.motor_cc.atributos import (
     METODOS_GERACAO,
     ORDEM_ATRIBUTOS,
     VALOR_MAXIMO_BASE,
     VALOR_MINIMO_BASE,
     rolar_atributos,
 )
-from motor_cc.combate import REGRAS_PV
-from motor_cc.dados import (
+from motor.motor_cc.combate import REGRAS_PV
+from motor.motor_cc.dados import (
     carregar_listas_magias,
     listar_disposicoes,
     listar_racas,
@@ -31,7 +31,7 @@ from motor_cc.dados import (
     mapa_racas,
     mapa_todos_equipamentos,
 )
-from motor_cc.equipamentos import (
+from motor.motor_cc.equipamentos import (
     calcular_categoria_sobrecarga,
     calcular_sb_com_capacidade,
     obter_ouro_inicial,
@@ -547,7 +547,7 @@ def _escolher_feiticos_procedurais(
 
 def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dict[str, Any]:
     """Gera uma ficha procedural completa de Castles & Crusades em qualquer um dos 4 estilos de atributos."""
-    from motor_cc.gerador import gerar_ficha_cc
+    from motor.motor_cc.gerador import gerar_ficha_cc
 
     dados_in = payload or {}
 

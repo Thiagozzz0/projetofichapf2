@@ -6,7 +6,7 @@ from typing import Any, Callable
 
 import pymupdf
 
-from motor_cc.exportacao.comum import coletar_referencia_completa_cc
+from motor.motor_cc.exportacao.comum import coletar_referencia_completa_cc
 
 PRETO = (0.05, 0.05, 0.05)
 CINZA_ESCURO = (0.28, 0.28, 0.28)

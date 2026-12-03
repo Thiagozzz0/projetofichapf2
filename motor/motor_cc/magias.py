@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from motor_cc.dados import carregar_listas_magias, mapa_magias
+from motor.motor_cc.dados import carregar_listas_magias, mapa_magias
 
 
 def calcular_conjuracao(

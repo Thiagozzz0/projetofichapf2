@@ -5,13 +5,13 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from motor_cc.combate import (
+from motor.motor_cc.combate import (
     coletar_habilidades,
     obter_linha_progressao,
     obter_proximo_ppe,
 )
-from motor_cc.dados import carregar_multiclasse, mapa_classes, mapa_racas
-from motor_cc.equipamentos import converter_pc_em_moedas, obter_ouro_inicial, rolar_ouro_detalhado
+from motor.motor_cc.dados import carregar_multiclasse, mapa_classes, mapa_racas
+from motor.motor_cc.equipamentos import converter_pc_em_moedas, obter_ouro_inicial, rolar_ouro_detalhado
 
 MODOS_CLASSE: dict[str, dict[str, Any]] = {
     "simples": {

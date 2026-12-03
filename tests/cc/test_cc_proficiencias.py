@@ -5,11 +5,11 @@ from __future__ import annotations
 import unittest
 
 from app import app
-from motor_cc import (
+from motor.motor_cc import (
     obter_proficiencias_classe_cc,
     obter_proficiencias_combinadas_cc,
 )
-from motor_cc.dados import carregar_equipamentos, listar_classes
+from motor.motor_cc.dados import carregar_equipamentos, listar_classes
 
 
 class TestCCProficienciasEquipamentos(unittest.TestCase):
@@ -163,9 +163,9 @@ class TestCCProficienciasEquipamentos(unittest.TestCase):
 
     def test_regressao_procedural_respeita_proficiencias_e_magias(self) -> None:
         """Garante que o procedural respeita 100% das proficiências nas 13 classes e que todos os feitiços têm descrição."""
-        from motor_cc import gerar_personagem_procedural_cc
-        from motor_cc.dados import carregar_listas_magias, mapa_magias
-        from motor_cc.procedural import _MAGIAS_FAVORITAS
+        from motor.motor_cc import gerar_personagem_procedural_cc
+        from motor.motor_cc.dados import carregar_listas_magias, mapa_magias
+        from motor.motor_cc.procedural import _MAGIAS_FAVORITAS
 
         for cls in listar_classes():
             cid = cls["id"]

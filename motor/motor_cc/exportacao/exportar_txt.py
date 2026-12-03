@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from motor_cc.atributos import ORDEM_ATRIBUTOS
-from motor_cc.exportacao.comum import (
+from motor.motor_cc.atributos import ORDEM_ATRIBUTOS
+from motor.motor_cc.exportacao.comum import (
     coletar_referencia_completa_cc,
     fmt_mod,
     fmt_movimento,
