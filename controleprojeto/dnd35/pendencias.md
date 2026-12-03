@@ -26,6 +26,7 @@ Ordem planejada do menor para o maior volume:
 - [x] **Talentos** (`ref/3.5/3.5 - Talentos.pdf`) — pré-requisitos estruturados declarativamente em JSON (`bba_min`, `atributos_min`, `talentos_req`, `pericias_req`) (`dados/dnd35/talentos.json`)
 - [x] **Equipamentos** (`ref/3.5/3.5 Equipamentos.pdf`) — `dados/dnd35/equipamentos.json` gerado via `scripts/dnd35/gerar_equipamentos_json.py` (76 armas/munições, 12 armaduras, 6 escudos, 3 acessórios, 170 itens/serviços em 8 categorias e regras/tabelas 7-1 a 7-8) e validado contra `classes.json` e `pericias.json`
 - [x] **Magias** (`ref/3.5/3.5 magias parte 1.pdf`, `3.5 magias 2.pdf`, `3.5 magias 3.pdf`, `3.5 magias 4.pdf`) — **Capítulo 11 completo (Partes 1–4)** em `dados/dnd35/magias.json` via `scripts/dnd35/gerar_magias_json.py` (1.017 entradas nas listas por classe, 22 domínios de clérigo e 601 descrições contínuas pp. 197–303 sem quebras entre partes, de `Abençoar Água` até `Zona da Verdade`) — **Fase 1 concluída!**
+- [x] **Estrutura Oficial da Ficha PDF** (`ref/3.5/3.5 ficha.pdf`) — `dados/dnd35/estrutura_ficha.json` gerado via `scripts/dnd35/gerar_estrutura_ficha_json.py` e template em branco salvo em `dados/dnd35/templates/ficha_oficial_dnd35.pdf` (2 páginas A4 mapeadas por coordenadas vetoriais: 55 linhas de perícias, 6 blocos de ataque, 48 itens, 14 talentos, 31 habilidades, 6 idiomas e 10 círculos de magia)
 
 ---
 

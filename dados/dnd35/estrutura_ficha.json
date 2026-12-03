@@ -1,0 +1,6231 @@
+{
+  "meta": {
+    "titulo": "Dungeons & Dragons 3.5 — Estrutura Oficial da Ficha de Personagem",
+    "sistema": "Dungeons & Dragons 3.5 (Edição Revisada em Português)",
+    "fonte_pdf": "ref/3.5/3.5 ficha.pdf",
+    "template_pdf": "dados/dnd35/templates/ficha_oficial_dnd35.pdf",
+    "total_paginas": 2,
+    "dimensoes_pt": {
+      "largura": 595.3,
+      "altura": 841.9
+    },
+    "tipo_formulario": "estatico_vetorial_sem_acroform",
+    "observacoes": [
+      "Ficha oficial de 2 páginas (A4 595.3 x 841.9 pt), sem campos AcroForm; preenchimento via coordenadas vetoriais [x0, y0, x1, y1].",
+      "Na Página 1, a ficha impressa PT-BR traz erro tipográfico '(destreza)' sob VONTADE (a regra oficial utiliza Sabedoria) e rótulo 'pelo' no lugar de 'pele' no cabeçalho.",
+      "Na Página 1 há 55 linhas na seção de Perícias (50 pré-impressas + 5 linhas em branco extras) e 6 blocos completos de Ataque.",
+      "Na Página 2 há 24 linhas por coluna em Outros Itens (48 linhas no total), caixas de Carga (Leve/Média/Pesada/Erguer/Empurrar), Dinheiro (PC/PP/PO/PL), Talentos, Habilidades Especiais, Idiomas e tabela de Magias (círculos 0 a 9º)."
+    ]
+  },
+  "paginas": [
+    {
+      "numero_pagina_pdf": 1,
+      "titulo": "Ficha de Personagem — Frente (Identificação, Atributos, Combate e Perícias)",
+      "blocos": {
+        "cabecalho": {
+          "rotulo_oficial": "IDENTIFICAÇÃO DO PERSONAGEM",
+          "campos": [
+            {
+              "id": "nome_personagem",
+              "rotulo": "Nome do Personagem",
+              "tipo": "texto",
+              "rect": [
+                41.3,
+                39.0,
+                207.5,
+                50.0
+              ]
+            },
+            {
+              "id": "jogador",
+              "rotulo": "Jogador",
+              "tipo": "texto",
+              "rect": [
+                212.7,
+                39.0,
+                382.6,
+                50.0
+              ]
+            },
+            {
+              "id": "classe_e_nivel",
+              "rotulo": "Classe e Nível",
+              "tipo": "texto",
+              "rect": [
+                41.3,
+                58.5,
+                207.5,
+                69.5
+              ]
+            },
+            {
+              "id": "raca",
+              "rotulo": "Raça",
+              "tipo": "texto",
+              "rect": [
+                212.3,
+                58.5,
+                271.4,
+                69.5
+              ]
+            },
+            {
+              "id": "tendencia",
+              "rotulo": "Tendência",
+              "tipo": "texto",
+              "rect": [
+                275.3,
+                58.5,
+                327.0,
+                69.5
+              ]
+            },
+            {
+              "id": "deus",
+              "rotulo": "Deus",
+              "tipo": "texto",
+              "rect": [
+                330.9,
+                58.5,
+                382.6,
+                69.5
+              ]
+            },
+            {
+              "id": "tamanho",
+              "rotulo": "Tamanho",
+              "tipo": "texto",
+              "rect": [
+                40.8,
+                78.0,
+                77.7,
+                89.0
+              ]
+            },
+            {
+              "id": "idade",
+              "rotulo": "Idade",
+              "tipo": "numero",
+              "rect": [
+                81.6,
+                78.0,
+                118.5,
+                89.0
+              ]
+            },
+            {
+              "id": "sexo",
+              "rotulo": "Sexo",
+              "tipo": "texto",
+              "rect": [
+                123.3,
+                78.0,
+                160.2,
+                89.0
+              ]
+            },
+            {
+              "id": "altura",
+              "rotulo": "Altura",
+              "tipo": "texto",
+              "rect": [
+                163.1,
+                78.0,
+                207.4,
+                89.0
+              ]
+            },
+            {
+              "id": "peso",
+              "rotulo": "Peso",
+              "tipo": "texto",
+              "rect": [
+                212.2,
+                78.0,
+                249.1,
+                89.0
+              ]
+            },
+            {
+              "id": "olhos",
+              "rotulo": "Olhos",
+              "tipo": "texto",
+              "rect": [
+                253.0,
+                78.0,
+                293.6,
+                89.0
+              ]
+            },
+            {
+              "id": "cabelo",
+              "rotulo": "Cabelo",
+              "tipo": "texto",
+              "rect": [
+                297.5,
+                78.0,
+                338.1,
+                89.0
+              ]
+            },
+            {
+              "id": "pele",
+              "rotulo": "Pele (impresso como 'pelo')",
+              "tipo": "texto",
+              "rect": [
+                342.1,
+                78.0,
+                382.8,
+                89.0
+              ]
+            }
+          ]
+        },
+        "atributos": {
+          "rotulo_oficial": "HABILIDADES",
+          "lista": [
+            {
+              "id": "forca",
+              "sigla": "FOR",
+              "campos": {
+                "valor": [
+                  85.9,
+                  117.0,
+                  105.1,
+                  129.6
+                ],
+                "modificador": [
+                  111.8,
+                  117.0,
+                  131.0,
+                  129.6
+                ],
+                "valor_temporario": [
+                  138.5,
+                  117.5,
+                  156.0,
+                  129.1
+                ],
+                "modificador_temporario": [
+                  165.3,
+                  117.5,
+                  182.7,
+                  129.1
+                ]
+              }
+            },
+            {
+              "id": "destreza",
+              "sigla": "DES",
+              "campos": {
+                "valor": [
+                  85.9,
+                  133.6,
+                  105.1,
+                  146.2
+                ],
+                "modificador": [
+                  111.8,
+                  133.6,
+                  131.0,
+                  146.2
+                ],
+                "valor_temporario": [
+                  138.5,
+                  134.1,
+                  156.0,
+                  145.7
+                ],
+                "modificador_temporario": [
+                  165.3,
+                  134.1,
+                  182.7,
+                  145.7
+                ]
+              }
+            },
+            {
+              "id": "constituicao",
+              "sigla": "CON",
+              "campos": {
+                "valor": [
+                  85.9,
+                  150.2,
+                  105.1,
+                  162.8
+                ],
+                "modificador": [
+                  111.8,
+                  150.2,
+                  131.0,
+                  162.8
+                ],
+                "valor_temporario": [
+                  138.5,
+                  150.7,
+                  156.0,
+                  162.3
+                ],
+                "modificador_temporario": [
+                  165.3,
+                  150.7,
+                  182.7,
+                  162.3
+                ]
+              }
+            },
+            {
+              "id": "inteligencia",
+              "sigla": "INT",
+              "campos": {
+                "valor": [
+                  85.9,
+                  166.9,
+                  105.1,
+                  179.5
+                ],
+                "modificador": [
+                  111.8,
+                  166.9,
+                  131.0,
+                  179.5
+                ],
+                "valor_temporario": [
+                  138.5,
+                  167.4,
+                  156.0,
+                  179.0
+                ],
+                "modificador_temporario": [
+                  165.3,
+                  167.4,
+                  182.7,
+                  179.0
+                ]
+              }
+            },
+            {
+              "id": "sabedoria",
+              "sigla": "SAB",
+              "campos": {
+                "valor": [
+                  85.9,
+                  183.5,
+                  105.1,
+                  196.1
+                ],
+                "modificador": [
+                  111.8,
+                  183.5,
+                  131.0,
+                  196.1
+                ],
+                "valor_temporario": [
+                  138.5,
+                  184.0,
+                  156.0,
+                  195.6
+                ],
+                "modificador_temporario": [
+                  165.3,
+                  184.0,
+                  182.7,
+                  195.6
+                ]
+              }
+            },
+            {
+              "id": "carisma",
+              "sigla": "CAR",
+              "campos": {
+                "valor": [
+                  85.9,
+                  200.1,
+                  105.1,
+                  212.7
+                ],
+                "modificador": [
+                  111.8,
+                  200.1,
+                  131.0,
+                  212.7
+                ],
+                "valor_temporario": [
+                  138.5,
+                  200.6,
+                  156.0,
+                  212.2
+                ],
+                "modificador_temporario": [
+                  165.3,
+                  200.6,
+                  182.7,
+                  212.2
+                ]
+              }
+            }
+          ]
+        },
+        "saude_e_movimento": {
+          "rotulo_oficial": "PV E DESLOCAMENTO",
+          "campos": [
+            {
+              "id": "pv_total",
+              "rotulo": "PV Total",
+              "tipo": "numero",
+              "rect": [
+                232.2,
+                117.0,
+                251.4,
+                129.6
+              ]
+            },
+            {
+              "id": "ferimentos_pv_atual",
+              "rotulo": "Ferimentos / PV Atual",
+              "tipo": "texto",
+              "rect": [
+                256.9,
+                117.0,
+                404.5,
+                129.6
+              ]
+            },
+            {
+              "id": "dano_por_contusao",
+              "rotulo": "Dano por Contusão",
+              "tipo": "texto",
+              "rect": [
+                411.8,
+                117.0,
+                445.7,
+                129.6
+              ]
+            },
+            {
+              "id": "deslocamento",
+              "rotulo": "Deslocamento",
+              "tipo": "texto",
+              "rect": [
+                456.9,
+                117.0,
+                554.1,
+                129.6
+              ]
+            }
+          ]
+        },
+        "classe_de_armadura": {
+          "rotulo_oficial": "CA — CLASSE DE ARMADURA",
+          "campos": [
+            {
+              "id": "ca_total",
+              "rotulo": "CA Total",
+              "tipo": "numero",
+              "rect": [
+                232.2,
+                133.6,
+                251.4,
+                146.2
+              ]
+            },
+            {
+              "id": "bonus_armadura",
+              "rotulo": "Bônus de Armadura",
+              "tipo": "numero",
+              "rect": [
+                286.9,
+                133.2,
+                306.2,
+                145.8
+              ]
+            },
+            {
+              "id": "bonus_escudo",
+              "rotulo": "Bônus de Escudo",
+              "tipo": "numero",
+              "rect": [
+                318.4,
+                133.2,
+                338.1,
+                145.8
+              ]
+            },
+            {
+              "id": "mod_destreza",
+              "rotulo": "Mod. de Destreza",
+              "tipo": "numero",
+              "rect": [
+                350.5,
+                133.2,
+                369.7,
+                145.8
+              ]
+            },
+            {
+              "id": "mod_tamanho",
+              "rotulo": "Mod. de Tamanho",
+              "tipo": "numero",
+              "rect": [
+                382.1,
+                133.2,
+                401.3,
+                145.8
+              ]
+            },
+            {
+              "id": "armadura_natural",
+              "rotulo": "Armadura Natural",
+              "tipo": "numero",
+              "rect": [
+                413.7,
+                133.2,
+                432.9,
+                145.8
+              ]
+            },
+            {
+              "id": "mod_deflexao",
+              "rotulo": "Mod. de Deflexão",
+              "tipo": "numero",
+              "rect": [
+                445.3,
+                133.2,
+                464.5,
+                145.8
+              ]
+            },
+            {
+              "id": "outros_mod",
+              "rotulo": "Outros Mod.",
+              "tipo": "numero",
+              "rect": [
+                476.9,
+                133.2,
+                496.1,
+                145.8
+              ]
+            },
+            {
+              "id": "reducao_de_dano",
+              "rotulo": "Redução de Dano",
+              "tipo": "texto",
+              "rect": [
+                502.5,
+                143.4,
+                555.5,
+                156.0
+              ]
+            },
+            {
+              "id": "ca_toque",
+              "rotulo": "CA Toque",
+              "tipo": "numero",
+              "rect": [
+                232.2,
+                166.7,
+                251.4,
+                179.2
+              ]
+            },
+            {
+              "id": "ca_surpresa",
+              "rotulo": "CA Surpresa",
+              "tipo": "numero",
+              "rect": [
+                314.7,
+                166.7,
+                333.9,
+                179.2
+              ]
+            }
+          ]
+        },
+        "iniciativa": {
+          "rotulo_oficial": "INICIATIVA",
+          "campos": [
+            {
+              "id": "iniciativa_total",
+              "rotulo": "Total",
+              "tipo": "numero",
+              "rect": [
+                257.1,
+                191.4,
+                276.3,
+                204.0
+              ]
+            },
+            {
+              "id": "iniciativa_mod_destreza",
+              "rotulo": "Mod. de Destreza",
+              "tipo": "numero",
+              "rect": [
+                284.4,
+                191.4,
+                303.6,
+                204.0
+              ]
+            },
+            {
+              "id": "iniciativa_outros",
+              "rotulo": "Outros",
+              "tipo": "numero",
+              "rect": [
+                311.6,
+                191.4,
+                330.8,
+                204.0
+              ]
+            }
+          ]
+        },
+        "testes_de_resistencia": {
+          "rotulo_oficial": "TESTE DE RESISTÊNCIA",
+          "lista": [
+            {
+              "id": "fortitude",
+              "rotulo": "FORTITUDE (Constituição)",
+              "campos": {
+                "total": [
+                  118.2,
+                  233.3,
+                  137.4,
+                  245.9
+                ],
+                "base": [
+                  145.1,
+                  233.3,
+                  164.3,
+                  245.9
+                ],
+                "mod_habilidade": [
+                  171.9,
+                  233.3,
+                  191.1,
+                  245.9
+                ],
+                "mod_magico": [
+                  198.8,
+                  233.3,
+                  218.0,
+                  245.9
+                ],
+                "outros": [
+                  224.7,
+                  233.3,
+                  243.9,
+                  245.9
+                ],
+                "temporario": [
+                  252.7,
+                  233.9,
+                  270.1,
+                  245.5
+                ]
+              }
+            },
+            {
+              "id": "reflexos",
+              "rotulo": "REFLEXOS (Destreza)",
+              "campos": {
+                "total": [
+                  118.2,
+                  249.9,
+                  137.4,
+                  262.5
+                ],
+                "base": [
+                  145.1,
+                  249.9,
+                  164.3,
+                  262.5
+                ],
+                "mod_habilidade": [
+                  171.9,
+                  249.9,
+                  191.1,
+                  262.5
+                ],
+                "mod_magico": [
+                  198.8,
+                  249.9,
+                  218.0,
+                  262.5
+                ],
+                "outros": [
+                  224.7,
+                  249.9,
+                  243.9,
+                  262.5
+                ],
+                "temporario": [
+                  252.7,
+                  250.5,
+                  270.1,
+                  262.1
+                ]
+              }
+            },
+            {
+              "id": "vontade",
+              "rotulo": "VONTADE (Sabedoria — impresso como '(destreza)')",
+              "campos": {
+                "total": [
+                  118.2,
+                  266.6,
+                  137.4,
+                  279.2
+                ],
+                "base": [
+                  145.1,
+                  266.6,
+                  164.3,
+                  279.2
+                ],
+                "mod_habilidade": [
+                  171.9,
+                  266.6,
+                  191.1,
+                  279.2
+                ],
+                "mod_magico": [
+                  198.8,
+                  266.6,
+                  218.0,
+                  279.2
+                ],
+                "outros": [
+                  224.7,
+                  266.6,
+                  243.9,
+                  279.2
+                ],
+                "temporario": [
+                  252.7,
+                  267.2,
+                  270.1,
+                  278.8
+                ]
+              }
+            }
+          ],
+          "mod_condicionais": {
+            "id": "tr_mod_condicionais",
+            "tipo": "texto_multilinha",
+            "rect": [
+              277.3,
+              223.4,
+              332.9,
+              280.8
+            ]
+          }
+        },
+        "combate_base": {
+          "rotulo_oficial": "BÔNUS BASE DE ATAQUE, RESISTÊNCIA À MAGIA E AGARRAR",
+          "campos": [
+            {
+              "id": "bba",
+              "rotulo": "Bônus Base de Ataque",
+              "tipo": "texto",
+              "rect": [
+                183.6,
+                293.4,
+                212.3,
+                305.9
+              ]
+            },
+            {
+              "id": "resistencia_a_magia",
+              "rotulo": "Resistência à Magia",
+              "tipo": "numero",
+              "rect": [
+                286.2,
+                293.4,
+                305.4,
+                305.9
+              ]
+            }
+          ],
+          "agarrar": {
+            "total": [
+              138.2,
+              319.2,
+              162.6,
+              331.8
+            ],
+            "bba": [
+              176.0,
+              319.2,
+              205.1,
+              331.8
+            ],
+            "mod_forca": [
+              218.0,
+              319.2,
+              237.2,
+              331.8
+            ],
+            "mod_tamanho": [
+              251.2,
+              319.2,
+              270.4,
+              331.8
+            ],
+            "outros": [
+              284.5,
+              319.2,
+              303.7,
+              331.8
+            ]
+          }
+        },
+        "ataques": {
+          "rotulo_oficial": "ATAQUES",
+          "total_blocos": 6,
+          "blocos": [
+            {
+              "indice": 1,
+              "arma": [
+                43.8,
+                367.0,
+                151.4,
+                383.6
+              ],
+              "bonus_ataque": [
+                151.4,
+                367.0,
+                234.5,
+                383.6
+              ],
+              "dano": [
+                234.5,
+                367.0,
+                284.4,
+                383.6
+              ],
+              "sucesso_decisivo": [
+                284.4,
+                367.0,
+                333.7,
+                383.6
+              ],
+              "alcance": [
+                43.8,
+                392.0,
+                76.6,
+                408.1
+              ],
+              "tipo": [
+                76.6,
+                392.0,
+                121.7,
+                408.1
+              ],
+              "notas": [
+                121.7,
+                392.0,
+                333.7,
+                408.1
+              ],
+              "municao": [
+                76.0,
+                410.2,
+                160.0,
+                421.2
+              ]
+            },
+            {
+              "indice": 2,
+              "arma": [
+                43.8,
+                441.0,
+                151.4,
+                457.6
+              ],
+              "bonus_ataque": [
+                151.4,
+                441.0,
+                234.5,
+                457.6
+              ],
+              "dano": [
+                234.5,
+                441.0,
+                284.4,
+                457.6
+              ],
+              "sucesso_decisivo": [
+                284.4,
+                441.0,
+                333.7,
+                457.6
+              ],
+              "alcance": [
+                43.8,
+                466.0,
+                76.6,
+                482.1
+              ],
+              "tipo": [
+                76.6,
+                466.0,
+                121.7,
+                482.1
+              ],
+              "notas": [
+                121.7,
+                466.0,
+                333.7,
+                482.1
+              ],
+              "municao": [
+                76.0,
+                484.2,
+                160.0,
+                495.2
+              ]
+            },
+            {
+              "indice": 3,
+              "arma": [
+                43.8,
+                514.9,
+                151.4,
+                531.5
+              ],
+              "bonus_ataque": [
+                151.4,
+                514.9,
+                234.5,
+                531.5
+              ],
+              "dano": [
+                234.5,
+                514.9,
+                284.4,
+                531.5
+              ],
+              "sucesso_decisivo": [
+                284.4,
+                514.9,
+                333.7,
+                531.5
+              ],
+              "alcance": [
+                43.8,
+                539.9,
+                76.6,
+                556.0
+              ],
+              "tipo": [
+                76.6,
+                539.9,
+                121.7,
+                556.0
+              ],
+              "notas": [
+                121.7,
+                539.9,
+                333.7,
+                556.0
+              ],
+              "municao": [
+                76.0,
+                558.1,
+                160.0,
+                569.1
+              ]
+            },
+            {
+              "indice": 4,
+              "arma": [
+                43.8,
+                588.9,
+                151.4,
+                605.5
+              ],
+              "bonus_ataque": [
+                151.4,
+                588.9,
+                234.5,
+                605.5
+              ],
+              "dano": [
+                234.5,
+                588.9,
+                284.4,
+                605.5
+              ],
+              "sucesso_decisivo": [
+                284.4,
+                588.9,
+                333.7,
+                605.5
+              ],
+              "alcance": [
+                43.8,
+                613.9,
+                76.6,
+                630.0
+              ],
+              "tipo": [
+                76.6,
+                613.9,
+                121.7,
+                630.0
+              ],
+              "notas": [
+                121.7,
+                613.9,
+                333.7,
+                630.0
+              ],
+              "municao": [
+                76.0,
+                632.1,
+                160.0,
+                643.1
+              ]
+            },
+            {
+              "indice": 5,
+              "arma": [
+                43.8,
+                662.9,
+                151.4,
+                679.5
+              ],
+              "bonus_ataque": [
+                151.4,
+                662.9,
+                234.5,
+                679.5
+              ],
+              "dano": [
+                234.5,
+                662.9,
+                284.4,
+                679.5
+              ],
+              "sucesso_decisivo": [
+                284.4,
+                662.9,
+                333.7,
+                679.5
+              ],
+              "alcance": [
+                43.8,
+                687.9,
+                76.6,
+                704.0
+              ],
+              "tipo": [
+                76.6,
+                687.9,
+                121.7,
+                704.0
+              ],
+              "notas": [
+                121.7,
+                687.9,
+                333.7,
+                704.0
+              ],
+              "municao": [
+                76.0,
+                706.1,
+                160.0,
+                717.1
+              ]
+            },
+            {
+              "indice": 6,
+              "arma": [
+                43.8,
+                736.8,
+                151.4,
+                753.4
+              ],
+              "bonus_ataque": [
+                151.4,
+                736.8,
+                234.5,
+                753.4
+              ],
+              "dano": [
+                234.5,
+                736.8,
+                284.4,
+                753.4
+              ],
+              "sucesso_decisivo": [
+                284.4,
+                736.8,
+                333.7,
+                753.4
+              ],
+              "alcance": [
+                43.8,
+                761.8,
+                76.6,
+                777.9
+              ],
+              "tipo": [
+                76.6,
+                761.8,
+                121.7,
+                777.9
+              ],
+              "notas": [
+                121.7,
+                761.8,
+                333.7,
+                777.9
+              ],
+              "municao": [
+                76.0,
+                780.0,
+                160.0,
+                791.0
+              ]
+            }
+          ]
+        },
+        "pericias": {
+          "rotulo_oficial": "PERÍCIAS",
+          "graduacao_maxima_classe": [
+            528.6,
+            166.6,
+            538.9,
+            177.3
+          ],
+          "graduacao_maxima_cruzada": [
+            542.5,
+            166.6,
+            552.9,
+            177.3
+          ],
+          "total_linhas": 55,
+          "linhas": [
+            {
+              "indice": 1,
+              "rotulo_impresso": "Abrir Fechaduras",
+              "pericia_id": "abrir_fechaduras",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                204.5,
+                346.9,
+                209.8
+              ],
+              "rect_nome": [
+                349.9,
+                201.2,
+                439.5,
+                210.2
+              ],
+              "rect_total": [
+                462.1,
+                200.7,
+                481.5,
+                210.5
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                201.2,
+                507.0,
+                210.2
+              ],
+              "rect_graduacao": [
+                511.0,
+                201.2,
+                530.0,
+                210.2
+              ],
+              "rect_outros": [
+                534.0,
+                201.2,
+                553.5,
+                210.2
+              ]
+            },
+            {
+              "indice": 2,
+              "rotulo_impresso": "Acrobacia",
+              "pericia_id": "acrobacia",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                214.7,
+                346.9,
+                220.0
+              ],
+              "rect_nome": [
+                349.9,
+                211.4,
+                439.5,
+                220.4
+              ],
+              "rect_total": [
+                462.1,
+                210.9,
+                481.5,
+                220.7
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                211.4,
+                507.0,
+                220.4
+              ],
+              "rect_graduacao": [
+                511.0,
+                211.4,
+                530.0,
+                220.4
+              ],
+              "rect_outros": [
+                534.0,
+                211.4,
+                553.5,
+                220.4
+              ]
+            },
+            {
+              "indice": 3,
+              "rotulo_impresso": "Adestrar Animais",
+              "pericia_id": "adestrar_animais",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                224.9,
+                346.9,
+                230.2
+              ],
+              "rect_nome": [
+                349.9,
+                221.6,
+                439.5,
+                230.6
+              ],
+              "rect_total": [
+                462.1,
+                221.1,
+                481.5,
+                230.9
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                221.6,
+                507.0,
+                230.6
+              ],
+              "rect_graduacao": [
+                511.0,
+                221.6,
+                530.0,
+                230.6
+              ],
+              "rect_outros": [
+                534.0,
+                221.6,
+                553.5,
+                230.6
+              ]
+            },
+            {
+              "indice": 4,
+              "rotulo_impresso": "Arte da Fuga",
+              "pericia_id": "arte_da_fuga",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                235.1,
+                346.9,
+                240.4
+              ],
+              "rect_nome": [
+                349.9,
+                231.8,
+                439.5,
+                240.8
+              ],
+              "rect_total": [
+                462.1,
+                231.3,
+                481.5,
+                241.1
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                231.8,
+                507.0,
+                240.8
+              ],
+              "rect_graduacao": [
+                511.0,
+                231.8,
+                530.0,
+                240.8
+              ],
+              "rect_outros": [
+                534.0,
+                231.8,
+                553.5,
+                240.8
+              ]
+            },
+            {
+              "indice": 5,
+              "rotulo_impresso": "Atuação",
+              "pericia_id": "atuacao",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                245.3,
+                346.9,
+                250.6
+              ],
+              "rect_nome": [
+                349.9,
+                242.0,
+                439.5,
+                251.0
+              ],
+              "rect_total": [
+                462.1,
+                241.5,
+                481.5,
+                251.2
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                242.0,
+                507.0,
+                251.0
+              ],
+              "rect_graduacao": [
+                511.0,
+                242.0,
+                530.0,
+                251.0
+              ],
+              "rect_outros": [
+                534.0,
+                242.0,
+                553.5,
+                251.0
+              ]
+            },
+            {
+              "indice": 6,
+              "rotulo_impresso": "Atuação",
+              "pericia_id": "atuacao",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                255.5,
+                346.9,
+                260.8
+              ],
+              "rect_nome": [
+                349.9,
+                252.2,
+                439.5,
+                261.2
+              ],
+              "rect_total": [
+                462.1,
+                251.7,
+                481.5,
+                261.4
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                252.2,
+                507.0,
+                261.2
+              ],
+              "rect_graduacao": [
+                511.0,
+                252.2,
+                530.0,
+                261.2
+              ],
+              "rect_outros": [
+                534.0,
+                252.2,
+                553.5,
+                261.2
+              ]
+            },
+            {
+              "indice": 7,
+              "rotulo_impresso": "Atuação",
+              "pericia_id": "atuacao",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                265.7,
+                346.9,
+                271.0
+              ],
+              "rect_nome": [
+                349.9,
+                262.4,
+                439.5,
+                271.4
+              ],
+              "rect_total": [
+                462.1,
+                261.9,
+                481.5,
+                271.6
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                262.4,
+                507.0,
+                271.4
+              ],
+              "rect_graduacao": [
+                511.0,
+                262.4,
+                530.0,
+                271.4
+              ],
+              "rect_outros": [
+                534.0,
+                262.4,
+                553.5,
+                271.4
+              ]
+            },
+            {
+              "indice": 8,
+              "rotulo_impresso": "Atuação",
+              "pericia_id": "atuacao",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                275.9,
+                346.9,
+                281.2
+              ],
+              "rect_nome": [
+                349.9,
+                272.6,
+                439.5,
+                281.6
+              ],
+              "rect_total": [
+                462.1,
+                272.1,
+                481.5,
+                281.8
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                272.6,
+                507.0,
+                281.6
+              ],
+              "rect_graduacao": [
+                511.0,
+                272.6,
+                530.0,
+                281.6
+              ],
+              "rect_outros": [
+                534.0,
+                272.6,
+                553.5,
+                281.6
+              ]
+            },
+            {
+              "indice": 9,
+              "rotulo_impresso": "Atuação",
+              "pericia_id": "atuacao",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                286.1,
+                346.9,
+                291.4
+              ],
+              "rect_nome": [
+                349.9,
+                282.8,
+                439.5,
+                291.8
+              ],
+              "rect_total": [
+                462.1,
+                282.3,
+                481.5,
+                292.0
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                282.8,
+                507.0,
+                291.8
+              ],
+              "rect_graduacao": [
+                511.0,
+                282.8,
+                530.0,
+                291.8
+              ],
+              "rect_outros": [
+                534.0,
+                282.8,
+                553.5,
+                291.8
+              ]
+            },
+            {
+              "indice": 10,
+              "rotulo_impresso": "Avaliação",
+              "pericia_id": "avaliacao",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                296.3,
+                346.9,
+                301.6
+              ],
+              "rect_nome": [
+                349.9,
+                293.0,
+                439.5,
+                302.0
+              ],
+              "rect_total": [
+                462.1,
+                292.5,
+                481.5,
+                302.2
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                293.0,
+                507.0,
+                302.0
+              ],
+              "rect_graduacao": [
+                511.0,
+                293.0,
+                530.0,
+                302.0
+              ],
+              "rect_outros": [
+                534.0,
+                293.0,
+                553.5,
+                302.0
+              ]
+            },
+            {
+              "indice": 11,
+              "rotulo_impresso": "Blefar",
+              "pericia_id": "blefar",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                306.5,
+                346.9,
+                311.8
+              ],
+              "rect_nome": [
+                349.9,
+                303.2,
+                439.5,
+                312.2
+              ],
+              "rect_total": [
+                462.1,
+                302.7,
+                481.5,
+                312.4
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                303.2,
+                507.0,
+                312.2
+              ],
+              "rect_graduacao": [
+                511.0,
+                303.2,
+                530.0,
+                312.2
+              ],
+              "rect_outros": [
+                534.0,
+                303.2,
+                553.5,
+                312.2
+              ]
+            },
+            {
+              "indice": 12,
+              "rotulo_impresso": "Cavalgar",
+              "pericia_id": "cavalgar",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                316.7,
+                346.9,
+                322.0
+              ],
+              "rect_nome": [
+                349.9,
+                313.4,
+                439.5,
+                322.4
+              ],
+              "rect_total": [
+                462.1,
+                312.9,
+                481.5,
+                322.6
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                313.4,
+                507.0,
+                322.4
+              ],
+              "rect_graduacao": [
+                511.0,
+                313.4,
+                530.0,
+                322.4
+              ],
+              "rect_outros": [
+                534.0,
+                313.4,
+                553.5,
+                322.4
+              ]
+            },
+            {
+              "indice": 13,
+              "rotulo_impresso": "Concentração",
+              "pericia_id": "concentracao",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                326.9,
+                346.9,
+                332.2
+              ],
+              "rect_nome": [
+                349.9,
+                323.6,
+                439.5,
+                332.6
+              ],
+              "rect_total": [
+                462.1,
+                323.1,
+                481.5,
+                332.8
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                323.6,
+                507.0,
+                332.6
+              ],
+              "rect_graduacao": [
+                511.0,
+                323.6,
+                530.0,
+                332.6
+              ],
+              "rect_outros": [
+                534.0,
+                323.6,
+                553.5,
+                332.6
+              ]
+            },
+            {
+              "indice": 14,
+              "rotulo_impresso": "Conhecimento",
+              "pericia_id": "conhecimento",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                337.1,
+                346.9,
+                342.4
+              ],
+              "rect_nome": [
+                349.9,
+                333.8,
+                439.5,
+                342.8
+              ],
+              "rect_total": [
+                462.1,
+                333.3,
+                481.5,
+                343.0
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                333.8,
+                507.0,
+                342.8
+              ],
+              "rect_graduacao": [
+                511.0,
+                333.8,
+                530.0,
+                342.8
+              ],
+              "rect_outros": [
+                534.0,
+                333.8,
+                553.5,
+                342.8
+              ]
+            },
+            {
+              "indice": 15,
+              "rotulo_impresso": "Conhecimento",
+              "pericia_id": "conhecimento",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                347.3,
+                346.9,
+                352.6
+              ],
+              "rect_nome": [
+                349.9,
+                344.0,
+                439.5,
+                353.0
+              ],
+              "rect_total": [
+                462.1,
+                343.5,
+                481.5,
+                353.2
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                344.0,
+                507.0,
+                353.0
+              ],
+              "rect_graduacao": [
+                511.0,
+                344.0,
+                530.0,
+                353.0
+              ],
+              "rect_outros": [
+                534.0,
+                344.0,
+                553.5,
+                353.0
+              ]
+            },
+            {
+              "indice": 16,
+              "rotulo_impresso": "Conhecimento",
+              "pericia_id": "conhecimento",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                357.5,
+                346.9,
+                362.8
+              ],
+              "rect_nome": [
+                349.9,
+                354.2,
+                439.5,
+                363.2
+              ],
+              "rect_total": [
+                462.1,
+                353.7,
+                481.5,
+                363.4
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                354.2,
+                507.0,
+                363.2
+              ],
+              "rect_graduacao": [
+                511.0,
+                354.2,
+                530.0,
+                363.2
+              ],
+              "rect_outros": [
+                534.0,
+                354.2,
+                553.5,
+                363.2
+              ]
+            },
+            {
+              "indice": 17,
+              "rotulo_impresso": "Conhecimento",
+              "pericia_id": "conhecimento",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                367.6,
+                346.9,
+                372.9
+              ],
+              "rect_nome": [
+                349.9,
+                364.3,
+                439.5,
+                373.3
+              ],
+              "rect_total": [
+                462.1,
+                363.8,
+                481.5,
+                373.6
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                364.3,
+                507.0,
+                373.3
+              ],
+              "rect_graduacao": [
+                511.0,
+                364.3,
+                530.0,
+                373.3
+              ],
+              "rect_outros": [
+                534.0,
+                364.3,
+                553.5,
+                373.3
+              ]
+            },
+            {
+              "indice": 18,
+              "rotulo_impresso": "Conhecimento",
+              "pericia_id": "conhecimento",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                377.8,
+                346.9,
+                383.1
+              ],
+              "rect_nome": [
+                349.9,
+                374.5,
+                439.5,
+                383.5
+              ],
+              "rect_total": [
+                462.1,
+                374.0,
+                481.5,
+                383.8
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                374.5,
+                507.0,
+                383.5
+              ],
+              "rect_graduacao": [
+                511.0,
+                374.5,
+                530.0,
+                383.5
+              ],
+              "rect_outros": [
+                534.0,
+                374.5,
+                553.5,
+                383.5
+              ]
+            },
+            {
+              "indice": 19,
+              "rotulo_impresso": "Conhecimento",
+              "pericia_id": "conhecimento",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                388.0,
+                346.9,
+                393.3
+              ],
+              "rect_nome": [
+                349.9,
+                384.7,
+                439.5,
+                393.7
+              ],
+              "rect_total": [
+                462.1,
+                384.2,
+                481.5,
+                394.0
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                384.7,
+                507.0,
+                393.7
+              ],
+              "rect_graduacao": [
+                511.0,
+                384.7,
+                530.0,
+                393.7
+              ],
+              "rect_outros": [
+                534.0,
+                384.7,
+                553.5,
+                393.7
+              ]
+            },
+            {
+              "indice": 20,
+              "rotulo_impresso": "Conhecimento",
+              "pericia_id": "conhecimento",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                398.2,
+                346.9,
+                403.5
+              ],
+              "rect_nome": [
+                349.9,
+                394.9,
+                439.5,
+                403.9
+              ],
+              "rect_total": [
+                462.1,
+                394.4,
+                481.5,
+                404.2
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                394.9,
+                507.0,
+                403.9
+              ],
+              "rect_graduacao": [
+                511.0,
+                394.9,
+                530.0,
+                403.9
+              ],
+              "rect_outros": [
+                534.0,
+                394.9,
+                553.5,
+                403.9
+              ]
+            },
+            {
+              "indice": 21,
+              "rotulo_impresso": "Cura",
+              "pericia_id": "cura",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                408.4,
+                346.9,
+                413.7
+              ],
+              "rect_nome": [
+                349.9,
+                405.1,
+                439.5,
+                414.1
+              ],
+              "rect_total": [
+                462.1,
+                404.6,
+                481.5,
+                414.3
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                405.1,
+                507.0,
+                414.1
+              ],
+              "rect_graduacao": [
+                511.0,
+                405.1,
+                530.0,
+                414.1
+              ],
+              "rect_outros": [
+                534.0,
+                405.1,
+                553.5,
+                414.1
+              ]
+            },
+            {
+              "indice": 22,
+              "rotulo_impresso": "Decifrar Escrita",
+              "pericia_id": "decifrar_escrita",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                418.6,
+                346.9,
+                423.9
+              ],
+              "rect_nome": [
+                349.9,
+                415.3,
+                439.5,
+                424.3
+              ],
+              "rect_total": [
+                462.1,
+                414.8,
+                481.5,
+                424.5
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                415.3,
+                507.0,
+                424.3
+              ],
+              "rect_graduacao": [
+                511.0,
+                415.3,
+                530.0,
+                424.3
+              ],
+              "rect_outros": [
+                534.0,
+                415.3,
+                553.5,
+                424.3
+              ]
+            },
+            {
+              "indice": 23,
+              "rotulo_impresso": "Diplomacia",
+              "pericia_id": "diplomacia",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                428.8,
+                346.9,
+                434.1
+              ],
+              "rect_nome": [
+                349.9,
+                425.5,
+                439.5,
+                434.5
+              ],
+              "rect_total": [
+                462.1,
+                425.0,
+                481.5,
+                434.7
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                425.5,
+                507.0,
+                434.5
+              ],
+              "rect_graduacao": [
+                511.0,
+                425.5,
+                530.0,
+                434.5
+              ],
+              "rect_outros": [
+                534.0,
+                425.5,
+                553.5,
+                434.5
+              ]
+            },
+            {
+              "indice": 24,
+              "rotulo_impresso": "Disfarces",
+              "pericia_id": "disfarces",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                439.0,
+                346.9,
+                444.3
+              ],
+              "rect_nome": [
+                349.9,
+                435.7,
+                439.5,
+                444.7
+              ],
+              "rect_total": [
+                462.1,
+                435.2,
+                481.5,
+                444.9
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                435.7,
+                507.0,
+                444.7
+              ],
+              "rect_graduacao": [
+                511.0,
+                435.7,
+                530.0,
+                444.7
+              ],
+              "rect_outros": [
+                534.0,
+                435.7,
+                553.5,
+                444.7
+              ]
+            },
+            {
+              "indice": 25,
+              "rotulo_impresso": "Equilíbrio",
+              "pericia_id": "equilibrio",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                449.2,
+                346.9,
+                454.5
+              ],
+              "rect_nome": [
+                349.9,
+                445.9,
+                439.5,
+                454.9
+              ],
+              "rect_total": [
+                462.1,
+                445.4,
+                481.5,
+                455.1
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                445.9,
+                507.0,
+                454.9
+              ],
+              "rect_graduacao": [
+                511.0,
+                445.9,
+                530.0,
+                454.9
+              ],
+              "rect_outros": [
+                534.0,
+                445.9,
+                553.5,
+                454.9
+              ]
+            },
+            {
+              "indice": 26,
+              "rotulo_impresso": "Escalar",
+              "pericia_id": "escalar",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                459.4,
+                346.9,
+                464.7
+              ],
+              "rect_nome": [
+                349.9,
+                456.1,
+                439.5,
+                465.1
+              ],
+              "rect_total": [
+                462.1,
+                455.6,
+                481.5,
+                465.3
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                456.1,
+                507.0,
+                465.1
+              ],
+              "rect_graduacao": [
+                511.0,
+                456.1,
+                530.0,
+                465.1
+              ],
+              "rect_outros": [
+                534.0,
+                456.1,
+                553.5,
+                465.1
+              ]
+            },
+            {
+              "indice": 27,
+              "rotulo_impresso": "Esconder-se",
+              "pericia_id": "esconder_se",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                469.6,
+                346.9,
+                474.9
+              ],
+              "rect_nome": [
+                349.9,
+                466.3,
+                439.5,
+                475.3
+              ],
+              "rect_total": [
+                462.1,
+                465.8,
+                481.5,
+                475.5
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                466.3,
+                507.0,
+                475.3
+              ],
+              "rect_graduacao": [
+                511.0,
+                466.3,
+                530.0,
+                475.3
+              ],
+              "rect_outros": [
+                534.0,
+                466.3,
+                553.5,
+                475.3
+              ]
+            },
+            {
+              "indice": 28,
+              "rotulo_impresso": "Falsificação",
+              "pericia_id": "falsificacao",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                479.8,
+                346.9,
+                485.1
+              ],
+              "rect_nome": [
+                349.9,
+                476.5,
+                439.5,
+                485.5
+              ],
+              "rect_total": [
+                462.1,
+                476.0,
+                481.5,
+                485.7
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                476.5,
+                507.0,
+                485.5
+              ],
+              "rect_graduacao": [
+                511.0,
+                476.5,
+                530.0,
+                485.5
+              ],
+              "rect_outros": [
+                534.0,
+                476.5,
+                553.5,
+                485.5
+              ]
+            },
+            {
+              "indice": 29,
+              "rotulo_impresso": "Furtividade",
+              "pericia_id": "furtividade",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                490.0,
+                346.9,
+                495.3
+              ],
+              "rect_nome": [
+                349.9,
+                486.7,
+                439.5,
+                495.7
+              ],
+              "rect_total": [
+                462.1,
+                486.2,
+                481.5,
+                495.9
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                486.7,
+                507.0,
+                495.7
+              ],
+              "rect_graduacao": [
+                511.0,
+                486.7,
+                530.0,
+                495.7
+              ],
+              "rect_outros": [
+                534.0,
+                486.7,
+                553.5,
+                495.7
+              ]
+            },
+            {
+              "indice": 30,
+              "rotulo_impresso": "Identificar Magia",
+              "pericia_id": "identificar_magia",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                500.2,
+                346.9,
+                505.5
+              ],
+              "rect_nome": [
+                349.9,
+                496.9,
+                439.5,
+                505.9
+              ],
+              "rect_total": [
+                462.1,
+                496.4,
+                481.5,
+                506.1
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                496.9,
+                507.0,
+                505.9
+              ],
+              "rect_graduacao": [
+                511.0,
+                496.9,
+                530.0,
+                505.9
+              ],
+              "rect_outros": [
+                534.0,
+                496.9,
+                553.5,
+                505.9
+              ]
+            },
+            {
+              "indice": 31,
+              "rotulo_impresso": "Intimidação",
+              "pericia_id": "intimidacao",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                510.4,
+                346.9,
+                515.7
+              ],
+              "rect_nome": [
+                349.9,
+                507.1,
+                439.5,
+                516.1
+              ],
+              "rect_total": [
+                462.1,
+                506.6,
+                481.5,
+                516.3
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                507.1,
+                507.0,
+                516.1
+              ],
+              "rect_graduacao": [
+                511.0,
+                507.1,
+                530.0,
+                516.1
+              ],
+              "rect_outros": [
+                534.0,
+                507.1,
+                553.5,
+                516.1
+              ]
+            },
+            {
+              "indice": 32,
+              "rotulo_impresso": "Natação",
+              "pericia_id": "natacao",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                520.5,
+                346.9,
+                525.8
+              ],
+              "rect_nome": [
+                349.9,
+                517.2,
+                439.5,
+                526.2
+              ],
+              "rect_total": [
+                462.1,
+                516.7,
+                481.5,
+                526.5
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                517.2,
+                507.0,
+                526.2
+              ],
+              "rect_graduacao": [
+                511.0,
+                517.2,
+                530.0,
+                526.2
+              ],
+              "rect_outros": [
+                534.0,
+                517.2,
+                553.5,
+                526.2
+              ]
+            },
+            {
+              "indice": 33,
+              "rotulo_impresso": "Observar",
+              "pericia_id": "observar",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                530.7,
+                346.9,
+                536.0
+              ],
+              "rect_nome": [
+                349.9,
+                527.4,
+                439.5,
+                536.4
+              ],
+              "rect_total": [
+                462.1,
+                526.9,
+                481.5,
+                536.7
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                527.4,
+                507.0,
+                536.4
+              ],
+              "rect_graduacao": [
+                511.0,
+                527.4,
+                530.0,
+                536.4
+              ],
+              "rect_outros": [
+                534.0,
+                527.4,
+                553.5,
+                536.4
+              ]
+            },
+            {
+              "indice": 34,
+              "rotulo_impresso": "Obter Informação",
+              "pericia_id": "obter_informacao",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                540.9,
+                346.9,
+                546.2
+              ],
+              "rect_nome": [
+                349.9,
+                537.6,
+                439.5,
+                546.6
+              ],
+              "rect_total": [
+                462.1,
+                537.1,
+                481.5,
+                546.9
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                537.6,
+                507.0,
+                546.6
+              ],
+              "rect_graduacao": [
+                511.0,
+                537.6,
+                530.0,
+                546.6
+              ],
+              "rect_outros": [
+                534.0,
+                537.6,
+                553.5,
+                546.6
+              ]
+            },
+            {
+              "indice": 35,
+              "rotulo_impresso": "Ofícios",
+              "pericia_id": "oficios",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                551.1,
+                346.9,
+                556.4
+              ],
+              "rect_nome": [
+                349.9,
+                547.8,
+                439.5,
+                556.8
+              ],
+              "rect_total": [
+                462.1,
+                547.3,
+                481.5,
+                557.1
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                547.8,
+                507.0,
+                556.8
+              ],
+              "rect_graduacao": [
+                511.0,
+                547.8,
+                530.0,
+                556.8
+              ],
+              "rect_outros": [
+                534.0,
+                547.8,
+                553.5,
+                556.8
+              ]
+            },
+            {
+              "indice": 36,
+              "rotulo_impresso": "Ofícios",
+              "pericia_id": "oficios",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                561.3,
+                346.9,
+                566.6
+              ],
+              "rect_nome": [
+                349.9,
+                558.0,
+                439.5,
+                567.0
+              ],
+              "rect_total": [
+                462.1,
+                557.5,
+                481.5,
+                567.3
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                558.0,
+                507.0,
+                567.0
+              ],
+              "rect_graduacao": [
+                511.0,
+                558.0,
+                530.0,
+                567.0
+              ],
+              "rect_outros": [
+                534.0,
+                558.0,
+                553.5,
+                567.0
+              ]
+            },
+            {
+              "indice": 37,
+              "rotulo_impresso": "Ofícios",
+              "pericia_id": "oficios",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                571.5,
+                346.9,
+                576.8
+              ],
+              "rect_nome": [
+                349.9,
+                568.2,
+                439.5,
+                577.2
+              ],
+              "rect_total": [
+                462.1,
+                567.7,
+                481.5,
+                577.4
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                568.2,
+                507.0,
+                577.2
+              ],
+              "rect_graduacao": [
+                511.0,
+                568.2,
+                530.0,
+                577.2
+              ],
+              "rect_outros": [
+                534.0,
+                568.2,
+                553.5,
+                577.2
+              ]
+            },
+            {
+              "indice": 38,
+              "rotulo_impresso": "Ofícios",
+              "pericia_id": "oficios",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                581.7,
+                346.9,
+                587.0
+              ],
+              "rect_nome": [
+                349.9,
+                578.4,
+                439.5,
+                587.4
+              ],
+              "rect_total": [
+                462.1,
+                577.9,
+                481.5,
+                587.6
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                578.4,
+                507.0,
+                587.4
+              ],
+              "rect_graduacao": [
+                511.0,
+                578.4,
+                530.0,
+                587.4
+              ],
+              "rect_outros": [
+                534.0,
+                578.4,
+                553.5,
+                587.4
+              ]
+            },
+            {
+              "indice": 39,
+              "rotulo_impresso": "Operar Mecanismo",
+              "pericia_id": "operar_mecanismo",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                591.9,
+                346.9,
+                597.2
+              ],
+              "rect_nome": [
+                349.9,
+                588.6,
+                439.5,
+                597.6
+              ],
+              "rect_total": [
+                462.1,
+                588.1,
+                481.5,
+                597.8
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                588.6,
+                507.0,
+                597.6
+              ],
+              "rect_graduacao": [
+                511.0,
+                588.6,
+                530.0,
+                597.6
+              ],
+              "rect_outros": [
+                534.0,
+                588.6,
+                553.5,
+                597.6
+              ]
+            },
+            {
+              "indice": 40,
+              "rotulo_impresso": "Ouvir",
+              "pericia_id": "ouvir",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                602.1,
+                346.9,
+                607.4
+              ],
+              "rect_nome": [
+                349.9,
+                598.8,
+                439.5,
+                607.8
+              ],
+              "rect_total": [
+                462.1,
+                598.3,
+                481.5,
+                608.0
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                598.8,
+                507.0,
+                607.8
+              ],
+              "rect_graduacao": [
+                511.0,
+                598.8,
+                530.0,
+                607.8
+              ],
+              "rect_outros": [
+                534.0,
+                598.8,
+                553.5,
+                607.8
+              ]
+            },
+            {
+              "indice": 41,
+              "rotulo_impresso": "Prestidigitação",
+              "pericia_id": "prestidigitacao",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                612.3,
+                346.9,
+                617.6
+              ],
+              "rect_nome": [
+                349.9,
+                609.0,
+                439.5,
+                618.0
+              ],
+              "rect_total": [
+                462.1,
+                608.5,
+                481.5,
+                618.2
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                609.0,
+                507.0,
+                618.0
+              ],
+              "rect_graduacao": [
+                511.0,
+                609.0,
+                530.0,
+                618.0
+              ],
+              "rect_outros": [
+                534.0,
+                609.0,
+                553.5,
+                618.0
+              ]
+            },
+            {
+              "indice": 42,
+              "rotulo_impresso": "Procurar",
+              "pericia_id": "procurar",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                622.5,
+                346.9,
+                627.8
+              ],
+              "rect_nome": [
+                349.9,
+                619.2,
+                439.5,
+                628.2
+              ],
+              "rect_total": [
+                462.1,
+                618.7,
+                481.5,
+                628.4
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                619.2,
+                507.0,
+                628.2
+              ],
+              "rect_graduacao": [
+                511.0,
+                619.2,
+                530.0,
+                628.2
+              ],
+              "rect_outros": [
+                534.0,
+                619.2,
+                553.5,
+                628.2
+              ]
+            },
+            {
+              "indice": 43,
+              "rotulo_impresso": "Profissão",
+              "pericia_id": "profissao",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                632.7,
+                346.9,
+                638.0
+              ],
+              "rect_nome": [
+                349.9,
+                629.4,
+                439.5,
+                638.4
+              ],
+              "rect_total": [
+                462.1,
+                628.9,
+                481.5,
+                638.6
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                629.4,
+                507.0,
+                638.4
+              ],
+              "rect_graduacao": [
+                511.0,
+                629.4,
+                530.0,
+                638.4
+              ],
+              "rect_outros": [
+                534.0,
+                629.4,
+                553.5,
+                638.4
+              ]
+            },
+            {
+              "indice": 44,
+              "rotulo_impresso": "Profissão",
+              "pericia_id": "profissao",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                642.9,
+                346.9,
+                648.2
+              ],
+              "rect_nome": [
+                349.9,
+                639.6,
+                439.5,
+                648.6
+              ],
+              "rect_total": [
+                462.1,
+                639.1,
+                481.5,
+                648.8
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                639.6,
+                507.0,
+                648.6
+              ],
+              "rect_graduacao": [
+                511.0,
+                639.6,
+                530.0,
+                648.6
+              ],
+              "rect_outros": [
+                534.0,
+                639.6,
+                553.5,
+                648.6
+              ]
+            },
+            {
+              "indice": 45,
+              "rotulo_impresso": "Profissão",
+              "pericia_id": "profissao",
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                653.1,
+                346.9,
+                658.4
+              ],
+              "rect_nome": [
+                349.9,
+                649.8,
+                439.5,
+                658.8
+              ],
+              "rect_total": [
+                462.1,
+                649.3,
+                481.5,
+                659.0
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                649.8,
+                507.0,
+                658.8
+              ],
+              "rect_graduacao": [
+                511.0,
+                649.8,
+                530.0,
+                658.8
+              ],
+              "rect_outros": [
+                534.0,
+                649.8,
+                553.5,
+                658.8
+              ]
+            },
+            {
+              "indice": 46,
+              "rotulo_impresso": "Saltar",
+              "pericia_id": "saltar",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                663.3,
+                346.9,
+                668.6
+              ],
+              "rect_nome": [
+                349.9,
+                660.0,
+                439.5,
+                669.0
+              ],
+              "rect_total": [
+                462.1,
+                659.5,
+                481.5,
+                669.2
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                660.0,
+                507.0,
+                669.0
+              ],
+              "rect_graduacao": [
+                511.0,
+                660.0,
+                530.0,
+                669.0
+              ],
+              "rect_outros": [
+                534.0,
+                660.0,
+                553.5,
+                669.0
+              ]
+            },
+            {
+              "indice": 47,
+              "rotulo_impresso": "Sentir Motivação",
+              "pericia_id": "sentir_motivacao",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                673.5,
+                346.9,
+                678.8
+              ],
+              "rect_nome": [
+                349.9,
+                670.2,
+                439.5,
+                679.2
+              ],
+              "rect_total": [
+                462.1,
+                669.7,
+                481.5,
+                679.4
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                670.2,
+                507.0,
+                679.2
+              ],
+              "rect_graduacao": [
+                511.0,
+                670.2,
+                530.0,
+                679.2
+              ],
+              "rect_outros": [
+                534.0,
+                670.2,
+                553.5,
+                679.2
+              ]
+            },
+            {
+              "indice": 48,
+              "rotulo_impresso": "Sobrevivência",
+              "pericia_id": "sobrevivencia",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                683.6,
+                346.9,
+                688.9
+              ],
+              "rect_nome": [
+                349.9,
+                680.3,
+                439.5,
+                689.3
+              ],
+              "rect_total": [
+                462.1,
+                679.8,
+                481.5,
+                689.6
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                680.3,
+                507.0,
+                689.3
+              ],
+              "rect_graduacao": [
+                511.0,
+                680.3,
+                530.0,
+                689.3
+              ],
+              "rect_outros": [
+                534.0,
+                680.3,
+                553.5,
+                689.3
+              ]
+            },
+            {
+              "indice": 49,
+              "rotulo_impresso": "Usar Instrumento Mágico",
+              "pericia_id": "usar_instrumento_magico",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                693.8,
+                346.9,
+                699.1
+              ],
+              "rect_nome": [
+                349.9,
+                690.5,
+                439.5,
+                699.5
+              ],
+              "rect_total": [
+                462.1,
+                690.0,
+                481.5,
+                699.8
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                690.5,
+                507.0,
+                699.5
+              ],
+              "rect_graduacao": [
+                511.0,
+                690.5,
+                530.0,
+                699.5
+              ],
+              "rect_outros": [
+                534.0,
+                690.5,
+                553.5,
+                699.5
+              ]
+            },
+            {
+              "indice": 50,
+              "rotulo_impresso": "Usar Cordas",
+              "pericia_id": "usar_cordas",
+              "subtipo_personalizado": false,
+              "rect_classe_checkbox": [
+                341.6,
+                704.0,
+                346.9,
+                709.3
+              ],
+              "rect_nome": [
+                349.9,
+                700.7,
+                439.5,
+                709.7
+              ],
+              "rect_total": [
+                462.1,
+                700.2,
+                481.5,
+                710.0
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                700.7,
+                507.0,
+                709.7
+              ],
+              "rect_graduacao": [
+                511.0,
+                700.7,
+                530.0,
+                709.7
+              ],
+              "rect_outros": [
+                534.0,
+                700.7,
+                553.5,
+                709.7
+              ]
+            },
+            {
+              "indice": 51,
+              "rotulo_impresso": null,
+              "pericia_id": null,
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                714.2,
+                346.9,
+                719.5
+              ],
+              "rect_nome": [
+                349.9,
+                710.9,
+                439.5,
+                719.9
+              ],
+              "rect_total": [
+                462.1,
+                710.4,
+                481.5,
+                720.2
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                710.9,
+                507.0,
+                719.9
+              ],
+              "rect_graduacao": [
+                511.0,
+                710.9,
+                530.0,
+                719.9
+              ],
+              "rect_outros": [
+                534.0,
+                710.9,
+                553.5,
+                719.9
+              ]
+            },
+            {
+              "indice": 52,
+              "rotulo_impresso": null,
+              "pericia_id": null,
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                724.4,
+                346.9,
+                729.7
+              ],
+              "rect_nome": [
+                349.9,
+                721.1,
+                439.5,
+                730.1
+              ],
+              "rect_total": [
+                462.1,
+                720.6,
+                481.5,
+                730.4
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                721.1,
+                507.0,
+                730.1
+              ],
+              "rect_graduacao": [
+                511.0,
+                721.1,
+                530.0,
+                730.1
+              ],
+              "rect_outros": [
+                534.0,
+                721.1,
+                553.5,
+                730.1
+              ]
+            },
+            {
+              "indice": 53,
+              "rotulo_impresso": null,
+              "pericia_id": null,
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                734.6,
+                346.9,
+                739.9
+              ],
+              "rect_nome": [
+                349.9,
+                731.3,
+                439.5,
+                740.3
+              ],
+              "rect_total": [
+                462.1,
+                730.8,
+                481.5,
+                740.5
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                731.3,
+                507.0,
+                740.3
+              ],
+              "rect_graduacao": [
+                511.0,
+                731.3,
+                530.0,
+                740.3
+              ],
+              "rect_outros": [
+                534.0,
+                731.3,
+                553.5,
+                740.3
+              ]
+            },
+            {
+              "indice": 54,
+              "rotulo_impresso": null,
+              "pericia_id": null,
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                744.8,
+                346.9,
+                750.1
+              ],
+              "rect_nome": [
+                349.9,
+                741.5,
+                439.5,
+                750.5
+              ],
+              "rect_total": [
+                462.1,
+                741.0,
+                481.5,
+                750.7
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                741.5,
+                507.0,
+                750.5
+              ],
+              "rect_graduacao": [
+                511.0,
+                741.5,
+                530.0,
+                750.5
+              ],
+              "rect_outros": [
+                534.0,
+                741.5,
+                553.5,
+                750.5
+              ]
+            },
+            {
+              "indice": 55,
+              "rotulo_impresso": null,
+              "pericia_id": null,
+              "subtipo_personalizado": true,
+              "rect_classe_checkbox": [
+                341.6,
+                755.0,
+                346.9,
+                760.3
+              ],
+              "rect_nome": [
+                349.9,
+                751.7,
+                439.5,
+                760.7
+              ],
+              "rect_total": [
+                462.1,
+                751.2,
+                481.5,
+                760.9
+              ],
+              "rect_mod_habilidade": [
+                488.0,
+                751.7,
+                507.0,
+                760.7
+              ],
+              "rect_graduacao": [
+                511.0,
+                751.7,
+                530.0,
+                760.7
+              ],
+              "rect_outros": [
+                534.0,
+                751.7,
+                553.5,
+                760.7
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "numero_pagina_pdf": 2,
+      "titulo": "Ficha de Personagem — Verso (Equipamento, Carga, Talentos, Idiomas e Magias)",
+      "blocos": {
+        "campanha_e_xp": {
+          "rotulo_oficial": "CAMPANHA E EXPERIÊNCIA",
+          "campos": [
+            {
+              "id": "campanha",
+              "rotulo": "Campanha",
+              "tipo": "texto",
+              "rect": [
+                38.8,
+                52.0,
+                293.1,
+                66.6
+              ]
+            },
+            {
+              "id": "pontos_experiencia",
+              "rotulo": "Pontos de Experiência",
+              "tipo": "numero",
+              "rect": [
+                39.1,
+                81.6,
+                292.7,
+                97.1
+              ]
+            }
+          ]
+        },
+        "equipamento_protecao": {
+          "rotulo_oficial": "EQUIPAMENTO — ARMADURA, ESCUDO E ITENS DE PROTEÇÃO",
+          "armadura": {
+            "nome": [
+              38.8,
+              141.9,
+              146.8,
+              158.0
+            ],
+            "tipo": [
+              146.8,
+              141.9,
+              188.3,
+              158.0
+            ],
+            "bonus_ca": [
+              189.8,
+              141.9,
+              253.0,
+              158.0
+            ],
+            "des_max": [
+              253.4,
+              141.9,
+              292.6,
+              158.0
+            ],
+            "penalidade_armadura": [
+              39.2,
+              166.8,
+              88.6,
+              183.0
+            ],
+            "falha_magia_arcana": [
+              88.6,
+              166.8,
+              138.5,
+              183.0
+            ],
+            "deslocamento": [
+              138.5,
+              166.8,
+              171.7,
+              183.0
+            ],
+            "peso": [
+              171.7,
+              166.8,
+              205.0,
+              183.0
+            ],
+            "propriedades_especiais": [
+              205.1,
+              166.8,
+              292.6,
+              183.0
+            ]
+          },
+          "escudo": {
+            "nome": [
+              38.8,
+              202.3,
+              138.5,
+              218.5
+            ],
+            "bonus_ca": [
+              138.5,
+              202.3,
+              191.2,
+              218.5
+            ],
+            "peso": [
+              191.2,
+              202.3,
+              224.9,
+              218.5
+            ],
+            "penalidade_armadura": [
+              224.9,
+              202.3,
+              292.6,
+              218.5
+            ],
+            "falha_magia_arcana": [
+              39.2,
+              227.3,
+              91.1,
+              243.4
+            ],
+            "propriedades_especiais": [
+              91.1,
+              227.3,
+              292.6,
+              243.4
+            ]
+          },
+          "itens_protecao": [
+            {
+              "indice": 1,
+              "nome": [
+                38.8,
+                262.8,
+                138.5,
+                278.9
+              ],
+              "bonus_ca": [
+                138.5,
+                262.8,
+                174.3,
+                278.9
+              ],
+              "peso": [
+                174.3,
+                262.8,
+                203.1,
+                278.9
+              ],
+              "propriedades_especiais": [
+                203.1,
+                262.8,
+                292.6,
+                278.9
+              ]
+            },
+            {
+              "indice": 2,
+              "nome": [
+                38.8,
+                298.3,
+                138.5,
+                314.4
+              ],
+              "bonus_ca": [
+                138.5,
+                298.3,
+                174.3,
+                314.4
+              ],
+              "peso": [
+                174.3,
+                298.3,
+                203.1,
+                314.4
+              ],
+              "propriedades_especiais": [
+                203.1,
+                298.3,
+                292.6,
+                314.4
+              ]
+            }
+          ]
+        },
+        "outros_itens": {
+          "rotulo_oficial": "OUTROS ITENS",
+          "total_linhas_por_coluna": 24,
+          "coluna_esquerda": [
+            {
+              "indice": 1,
+              "item": [
+                39.0,
+                327.5,
+                129.0,
+                339.0
+              ],
+              "preco": [
+                129.5,
+                327.5,
+                149.0,
+                339.0
+              ],
+              "peso": [
+                149.5,
+                327.5,
+                165.0,
+                339.0
+              ]
+            },
+            {
+              "indice": 2,
+              "item": [
+                39.0,
+                341.4,
+                129.0,
+                352.9
+              ],
+              "preco": [
+                129.5,
+                341.4,
+                149.0,
+                352.9
+              ],
+              "peso": [
+                149.5,
+                341.4,
+                165.0,
+                352.9
+              ]
+            },
+            {
+              "indice": 3,
+              "item": [
+                39.0,
+                355.3,
+                129.0,
+                366.8
+              ],
+              "preco": [
+                129.5,
+                355.3,
+                149.0,
+                366.8
+              ],
+              "peso": [
+                149.5,
+                355.3,
+                165.0,
+                366.8
+              ]
+            },
+            {
+              "indice": 4,
+              "item": [
+                39.0,
+                369.2,
+                129.0,
+                380.7
+              ],
+              "preco": [
+                129.5,
+                369.2,
+                149.0,
+                380.7
+              ],
+              "peso": [
+                149.5,
+                369.2,
+                165.0,
+                380.7
+              ]
+            },
+            {
+              "indice": 5,
+              "item": [
+                39.0,
+                383.1,
+                129.0,
+                394.6
+              ],
+              "preco": [
+                129.5,
+                383.1,
+                149.0,
+                394.6
+              ],
+              "peso": [
+                149.5,
+                383.1,
+                165.0,
+                394.6
+              ]
+            },
+            {
+              "indice": 6,
+              "item": [
+                39.0,
+                397.0,
+                129.0,
+                408.5
+              ],
+              "preco": [
+                129.5,
+                397.0,
+                149.0,
+                408.5
+              ],
+              "peso": [
+                149.5,
+                397.0,
+                165.0,
+                408.5
+              ]
+            },
+            {
+              "indice": 7,
+              "item": [
+                39.0,
+                410.9,
+                129.0,
+                422.4
+              ],
+              "preco": [
+                129.5,
+                410.9,
+                149.0,
+                422.4
+              ],
+              "peso": [
+                149.5,
+                410.9,
+                165.0,
+                422.4
+              ]
+            },
+            {
+              "indice": 8,
+              "item": [
+                39.0,
+                424.8,
+                129.0,
+                436.3
+              ],
+              "preco": [
+                129.5,
+                424.8,
+                149.0,
+                436.3
+              ],
+              "peso": [
+                149.5,
+                424.8,
+                165.0,
+                436.3
+              ]
+            },
+            {
+              "indice": 9,
+              "item": [
+                39.0,
+                438.7,
+                129.0,
+                450.2
+              ],
+              "preco": [
+                129.5,
+                438.7,
+                149.0,
+                450.2
+              ],
+              "peso": [
+                149.5,
+                438.7,
+                165.0,
+                450.2
+              ]
+            },
+            {
+              "indice": 10,
+              "item": [
+                39.0,
+                452.6,
+                129.0,
+                464.1
+              ],
+              "preco": [
+                129.5,
+                452.6,
+                149.0,
+                464.1
+              ],
+              "peso": [
+                149.5,
+                452.6,
+                165.0,
+                464.1
+              ]
+            },
+            {
+              "indice": 11,
+              "item": [
+                39.0,
+                466.5,
+                129.0,
+                478.0
+              ],
+              "preco": [
+                129.5,
+                466.5,
+                149.0,
+                478.0
+              ],
+              "peso": [
+                149.5,
+                466.5,
+                165.0,
+                478.0
+              ]
+            },
+            {
+              "indice": 12,
+              "item": [
+                39.0,
+                480.4,
+                129.0,
+                491.9
+              ],
+              "preco": [
+                129.5,
+                480.4,
+                149.0,
+                491.9
+              ],
+              "peso": [
+                149.5,
+                480.4,
+                165.0,
+                491.9
+              ]
+            },
+            {
+              "indice": 13,
+              "item": [
+                39.0,
+                494.4,
+                129.0,
+                505.9
+              ],
+              "preco": [
+                129.5,
+                494.4,
+                149.0,
+                505.9
+              ],
+              "peso": [
+                149.5,
+                494.4,
+                165.0,
+                505.9
+              ]
+            },
+            {
+              "indice": 14,
+              "item": [
+                39.0,
+                508.3,
+                129.0,
+                519.8
+              ],
+              "preco": [
+                129.5,
+                508.3,
+                149.0,
+                519.8
+              ],
+              "peso": [
+                149.5,
+                508.3,
+                165.0,
+                519.8
+              ]
+            },
+            {
+              "indice": 15,
+              "item": [
+                39.0,
+                522.2,
+                129.0,
+                533.7
+              ],
+              "preco": [
+                129.5,
+                522.2,
+                149.0,
+                533.7
+              ],
+              "peso": [
+                149.5,
+                522.2,
+                165.0,
+                533.7
+              ]
+            },
+            {
+              "indice": 16,
+              "item": [
+                39.0,
+                536.1,
+                129.0,
+                547.6
+              ],
+              "preco": [
+                129.5,
+                536.1,
+                149.0,
+                547.6
+              ],
+              "peso": [
+                149.5,
+                536.1,
+                165.0,
+                547.6
+              ]
+            },
+            {
+              "indice": 17,
+              "item": [
+                39.0,
+                550.0,
+                129.0,
+                561.5
+              ],
+              "preco": [
+                129.5,
+                550.0,
+                149.0,
+                561.5
+              ],
+              "peso": [
+                149.5,
+                550.0,
+                165.0,
+                561.5
+              ]
+            },
+            {
+              "indice": 18,
+              "item": [
+                39.0,
+                563.8,
+                129.0,
+                575.3
+              ],
+              "preco": [
+                129.5,
+                563.8,
+                149.0,
+                575.3
+              ],
+              "peso": [
+                149.5,
+                563.8,
+                165.0,
+                575.3
+              ]
+            },
+            {
+              "indice": 19,
+              "item": [
+                39.0,
+                577.8,
+                129.0,
+                589.3
+              ],
+              "preco": [
+                129.5,
+                577.8,
+                149.0,
+                589.3
+              ],
+              "peso": [
+                149.5,
+                577.8,
+                165.0,
+                589.3
+              ]
+            },
+            {
+              "indice": 20,
+              "item": [
+                39.0,
+                591.7,
+                129.0,
+                603.2
+              ],
+              "preco": [
+                129.5,
+                591.7,
+                149.0,
+                603.2
+              ],
+              "peso": [
+                149.5,
+                591.7,
+                165.0,
+                603.2
+              ]
+            },
+            {
+              "indice": 21,
+              "item": [
+                39.0,
+                605.6,
+                129.0,
+                617.1
+              ],
+              "preco": [
+                129.5,
+                605.6,
+                149.0,
+                617.1
+              ],
+              "peso": [
+                149.5,
+                605.6,
+                165.0,
+                617.1
+              ]
+            },
+            {
+              "indice": 22,
+              "item": [
+                39.0,
+                619.5,
+                129.0,
+                631.0
+              ],
+              "preco": [
+                129.5,
+                619.5,
+                149.0,
+                631.0
+              ],
+              "peso": [
+                149.5,
+                619.5,
+                165.0,
+                631.0
+              ]
+            },
+            {
+              "indice": 23,
+              "item": [
+                39.0,
+                633.4,
+                129.0,
+                644.9
+              ],
+              "preco": [
+                129.5,
+                633.4,
+                149.0,
+                644.9
+              ],
+              "peso": [
+                149.5,
+                633.4,
+                165.0,
+                644.9
+              ]
+            },
+            {
+              "indice": 24,
+              "item": [
+                39.0,
+                647.3,
+                129.0,
+                658.8
+              ],
+              "preco": [
+                129.5,
+                647.3,
+                149.0,
+                658.8
+              ],
+              "peso": [
+                149.5,
+                647.3,
+                165.0,
+                658.8
+              ]
+            }
+          ],
+          "coluna_direita": [
+            {
+              "indice": 25,
+              "item": [
+                167.0,
+                327.5,
+                258.0,
+                339.0
+              ],
+              "preco": [
+                258.5,
+                327.5,
+                277.0,
+                339.0
+              ],
+              "peso": [
+                277.5,
+                327.5,
+                293.0,
+                339.0
+              ]
+            },
+            {
+              "indice": 26,
+              "item": [
+                167.0,
+                341.4,
+                258.0,
+                352.9
+              ],
+              "preco": [
+                258.5,
+                341.4,
+                277.0,
+                352.9
+              ],
+              "peso": [
+                277.5,
+                341.4,
+                293.0,
+                352.9
+              ]
+            },
+            {
+              "indice": 27,
+              "item": [
+                167.0,
+                355.3,
+                258.0,
+                366.8
+              ],
+              "preco": [
+                258.5,
+                355.3,
+                277.0,
+                366.8
+              ],
+              "peso": [
+                277.5,
+                355.3,
+                293.0,
+                366.8
+              ]
+            },
+            {
+              "indice": 28,
+              "item": [
+                167.0,
+                369.2,
+                258.0,
+                380.7
+              ],
+              "preco": [
+                258.5,
+                369.2,
+                277.0,
+                380.7
+              ],
+              "peso": [
+                277.5,
+                369.2,
+                293.0,
+                380.7
+              ]
+            },
+            {
+              "indice": 29,
+              "item": [
+                167.0,
+                383.1,
+                258.0,
+                394.6
+              ],
+              "preco": [
+                258.5,
+                383.1,
+                277.0,
+                394.6
+              ],
+              "peso": [
+                277.5,
+                383.1,
+                293.0,
+                394.6
+              ]
+            },
+            {
+              "indice": 30,
+              "item": [
+                167.0,
+                397.0,
+                258.0,
+                408.5
+              ],
+              "preco": [
+                258.5,
+                397.0,
+                277.0,
+                408.5
+              ],
+              "peso": [
+                277.5,
+                397.0,
+                293.0,
+                408.5
+              ]
+            },
+            {
+              "indice": 31,
+              "item": [
+                167.0,
+                410.9,
+                258.0,
+                422.4
+              ],
+              "preco": [
+                258.5,
+                410.9,
+                277.0,
+                422.4
+              ],
+              "peso": [
+                277.5,
+                410.9,
+                293.0,
+                422.4
+              ]
+            },
+            {
+              "indice": 32,
+              "item": [
+                167.0,
+                424.8,
+                258.0,
+                436.3
+              ],
+              "preco": [
+                258.5,
+                424.8,
+                277.0,
+                436.3
+              ],
+              "peso": [
+                277.5,
+                424.8,
+                293.0,
+                436.3
+              ]
+            },
+            {
+              "indice": 33,
+              "item": [
+                167.0,
+                438.7,
+                258.0,
+                450.2
+              ],
+              "preco": [
+                258.5,
+                438.7,
+                277.0,
+                450.2
+              ],
+              "peso": [
+                277.5,
+                438.7,
+                293.0,
+                450.2
+              ]
+            },
+            {
+              "indice": 34,
+              "item": [
+                167.0,
+                452.6,
+                258.0,
+                464.1
+              ],
+              "preco": [
+                258.5,
+                452.6,
+                277.0,
+                464.1
+              ],
+              "peso": [
+                277.5,
+                452.6,
+                293.0,
+                464.1
+              ]
+            },
+            {
+              "indice": 35,
+              "item": [
+                167.0,
+                466.5,
+                258.0,
+                478.0
+              ],
+              "preco": [
+                258.5,
+                466.5,
+                277.0,
+                478.0
+              ],
+              "peso": [
+                277.5,
+                466.5,
+                293.0,
+                478.0
+              ]
+            },
+            {
+              "indice": 36,
+              "item": [
+                167.0,
+                480.4,
+                258.0,
+                491.9
+              ],
+              "preco": [
+                258.5,
+                480.4,
+                277.0,
+                491.9
+              ],
+              "peso": [
+                277.5,
+                480.4,
+                293.0,
+                491.9
+              ]
+            },
+            {
+              "indice": 37,
+              "item": [
+                167.0,
+                494.4,
+                258.0,
+                505.9
+              ],
+              "preco": [
+                258.5,
+                494.4,
+                277.0,
+                505.9
+              ],
+              "peso": [
+                277.5,
+                494.4,
+                293.0,
+                505.9
+              ]
+            },
+            {
+              "indice": 38,
+              "item": [
+                167.0,
+                508.3,
+                258.0,
+                519.8
+              ],
+              "preco": [
+                258.5,
+                508.3,
+                277.0,
+                519.8
+              ],
+              "peso": [
+                277.5,
+                508.3,
+                293.0,
+                519.8
+              ]
+            },
+            {
+              "indice": 39,
+              "item": [
+                167.0,
+                522.2,
+                258.0,
+                533.7
+              ],
+              "preco": [
+                258.5,
+                522.2,
+                277.0,
+                533.7
+              ],
+              "peso": [
+                277.5,
+                522.2,
+                293.0,
+                533.7
+              ]
+            },
+            {
+              "indice": 40,
+              "item": [
+                167.0,
+                536.1,
+                258.0,
+                547.6
+              ],
+              "preco": [
+                258.5,
+                536.1,
+                277.0,
+                547.6
+              ],
+              "peso": [
+                277.5,
+                536.1,
+                293.0,
+                547.6
+              ]
+            },
+            {
+              "indice": 41,
+              "item": [
+                167.0,
+                550.0,
+                258.0,
+                561.5
+              ],
+              "preco": [
+                258.5,
+                550.0,
+                277.0,
+                561.5
+              ],
+              "peso": [
+                277.5,
+                550.0,
+                293.0,
+                561.5
+              ]
+            },
+            {
+              "indice": 42,
+              "item": [
+                167.0,
+                563.8,
+                258.0,
+                575.3
+              ],
+              "preco": [
+                258.5,
+                563.8,
+                277.0,
+                575.3
+              ],
+              "peso": [
+                277.5,
+                563.8,
+                293.0,
+                575.3
+              ]
+            },
+            {
+              "indice": 43,
+              "item": [
+                167.0,
+                577.8,
+                258.0,
+                589.3
+              ],
+              "preco": [
+                258.5,
+                577.8,
+                277.0,
+                589.3
+              ],
+              "peso": [
+                277.5,
+                577.8,
+                293.0,
+                589.3
+              ]
+            },
+            {
+              "indice": 44,
+              "item": [
+                167.0,
+                591.7,
+                258.0,
+                603.2
+              ],
+              "preco": [
+                258.5,
+                591.7,
+                277.0,
+                603.2
+              ],
+              "peso": [
+                277.5,
+                591.7,
+                293.0,
+                603.2
+              ]
+            },
+            {
+              "indice": 45,
+              "item": [
+                167.0,
+                605.6,
+                258.0,
+                617.1
+              ],
+              "preco": [
+                258.5,
+                605.6,
+                277.0,
+                617.1
+              ],
+              "peso": [
+                277.5,
+                605.6,
+                293.0,
+                617.1
+              ]
+            },
+            {
+              "indice": 46,
+              "item": [
+                167.0,
+                619.5,
+                258.0,
+                631.0
+              ],
+              "preco": [
+                258.5,
+                619.5,
+                277.0,
+                631.0
+              ],
+              "peso": [
+                277.5,
+                619.5,
+                293.0,
+                631.0
+              ]
+            },
+            {
+              "indice": 47,
+              "item": [
+                167.0,
+                633.4,
+                258.0,
+                644.9
+              ],
+              "preco": [
+                258.5,
+                633.4,
+                277.0,
+                644.9
+              ],
+              "peso": [
+                277.5,
+                633.4,
+                293.0,
+                644.9
+              ]
+            },
+            {
+              "indice": 48,
+              "item": [
+                167.0,
+                647.3,
+                258.0,
+                658.8
+              ],
+              "preco": [
+                258.5,
+                647.3,
+                277.0,
+                658.8
+              ],
+              "peso": [
+                277.5,
+                647.3,
+                293.0,
+                658.8
+              ]
+            }
+          ],
+          "peso_total_carregado": [
+            260.0,
+            645.8,
+            292.4,
+            659.0
+          ]
+        },
+        "carga": {
+          "rotulo_oficial": "CAPACIDADE DE CARGA",
+          "campos": [
+            {
+              "id": "carga_leve",
+              "rotulo": "Carga Leve",
+              "tipo": "texto",
+              "rect": [
+                58.0,
+                669.9,
+                88.6,
+                685.4
+              ]
+            },
+            {
+              "id": "carga_media",
+              "rotulo": "Carga Média",
+              "tipo": "texto",
+              "rect": [
+                95.1,
+                669.9,
+                125.7,
+                685.4
+              ]
+            },
+            {
+              "id": "carga_pesada",
+              "rotulo": "Carga Pesada",
+              "tipo": "texto",
+              "rect": [
+                132.1,
+                669.9,
+                162.8,
+                685.4
+              ]
+            },
+            {
+              "id": "erguer_sobre_cabeca",
+              "rotulo": "Erguer Sobre a Cabeça (1x)",
+              "tipo": "texto",
+              "rect": [
+                169.2,
+                669.9,
+                199.8,
+                685.4
+              ]
+            },
+            {
+              "id": "erguer_do_chao",
+              "rotulo": "Erguer do Chão (2x)",
+              "tipo": "texto",
+              "rect": [
+                206.3,
+                669.9,
+                236.9,
+                685.4
+              ]
+            },
+            {
+              "id": "empurrar_ou_arrastar",
+              "rotulo": "Empurrar ou Arrastar (5x)",
+              "tipo": "texto",
+              "rect": [
+                243.4,
+                669.9,
+                274.0,
+                685.4
+              ]
+            }
+          ]
+        },
+        "dinheiro": {
+          "rotulo_oficial": "DINHEIRO",
+          "campos": [
+            {
+              "id": "pc",
+              "rotulo": "PC",
+              "tipo": "numero",
+              "rect": [
+                63.0,
+                732.0,
+                292.0,
+                744.0
+              ]
+            },
+            {
+              "id": "pp",
+              "rotulo": "PP",
+              "tipo": "numero",
+              "rect": [
+                63.0,
+                745.0,
+                292.0,
+                757.0
+              ]
+            },
+            {
+              "id": "po",
+              "rotulo": "PO",
+              "tipo": "numero",
+              "rect": [
+                63.0,
+                758.0,
+                292.0,
+                770.0
+              ]
+            },
+            {
+              "id": "pl",
+              "rotulo": "PL",
+              "tipo": "numero",
+              "rect": [
+                63.0,
+                771.0,
+                292.0,
+                783.0
+              ]
+            }
+          ]
+        },
+        "talentos": {
+          "rotulo_oficial": "TALENTOS",
+          "total_linhas": 14,
+          "linhas": [
+            {
+              "indice": 1,
+              "nome": [
+                301.1,
+                69.9,
+                386.0,
+                81.4
+              ],
+              "pagina": [
+                387.0,
+                69.9,
+                401.2,
+                81.4
+              ]
+            },
+            {
+              "indice": 2,
+              "nome": [
+                301.1,
+                83.8,
+                386.0,
+                95.3
+              ],
+              "pagina": [
+                387.0,
+                83.8,
+                401.2,
+                95.3
+              ]
+            },
+            {
+              "indice": 3,
+              "nome": [
+                301.1,
+                97.7,
+                386.0,
+                109.2
+              ],
+              "pagina": [
+                387.0,
+                97.7,
+                401.2,
+                109.2
+              ]
+            },
+            {
+              "indice": 4,
+              "nome": [
+                301.1,
+                111.6,
+                386.0,
+                123.1
+              ],
+              "pagina": [
+                387.0,
+                111.6,
+                401.2,
+                123.1
+              ]
+            },
+            {
+              "indice": 5,
+              "nome": [
+                301.1,
+                125.5,
+                386.0,
+                137.0
+              ],
+              "pagina": [
+                387.0,
+                125.5,
+                401.2,
+                137.0
+              ]
+            },
+            {
+              "indice": 6,
+              "nome": [
+                301.1,
+                139.4,
+                386.0,
+                150.9
+              ],
+              "pagina": [
+                387.0,
+                139.4,
+                401.2,
+                150.9
+              ]
+            },
+            {
+              "indice": 7,
+              "nome": [
+                301.1,
+                153.3,
+                386.0,
+                164.8
+              ],
+              "pagina": [
+                387.0,
+                153.3,
+                401.2,
+                164.8
+              ]
+            },
+            {
+              "indice": 8,
+              "nome": [
+                301.1,
+                167.2,
+                386.0,
+                178.7
+              ],
+              "pagina": [
+                387.0,
+                167.2,
+                401.2,
+                178.7
+              ]
+            },
+            {
+              "indice": 9,
+              "nome": [
+                301.1,
+                181.1,
+                386.0,
+                192.6
+              ],
+              "pagina": [
+                387.0,
+                181.1,
+                401.2,
+                192.6
+              ]
+            },
+            {
+              "indice": 10,
+              "nome": [
+                301.1,
+                195.0,
+                386.0,
+                206.5
+              ],
+              "pagina": [
+                387.0,
+                195.0,
+                401.2,
+                206.5
+              ]
+            },
+            {
+              "indice": 11,
+              "nome": [
+                301.1,
+                208.9,
+                386.0,
+                220.4
+              ],
+              "pagina": [
+                387.0,
+                208.9,
+                401.2,
+                220.4
+              ]
+            },
+            {
+              "indice": 12,
+              "nome": [
+                301.1,
+                222.9,
+                386.0,
+                234.4
+              ],
+              "pagina": [
+                387.0,
+                222.9,
+                401.2,
+                234.4
+              ]
+            },
+            {
+              "indice": 13,
+              "nome": [
+                301.1,
+                228.5,
+                386.0,
+                240.0
+              ],
+              "pagina": [
+                387.0,
+                228.5,
+                401.2,
+                240.0
+              ]
+            },
+            {
+              "indice": 14,
+              "nome": [
+                301.1,
+                236.7,
+                386.0,
+                248.2
+              ],
+              "pagina": [
+                387.0,
+                236.7,
+                401.2,
+                248.2
+              ]
+            }
+          ]
+        },
+        "habilidades_especiais": {
+          "rotulo_oficial": "HABILIDADES ESPECIAIS",
+          "total_linhas": 31,
+          "linhas": [
+            {
+              "indice": 1,
+              "nome": [
+                301.1,
+                264.6,
+                386.0,
+                276.1
+              ],
+              "pagina": [
+                387.0,
+                264.6,
+                401.2,
+                276.1
+              ]
+            },
+            {
+              "indice": 2,
+              "nome": [
+                301.1,
+                278.5,
+                386.0,
+                290.0
+              ],
+              "pagina": [
+                387.0,
+                278.5,
+                401.2,
+                290.0
+              ]
+            },
+            {
+              "indice": 3,
+              "nome": [
+                301.1,
+                292.4,
+                386.0,
+                303.9
+              ],
+              "pagina": [
+                387.0,
+                292.4,
+                401.2,
+                303.9
+              ]
+            },
+            {
+              "indice": 4,
+              "nome": [
+                301.1,
+                306.3,
+                386.0,
+                317.8
+              ],
+              "pagina": [
+                387.0,
+                306.3,
+                401.2,
+                317.8
+              ]
+            },
+            {
+              "indice": 5,
+              "nome": [
+                301.1,
+                320.2,
+                386.0,
+                331.7
+              ],
+              "pagina": [
+                387.0,
+                320.2,
+                401.2,
+                331.7
+              ]
+            },
+            {
+              "indice": 6,
+              "nome": [
+                301.1,
+                334.1,
+                386.0,
+                345.6
+              ],
+              "pagina": [
+                387.0,
+                334.1,
+                401.2,
+                345.6
+              ]
+            },
+            {
+              "indice": 7,
+              "nome": [
+                301.1,
+                348.0,
+                386.0,
+                359.5
+              ],
+              "pagina": [
+                387.0,
+                348.0,
+                401.2,
+                359.5
+              ]
+            },
+            {
+              "indice": 8,
+              "nome": [
+                301.1,
+                361.9,
+                386.0,
+                373.4
+              ],
+              "pagina": [
+                387.0,
+                361.9,
+                401.2,
+                373.4
+              ]
+            },
+            {
+              "indice": 9,
+              "nome": [
+                301.1,
+                375.8,
+                386.0,
+                387.3
+              ],
+              "pagina": [
+                387.0,
+                375.8,
+                401.2,
+                387.3
+              ]
+            },
+            {
+              "indice": 10,
+              "nome": [
+                301.1,
+                389.7,
+                386.0,
+                401.2
+              ],
+              "pagina": [
+                387.0,
+                389.7,
+                401.2,
+                401.2
+              ]
+            },
+            {
+              "indice": 11,
+              "nome": [
+                301.1,
+                403.6,
+                386.0,
+                415.1
+              ],
+              "pagina": [
+                387.0,
+                403.6,
+                401.2,
+                415.1
+              ]
+            },
+            {
+              "indice": 12,
+              "nome": [
+                301.1,
+                417.5,
+                386.0,
+                429.0
+              ],
+              "pagina": [
+                387.0,
+                417.5,
+                401.2,
+                429.0
+              ]
+            },
+            {
+              "indice": 13,
+              "nome": [
+                301.1,
+                431.4,
+                386.0,
+                442.9
+              ],
+              "pagina": [
+                387.0,
+                431.4,
+                401.2,
+                442.9
+              ]
+            },
+            {
+              "indice": 14,
+              "nome": [
+                301.1,
+                445.3,
+                386.0,
+                456.8
+              ],
+              "pagina": [
+                387.0,
+                445.3,
+                401.2,
+                456.8
+              ]
+            },
+            {
+              "indice": 15,
+              "nome": [
+                301.1,
+                459.2,
+                386.0,
+                470.7
+              ],
+              "pagina": [
+                387.0,
+                459.2,
+                401.2,
+                470.7
+              ]
+            },
+            {
+              "indice": 16,
+              "nome": [
+                301.1,
+                473.1,
+                386.0,
+                484.6
+              ],
+              "pagina": [
+                387.0,
+                473.1,
+                401.2,
+                484.6
+              ]
+            },
+            {
+              "indice": 17,
+              "nome": [
+                301.1,
+                487.0,
+                386.0,
+                498.5
+              ],
+              "pagina": [
+                387.0,
+                487.0,
+                401.2,
+                498.5
+              ]
+            },
+            {
+              "indice": 18,
+              "nome": [
+                301.1,
+                501.0,
+                386.0,
+                512.5
+              ],
+              "pagina": [
+                387.0,
+                501.0,
+                401.2,
+                512.5
+              ]
+            },
+            {
+              "indice": 19,
+              "nome": [
+                301.1,
+                514.9,
+                386.0,
+                526.4
+              ],
+              "pagina": [
+                387.0,
+                514.9,
+                401.2,
+                526.4
+              ]
+            },
+            {
+              "indice": 20,
+              "nome": [
+                301.1,
+                528.8,
+                386.0,
+                540.3
+              ],
+              "pagina": [
+                387.0,
+                528.8,
+                401.2,
+                540.3
+              ]
+            },
+            {
+              "indice": 21,
+              "nome": [
+                301.1,
+                542.7,
+                386.0,
+                554.2
+              ],
+              "pagina": [
+                387.0,
+                542.7,
+                401.2,
+                554.2
+              ]
+            },
+            {
+              "indice": 22,
+              "nome": [
+                301.1,
+                556.6,
+                386.0,
+                568.1
+              ],
+              "pagina": [
+                387.0,
+                556.6,
+                401.2,
+                568.1
+              ]
+            },
+            {
+              "indice": 23,
+              "nome": [
+                301.1,
+                570.5,
+                386.0,
+                582.0
+              ],
+              "pagina": [
+                387.0,
+                570.5,
+                401.2,
+                582.0
+              ]
+            },
+            {
+              "indice": 24,
+              "nome": [
+                301.1,
+                584.4,
+                386.0,
+                595.9
+              ],
+              "pagina": [
+                387.0,
+                584.4,
+                401.2,
+                595.9
+              ]
+            },
+            {
+              "indice": 25,
+              "nome": [
+                301.1,
+                598.3,
+                386.0,
+                609.8
+              ],
+              "pagina": [
+                387.0,
+                598.3,
+                401.2,
+                609.8
+              ]
+            },
+            {
+              "indice": 26,
+              "nome": [
+                301.1,
+                612.2,
+                386.0,
+                623.7
+              ],
+              "pagina": [
+                387.0,
+                612.2,
+                401.2,
+                623.7
+              ]
+            },
+            {
+              "indice": 27,
+              "nome": [
+                301.1,
+                626.1,
+                386.0,
+                637.6
+              ],
+              "pagina": [
+                387.0,
+                626.1,
+                401.2,
+                637.6
+              ]
+            },
+            {
+              "indice": 28,
+              "nome": [
+                301.1,
+                640.0,
+                386.0,
+                651.5
+              ],
+              "pagina": [
+                387.0,
+                640.0,
+                401.2,
+                651.5
+              ]
+            },
+            {
+              "indice": 29,
+              "nome": [
+                301.1,
+                653.9,
+                386.0,
+                665.4
+              ],
+              "pagina": [
+                387.0,
+                653.9,
+                401.2,
+                665.4
+              ]
+            },
+            {
+              "indice": 30,
+              "nome": [
+                301.1,
+                667.4,
+                386.0,
+                678.9
+              ],
+              "pagina": [
+                387.0,
+                667.4,
+                401.2,
+                678.9
+              ]
+            },
+            {
+              "indice": 31,
+              "nome": [
+                301.1,
+                667.8,
+                386.0,
+                679.3
+              ],
+              "pagina": [
+                387.0,
+                667.8,
+                401.2,
+                679.3
+              ]
+            }
+          ]
+        },
+        "idiomas": {
+          "rotulo_oficial": "IDIOMAS",
+          "total_linhas": 6,
+          "linhas": [
+            [
+              301.1,
+              709.5,
+              401.2,
+              721.0
+            ],
+            [
+              301.1,
+              723.4,
+              401.2,
+              734.9
+            ],
+            [
+              301.1,
+              737.3,
+              401.2,
+              748.8
+            ],
+            [
+              301.1,
+              751.2,
+              401.2,
+              762.7
+            ],
+            [
+              301.1,
+              765.1,
+              401.2,
+              776.6
+            ],
+            [
+              301.1,
+              779.1,
+              401.2,
+              790.6
+            ]
+          ]
+        },
+        "magias": {
+          "rotulo_oficial": "MAGIAS",
+          "dominios_especializacao": [
+            415.1,
+            78.0,
+            551.9,
+            86.6
+          ],
+          "mod_cd_tr": [
+            518.4,
+            562.7,
+            537.6,
+            575.9
+          ],
+          "chance_falha_arcana": [
+            537.9,
+            562.8,
+            552.3,
+            575.3
+          ],
+          "modificadores_condicionais": [
+            412.7,
+            580.4,
+            554.7,
+            610.9
+          ],
+          "linhas_por_circulo": {
+            "0": [
+              [
+                428.0,
+                88.4,
+                552.1,
+                97.9
+              ],
+              [
+                415.3,
+                95.0,
+                552.1,
+                104.5
+              ],
+              [
+                415.3,
+                101.6,
+                552.1,
+                111.1
+              ],
+              [
+                415.3,
+                108.1,
+                552.1,
+                117.6
+              ],
+              [
+                415.3,
+                114.7,
+                552.1,
+                124.2
+              ],
+              [
+                415.3,
+                121.2,
+                552.1,
+                130.7
+              ],
+              [
+                415.3,
+                127.8,
+                552.1,
+                137.3
+              ]
+            ],
+            "1": [
+              [
+                428.0,
+                134.4,
+                552.1,
+                143.9
+              ],
+              [
+                415.3,
+                140.9,
+                552.1,
+                150.4
+              ],
+              [
+                415.3,
+                147.5,
+                552.1,
+                157.0
+              ],
+              [
+                415.3,
+                154.1,
+                552.1,
+                163.6
+              ],
+              [
+                415.3,
+                160.6,
+                552.1,
+                170.1
+              ],
+              [
+                415.3,
+                167.2,
+                552.1,
+                176.7
+              ],
+              [
+                415.3,
+                173.7,
+                552.1,
+                183.2
+              ],
+              [
+                415.3,
+                180.3,
+                552.1,
+                189.8
+              ],
+              [
+                415.3,
+                186.9,
+                552.1,
+                196.4
+              ],
+              [
+                415.3,
+                193.4,
+                552.1,
+                202.9
+              ]
+            ],
+            "2": [
+              [
+                428.0,
+                200.0,
+                552.1,
+                209.5
+              ],
+              [
+                415.3,
+                206.6,
+                552.1,
+                216.1
+              ],
+              [
+                415.3,
+                213.1,
+                552.1,
+                222.6
+              ],
+              [
+                415.3,
+                219.7,
+                552.1,
+                229.2
+              ],
+              [
+                415.3,
+                226.3,
+                552.1,
+                235.8
+              ],
+              [
+                415.3,
+                232.8,
+                552.1,
+                242.3
+              ],
+              [
+                415.3,
+                239.4,
+                552.1,
+                248.9
+              ],
+              [
+                415.3,
+                245.9,
+                552.1,
+                255.4
+              ],
+              [
+                415.3,
+                252.5,
+                552.1,
+                262.0
+              ]
+            ],
+            "3": [
+              [
+                428.0,
+                259.1,
+                552.1,
+                268.6
+              ],
+              [
+                415.3,
+                265.6,
+                552.1,
+                275.1
+              ],
+              [
+                415.3,
+                272.2,
+                552.1,
+                281.7
+              ],
+              [
+                415.3,
+                278.8,
+                552.1,
+                288.3
+              ],
+              [
+                415.3,
+                285.3,
+                552.1,
+                294.8
+              ],
+              [
+                415.3,
+                291.9,
+                552.1,
+                301.4
+              ],
+              [
+                415.3,
+                298.5,
+                552.1,
+                308.0
+              ],
+              [
+                415.3,
+                305.0,
+                552.1,
+                314.5
+              ]
+            ],
+            "4": [
+              [
+                428.0,
+                311.6,
+                552.1,
+                321.1
+              ],
+              [
+                415.3,
+                318.1,
+                552.1,
+                327.6
+              ],
+              [
+                415.3,
+                324.7,
+                552.1,
+                334.2
+              ],
+              [
+                415.3,
+                331.3,
+                552.1,
+                340.8
+              ],
+              [
+                415.3,
+                337.8,
+                552.1,
+                347.3
+              ],
+              [
+                415.3,
+                344.4,
+                552.1,
+                353.9
+              ],
+              [
+                415.3,
+                351.0,
+                552.1,
+                360.5
+              ]
+            ],
+            "5": [
+              [
+                428.0,
+                357.5,
+                552.1,
+                367.0
+              ],
+              [
+                415.3,
+                364.1,
+                552.1,
+                373.6
+              ],
+              [
+                415.3,
+                370.6,
+                552.1,
+                380.1
+              ],
+              [
+                415.3,
+                377.2,
+                552.1,
+                386.7
+              ],
+              [
+                415.3,
+                383.8,
+                552.1,
+                393.3
+              ],
+              [
+                415.3,
+                390.3,
+                552.1,
+                399.8
+              ]
+            ],
+            "6": [
+              [
+                428.0,
+                396.9,
+                552.1,
+                406.4
+              ],
+              [
+                415.3,
+                403.5,
+                552.1,
+                413.0
+              ],
+              [
+                415.3,
+                410.0,
+                552.1,
+                419.5
+              ],
+              [
+                415.3,
+                416.6,
+                552.1,
+                426.1
+              ],
+              [
+                415.3,
+                423.2,
+                552.1,
+                432.7
+              ],
+              [
+                415.3,
+                429.7,
+                552.1,
+                439.2
+              ]
+            ],
+            "7": [
+              [
+                428.0,
+                436.3,
+                552.1,
+                445.8
+              ],
+              [
+                415.3,
+                442.8,
+                552.1,
+                452.3
+              ],
+              [
+                415.3,
+                449.4,
+                552.1,
+                458.9
+              ],
+              [
+                415.3,
+                456.0,
+                552.1,
+                465.5
+              ],
+              [
+                415.3,
+                462.5,
+                552.1,
+                472.0
+              ]
+            ],
+            "8": [
+              [
+                428.0,
+                469.1,
+                552.1,
+                478.6
+              ],
+              [
+                415.3,
+                475.7,
+                552.1,
+                485.2
+              ],
+              [
+                415.3,
+                482.2,
+                552.1,
+                491.7
+              ],
+              [
+                415.3,
+                488.8,
+                552.1,
+                498.3
+              ]
+            ],
+            "9": [
+              [
+                428.0,
+                495.3,
+                552.1,
+                504.8
+              ],
+              [
+                415.3,
+                501.9,
+                552.1,
+                511.4
+              ],
+              [
+                415.3,
+                508.5,
+                552.1,
+                518.0
+              ]
+            ]
+          },
+          "tabela_slots": [
+            {
+              "circulo": 0,
+              "rotulo": "0",
+              "magias_conhecidas": [
+                415.0,
+                633.0,
+                434.3,
+                645.7
+              ],
+              "cd_trm": [
+                442.6,
+                633.0,
+                461.9,
+                645.7
+              ],
+              "magias_por_dia": [
+                506.0,
+                633.0,
+                525.3,
+                645.7
+              ],
+              "magias_adicionais": null
+            },
+            {
+              "circulo": 1,
+              "rotulo": "1º",
+              "magias_conhecidas": [
+                415.0,
+                649.4,
+                434.3,
+                662.1
+              ],
+              "cd_trm": [
+                442.6,
+                649.4,
+                461.9,
+                662.1
+              ],
+              "magias_por_dia": [
+                506.0,
+                649.4,
+                525.3,
+                662.1
+              ],
+              "magias_adicionais": [
+                533.6,
+                649.4,
+                552.9,
+                662.1
+              ]
+            },
+            {
+              "circulo": 2,
+              "rotulo": "2º",
+              "magias_conhecidas": [
+                415.0,
+                665.8,
+                434.3,
+                678.5
+              ],
+              "cd_trm": [
+                442.6,
+                665.8,
+                461.9,
+                678.5
+              ],
+              "magias_por_dia": [
+                506.0,
+                665.8,
+                525.3,
+                678.5
+              ],
+              "magias_adicionais": [
+                533.6,
+                665.8,
+                552.9,
+                678.5
+              ]
+            },
+            {
+              "circulo": 3,
+              "rotulo": "3º",
+              "magias_conhecidas": [
+                415.0,
+                682.2,
+                434.3,
+                694.9
+              ],
+              "cd_trm": [
+                442.6,
+                682.2,
+                461.9,
+                694.9
+              ],
+              "magias_por_dia": [
+                506.0,
+                682.2,
+                525.3,
+                694.9
+              ],
+              "magias_adicionais": [
+                533.6,
+                682.2,
+                552.9,
+                694.9
+              ]
+            },
+            {
+              "circulo": 4,
+              "rotulo": "4º",
+              "magias_conhecidas": [
+                415.0,
+                698.6,
+                434.3,
+                711.3
+              ],
+              "cd_trm": [
+                442.6,
+                698.6,
+                461.9,
+                711.3
+              ],
+              "magias_por_dia": [
+                506.0,
+                698.6,
+                525.3,
+                711.3
+              ],
+              "magias_adicionais": [
+                533.6,
+                698.6,
+                552.9,
+                711.3
+              ]
+            },
+            {
+              "circulo": 5,
+              "rotulo": "5º",
+              "magias_conhecidas": [
+                415.0,
+                715.0,
+                434.3,
+                727.7
+              ],
+              "cd_trm": [
+                442.6,
+                715.0,
+                461.9,
+                727.7
+              ],
+              "magias_por_dia": [
+                506.0,
+                715.0,
+                525.3,
+                727.7
+              ],
+              "magias_adicionais": [
+                533.6,
+                715.0,
+                552.9,
+                727.7
+              ]
+            },
+            {
+              "circulo": 6,
+              "rotulo": "6º",
+              "magias_conhecidas": [
+                415.0,
+                731.4,
+                434.3,
+                744.1
+              ],
+              "cd_trm": [
+                442.6,
+                731.4,
+                461.9,
+                744.1
+              ],
+              "magias_por_dia": [
+                506.0,
+                731.4,
+                525.3,
+                744.1
+              ],
+              "magias_adicionais": [
+                533.6,
+                731.4,
+                552.9,
+                744.1
+              ]
+            },
+            {
+              "circulo": 7,
+              "rotulo": "7º",
+              "magias_conhecidas": [
+                415.0,
+                747.8,
+                434.3,
+                760.5
+              ],
+              "cd_trm": [
+                442.6,
+                747.8,
+                461.9,
+                760.5
+              ],
+              "magias_por_dia": [
+                506.0,
+                747.8,
+                525.3,
+                760.5
+              ],
+              "magias_adicionais": [
+                533.6,
+                747.8,
+                552.9,
+                760.5
+              ]
+            },
+            {
+              "circulo": 8,
+              "rotulo": "8º",
+              "magias_conhecidas": [
+                415.0,
+                764.2,
+                434.3,
+                776.9
+              ],
+              "cd_trm": [
+                442.6,
+                764.2,
+                461.9,
+                776.9
+              ],
+              "magias_por_dia": [
+                506.0,
+                764.2,
+                525.3,
+                776.9
+              ],
+              "magias_adicionais": [
+                533.6,
+                764.2,
+                552.9,
+                776.9
+              ]
+            },
+            {
+              "circulo": 9,
+              "rotulo": "9º",
+              "magias_conhecidas": [
+                415.0,
+                780.6,
+                434.3,
+                793.3
+              ],
+              "cd_trm": [
+                442.6,
+                780.6,
+                461.9,
+                793.3
+              ],
+              "magias_por_dia": [
+                506.0,
+                780.6,
+                525.3,
+                793.3
+              ],
+              "magias_adicionais": [
+                533.6,
+                780.6,
+                552.9,
+                793.3
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "mapeamento_motor": {
+    "atributos": [
+      "forca",
+      "destreza",
+      "constituicao",
+      "inteligencia",
+      "sabedoria",
+      "carisma"
+    ],
+    "testes_de_resistencia": [
+      "fortitude",
+      "reflexos",
+      "vontade"
+    ],
+    "moedas": [
+      "pc",
+      "pp",
+      "po",
+      "pl"
+    ],
+    "circulos_magia": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ]
+  }
+}
