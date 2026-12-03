@@ -38,5 +38,6 @@ Thumbs.db
 
 # Materiais de referência e capturas locais (não usados em runtime/produção)
 pdf_fonte/
-ref/
+ref/*
+!ref/3.5/
 Print de erro/
