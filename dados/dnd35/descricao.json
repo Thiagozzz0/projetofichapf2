@@ -1,0 +1,1332 @@
+{
+  "metadados": {
+    "sistema": "Dungeons & Dragons 3.5",
+    "edicao": "Livro do Jogador (Edição Revisada em Português)",
+    "capitulo": "Capítulo 6: Descrição",
+    "paginas": "103–110",
+    "fonte_pdf": "ref/3.5/3.5 tendencias - deuses - caracteristicas.pdf",
+    "observacao_edicao": "No PDF PT-BR o cabeçalho superior imprime 'CAPÍTULO 5: DESCRIÇÃO' por erro tipográfico de diagramação, enquanto o rodapé ('CAPÍTULO SEIS') e as Tabelas 6–1 a 6–6 confirmam o Capítulo 6."
+  },
+  "tendencias": {
+    "eixos": {
+      "ordem_caos": [
+        "leal",
+        "neutro",
+        "caotico"
+      ],
+      "bem_mal": [
+        "bom",
+        "neutro",
+        "mau"
+      ]
+    },
+    "regra_pjs": "As seis primeiras tendências (de Leal e Bom até Caótico e Neutro) são recomendadas para PJs; as três malignas são reservadas a vilões e monstros.",
+    "regra_tabela_6_1": "Entradas em itálico na Tabela 6–1 (sempre_ou_inerente) têm a tendência indicada de forma obrigatória ou inata; as demais representam apenas a inclinação típica.",
+    "lista": [
+      {
+        "id": "leal_e_bom",
+        "sigla": "LB",
+        "nome": "Leal e Bom",
+        "arquetipo": "Cruzado",
+        "eixo_ordem_caos": "leal",
+        "eixo_bem_mal": "bom",
+        "recomendada_para_pjs": true,
+        "resumo": "Combina honra, disciplina e compaixão; diz a verdade, ajuda os necessitados e combate a injustiça."
+      },
+      {
+        "id": "neutro_e_bom",
+        "sigla": "NB",
+        "nome": "Neutro e Bom",
+        "arquetipo": "Benfeitor",
+        "eixo_ordem_caos": "neutro",
+        "eixo_bem_mal": "bom",
+        "recomendada_para_pjs": true,
+        "resumo": "Fazer o bem sem se prender à ordem ou ao caos; colabora com leis justas quando útil, mas prioriza ajudar os outros."
+      },
+      {
+        "id": "caotico_e_bom",
+        "sigla": "CB",
+        "nome": "Caótico e Bom",
+        "arquetipo": "Rebelde",
+        "eixo_ordem_caos": "caotico",
+        "eixo_bem_mal": "bom",
+        "recomendada_para_pjs": true,
+        "resumo": "Combina bom coração com espírito livre; segue a própria consciência e se opõe à opressão e burocracia."
+      },
+      {
+        "id": "leal_e_neutro",
+        "sigla": "LN",
+        "nome": "Leal e Neutro",
+        "arquetipo": "Juiz",
+        "eixo_ordem_caos": "leal",
+        "eixo_bem_mal": "neutro",
+        "recomendada_para_pjs": true,
+        "resumo": "Prioriza lei, tradição ou um código de conduta pessoal rígido, mantendo-se confiável e honrado acima de tudo."
+      },
+      {
+        "id": "neutro",
+        "sigla": "N",
+        "nome": "Neutro",
+        "arquetipo": "Indeciso",
+        "eixo_ordem_caos": "neutro",
+        "eixo_bem_mal": "neutro",
+        "recomendada_para_pjs": true,
+        "resumo": "Age naturalmente conforme a situação, ou busca filosoficamente o equilíbrio entre Bem, Mal, Ordem e Caos."
+      },
+      {
+        "id": "caotico_e_neutro",
+        "sigla": "CN",
+        "nome": "Caótico e Neutro",
+        "arquetipo": "Espírito Livre",
+        "eixo_ordem_caos": "caotico",
+        "eixo_bem_mal": "neutro",
+        "recomendada_para_pjs": true,
+        "resumo": "Individualista que valoriza a própria liberdade acima de tudo, evitando autoridades, restrições e obrigações morais."
+      },
+      {
+        "id": "leal_e_mau",
+        "sigla": "LM",
+        "nome": "Leal e Mau",
+        "arquetipo": "Dominador",
+        "eixo_ordem_caos": "leal",
+        "eixo_bem_mal": "mau",
+        "recomendada_para_pjs": false,
+        "resumo": "Maldade metódica dentro de hierarquias, leis ou códigos próprios, sem piedade nem respeito pela liberdade alheia."
+      },
+      {
+        "id": "neutro_e_mau",
+        "sigla": "NM",
+        "nome": "Neutro e Mau",
+        "arquetipo": "Malfeitor",
+        "eixo_ordem_caos": "neutro",
+        "eixo_bem_mal": "mau",
+        "recomendada_para_pjs": false,
+        "resumo": "Mal puro e egoísta, focado em vantagem pessoal sem apreço pela ordem nem compulsão pelo caos."
+      },
+      {
+        "id": "caotico_e_mau",
+        "sigla": "CM",
+        "nome": "Caótico e Mau",
+        "arquetipo": "Destruidor",
+        "eixo_ordem_caos": "caotico",
+        "eixo_bem_mal": "mau",
+        "recomendada_para_pjs": false,
+        "resumo": "Brutal, cruel e imprevisível; age movido por ódio, ambição e desejo de destruição."
+      }
+    ],
+    "tabela_6_1_tendencias_comuns": [
+      {
+        "tendencia_id": "leal_e_bom",
+        "sempre_ou_inerente": [
+          "Arcontes",
+          "Dragões Dourados",
+          "Lammasu",
+          "Paladinos"
+        ],
+        "comum_ou_tipico": [
+          "Anões"
+        ]
+      },
+      {
+        "tendencia_id": "neutro_e_bom",
+        "sempre_ou_inerente": [
+          "Guardiões"
+        ],
+        "comum_ou_tipico": [
+          "Gnomos",
+          "Centauros",
+          "Águias Gigantes",
+          "Pseudo-Dragões"
+        ]
+      },
+      {
+        "tendencia_id": "caotico_e_bom",
+        "sempre_ou_inerente": [
+          "Eladrins",
+          "Dragões de Cobre",
+          "Unicórnios"
+        ],
+        "comum_ou_tipico": [
+          "Elfos",
+          "Rangers"
+        ]
+      },
+      {
+        "tendencia_id": "leal_e_neutro",
+        "sempre_ou_inerente": [
+          "Formians",
+          "Azers"
+        ],
+        "comum_ou_tipico": [
+          "Monges"
+        ]
+      },
+      {
+        "tendencia_id": "neutro",
+        "sempre_ou_inerente": [
+          "Animais",
+          "Druidas"
+        ],
+        "comum_ou_tipico": [
+          "Meio-elfos",
+          "Magos",
+          "Halflings",
+          "Humanos",
+          "Povo Lagarto"
+        ]
+      },
+      {
+        "tendencia_id": "caotico_e_neutro",
+        "sempre_ou_inerente": [],
+        "comum_ou_tipico": [
+          "Meio-orcs",
+          "Bárbaros",
+          "Bardos",
+          "Ladinos"
+        ]
+      },
+      {
+        "tendencia_id": "leal_e_mau",
+        "sempre_ou_inerente": [
+          "Diabos",
+          "Dragões Azuis"
+        ],
+        "comum_ou_tipico": [
+          "Beholders",
+          "Ogro Mago",
+          "Robgoblins",
+          "Kobolds"
+        ]
+      },
+      {
+        "tendencia_id": "neutro_e_mau",
+        "sempre_ou_inerente": [
+          "Allips"
+        ],
+        "comum_ou_tipico": [
+          "Drow",
+          "Goblins",
+          "Ettercaps",
+          "Devoradores"
+        ]
+      },
+      {
+        "tendencia_id": "caotico_e_mau",
+        "sempre_ou_inerente": [
+          "Demônios",
+          "Dragões Vermelhos"
+        ],
+        "comum_ou_tipico": [
+          "Vampiros",
+          "Trogloditas",
+          "Gnolls",
+          "Ogros",
+          "Orcs"
+        ]
+      }
+    ]
+  },
+  "religiao": {
+    "regra_clerigo_divindade_racial": "Nenhum personagem pode ser clérigo de uma divindade racial sem pertencer à raça adequada, embora membros de outras raças possam venerá-la.",
+    "deuses_por_raca": [
+      {
+        "raca_id": "humano",
+        "deuses_ids": [],
+        "conforme_classe_e_tendencia": true,
+        "texto": "Conforme a classe e a tendência"
+      },
+      {
+        "raca_id": "anao",
+        "deuses_ids": [
+          "moradin"
+        ],
+        "conforme_classe_e_tendencia": true,
+        "texto": "Moradin ou conforme a classe e a tendência"
+      },
+      {
+        "raca_id": "elfo",
+        "deuses_ids": [
+          "corellon_larethian",
+          "ehlonna"
+        ],
+        "conforme_classe_e_tendencia": true,
+        "texto": "Corellon Larethian, Ehlonna ou conforme a classe e a tendência"
+      },
+      {
+        "raca_id": "gnomo",
+        "deuses_ids": [
+          "garl_glittergold",
+          "ehlonna"
+        ],
+        "conforme_classe_e_tendencia": true,
+        "texto": "Garl Glittergold, Ehlonna ou conforme a classe e a tendência",
+        "observacao": "Grafado como 'Carl Glittergold' na Tabela 6–2 do PDF PT-BR; descrição na p. 107 grafa 'Garl Glittergold'."
+      },
+      {
+        "raca_id": "meio_elfo",
+        "deuses_ids": [
+          "corellon_larethian",
+          "ehlonna"
+        ],
+        "conforme_classe_e_tendencia": true,
+        "texto": "Corellon Larethian, Ehlonna ou conforme a classe e a tendência"
+      },
+      {
+        "raca_id": "meio_orc",
+        "deuses_ids": [
+          "gruumsh"
+        ],
+        "conforme_classe_e_tendencia": true,
+        "texto": "Gruumsh ou conforme a classe e a tendência"
+      },
+      {
+        "raca_id": "halfling",
+        "deuses_ids": [
+          "yondalla",
+          "ehlonna"
+        ],
+        "conforme_classe_e_tendencia": true,
+        "texto": "Yondalla, Ehlonna ou conforme a classe e a tendência"
+      }
+    ],
+    "deuses_por_classe": [
+      {
+        "classe_id": "barbaro",
+        "especializacao": false,
+        "qualquer_um": false,
+        "deuses_ids": [
+          "kord",
+          "obad_hai",
+          "erythnul"
+        ]
+      },
+      {
+        "classe_id": "bardo",
+        "especializacao": false,
+        "qualquer_um": false,
+        "deuses_ids": [
+          "pelor",
+          "fharlanghn",
+          "olidammara"
+        ]
+      },
+      {
+        "classe_id": "clerigo",
+        "especializacao": false,
+        "qualquer_um": true,
+        "deuses_ids": []
+      },
+      {
+        "classe_id": "druida",
+        "especializacao": false,
+        "qualquer_um": false,
+        "deuses_ids": [
+          "obad_hai"
+        ]
+      },
+      {
+        "classe_id": "feiticeiro",
+        "especializacao": false,
+        "qualquer_um": false,
+        "deuses_ids": [
+          "wee_jas",
+          "boccob",
+          "vecna"
+        ]
+      },
+      {
+        "classe_id": "guerreiro",
+        "especializacao": false,
+        "qualquer_um": false,
+        "deuses_ids": [
+          "heironeous",
+          "kord",
+          "st_cuthbert",
+          "hextor",
+          "erythnul"
+        ]
+      },
+      {
+        "classe_id": "ladino",
+        "especializacao": false,
+        "qualquer_um": false,
+        "deuses_ids": [
+          "olidammara",
+          "nerull",
+          "vecna",
+          "erythnul"
+        ]
+      },
+      {
+        "classe_id": "mago",
+        "especializacao": false,
+        "qualquer_um": false,
+        "deuses_ids": [
+          "wee_jas",
+          "boccob",
+          "vecna"
+        ]
+      },
+      {
+        "classe_id": "monge",
+        "especializacao": false,
+        "qualquer_um": false,
+        "deuses_ids": [
+          "heironeous",
+          "st_cuthbert",
+          "hextor"
+        ]
+      },
+      {
+        "classe_id": "paladino",
+        "especializacao": false,
+        "qualquer_um": false,
+        "deuses_ids": [
+          "heironeous"
+        ]
+      },
+      {
+        "classe_id": "ranger",
+        "especializacao": false,
+        "qualquer_um": false,
+        "deuses_ids": [
+          "ehlonna",
+          "obad_hai"
+        ]
+      },
+      {
+        "classe_id": "ilusionista",
+        "especializacao": true,
+        "classe_base_id": "mago",
+        "qualquer_um": false,
+        "deuses_ids": [
+          "boccob"
+        ]
+      },
+      {
+        "classe_id": "necromante",
+        "especializacao": true,
+        "classe_base_id": "mago",
+        "qualquer_um": false,
+        "deuses_ids": [
+          "wee_jas",
+          "nerull"
+        ]
+      }
+    ],
+    "deuses": [
+      {
+        "id": "boccob",
+        "nome": "Boccob",
+        "pronuncia": "bó-cob",
+        "funcao": "Deus da magia",
+        "tendencia_id": "neutro",
+        "tendencia_sigla": "N",
+        "titulos": [
+          "O Distraído",
+          "Lorde de Todas as Magias",
+          "Arquimago dos Deuses"
+        ],
+        "dominios": [
+          "Conhecimento",
+          "Magia",
+          "Enganação"
+        ],
+        "arma_predileta_texto": "bordão",
+        "arma_predileta_id": "bordao",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Magos",
+          "Feiticeiros",
+          "Ilusionistas",
+          "Sábios"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Divindade distante da magia e do conhecimento que não interfere nos assuntos mortais.",
+        "observacao": null
+      },
+      {
+        "id": "corellon_larethian",
+        "nome": "Corellon Larethian",
+        "pronuncia": "cór-e-lon la-ré-ti-an",
+        "funcao": "Deus dos elfos",
+        "tendencia_id": "caotico_e_bom",
+        "tendencia_sigla": "CB",
+        "titulos": [
+          "Criador dos Elfos",
+          "O Protetor",
+          "Protetor e Preservador da Vida",
+          "Soberano dos Elfos"
+        ],
+        "dominios": [
+          "Caos",
+          "Bem",
+          "Proteção",
+          "Guerra"
+        ],
+        "arma_predileta_texto": "espada longa",
+        "arma_predileta_id": "espada_longa",
+        "raca_patrona_id": "elfo",
+        "adoradores_tipicos": [
+          "Elfos",
+          "Meio-elfos",
+          "Bardos"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Criador e protetor da raça élfica; governa magia, música, artes, ofícios, poesia e guerra. Arqui-inimigo de Gruumsh.",
+        "observacao": null
+      },
+      {
+        "id": "ehlonna",
+        "nome": "Ehlonna",
+        "pronuncia": "ê-lo-ná",
+        "funcao": "Deusa das florestas",
+        "tendencia_id": "neutro_e_bom",
+        "tendencia_sigla": "NB",
+        "titulos": [
+          "Ehlonna das Florestas"
+        ],
+        "dominios": [
+          "Animais",
+          "Bem",
+          "Plantas",
+          "Sol"
+        ],
+        "arma_predileta_texto": "arco longo",
+        "arma_predileta_id": "arco_longo",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Rangers",
+          "Alguns druidas",
+          "Elfos",
+          "Gnomos",
+          "Meio-elfos",
+          "Halflings"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Protege os povos bons que vivem ou obtêm sustento da floresta; rival de Obad-Hai.",
+        "observacao": null
+      },
+      {
+        "id": "erythnul",
+        "nome": "Erythnul",
+        "pronuncia": "ê-rif-nul",
+        "funcao": "Deus da matança",
+        "tendencia_id": "caotico_e_mau",
+        "tendencia_sigla": "CM",
+        "titulos": [
+          "O Diverso"
+        ],
+        "dominios": [
+          "Caos",
+          "Mal",
+          "Enganação",
+          "Guerra"
+        ],
+        "arma_predileta_texto": "maça-estrela com uma ponta de pedra e sem esporões",
+        "arma_predileta_id": "maca_estrela",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Guerreiros malignos",
+          "Ladinos malignos",
+          "Bárbaros",
+          "Gnolls",
+          "Bugbears",
+          "Ogros",
+          "Trolls"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Sente prazer no pânico e na carnificina; cultuado por seitas criminosas e tribos selvagens.",
+        "observacao": null
+      },
+      {
+        "id": "fharlanghn",
+        "nome": "Fharlanghn",
+        "pronuncia": "far-lan-gun",
+        "funcao": "Deus das estradas",
+        "tendencia_id": "neutro",
+        "tendencia_sigla": "N",
+        "titulos": [
+          "O Morador do Horizonte"
+        ],
+        "dominios": [
+          "Sorte",
+          "Proteção",
+          "Viagem"
+        ],
+        "arma_predileta_texto": "bordão",
+        "arma_predileta_id": "bordao",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Bardos",
+          "Aventureiros viajantes",
+          "Mercadores"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Deus das viagens, estradas, distâncias e do horizonte, com altares comuns à beira dos caminhos.",
+        "observacao": null
+      },
+      {
+        "id": "garl_glittergold",
+        "nome": "Garl Glittergold",
+        "pronuncia": "gá-url glí-ter gól-d",
+        "funcao": "Deus dos gnomos",
+        "tendencia_id": "neutro_e_bom",
+        "tendencia_sigla": "NB",
+        "titulos": [
+          "Ouro-Líquido",
+          "O Brincalhão",
+          "O Protetor Vigilante",
+          "A Gema Sem Preço",
+          "A Esperteza Brilhante"
+        ],
+        "dominios": [
+          "Bem",
+          "Proteção",
+          "Enganação"
+        ],
+        "arma_predileta_texto": "machado de batalha",
+        "arma_predileta_id": "machado_de_batalha",
+        "raca_patrona_id": "gnomo",
+        "adoradores_tipicos": [
+          "Gnomos"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Protetor dos gnomos; governa humor, esperteza, lapidação e joalheria. Inimigo jurado de Kurtulmak.",
+        "observacao": null
+      },
+      {
+        "id": "gruumsh",
+        "nome": "Gruumsh",
+        "pronuncia": "grúm-chi",
+        "funcao": "Deus dos orcs",
+        "tendencia_id": "caotico_e_mau",
+        "tendencia_sigla": "CM",
+        "titulos": [
+          "O Caolho",
+          "Aquele Que Nunca Dorme"
+        ],
+        "dominios": [
+          "Caos",
+          "Mal",
+          "Força",
+          "Guerra"
+        ],
+        "arma_predileta_texto": "lança",
+        "arma_predileta_id": "lanca",
+        "raca_patrona_id": "meio_orc",
+        "adoradores_tipicos": [
+          "Orcs",
+          "Meio-orcs"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Deus supremo dos orcs que exige força e conquista; odeia Corellon Larethian e Moradin.",
+        "observacao": "Patrono racial dos orcs (e opção típica de meio-orcs na Tabela 6–2)."
+      },
+      {
+        "id": "heironeous",
+        "nome": "Heironeous",
+        "pronuncia": "rei-rô-neus",
+        "funcao": "Deus do heroísmo",
+        "tendencia_id": "leal_e_bom",
+        "tendencia_sigla": "LB",
+        "titulos": [
+          "O Invencível"
+        ],
+        "dominios": [
+          "Bem",
+          "Ordem",
+          "Guerra"
+        ],
+        "arma_predileta_texto": "espada longa",
+        "arma_predileta_id": "espada_longa",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Paladinos",
+          "Guerreiros",
+          "Monges bondosos"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Promove justiça, heroísmo, cavalheirismo e honra; arqui-inimigo de seu meio-irmão Hextor.",
+        "observacao": null
+      },
+      {
+        "id": "hextor",
+        "nome": "Hextor",
+        "pronuncia": "récs-tor",
+        "funcao": "Deus da tirania",
+        "tendencia_id": "leal_e_mau",
+        "tendencia_sigla": "LM",
+        "titulos": [
+          "O Campeão do Mal",
+          "Porta-Voz do Inferno",
+          "O Terror da Batalha"
+        ],
+        "dominios": [
+          "Destruição",
+          "Mal",
+          "Ordem",
+          "Guerra"
+        ],
+        "arma_predileta_texto": "mangual",
+        "arma_predileta_id": "mangual",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Guerreiros malignos",
+          "Monges malignos"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Deus de seis braços que promove guerra, conflito e destruição; busca aniquilar os seguidores de Heironeous.",
+        "observacao": null
+      },
+      {
+        "id": "kord",
+        "nome": "Kord",
+        "pronuncia": "córd",
+        "funcao": "Deus da força",
+        "tendencia_id": "caotico_e_bom",
+        "tendencia_sigla": "CB",
+        "titulos": [
+          "O Lutador"
+        ],
+        "dominios": [
+          "Caos",
+          "Bem",
+          "Sorte",
+          "Força"
+        ],
+        "arma_predileta_texto": "espada larga",
+        "arma_predileta_id": "espada_larga",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Guerreiros",
+          "Bárbaros",
+          "Ladinos",
+          "Atletas e lutadores"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Patrono dos atletas e lutadores, valoriza proezas físicas e coragem.",
+        "observacao": null
+      },
+      {
+        "id": "moradin",
+        "nome": "Moradin",
+        "pronuncia": "mô-rá-din",
+        "funcao": "Deus dos anões",
+        "tendencia_id": "leal_e_bom",
+        "tendencia_sigla": "LB",
+        "titulos": [
+          "O Forjador de Almas",
+          "Pai dos Anões",
+          "Pai de Todos",
+          "O Criador"
+        ],
+        "dominios": [
+          "Terra",
+          "Bem",
+          "Ordem",
+          "Proteção"
+        ],
+        "arma_predileta_texto": "martelo de guerra",
+        "arma_predileta_id": "martelo_de_guerra",
+        "raca_patrona_id": "anao",
+        "adoradores_tipicos": [
+          "Anões"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Forjou os primeiros anões; governa metalurgia, engenharia e guerra.",
+        "observacao": null
+      },
+      {
+        "id": "nerull",
+        "nome": "Nerull",
+        "pronuncia": "nê-rul",
+        "funcao": "Deus da morte",
+        "tendencia_id": "neutro_e_mau",
+        "tendencia_sigla": "NM",
+        "titulos": [
+          "A Morte",
+          "O Inimigo do Bem",
+          "Aquele que Odeia a Vida",
+          "O Portador da Escuridão",
+          "Rei de Toda a Escuridão",
+          "O Dilacerador da Carne"
+        ],
+        "dominios": [
+          "Morte",
+          "Mal",
+          "Enganação"
+        ],
+        "arma_predileta_texto": "foice",
+        "arma_predileta_id": "foice_longa",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Necromantes",
+          "Ladinos malignos"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Patrono dos que buscam o mal supremo e a morte por interesse ou prazer.",
+        "observacao": "O texto cita 'foice', mapeado para 'foice_longa' na Tabela 7–5."
+      },
+      {
+        "id": "obad_hai",
+        "nome": "Obad-Hai",
+        "pronuncia": "oh-bad-rai",
+        "funcao": "Deus da natureza",
+        "tendencia_id": "neutro",
+        "tendencia_sigla": "N",
+        "titulos": [
+          "O Oboé",
+          "A Flauta do Pastor"
+        ],
+        "dominios": [
+          "Ar",
+          "Animais",
+          "Terra",
+          "Fogo",
+          "Plantas",
+          "Água"
+        ],
+        "arma_predileta_texto": "bordão",
+        "arma_predileta_id": "bordao",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Bárbaros",
+          "Rangers",
+          "Druidas"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Governa o mundo natural defendendo estritamente a Neutralidade; rival de Ehlonna.",
+        "observacao": null
+      },
+      {
+        "id": "olidammara",
+        "nome": "Olidammara",
+        "pronuncia": "o-lí-dã-má-ra",
+        "funcao": "Deus dos ladinos",
+        "tendencia_id": "caotico_e_neutro",
+        "tendencia_sigla": "CN",
+        "titulos": [
+          "O Ladino Sorridente"
+        ],
+        "dominios": [
+          "Caos",
+          "Sorte",
+          "Enganação"
+        ],
+        "arma_predileta_texto": "sabre",
+        "arma_predileta_id": "sabre",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Ladinos",
+          "Bardos"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Vagabundo brincalhão e mestre dos disfarces que aprecia vinho, música e travessuras.",
+        "observacao": null
+      },
+      {
+        "id": "pelor",
+        "nome": "Pelor",
+        "pronuncia": "pê-lor",
+        "funcao": "Deus do sol",
+        "tendencia_id": "neutro_e_bom",
+        "tendencia_sigla": "NB",
+        "titulos": [
+          "O Radiante"
+        ],
+        "dominios": [
+          "Bem",
+          "Cura",
+          "Força",
+          "Sol"
+        ],
+        "arma_predileta_texto": "maça",
+        "arma_predileta_id": "maca_pesada",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Humanos",
+          "Rangers",
+          "Bardos"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Divindade mais adorada entre os humanos; traz cura, apoio aos necessitados e combate todo o mal.",
+        "observacao": "O texto cita 'maça', mapeado para 'maca_pesada' (maça padrão de clérigos em D&D 3.5)."
+      },
+      {
+        "id": "st_cuthbert",
+        "nome": "St. Cuthbert",
+        "pronuncia": "sain-ti cut-bért",
+        "funcao": "Deus da retribuição",
+        "tendencia_id": "leal_e_neutro",
+        "tendencia_sigla": "LN",
+        "titulos": [
+          "St. Cuthbert da Maça"
+        ],
+        "dominios": [
+          "Destruição",
+          "Ordem",
+          "Proteção",
+          "Força"
+        ],
+        "arma_predileta_texto": "maça",
+        "arma_predileta_id": "maca_pesada",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Guerreiros",
+          "Monges"
+        ],
+        "restricao_clerigos": "Seus clérigos não podem ser Maus.",
+        "resumo": "Prega vingança e punição justa aos transgressores da lei, preferindo o Bem ao Mal.",
+        "observacao": "O texto cita 'maça', mapeado para 'maca_pesada'."
+      },
+      {
+        "id": "vecna",
+        "nome": "Vecna",
+        "pronuncia": "véc-ná",
+        "funcao": "Deus dos segredos",
+        "tendencia_id": "neutro_e_mau",
+        "tendencia_sigla": "NM",
+        "titulos": [
+          "O Lorde Aleijado",
+          "O Nome Sussurado",
+          "O Mestre de Todos os Segredos e Mistérios"
+        ],
+        "dominios": [
+          "Mal",
+          "Conhecimento",
+          "Magia"
+        ],
+        "arma_predileta_texto": "adaga",
+        "arma_predileta_id": "adaga",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Feiticeiros",
+          "Magos",
+          "Ladinos malignos"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Lich divino que governa o conhecimento oculto e tudo aquilo que deve permanecer em segredo.",
+        "observacao": null
+      },
+      {
+        "id": "wee_jas",
+        "nome": "Wee Jas",
+        "pronuncia": "ui-jaz",
+        "funcao": "Deusa da morte e da magia",
+        "tendencia_id": "leal_e_neutro",
+        "tendencia_sigla": "LN",
+        "titulos": [
+          "A Deusa Bruxa",
+          "A Feiticeira Rubi",
+          "A Dama Severa",
+          "A Guardiã da Morte"
+        ],
+        "dominios": [
+          "Morte",
+          "Ordem",
+          "Magia"
+        ],
+        "arma_predileta_texto": "adaga",
+        "arma_predileta_id": "adaga",
+        "raca_patrona_id": null,
+        "adoradores_tipicos": [
+          "Feiticeiros",
+          "Magos",
+          "Necromantes"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Deusa exigente que cobra obediência rígida de seus fiéis arcanos e necromantes.",
+        "observacao": null
+      },
+      {
+        "id": "yondalla",
+        "nome": "Yondalla",
+        "pronuncia": "ion-dá-la",
+        "funcao": "Deusa dos halflings",
+        "tendencia_id": "leal_e_bom",
+        "tendencia_sigla": "LB",
+        "titulos": [
+          "A Protetora e Provedora",
+          "A Matriarca Cuidadosa",
+          "A Abençoada"
+        ],
+        "dominios": [
+          "Bem",
+          "Ordem",
+          "Proteção"
+        ],
+        "arma_predileta_texto": "espada curta",
+        "arma_predileta_id": "espada_curta",
+        "raca_patrona_id": "halfling",
+        "adoradores_tipicos": [
+          "Halflings"
+        ],
+        "restricao_clerigos": null,
+        "resumo": "Criadora e protetora dos halflings; prega harmonia comunitária e defesa vigilante contra inimigos.",
+        "observacao": null
+      }
+    ]
+  },
+  "caracteristicas_fisicas": {
+    "idade_inicial": {
+      "grupos_classe": {
+        "simples": [
+          "barbaro",
+          "ladino",
+          "feiticeiro"
+        ],
+        "moderado": [
+          "bardo",
+          "guerreiro",
+          "paladino",
+          "ranger"
+        ],
+        "complexo": [
+          "clerigo",
+          "druida",
+          "monge",
+          "mago"
+        ]
+      },
+      "por_raca": [
+        {
+          "raca_id": "humano",
+          "idade_adulta": 15,
+          "simples": "1d4",
+          "moderado": "1d6",
+          "complexo": "2d6"
+        },
+        {
+          "raca_id": "anao",
+          "idade_adulta": 40,
+          "simples": "3d6",
+          "moderado": "5d6",
+          "complexo": "7d6"
+        },
+        {
+          "raca_id": "elfo",
+          "idade_adulta": 110,
+          "simples": "4d6",
+          "moderado": "6d6",
+          "complexo": "10d6"
+        },
+        {
+          "raca_id": "gnomo",
+          "idade_adulta": 40,
+          "simples": "4d6",
+          "moderado": "6d6",
+          "complexo": "9d6"
+        },
+        {
+          "raca_id": "meio_elfo",
+          "idade_adulta": 20,
+          "simples": "1d6",
+          "moderado": "2d6",
+          "complexo": "3d6"
+        },
+        {
+          "raca_id": "meio_orc",
+          "idade_adulta": 14,
+          "simples": "1d4",
+          "moderado": "1d6",
+          "complexo": "2d6"
+        },
+        {
+          "raca_id": "halfling",
+          "idade_adulta": 20,
+          "simples": "2d4",
+          "moderado": "3d6",
+          "complexo": "4d6"
+        }
+      ]
+    },
+    "envelhecimento": {
+      "regra_geral": "Os modificadores de idade são cumulativos entre si, e nenhum valor de atributo pode cair abaixo de 1 devido ao envelhecimento.",
+      "faixas": [
+        {
+          "id": "maturidade",
+          "nome": "Maturidade",
+          "ajustes_por_etapa": {
+            "forca": -1,
+            "destreza": -1,
+            "constituicao": -1,
+            "inteligencia": 1,
+            "sabedoria": 1,
+            "carisma": 1
+          },
+          "acumulado": {
+            "forca": -1,
+            "destreza": -1,
+            "constituicao": -1,
+            "inteligencia": 1,
+            "sabedoria": 1,
+            "carisma": 1
+          }
+        },
+        {
+          "id": "velho",
+          "nome": "Velho",
+          "ajustes_por_etapa": {
+            "forca": -2,
+            "destreza": -2,
+            "constituicao": -2,
+            "inteligencia": 1,
+            "sabedoria": 1,
+            "carisma": 1
+          },
+          "acumulado": {
+            "forca": -3,
+            "destreza": -3,
+            "constituicao": -3,
+            "inteligencia": 2,
+            "sabedoria": 2,
+            "carisma": 2
+          }
+        },
+        {
+          "id": "veneravel",
+          "nome": "Venerável",
+          "ajustes_por_etapa": {
+            "forca": -3,
+            "destreza": -3,
+            "constituicao": -3,
+            "inteligencia": 1,
+            "sabedoria": 1,
+            "carisma": 1
+          },
+          "acumulado": {
+            "forca": -6,
+            "destreza": -6,
+            "constituicao": -6,
+            "inteligencia": 3,
+            "sabedoria": 3,
+            "carisma": 3
+          }
+        }
+      ],
+      "por_raca": [
+        {
+          "raca_id": "humano",
+          "maturidade": 35,
+          "velho": 53,
+          "veneravel": 70,
+          "idade_maxima_extra": "2d20"
+        },
+        {
+          "raca_id": "anao",
+          "maturidade": 125,
+          "velho": 188,
+          "veneravel": 250,
+          "idade_maxima_extra": "2d%"
+        },
+        {
+          "raca_id": "elfo",
+          "maturidade": 175,
+          "velho": 263,
+          "veneravel": 350,
+          "idade_maxima_extra": "4d%"
+        },
+        {
+          "raca_id": "gnomo",
+          "maturidade": 100,
+          "velho": 150,
+          "veneravel": 200,
+          "idade_maxima_extra": "3d%"
+        },
+        {
+          "raca_id": "meio_elfo",
+          "maturidade": 62,
+          "velho": 93,
+          "veneravel": 125,
+          "idade_maxima_extra": "3d20"
+        },
+        {
+          "raca_id": "meio_orc",
+          "maturidade": 30,
+          "velho": 45,
+          "veneravel": 60,
+          "idade_maxima_extra": "2d10"
+        },
+        {
+          "raca_id": "halfling",
+          "maturidade": 50,
+          "velho": 75,
+          "veneravel": 100,
+          "idade_maxima_extra": "5d20"
+        }
+      ]
+    },
+    "altura_e_peso": {
+      "regra_calculo": "Role os dados do modificador de altura para somar (resultado * 2,5 cm) à altura base. Para o peso extra, multiplique esse mesmo resultado dos dados de altura pelo modificador de peso (ex.: 2d4 * 0,5 kg, ou fixo 0,5 kg para gnomos e halflings) e some ao peso base.",
+      "por_raca": [
+        {
+          "raca_id": "humano",
+          "masculino": {
+            "altura_base_m": 1.6,
+            "modificador_altura_dados": "2d10",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 60,
+            "modificador_peso_texto": "x (2d4 x 0,5) kg",
+            "modificador_peso_dados": "2d4",
+            "fator_peso_kg": 0.5
+          },
+          "feminino": {
+            "altura_base_m": 1.45,
+            "modificador_altura_dados": "2d10",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 42,
+            "modificador_peso_texto": "x (2d4 x 0,5) kg",
+            "modificador_peso_dados": "2d4",
+            "fator_peso_kg": 0.5
+          }
+        },
+        {
+          "raca_id": "anao",
+          "masculino": {
+            "altura_base_m": 1.25,
+            "modificador_altura_dados": "2d4",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 65,
+            "modificador_peso_texto": "x (2d6 x 0,5) kg",
+            "modificador_peso_dados": "2d6",
+            "fator_peso_kg": 0.5
+          },
+          "feminino": {
+            "altura_base_m": 1.2,
+            "modificador_altura_dados": "2d4",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 50,
+            "modificador_peso_texto": "x (2d6 x 0,5) kg",
+            "modificador_peso_dados": "2d6",
+            "fator_peso_kg": 0.5
+          }
+        },
+        {
+          "raca_id": "elfo",
+          "masculino": {
+            "altura_base_m": 1.45,
+            "modificador_altura_dados": "2d6",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 42,
+            "modificador_peso_texto": "x (1d6 x 0,5) kg",
+            "modificador_peso_dados": "1d6",
+            "fator_peso_kg": 0.5
+          },
+          "feminino": {
+            "altura_base_m": 1.45,
+            "modificador_altura_dados": "2d6",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 40,
+            "modificador_peso_texto": "x (1d6 x 0,5) kg",
+            "modificador_peso_dados": "1d6",
+            "fator_peso_kg": 0.5
+          }
+        },
+        {
+          "raca_id": "gnomo",
+          "masculino": {
+            "altura_base_m": 0.9,
+            "modificador_altura_dados": "2d4",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 20,
+            "modificador_peso_texto": "x 0,5 kg",
+            "modificador_peso_dados": null,
+            "fator_peso_kg": 0.5
+          },
+          "feminino": {
+            "altura_base_m": 0.85,
+            "modificador_altura_dados": "2d4",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 17,
+            "modificador_peso_texto": "x 0,5 kg",
+            "modificador_peso_dados": null,
+            "fator_peso_kg": 0.5
+          }
+        },
+        {
+          "raca_id": "meio_elfo",
+          "masculino": {
+            "altura_base_m": 1.55,
+            "modificador_altura_dados": "2d8",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 50,
+            "modificador_peso_texto": "x (2d4 x 0,5) kg",
+            "modificador_peso_dados": "2d4",
+            "fator_peso_kg": 0.5
+          },
+          "feminino": {
+            "altura_base_m": 1.45,
+            "modificador_altura_dados": "2d8",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 40,
+            "modificador_peso_texto": "x (2d4 x 0,5) kg",
+            "modificador_peso_dados": "2d4",
+            "fator_peso_kg": 0.5
+          }
+        },
+        {
+          "raca_id": "meio_orc",
+          "masculino": {
+            "altura_base_m": 1.65,
+            "modificador_altura_dados": "2d10",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 65,
+            "modificador_peso_texto": "x (2d4 x 0,5) kg",
+            "modificador_peso_dados": "2d4",
+            "fator_peso_kg": 0.5
+          },
+          "feminino": {
+            "altura_base_m": 1.45,
+            "modificador_altura_dados": "2d10",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 45,
+            "modificador_peso_texto": "x (2d4 x 0,5) kg",
+            "modificador_peso_dados": "2d4",
+            "fator_peso_kg": 0.5
+          }
+        },
+        {
+          "raca_id": "halfling",
+          "masculino": {
+            "altura_base_m": 0.8,
+            "modificador_altura_dados": "2d4",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 15,
+            "modificador_peso_texto": "x 0,5 kg",
+            "modificador_peso_dados": null,
+            "fator_peso_kg": 0.5
+          },
+          "feminino": {
+            "altura_base_m": 0.75,
+            "modificador_altura_dados": "2d4",
+            "fator_altura_cm": 2.5,
+            "peso_base_kg": 12,
+            "modificador_peso_texto": "x 0,5 kg",
+            "modificador_peso_dados": null,
+            "fator_peso_kg": 0.5
+          }
+        }
+      ]
+    },
+    "orientacoes_criacao": {
+      "lateralidade": [
+        "destro",
+        "canhoto"
+      ],
+      "perguntas_historia": [
+        "Como ele decidiu ser um aventureiro?",
+        "Como ele entrou para sua classe?",
+        "Onde ele conseguiu seu equipamento inicial?",
+        "Qual foi a pior coisa que já lhe aconteceu?",
+        "Qual foi a melhor coisa que já lhe aconteceu?",
+        "Ele mantém contato com a família?",
+        "O que a família pensa dele?"
+      ],
+      "exemplos_adaptacao": {
+        "katana": "Não possui entrada própria na Tabela 7–5; utilize uma espada bastarda (obra-prima).",
+        "observacao": "Customizações substanciais de raça, classe, perícias ou equipamentos requerem aprovação do Mestre."
+      }
+    }
+  }
+}

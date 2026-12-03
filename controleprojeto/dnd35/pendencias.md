@@ -19,7 +19,7 @@ Lista viva e priorizada com o que falta ser planejado e implementado no módulo 
 
 Ordem planejada do menor para o maior volume:
 
-- [ ] **Tendências, Deuses e Características** (`ref/3.5/3.5 tendencias - deuses - caracteristicas.pdf`)
+- [x] **Tendências, Deuses e Características** (`ref/3.5/3.5 tendencias - deuses - caracteristicas.pdf`) — `dados/dnd35/descricao.json` gerado via `scripts/dnd35/gerar_descricao_json.py` (9 tendências, Tabela 6–1, 19 deuses, Tabelas 6–2 e 6–3, idade inicial, envelhecimento e altura/peso para as 7 raças) e validado contra `racas.json`, `classes.json` e `equipamentos.json`
 - [x] **Raças Básicas** (`ref/3.5/3.5 - raças básicas.pdf`) (`dados/dnd35/racas.json`)
 - [x] **Perícias** (`ref/3.5/3.5 - Perícias.pdf`) — atributo-chave, treinada/destreinada, penalidade de armadura e sinergias (`+2` com 5+ graduações) (`dados/dnd35/pericias.json`)
 - [x] **Classes Básicas** (`ref/3.5/3.5 - classes básico.pdf`) — BBA, Fort/Ref/Von, DV, perícias/nível, perícias de classe, proficiências, magias/dia e habilidades (`dados/dnd35/classes.json`)
