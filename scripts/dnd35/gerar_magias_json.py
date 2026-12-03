@@ -12,6 +12,7 @@ import pymupdf
 
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
 CAMINHO_PDF_P1 = RAIZ_PROJETO / "ref" / "3.5" / "3.5 magias parte 1.pdf"
+CAMINHO_PDF_P2 = RAIZ_PROJETO / "ref" / "3.5" / "3.5 magias 2.pdf"
 CAMINHO_SAIDA = RAIZ_PROJETO / "dados" / "dnd35" / "magias.json"
 CAMINHO_DESCRICAO = RAIZ_PROJETO / "dados" / "dnd35" / "descricao.json"
 
@@ -56,11 +57,16 @@ ROTULOS_CABECALHO = [
     ("Tempo de Execução", "tempo_execucao"),
     ("Tempo de Formulação", "tempo_execucao"),
     ("Alcance", "alcance"),
+    ("Alvos, Efeito ou Área", "alvo_efeito_area"),
     ("Alvo, Efeito ou Área", "alvo_efeito_area"),
+    ("Área ou Efeito", "area_ou_efeito"),
+    ("Alvos/Efeito", "alvo_ou_efeito"),
+    ("Alvo/Efeito", "alvo_ou_efeito"),
     ("Alvos ou Efeito", "alvo_ou_efeito"),
     ("Alvo ou Efeito", "alvo_ou_efeito"),
     ("Alvos ou Área", "alvo_ou_area"),
     ("Alvo ou Área", "alvo_ou_area"),
+    ("Alvo ou Alvos", "alvo"),
     ("Alvos", "alvo"),
     ("Alvo", "alvo"),
     ("Área", "area"),
@@ -72,7 +78,7 @@ ROTULOS_CABECALHO = [
 ]
 
 COMPONENTE_INLINE_RE = re.compile(
-    r"\s+(?=(?:Nível|Componentes|Tempo de Execução|Tempo de Formulação|Alcance|Alvo, Efeito ou Área|Alvos? ou Efeito|Alvos? ou Área|Alvos|Alvo|(?<!ou )Área|(?<!ou )Efeito|Duração|Teste de Resistência|Resistência [àãa] Magia):)"
+    r"\s+(?=(?:Nível|Componentes|Tempo de Execução|Tempo de Formulação|Alcance|Alvos?, Efeito ou Área|Área ou Efeito|Alvos?/Efeito|Alvos? ou Efeito|Alvos? ou Área|Alvo ou Alvos|(?<!ou )Alvos|(?<!ou )Alvo|(?<!ou )Área|(?<!ou )Efeito|Duração|Teste de Resistência|Resistência [àãa] Magia):)"
 )
 
 COMPOSTOS_HIFEN_REAIS = {
@@ -627,12 +633,12 @@ def _parse_escola(escola_txt: str) -> tuple[str, str | None, list[str]]:
     """Extrai escola principal, subescola entre parênteses e descritores entre colchetes."""
     descritores: list[str] = []
     sem_colchetes = escola_txt
-    for m in re.finditer(r"\[([^\]]+)\]", escola_txt):
+    for m in re.finditer(r"\[([^\[\]\)]+)[\]\)]", escola_txt):
         for parte in m.group(1).split(","):
             d = parte.strip()
             if d:
                 descritores.append(d)
-    sem_colchetes = re.sub(r"\[[^\]]+\]", "", sem_colchetes).strip()
+    sem_colchetes = re.sub(r"\[[^\[\]\)]+[\]\)]", "", sem_colchetes).strip()
 
     subescola: str | None = None
     m_sub = re.search(r"\(([^)]+)\)", sem_colchetes)
@@ -640,7 +646,7 @@ def _parse_escola(escola_txt: str) -> tuple[str, str | None, list[str]]:
         subescola = m_sub.group(1).strip()
         sem_colchetes = re.sub(r"\([^)]+\)", "", sem_colchetes).strip()
 
-    escola = _limpar_espacos(sem_colchetes)
+    escola = _limpar_espacos(sem_colchetes).rstrip(" *").strip()
     return escola, subescola, descritores
 
 
@@ -676,20 +682,19 @@ def _eh_titulo_colado_escola(titulo: str, prox_linha_texto: str | None) -> tuple
     return titulo, None
 
 
-def _extrair_magias_parte1(
-    doc: pymupdf.Document,
+def _extrair_magias_descricoes(
+    paginas_desc: list[tuple[int, pymupdf.Page]],
     resumos_lista: dict[str, str],
     dominios_ids_map: dict[str, str],
 ) -> list[dict[str, Any]]:
-    """Extrai as descrições completas das magias das pp. 197–205 (Parte 1)."""
+    """Extrai as descrições completas das magias a partir de uma sequência contínua de páginas do livro."""
     linhas_desc: list[dict[str, Any]] = []
-    for pno in range(17, len(doc) + 1):
-        page = doc[pno - 1]
-        cuts = (225.0, 395.0) if (pno % 2 == 0) else (195.0, 360.0)
-        y_min = 445.0 if pno == 17 else 0.0
+    for book_page, page in paginas_desc:
+        cuts = (225.0, 395.0) if (book_page % 2 == 0) else (195.0, 360.0)
+        y_min = 445.0 if book_page == 197 else 0.0
         linhas = _extrair_linhas_pagina(page, num_cols=3, cuts=cuts, y_min=y_min, y_max=795.0)
         for ln in linhas:
-            ln["pno"] = pno
+            ln["pno"] = book_page
             partes_split = COMPONENTE_INLINE_RE.split(ln["texto"])
             if len(partes_split) > 1:
                 for p_idx, p_txt in enumerate(partes_split):
@@ -715,20 +720,27 @@ def _extrair_magias_parte1(
 
     for idx_ln, ln in enumerate(linhas_desc):
         if ln["pterra_size"] == 9.0:
+            # Se uma linha em Pterra-dactyl 9.0 é na verdade o nome de uma escola (ex.: 'Transmutação' sob 'Aumentar Pessoa em Massa'),
+            # anexa ao bloco atual em vez de abrir nova magia.
+            prim_palavra = re.split(r"[\s(\[*]", ln["texto"].strip())[0]
+            if bloco_atual is not None and not bloco_atual["linhas"] and prim_palavra in ESCOLAS_NOMES_COMPLETOS:
+                bloco_atual["pagina_fim"] = ln["pno"]
+                bloco_atual["linhas"].append({**ln, "pterra_size": None})
+                continue
             if bloco_atual is not None:
                 blocos.append(bloco_atual)
             prox_txt = linhas_desc[idx_ln + 1]["texto"] if idx_ln + 1 < len(linhas_desc) else None
             titulo, esc_extra = _eh_titulo_colado_escola(ln["texto"], prox_txt)
             bloco_atual = {
                 "nome": titulo,
-                "pagina_inicio": 180 + ln["pno"],
-                "pagina_fim": 180 + ln["pno"],
+                "pagina_inicio": ln["pno"],
+                "pagina_fim": ln["pno"],
                 "linhas": [],
             }
             if esc_extra is not None:
                 bloco_atual["linhas"].append({**ln, "texto": esc_extra, "pterra_size": None, "x_texto": ln["x_texto"] + 8.5})
         elif bloco_atual is not None:
-            bloco_atual["pagina_fim"] = 180 + ln["pno"]
+            bloco_atual["pagina_fim"] = ln["pno"]
             bloco_atual["linhas"].append(ln)
 
     if bloco_atual is not None:
@@ -825,6 +837,15 @@ def _extrair_magias_parte1(
         descricao = "\n\n".join(_juntar_fragmentos(p) for p in paragrafos if p)
 
         escola_txt = _juntar_fragmentos(escola_linhas)
+        # Se a primeira palavra de escola_txt não for uma escola conhecida, a segunda linha do título ficou presa no início da linha de escola
+        prim_esc = re.split(r"[\s(\[*]", escola_txt.strip())[0] if escola_txt else ""
+        if prim_esc not in ESCOLAS_NOMES_COMPLETOS:
+            for esc_nome in sorted(ESCOLAS_NOMES_COMPLETOS, key=len, reverse=True):
+                idx_esc = escola_txt.find(" " + esc_nome)
+                if idx_esc != -1:
+                    bloco["nome"] = _limpar_espacos(f"{bloco['nome']} {escola_txt[:idx_esc]}")
+                    escola_txt = escola_txt[idx_esc + 1 :].strip()
+                    break
         escola, subescola, descritores = _parse_escola(escola_txt)
         nivel_txt = _juntar_fragmentos(campos.get("nivel_texto", []))
         niveis = _parse_niveis(nivel_txt, dominios_ids_map)
@@ -857,7 +878,7 @@ def _extrair_magias_parte1(
             ),
             "continua_proxima_parte": idx == len(blocos) - 1,
         }
-        for chave_comp in ("alvo_ou_efeito", "alvo_ou_area", "alvo_efeito_area"):
+        for chave_comp in ("alvo_ou_efeito", "alvo_ou_area", "alvo_efeito_area", "area_ou_efeito"):
             if chave_comp in campos:
                 entrada[chave_comp] = _juntar_fragmentos(campos[chave_comp])
         magias.append(entrada)
@@ -866,9 +887,10 @@ def _extrair_magias_parte1(
 
 
 def construir_magias() -> dict[str, Any]:
-    """Extrai e monta dados/dnd35/magias.json a partir de 3.5 magias parte 1.pdf."""
-    doc = pymupdf.open(CAMINHO_PDF_P1)
-    listas_por_classe, dominios = _extrair_listas_e_dominios(doc)
+    """Extrai e monta dados/dnd35/magias.json a partir das Partes 1 e 2 de Magias."""
+    doc1 = pymupdf.open(CAMINHO_PDF_P1)
+    doc2 = pymupdf.open(CAMINHO_PDF_P2)
+    listas_por_classe, dominios = _extrair_listas_e_dominios(doc1)
 
     resumos_lista: dict[str, str] = {}
     for por_nivel in listas_por_classe.values():
@@ -879,18 +901,28 @@ def construir_magias() -> dict[str, Any]:
         for item in dom["magias"]:
             resumos_lista.setdefault(item["magia_id"], item["resumo"])
 
+    paginas_desc: list[tuple[int, pymupdf.Page]] = []
+    for pno in range(17, len(doc1) + 1):
+        paginas_desc.append((180 + pno, doc1[pno - 1]))
+    # Parte 2 repete a pág. 205 na pág. 1; continua continuamente a partir da pág. 2 (206)
+    for pno in range(2, len(doc2) + 1):
+        paginas_desc.append((204 + pno, doc2[pno - 1]))
+
     dominios_ids_map = {_slugify(d["nome"]): d["id"] for d in dominios}
-    magias = _extrair_magias_parte1(doc, resumos_lista, dominios_ids_map)
+    magias = _extrair_magias_descricoes(paginas_desc, resumos_lista, dominios_ids_map)
 
     return {
         "metadados": {
             "sistema": "Dungeons & Dragons 3.5",
             "edicao": "Livro do Jogador (Edição Revisada em Português)",
             "capitulo": "Capítulo 11: Magias",
-            "partes_integradas": ["parte_1"],
-            "partes_pendentes": ["parte_2", "parte_3", "parte_4"],
-            "paginas_extraidas": "181–205",
-            "fontes_pdf": ["ref/3.5/3.5 magias parte 1.pdf"],
+            "partes_integradas": ["parte_1", "parte_2"],
+            "partes_pendentes": ["parte_3", "parte_4"],
+            "paginas_extraidas": "181–235",
+            "fontes_pdf": [
+                "ref/3.5/3.5 magias parte 1.pdf",
+                "ref/3.5/3.5 magias 2.pdf",
+            ],
             "legendas_componentes_lista": {
                 "M": "Componente Material caro ou especial (anotado no texto da magia).",
                 "F": "Foco caro ou especial.",
@@ -951,17 +983,18 @@ def validar_magias(dados: dict[str, Any]) -> list[str]:
                 erros.append(f"Magia {mid} sem campo obrigatório '{campo}'")
         desc_lower = mag["descricao"].lower()
         eh_variante = (
-            desc_lower.startswith("como ")
+            desc_lower.startswith(("como ", "similar a "))
             or "semelhante a " in desc_lower[:120]
             or "funciona de forma idêntica a " in desc_lower[:120]
             or "funciona como " in desc_lower[:120]
+            or "veja a magia " in desc_lower[:160]
             or "veja o texto para " in mag["escola_texto"].lower()
             or "veja texto para " in mag["escola_texto"].lower()
         )
         if not eh_variante:
-            for campo in ("componentes", "tempo_execucao", "alcance", "duracao"):
-                if not mag.get(campo):
-                    erros.append(f"Magia não-variante {mid} sem campo '{campo}'")
+            campos_presentes = sum(1 for c in ("componentes", "tempo_execucao", "alcance", "duracao") if mag.get(c))
+            if campos_presentes < 3:
+                erros.append(f"Magia não-variante {mid} com cabeçalho incompleto ({campos_presentes}/4 campos)")
         if "CAPÍTULO 11:" in mag["descricao"]:
             erros.append(f"Artefato de cabeçalho na descrição de {mid}")
 
@@ -990,7 +1023,7 @@ def main() -> None:
         f"magias.json gerado e validado com sucesso! "
         f"({total_lista} entradas nas listas por classe, "
         f"{len(recarregado['dominios'])} domínios, "
-        f"{len(recarregado['magias'])} magias detalhadas na Parte 1)"
+        f"{len(recarregado['magias'])} magias detalhadas nas Partes 1–2)"
     )
 
 

@@ -25,7 +25,7 @@ Ordem planejada do menor para o maior volume:
 - [x] **Classes Básicas** (`ref/3.5/3.5 - classes básico.pdf`) — BBA, Fort/Ref/Von, DV, perícias/nível, perícias de classe, proficiências, magias/dia e habilidades (`dados/dnd35/classes.json`)
 - [x] **Talentos** (`ref/3.5/3.5 - Talentos.pdf`) — pré-requisitos estruturados declarativamente em JSON (`bba_min`, `atributos_min`, `talentos_req`, `pericias_req`) (`dados/dnd35/talentos.json`)
 - [x] **Equipamentos** (`ref/3.5/3.5 Equipamentos.pdf`) — `dados/dnd35/equipamentos.json` gerado via `scripts/dnd35/gerar_equipamentos_json.py` (76 armas/munições, 12 armaduras, 6 escudos, 3 acessórios, 170 itens/serviços em 8 categorias e regras/tabelas 7-1 a 7-8) e validado contra `classes.json` e `pericias.json`
-- [ ] **Magias** (`ref/3.5/3.5 magias parte 1.pdf`, `3.5 magias 2.pdf`, `3.5 magias 3.pdf`, `3.5 magias 4.pdf`) — **Parte 1 concluída** em `dados/dnd35/magias.json` via `scripts/dnd35/gerar_magias_json.py` (1.017 entradas nas listas por classe, 22 domínios de clérigo e 42 descrições pp. 197–205); **pendentes Partes 2, 3 e 4** (continuação das descrições pp. 205–303)
+- [ ] **Magias** (`ref/3.5/3.5 magias parte 1.pdf`, `3.5 magias 2.pdf`, `3.5 magias 3.pdf`, `3.5 magias 4.pdf`) — **Partes 1 e 2 concluídas** em `dados/dnd35/magias.json` via `scripts/dnd35/gerar_magias_json.py` (1.017 entradas nas listas por classe, 22 domínios de clérigo e 217 descrições contínuas pp. 197–235, com `Armadilha` recomposta sem quebra); **pendentes Partes 3 e 4** (pp. 235–303)
 
 ---
 
