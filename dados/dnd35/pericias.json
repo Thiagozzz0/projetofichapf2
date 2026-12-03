@@ -1,0 +1,2001 @@
+{
+  "metadados": {
+    "sistema": "Dungeons & Dragons 3.5",
+    "edicao": "3.5 — Livro do Jogador (PT-BR)",
+    "arquivo_fonte": "ref/3.5/3.5 - Perícias.pdf",
+    "paginas_livro": "61–86",
+    "total_paginas_pdf": 26,
+    "versao_schema": 1,
+    "idioma": "pt-BR"
+  },
+  "regras_gerais": {
+    "aquisicao_e_limites": {
+      "custo_pericia_classe": 1,
+      "graduacao_por_ponto_outra_classe": 0.5,
+      "graduacao_max_classe": "nivel_personagem + 3",
+      "graduacao_max_outra_classe": "(nivel_personagem + 3) / 2",
+      "multiplicador_nivel_1": 4,
+      "minimo_pontos_por_nivel": 1,
+      "humano_bonus_nivel_1": 4,
+      "humano_bonus_por_nivel": 1,
+      "observacao_tabela_4_1": "Na Tabela 4–1 (p. 62) da edição PT-BR há um erro tipográfico listando Ranger com 4 + Int; o valor correto conforme o Capítulo 3 (p. 56) e errata oficial é 6 + Int."
+    },
+    "sem_critico_natural": true,
+    "escolher_10_e_20": {
+      "escolher_10": "Disponível quando o personagem não está sob ameaça ou distração (não se aplica a Usar Instrumento Mágico nem a Prestar Auxílio).",
+      "escolher_20": "Disponível quando há tempo suficiente (20× o tempo normal) e a perícia não acarreta consequências negativas em caso de falha."
+    },
+    "prestar_auxilio": {
+      "cd_base": 10,
+      "bonus_concedido": 2,
+      "tipo_bonus": "circunstancia",
+      "escolher_10_permitido": false
+    },
+    "testes_resistidos": "Maior resultado vence; em empate vence o maior modificador de perícia; se persistir empate, rola-se novamente.",
+    "tabela_cds_referencia": [
+      {
+        "dificuldade": "Muito fácil",
+        "cd": 0,
+        "exemplo": "Ver alguém grande em plena vista (Observar)"
+      },
+      {
+        "dificuldade": "Fácil",
+        "cd": 5,
+        "exemplo": "Escalar uma corda com nós (Escalar)"
+      },
+      {
+        "dificuldade": "Médio",
+        "cd": 10,
+        "exemplo": "Ouvir um guarda se aproximar (Ouvir)"
+      },
+      {
+        "dificuldade": "Difícil",
+        "cd": 15,
+        "exemplo": "Sabotar a roda de uma carroça (Operar Mecanismo)"
+      },
+      {
+        "dificuldade": "Desafiador",
+        "cd": 20,
+        "exemplo": "Nadar em água revolta (Natação)"
+      },
+      {
+        "dificuldade": "Formidável",
+        "cd": 25,
+        "exemplo": "Abrir uma fechadura padrão (Abrir Fechaduras)"
+      },
+      {
+        "dificuldade": "Heroico",
+        "cd": 30,
+        "exemplo": "Saltar um abismo de 9 metros (Saltar)"
+      },
+      {
+        "dificuldade": "Praticamente impossível",
+        "cd": 40,
+        "exemplo": "Rastrear tropa de orcs em solo firme após 24h de chuva (Sobrevivência)"
+      }
+    ],
+    "sinergias": [
+      {
+        "pericia_origem": "blefar",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "diplomacia",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": null
+      },
+      {
+        "pericia_origem": "blefar",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "disfarces",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Quando vigiado e para interpretar outro indivíduo"
+      },
+      {
+        "pericia_origem": "blefar",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "intimidacao",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": null
+      },
+      {
+        "pericia_origem": "blefar",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "prestidigitacao",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": null
+      },
+      {
+        "pericia_origem": "oficios",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "avaliacao",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Relacionados aos objetos fabricados com aquela especialização"
+      },
+      {
+        "pericia_origem": "decifrar_escrita",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "usar_instrumento_magico",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Relacionado a pergaminhos"
+      },
+      {
+        "pericia_origem": "arte_da_fuga",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "usar_cordas",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Envolvendo amarras"
+      },
+      {
+        "pericia_origem": "adestrar_animais",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "cavalgar",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": null
+      },
+      {
+        "pericia_origem": "adestrar_animais",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "empatia_com_a_natureza",
+        "tipo_destino": "habilidade_classe",
+        "bonus": 2,
+        "condicao": "Habilidade de classe (druida/ranger)"
+      },
+      {
+        "pericia_origem": "saltar",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "acrobacia",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": null
+      },
+      {
+        "pericia_origem": "conhecimento_arcano",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "identificar_magia",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": null
+      },
+      {
+        "pericia_origem": "conhecimento_arquitetura_e_engenharia",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "procurar",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Portas secretas e compartimentos similares"
+      },
+      {
+        "pericia_origem": "conhecimento_masmorras",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "sobrevivencia",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "No subterrâneo"
+      },
+      {
+        "pericia_origem": "conhecimento_geografia",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "sobrevivencia",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Para não se perder ou evitar perigos"
+      },
+      {
+        "pericia_origem": "conhecimento_historia",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "conhecimento_de_bardo",
+        "tipo_destino": "habilidade_classe",
+        "bonus": 2,
+        "condicao": "Habilidade de classe (bardo)"
+      },
+      {
+        "pericia_origem": "conhecimento_local",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "obter_informacao",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": null
+      },
+      {
+        "pericia_origem": "conhecimento_natureza",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "sobrevivencia",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Em terrenos naturais da superfície"
+      },
+      {
+        "pericia_origem": "conhecimento_nobreza_e_realeza",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "diplomacia",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": null
+      },
+      {
+        "pericia_origem": "conhecimento_religiao",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "expulsar_ou_fascinar_mortos_vivos",
+        "tipo_destino": "habilidade_classe",
+        "bonus": 2,
+        "condicao": "Habilidade de classe (clérigo/paladino)"
+      },
+      {
+        "pericia_origem": "conhecimento_planos",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "sobrevivencia",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Em outros planos"
+      },
+      {
+        "pericia_origem": "procurar",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "sobrevivencia",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Para encontrar e seguir rastros"
+      },
+      {
+        "pericia_origem": "sentir_motivacao",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "diplomacia",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": null
+      },
+      {
+        "pericia_origem": "identificar_magia",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "usar_instrumento_magico",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Relacionado a pergaminhos"
+      },
+      {
+        "pericia_origem": "sobrevivencia",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "conhecimento_natureza",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": null
+      },
+      {
+        "pericia_origem": "acrobacia",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "equilibrio",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": null
+      },
+      {
+        "pericia_origem": "acrobacia",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "saltar",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": null
+      },
+      {
+        "pericia_origem": "usar_instrumento_magico",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "identificar_magia",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Para decifrar magias em pergaminhos"
+      },
+      {
+        "pericia_origem": "usar_cordas",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "escalar",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Envolvendo cordas"
+      },
+      {
+        "pericia_origem": "usar_cordas",
+        "graduacoes_minimas": 5,
+        "pericia_destino": "arte_da_fuga",
+        "tipo_destino": "pericia",
+        "bonus": 2,
+        "condicao": "Envolvendo cordas"
+      }
+    ],
+    "idiomas_e_alfabetos": [
+      {
+        "idioma": "Abissal",
+        "falantes": "Demônios, criaturas planares CM",
+        "alfabeto": "Infernal"
+      },
+      {
+        "idioma": "Anão",
+        "falantes": "Anões",
+        "alfabeto": "Anão"
+      },
+      {
+        "idioma": "Aquan",
+        "falantes": "Criaturas aquáticas",
+        "alfabeto": "Élfico"
+      },
+      {
+        "idioma": "Auran",
+        "falantes": "Criaturas aéreas",
+        "alfabeto": "Dracônico"
+      },
+      {
+        "idioma": "Celestial",
+        "falantes": "Criaturas planares Boas",
+        "alfabeto": "Celestial"
+      },
+      {
+        "idioma": "Comum",
+        "falantes": "Humanos, halflings, meio-elfos, meio-orcs",
+        "alfabeto": "Comum"
+      },
+      {
+        "idioma": "Dracônico",
+        "falantes": "Kobolds, trogloditas, povo-lagarto, dragões",
+        "alfabeto": "Dracônico"
+      },
+      {
+        "idioma": "Druídico",
+        "falantes": "Druidas (apenas)",
+        "alfabeto": "Druídico"
+      },
+      {
+        "idioma": "Élfico",
+        "falantes": "Elfos",
+        "alfabeto": "Élfico"
+      },
+      {
+        "idioma": "Gigante",
+        "falantes": "Ettins, ogros, gigantes",
+        "alfabeto": "Anão"
+      },
+      {
+        "idioma": "Gnoll",
+        "falantes": "Gnolls",
+        "alfabeto": "Comum"
+      },
+      {
+        "idioma": "Gnomo",
+        "falantes": "Gnomos",
+        "alfabeto": "Anão"
+      },
+      {
+        "idioma": "Goblin",
+        "falantes": "Goblins, hobgoblins, bugbears",
+        "alfabeto": "Anão"
+      },
+      {
+        "idioma": "Halfling",
+        "falantes": "Halflings",
+        "alfabeto": "Comum"
+      },
+      {
+        "idioma": "Ígnan",
+        "falantes": "Criaturas do fogo",
+        "alfabeto": "Dracônico"
+      },
+      {
+        "idioma": "Infernal",
+        "falantes": "Diabos, criaturas planares LM",
+        "alfabeto": "Infernal"
+      },
+      {
+        "idioma": "Orc",
+        "falantes": "Orcs",
+        "alfabeto": "Anão"
+      },
+      {
+        "idioma": "Silvestre",
+        "falantes": "Dríades, fadas, entes",
+        "alfabeto": "Élfico"
+      },
+      {
+        "idioma": "Subterrâneo",
+        "falantes": "Drow, ilitide",
+        "alfabeto": "Élfico"
+      },
+      {
+        "idioma": "Terran",
+        "falantes": "Xorn e outras criaturas terrestres",
+        "alfabeto": "Anão"
+      }
+    ]
+  },
+  "pericias": [
+    {
+      "id": "abrir_fechaduras",
+      "nome": "Abrir Fechaduras",
+      "paginas_livro": "67",
+      "atributo_chave": "destreza",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "ladino"
+      ],
+      "talento_afinidade": "Dedos Lépidos",
+      "sinergias_concedidas": [],
+      "acao": "Ação de rodada completa",
+      "tentar_novamente": "Sim (pode escolher 20)",
+      "resumo": "Arrombar cadeados, fechaduras de combinação e trancas usando instrumentos de ladrão (-2 sem kit; +2 obra-prima).",
+      "usos_principais": [
+        "Fechadura muito simples (CD 20)",
+        "Média (CD 25)",
+        "Boa (CD 30)",
+        "Incrível (CD 40)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "acrobacia",
+      "nome": "Acrobacia",
+      "paginas_livro": "67",
+      "atributo_chave": "destreza",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "normal",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino",
+        "monge"
+      ],
+      "talento_afinidade": "Acrobático",
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "acrobacia",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "equilibrio",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": null
+        },
+        {
+          "pericia_origem": "acrobacia",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "saltar",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": null
+        }
+      ],
+      "acao": "Parte da ação de movimento (reduzir queda é reação)",
+      "tentar_novamente": "Não para atuação/queda",
+      "resumo": "Mergulhar, rolar, amortecer quedas e mover-se por áreas ameaçadas ou ocupadas sem provocar ataques de oportunidade. +5 graduações melhoram Lutar na Defensiva (+3 CA) e Defesa Total (+6 CA).",
+      "usos_principais": [
+        "Reduzir queda em 3 m (CD 15)",
+        "Passar por área ameaçada (CD 15)",
+        "Atravessar quadrado ocupado (CD 25)",
+        "Acrobacia acelerada (-10)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "adestrar_animais",
+      "nome": "Adestrar Animais",
+      "paginas_livro": "67–69",
+      "atributo_chave": "carisma",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "barbaro",
+        "druida",
+        "guerreiro",
+        "paladino",
+        "ranger"
+      ],
+      "talento_afinidade": "Afinidade com Animais",
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "adestrar_animais",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "cavalgar",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": null
+        },
+        {
+          "pericia_origem": "adestrar_animais",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "empatia_com_a_natureza",
+          "tipo_destino": "habilidade_classe",
+          "bonus": 2,
+          "condicao": "Habilidade de classe (druida/ranger)"
+        }
+      ],
+      "acao": "Ação de movimento (adestrar), rodada completa (forçar) ou semanas (ensinar)",
+      "tentar_novamente": "Sim, exceto domesticar",
+      "resumo": "Comandar, forçar, ensinar truques ou tarefas gerais e domesticar animais (e criaturas de Int 1–2 com +5 na CD).",
+      "usos_principais": [
+        "Adestrar animal (CD 10)",
+        "Forçar animal (CD 25)",
+        "Ensinar truque/tarefa (CD 15 ou 20)",
+        "Domesticar selvagem (CD 15 + DV)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "arte_da_fuga",
+      "nome": "Arte da Fuga",
+      "paginas_livro": "69",
+      "atributo_chave": "destreza",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "normal",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino",
+        "monge"
+      ],
+      "talento_afinidade": "Ágil",
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "arte_da_fuga",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "usar_cordas",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Envolvendo amarras"
+        }
+      ],
+      "acao": "1 minuto (amarras/espaço apertado), rodada completa (rede) ou padrão (Agarrar)",
+      "tentar_novamente": "Sim (pode escolher 20 sem oposição direta)",
+      "resumo": "Escapar de cordas, redes, algemas, espaços apertados ou da manobra Agarrar.",
+      "usos_principais": [
+        "Cordas (Usar Cordas + 10)",
+        "Rede/constrição (CD 20)",
+        "Algemas (CD 30; obra-prima CD 35)",
+        "Escapar de Agarrar (resistido)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "atuacao",
+      "nome": "Atuação",
+      "paginas_livro": "69",
+      "atributo_chave": "carisma",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": true,
+      "especializacoes": [
+        "Dramaturgia",
+        "Humor",
+        "Dança",
+        "Instrumentos de teclado",
+        "Oratória",
+        "Instrumentos de percussão",
+        "Instrumentos de corda",
+        "Instrumentos de sopro",
+        "Canto"
+      ],
+      "classes_de_classe": [
+        "bardo",
+        "ladino",
+        "monge"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [],
+      "acao": "Tarde a um dia inteiro (ou padrão para Música de Bardo)",
+      "tentar_novamente": "Sim (+2 CD por fracasso diante da mesma audiência)",
+      "resumo": "Montar espetáculos artísticos para impressionar audiências, gerar renda ou atender requisitos da Música de Bardo.",
+      "usos_principais": [
+        "Rotina (CD 10: 1d10 PC/dia)",
+        "Agradável (CD 15: 1d10 PP/dia)",
+        "Excelente (CD 20: 3d10 PP/dia)",
+        "Memorável (CD 25: 1d6 PO/dia)",
+        "Extraordinária (CD 30: 3d6 PO/dia)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "avaliacao",
+      "nome": "Avaliação",
+      "paginas_livro": "70",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino"
+      ],
+      "talento_afinidade": "Diligente",
+      "sinergias_concedidas": [],
+      "acao": "1 minuto",
+      "tentar_novamente": "Não para o mesmo objeto",
+      "resumo": "Estimar o valor de mercado de objetos comuns (CD 12) ou raros/exóticos (CD 15–20+).",
+      "usos_principais": [
+        "Objetos comuns (CD 12)",
+        "Itens raros ou exóticos (CD 15–20+)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "blefar",
+      "nome": "Blefar",
+      "paginas_livro": "70–71",
+      "atributo_chave": "carisma",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "feiticeiro",
+        "ladino"
+      ],
+      "talento_afinidade": "Persuasivo",
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "blefar",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "diplomacia",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": null
+        },
+        {
+          "pericia_origem": "blefar",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "disfarces",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Quando vigiado e para interpretar outro indivíduo"
+        },
+        {
+          "pericia_origem": "blefar",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "intimidacao",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": null
+        },
+        {
+          "pericia_origem": "blefar",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "prestidigitacao",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": null
+        }
+      ],
+      "acao": "Rodada completa (social), padrão (fintar/distração) ou nenhuma (mensagem)",
+      "tentar_novamente": "Varia (social gera suspeita; fintar é livre)",
+      "resumo": "Enganar interlocutores, fintar em combate, criar distração para Esconder-se e trocar mensagens secretas (resistido por Sentir Motivação).",
+      "usos_principais": [
+        "Enganar (resistido)",
+        "Fintar em combate (ação padrão)",
+        "Distração para Esconder-se",
+        "Mensagens secretas (CD 15/20)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "cavalgar",
+      "nome": "Cavalgar",
+      "paginas_livro": "71",
+      "atributo_chave": "destreza",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "barbaro",
+        "druida",
+        "guerreiro",
+        "paladino",
+        "ranger"
+      ],
+      "talento_afinidade": "Afinidade com Animais",
+      "sinergias_concedidas": [],
+      "acao": "Livre, movimento ou nenhuma conforme a manobra",
+      "tentar_novamente": "Sim",
+      "resumo": "Controlar e executar manobras sobre montarias comuns ou de combate (-5 sem sela; +2 sela militar).",
+      "usos_principais": [
+        "Guiar com joelhos / Permanecer na sela (CD 5)",
+        "Combater em cavalo de guerra (CD 10)",
+        "Cobertura / Amortecer queda / Saltar / Rápido (CD 15)",
+        "Controlar em combate / Montar rápido (CD 20)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "concentracao",
+      "nome": "Concentração",
+      "paginas_livro": "71–72",
+      "atributo_chave": "constituicao",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "clerigo",
+        "druida",
+        "feiticeiro",
+        "mago",
+        "monge",
+        "paladino",
+        "ranger"
+      ],
+      "talento_afinidade": "Magias em Combate (+4 na defensiva/agarrado)",
+      "sinergias_concedidas": [],
+      "acao": "Nenhuma (reação/parte da ação)",
+      "tentar_novamente": "Sim (não recupera magia já perdida)",
+      "resumo": "Manter foco ao conjurar magias ou usar habilidades sob dano, clima adverso, movimento brusco ou conjurando na defensiva.",
+      "usos_principais": [
+        "Dano sofrido (CD 10 + dano + nível magia)",
+        "Movimento vigoroso/violento (CD 10/15/20 + nível)",
+        "Agarrado/imobilizado (CD 20 + nível)",
+        "Conjurar na defensiva (CD 15 + nível)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "conhecimento_arcano",
+      "nome": "Conhecimento (arcano)",
+      "paginas_livro": "72–73",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "clerigo",
+        "feiticeiro",
+        "mago",
+        "monge"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "conhecimento_arcano",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "identificar_magia",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": null
+        }
+      ],
+      "acao": "Nenhuma",
+      "tentar_novamente": "Não",
+      "resumo": "Estudo acadêmico: Mistérios antigos, tradições mágicas, símbolos arcanos, constructos, dragões e bestas mágicas.",
+      "usos_principais": [
+        "Questão fácil (CD 10)",
+        "Questão básica (CD 15)",
+        "Questão difícil/esotérica (CD 20–30)",
+        "Identificar monstros e vulnerabilidades (CD 10 + DV)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "conhecimento_arquitetura_e_engenharia",
+      "nome": "Conhecimento (arquitetura e engenharia)",
+      "paginas_livro": "72–73",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "mago"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "conhecimento_arquitetura_e_engenharia",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "procurar",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Portas secretas e compartimentos similares"
+        }
+      ],
+      "acao": "Nenhuma",
+      "tentar_novamente": "Não",
+      "resumo": "Estudo acadêmico: Construções, aquedutos, pontes e fortificações.",
+      "usos_principais": [
+        "Questão fácil (CD 10)",
+        "Questão básica (CD 15)",
+        "Questão difícil/esotérica (CD 20–30)",
+        "Identificar monstros e vulnerabilidades (CD 10 + DV)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "conhecimento_geografia",
+      "nome": "Conhecimento (geografia)",
+      "paginas_livro": "72–73",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "mago",
+        "ranger"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "conhecimento_geografia",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "sobrevivencia",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Para não se perder ou evitar perigos"
+        }
+      ],
+      "acao": "Nenhuma",
+      "tentar_novamente": "Não",
+      "resumo": "Estudo acadêmico: Terras, terrenos, climas e povos.",
+      "usos_principais": [
+        "Questão fácil (CD 10)",
+        "Questão básica (CD 15)",
+        "Questão difícil/esotérica (CD 20–30)",
+        "Identificar monstros e vulnerabilidades (CD 10 + DV)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "conhecimento_historia",
+      "nome": "Conhecimento (história)",
+      "paginas_livro": "72–73",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "clerigo",
+        "mago"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "conhecimento_historia",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "conhecimento_de_bardo",
+          "tipo_destino": "habilidade_classe",
+          "bonus": 2,
+          "condicao": "Habilidade de classe (bardo)"
+        }
+      ],
+      "acao": "Nenhuma",
+      "tentar_novamente": "Não",
+      "resumo": "Estudo acadêmico: Realeza, guerras, colônias, migrações e fundação de cidades.",
+      "usos_principais": [
+        "Questão fácil (CD 10)",
+        "Questão básica (CD 15)",
+        "Questão difícil/esotérica (CD 20–30)",
+        "Identificar monstros e vulnerabilidades (CD 10 + DV)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "conhecimento_local",
+      "nome": "Conhecimento (local)",
+      "paginas_livro": "72–73",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino",
+        "mago"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "conhecimento_local",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "obter_informacao",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": null
+        }
+      ],
+      "acao": "Nenhuma",
+      "tentar_novamente": "Não",
+      "resumo": "Estudo acadêmico: Lendas, personalidades, habitantes, leis, costumes, tradições e humanoides.",
+      "usos_principais": [
+        "Questão fácil (CD 10)",
+        "Questão básica (CD 15)",
+        "Questão difícil/esotérica (CD 20–30)",
+        "Identificar monstros e vulnerabilidades (CD 10 + DV)"
+      ],
+      "observacao": "Na Tabela 4–2 (p. 63) da edição PT-BR há troca de coluna com Conhecimento (local) para Druida; conforme o Capítulo 3 (p. 34), Conhecimento (natureza) é perícia de classe do Druida."
+    },
+    {
+      "id": "conhecimento_masmorras",
+      "nome": "Conhecimento (masmorras)",
+      "paginas_livro": "72–73",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "mago",
+        "ranger"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "conhecimento_masmorras",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "sobrevivencia",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "No subterrâneo"
+        }
+      ],
+      "acao": "Nenhuma",
+      "tentar_novamente": "Não",
+      "resumo": "Estudo acadêmico: Aberrações, cavernas, limos e estudo de ambientes subterrâneos.",
+      "usos_principais": [
+        "Questão fácil (CD 10)",
+        "Questão básica (CD 15)",
+        "Questão difícil/esotérica (CD 20–30)",
+        "Identificar monstros e vulnerabilidades (CD 10 + DV)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "conhecimento_natureza",
+      "nome": "Conhecimento (natureza)",
+      "paginas_livro": "72–73",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "druida",
+        "mago",
+        "ranger"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "conhecimento_natureza",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "sobrevivencia",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Em terrenos naturais da superfície"
+        }
+      ],
+      "acao": "Nenhuma",
+      "tentar_novamente": "Não",
+      "resumo": "Estudo acadêmico: Animais, fadas, gigantes, humanoides monstruosos, plantas, estações, clima e insetos.",
+      "usos_principais": [
+        "Questão fácil (CD 10)",
+        "Questão básica (CD 15)",
+        "Questão difícil/esotérica (CD 20–30)",
+        "Identificar monstros e vulnerabilidades (CD 10 + DV)"
+      ],
+      "observacao": "Na Tabela 4–2 (p. 63) da edição PT-BR há troca de coluna com Conhecimento (local) para Druida; conforme o Capítulo 3 (p. 34), Conhecimento (natureza) é perícia de classe do Druida."
+    },
+    {
+      "id": "conhecimento_nobreza_e_realeza",
+      "nome": "Conhecimento (nobreza e realeza)",
+      "paginas_livro": "72–73",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "mago",
+        "paladino"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "conhecimento_nobreza_e_realeza",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "diplomacia",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": null
+        }
+      ],
+      "acao": "Nenhuma",
+      "tentar_novamente": "Não",
+      "resumo": "Estudo acadêmico: Linhagens, heráldica, árvores genealógicas e personalidades.",
+      "usos_principais": [
+        "Questão fácil (CD 10)",
+        "Questão básica (CD 15)",
+        "Questão difícil/esotérica (CD 20–30)",
+        "Identificar monstros e vulnerabilidades (CD 10 + DV)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "conhecimento_planos",
+      "nome": "Conhecimento (planos)",
+      "paginas_livro": "72–73",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "clerigo",
+        "mago"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "conhecimento_planos",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "sobrevivencia",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Em outros planos"
+        }
+      ],
+      "acao": "Nenhuma",
+      "tentar_novamente": "Não",
+      "resumo": "Estudo acadêmico: Planos Interiores/Exteriores, Plano Astral, Etéreo, extra-planares e elementais.",
+      "usos_principais": [
+        "Questão fácil (CD 10)",
+        "Questão básica (CD 15)",
+        "Questão difícil/esotérica (CD 20–30)",
+        "Identificar monstros e vulnerabilidades (CD 10 + DV)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "conhecimento_religiao",
+      "nome": "Conhecimento (religião)",
+      "paginas_livro": "72–73",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "clerigo",
+        "mago",
+        "monge",
+        "paladino"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "conhecimento_religiao",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "expulsar_ou_fascinar_mortos_vivos",
+          "tipo_destino": "habilidade_classe",
+          "bonus": 2,
+          "condicao": "Habilidade de classe (clérigo/paladino)"
+        }
+      ],
+      "acao": "Nenhuma",
+      "tentar_novamente": "Não",
+      "resumo": "Estudo acadêmico: Divindades, história mítica, tradições eclesiásticas, símbolos sagrados e mortos-vivos.",
+      "usos_principais": [
+        "Questão fácil (CD 10)",
+        "Questão básica (CD 15)",
+        "Questão difícil/esotérica (CD 20–30)",
+        "Identificar monstros e vulnerabilidades (CD 10 + DV)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "cura",
+      "nome": "Cura",
+      "paginas_livro": "73",
+      "atributo_chave": "sabedoria",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "clerigo",
+        "druida",
+        "paladino",
+        "ranger"
+      ],
+      "talento_afinidade": "Auto-Suficiente",
+      "sinergias_concedidas": [],
+      "acao": "Padrão (primeiros socorros/veneno), 10 min (doença) ou 8 horas (prolongado)",
+      "tentar_novamente": "Varia",
+      "resumo": "Prestar primeiros socorros, cuidados prolongados, tratar ferimentos mágicos, venenos e doenças.",
+      "usos_principais": [
+        "Primeiros socorros (CD 15)",
+        "Cuidado prolongado (CD 15)",
+        "Tratar veneno/doença (CD do efeito)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "decifrar_escrita",
+      "nome": "Decifrar Escrita",
+      "paginas_livro": "73",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino",
+        "mago"
+      ],
+      "talento_afinidade": "Diligente",
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "decifrar_escrita",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "usar_instrumento_magico",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Relacionado a pergaminhos"
+        }
+      ],
+      "acao": "1 minuto por página",
+      "tentar_novamente": "Não",
+      "resumo": "Interpretar textos em idiomas desconhecidos, runas antigas ou mensagens arcaicas.",
+      "usos_principais": [
+        "Mensagem simples (CD 20)",
+        "Texto normal (CD 25)",
+        "Texto arcaico/exótico (CD 30+)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "diplomacia",
+      "nome": "Diplomacia",
+      "paginas_livro": "73–74",
+      "atributo_chave": "carisma",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "clerigo",
+        "druida",
+        "ladino",
+        "monge",
+        "paladino"
+      ],
+      "talento_afinidade": "Negociador",
+      "sinergias_concedidas": [],
+      "acao": "1 minuto (ou rodada completa com -10)",
+      "tentar_novamente": "Não recomendado",
+      "resumo": "Negociar acordos, usar etiqueta e melhorar atitude de PdMs (Hostil/Pouco Amistoso/Indiferente/Amistoso/Prestativo).",
+      "usos_principais": [
+        "Alterar atitude de PdM",
+        "Negociações resistidas",
+        "Teste apressado (-10, rodada completa)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "disfarces",
+      "nome": "Disfarces",
+      "paginas_livro": "74–75",
+      "atributo_chave": "carisma",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino"
+      ],
+      "talento_afinidade": "Fraudulento",
+      "sinergias_concedidas": [],
+      "acao": "1d3×10 minutos",
+      "tentar_novamente": "Sim",
+      "resumo": "Alterar aparência física ou passar-se por outro indivíduo (+2 kit de disfarces; resistido por Observar).",
+      "usos_principais": [
+        "Mudar aparência (até 10% altura/peso)",
+        "Assumir identidade específica (bônus de observador +4 a +10)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "equilibrio",
+      "nome": "Equilíbrio",
+      "paginas_livro": "75",
+      "atributo_chave": "destreza",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "normal",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino",
+        "monge"
+      ],
+      "talento_afinidade": "Ágil",
+      "sinergias_concedidas": [],
+      "acao": "Nenhuma (parte do movimento)",
+      "tentar_novamente": "Sim (queda se falhar por 5+)",
+      "resumo": "Caminhar sobre superfícies estreitas ou irregulares; com 5+ graduações não fica surpreso ao se equilibrar.",
+      "usos_principais": [
+        "17,5–30 cm / irregular correndo (CD 10)",
+        "5–15 cm (CD 15)",
+        "< 5 cm (CD 20)",
+        "Movimento acelerado (-5)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "escalar",
+      "nome": "Escalar",
+      "paginas_livro": "75–76",
+      "atributo_chave": "forca",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "normal",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "barbaro",
+        "bardo",
+        "guerreiro",
+        "ladino",
+        "monge",
+        "ranger"
+      ],
+      "talento_afinidade": "Atlético",
+      "sinergias_concedidas": [],
+      "acao": "Parte da ação de movimento",
+      "tentar_novamente": "Sim (queda se falhar por 5+)",
+      "resumo": "Subir, descer ou atravessar muros, penhascos e cordas percorrendo 1/4 do deslocamento (+2 kit escalada).",
+      "usos_principais": [
+        "Inclinação/corda com nós em muro (CD 0–5)",
+        "Corda sem nós/árvore (CD 15)",
+        "Parede de masmorra/rocha (CD 20–25)",
+        "Escalada acelerada (-5)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "esconder_se",
+      "nome": "Esconder-se",
+      "paginas_livro": "76",
+      "atributo_chave": "destreza",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "normal",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino",
+        "monge",
+        "ranger"
+      ],
+      "talento_afinidade": "Sorrateiro",
+      "sinergias_concedidas": [],
+      "acao": "Parte de movimento (ou movimento após disparo de tocaia)",
+      "tentar_novamente": "Sim",
+      "resumo": "Ocultar-se com cobertura ou camuflagem (resistido por Observar). Sofre modificadores de tamanho (Pequeno +4).",
+      "usos_principais": [
+        "Mover-se até metade do deslocamento (0)",
+        "Até deslocamento normal (-5)",
+        "Disparar de tocaia (-20)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "falar_idioma",
+      "nome": "Falar Idioma",
+      "paginas_livro": "76–77",
+      "atributo_chave": null,
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [],
+      "acao": "Inaplicável",
+      "tentar_novamente": "Inaplicável",
+      "resumo": "Cada graduação adquirida ensina a falar, ler e escrever um novo idioma (não exige teste).",
+      "usos_principais": [
+        "Aprender novo idioma (1 ponto por idioma para classe; 2 para outra classe)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "falsificacao",
+      "nome": "Falsificação",
+      "paginas_livro": "77",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "ladino"
+      ],
+      "talento_afinidade": "Fraudulento",
+      "sinergias_concedidas": [],
+      "acao": "1 minuto (simples) ou 1d4 min/página",
+      "tentar_novamente": "Não após descoberto",
+      "resumo": "Criar ou detectar documentos e assinaturas falsos (exige alfabetização no idioma; resistido por Falsificação).",
+      "usos_principais": [
+        "Documento genérico (+8)",
+        "Assinatura (+4)",
+        "Detectar falsificação (resistido)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "furtividade",
+      "nome": "Furtividade",
+      "paginas_livro": "77",
+      "atributo_chave": "destreza",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "normal",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino",
+        "monge",
+        "ranger"
+      ],
+      "talento_afinidade": "Sorrateiro",
+      "sinergias_concedidas": [],
+      "acao": "Nenhuma (parte do movimento)",
+      "tentar_novamente": "Sim",
+      "resumo": "Mover-se silenciosamente sem ser ouvido (resistido por Ouvir).",
+      "usos_principais": [
+        "Até metade do deslocamento (0)",
+        "Até deslocamento normal (-5)",
+        "Ataque/corrida/Investida (-20)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "identificar_magia",
+      "nome": "Identificar Magia",
+      "paginas_livro": "77–78",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "clerigo",
+        "druida",
+        "feiticeiro",
+        "mago"
+      ],
+      "talento_afinidade": "Aptidão Mágica",
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "identificar_magia",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "usar_instrumento_magico",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Relacionado a pergaminhos"
+        }
+      ],
+      "acao": "Nenhuma (reação), 1 rodada (ler pergaminho), 1 min (poção) ou 8h (grimório)",
+      "tentar_novamente": "Varia (1/dia ou após +1 graduação conforme tarefa)",
+      "resumo": "Identificar magias durante conjuração, efeitos ativos, escolas com Detectar Magia, poções e inscrições no grimório.",
+      "usos_principais": [
+        "Identificar magia conjurada (CD 15 + nível)",
+        "Aprender magia em grimório (CD 15 + nível)",
+        "Identificar efeito ativo (CD 20 + nível)",
+        "Identificar poção (CD 25)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "intimidacao",
+      "nome": "Intimidação",
+      "paginas_livro": "78",
+      "atributo_chave": "carisma",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "barbaro",
+        "guerreiro",
+        "ladino"
+      ],
+      "talento_afinidade": "Persuasivo",
+      "sinergias_concedidas": [],
+      "acao": "1 minuto (social) ou ação padrão (combate)",
+      "tentar_novamente": "Não recomendado (social)",
+      "resumo": "Forçar cooperação temporária de PdMs ou desmoralizar oponentes em combate (+4/-4 por diferença de categoria de tamanho).",
+      "usos_principais": [
+        "Alterar comportamento (resistido por 1d20 + nível/DV + SAB + bônus vs medo)",
+        "Desmoralizar em combate (abalado por 1 rodada)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "natacao",
+      "nome": "Natação",
+      "paginas_livro": "78–79",
+      "atributo_chave": "forca",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "dobro",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "barbaro",
+        "bardo",
+        "druida",
+        "guerreiro",
+        "ladino",
+        "monge",
+        "ranger"
+      ],
+      "talento_afinidade": "Atlético",
+      "sinergias_concedidas": [],
+      "acao": "Movimento (1/4 deslocamento) ou rodada completa (1/2 deslocamento)",
+      "tentar_novamente": "Sim (submerge se falhar por 5+)",
+      "resumo": "Flutuar, nadar e mergulhar (aplica o DOBRO da penalidade de armadura e penalidade de carga).",
+      "usos_principais": [
+        "Águas tranquilas (CD 10)",
+        "Águas agitadas (CD 15)",
+        "Águas violentas (CD 20, sem escolher 10)",
+        "Fadiga por hora (CD 20)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "observar",
+      "nome": "Observar",
+      "paginas_livro": "79",
+      "atributo_chave": "sabedoria",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "druida",
+        "ladino",
+        "monge",
+        "ranger"
+      ],
+      "talento_afinidade": "Prontidão",
+      "sinergias_concedidas": [],
+      "acao": "Nenhuma (reflexo) ou 1 minuto (leitura labial)",
+      "tentar_novamente": "Sim",
+      "resumo": "Detectar criaturas escondidas (resistido por Esconder-se), notar disfarces, perceber invisíveis (CD 20+) e fazer leitura labial (CD 15).",
+      "usos_principais": [
+        "Detectar escondidos/disfarçados (resistido)",
+        "Leitura labial (CD 15, 9 m)",
+        "Penalidade de -1 a cada 3 m; -5 se distraído"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "obter_informacao",
+      "nome": "Obter Informação",
+      "paginas_livro": "79",
+      "atributo_chave": "carisma",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino"
+      ],
+      "talento_afinidade": "Investigador",
+      "sinergias_concedidas": [],
+      "acao": "1d4+1 horas",
+      "tentar_novamente": "Sim (pode levantar suspeitas)",
+      "resumo": "Coletar rumores gerais (CD 10) ou informações específicas/mapas/contatos locais (CD 15–25+).",
+      "usos_principais": [
+        "Rumores gerais (CD 10)",
+        "Informação específica (CD 15–25+)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "oficios",
+      "nome": "Ofícios",
+      "paginas_livro": "79–81",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": true,
+      "especializacoes": [
+        "Alquimia",
+        "Alvenaria",
+        "Armadilharia",
+        "Armeiro",
+        "Armoraria",
+        "Arquearia",
+        "Caligrafia",
+        "Carpintaria",
+        "Cestaria",
+        "Construção naval",
+        "Curtição",
+        "Encadernação",
+        "Escultura",
+        "Forjaria",
+        "Lapidação",
+        "Olaria",
+        "Pintura",
+        "Sapataria",
+        "Serralheria",
+        "Tecelagem"
+      ],
+      "classes_de_classe": [
+        "barbaro",
+        "bardo",
+        "clerigo",
+        "druida",
+        "feiticeiro",
+        "guerreiro",
+        "ladino",
+        "mago",
+        "monge",
+        "paladino",
+        "ranger"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "oficios",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "avaliacao",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Relacionados aos objetos fabricados com aquela especialização"
+        }
+      ],
+      "acao": "1 dia ou 1 semana de trabalho",
+      "tentar_novamente": "Sim (perde metade da matéria-prima se falhar por 5+)",
+      "resumo": "Fabricar itens, armas, armaduras, obras-primas e compostos alquímicos (exige ferramentas de artesão; -2 improvisadas, +2 obra-prima).",
+      "usos_principais": [
+        "Fabricar item comum/arma/armadura (CD 5–20+)",
+        "Fabricar obra-prima (CD 20)",
+        "Reparar item (1/5 do preço)",
+        "Sustento semanal (resultado/2 em PO)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "operar_mecanismo",
+      "nome": "Operar Mecanismo",
+      "paginas_livro": "81",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "ladino"
+      ],
+      "talento_afinidade": "Dedos Lépidos",
+      "sinergias_concedidas": [],
+      "acao": "1 rodada a 2d4 rodadas",
+      "tentar_novamente": "Sim se falhar por 4 ou menos (dispara armadilha se falhar por 5+)",
+      "resumo": "Desativar armadilhas (mágicas apenas por ladinos/encontrar armadilhas), sabotar mecanismos e emperrar fechaduras (-2 sem kit; +2 obra-prima).",
+      "usos_principais": [
+        "Mecanismo simples (CD 10)",
+        "Complicado (CD 15)",
+        "Armadilha (CD 20–25)",
+        "Armadilha mágica (CD 25 + nível magia)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "ouvir",
+      "nome": "Ouvir",
+      "paginas_livro": "81",
+      "atributo_chave": "sabedoria",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "barbaro",
+        "bardo",
+        "druida",
+        "ladino",
+        "monge",
+        "ranger"
+      ],
+      "talento_afinidade": "Prontidão",
+      "sinergias_concedidas": [],
+      "acao": "Nenhuma (reflexo) ou movimento (escutar ativamente)",
+      "tentar_novamente": "Sim",
+      "resumo": "Escutar aproximação furtiva (resistido por Furtividade), diálogos (+5 porta, +15 pedra) e sons à distância (+1 CD por 3 m).",
+      "usos_principais": [
+        "Batalha (CD -10)",
+        "Pessoas falando (CD 0)",
+        "Sussurrando (CD 15)",
+        "Acordar dormindo (-10 no teste)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "prestidigitacao",
+      "nome": "Prestidigitação",
+      "paginas_livro": "82",
+      "atributo_chave": "destreza",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "normal",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino"
+      ],
+      "talento_afinidade": "Mãos Leves",
+      "sinergias_concedidas": [],
+      "acao": "Ação padrão (ou livre com -20)",
+      "tentar_novamente": "Sim (+10 CD contra o mesmo alvo)",
+      "resumo": "Furtar bolsos, esconder objetos/armas leves nas roupas e executar truques manuais (resistido por Observar ou Procurar).",
+      "usos_principais": [
+        "Esconder moeda/pequeno truque (CD 10)",
+        "Furtar objeto de pessoa (CD 20)",
+        "Ação livre com -20"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "procurar",
+      "nome": "Procurar",
+      "paginas_livro": "82–83",
+      "atributo_chave": "inteligencia",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "ladino",
+        "ranger"
+      ],
+      "talento_afinidade": "Investigador",
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "procurar",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "sobrevivencia",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Para encontrar e seguir rastros"
+        }
+      ],
+      "acao": "Ação de rodada completa por quadrado/volume de 1,5 m",
+      "tentar_novamente": "Sim (pode escolher 20)",
+      "resumo": "Localizar portas secretas, compartimentos ocultos, pegadas e armadilhas (CD > 20 apenas ladinos ou anões em alvenaria).",
+      "usos_principais": [
+        "Baú cheio de itens (CD 10)",
+        "Porta secreta/armadilha simples (CD 20)",
+        "Armadilha difícil/mágica (CD 21+/25+nível)",
+        "Porta bem escondida (CD 30)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "profissao",
+      "nome": "Profissão",
+      "paginas_livro": "83",
+      "atributo_chave": "sabedoria",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": true,
+      "especializacoes": [
+        "Barqueiro",
+        "Bibliotecário",
+        "Boticário",
+        "Caçador",
+        "Carregador",
+        "Carroceiro",
+        "Cavalariço",
+        "Cervejeiro",
+        "Cocheiro",
+        "Cozinheiro",
+        "Curtidor",
+        "Engenheiro tático",
+        "Escriba",
+        "Estalajadeiro",
+        "Fazendeiro",
+        "Guia",
+        "Herborista",
+        "Lenhador",
+        "Marinheiro",
+        "Mineiro",
+        "Moleiro",
+        "Pastor",
+        "Pescador",
+        "Rancheiro",
+        "Xilografista"
+      ],
+      "classes_de_classe": [
+        "bardo",
+        "clerigo",
+        "druida",
+        "feiticeiro",
+        "ladino",
+        "mago",
+        "monge",
+        "paladino",
+        "ranger"
+      ],
+      "talento_afinidade": null,
+      "sinergias_concedidas": [],
+      "acao": "1 semana de trabalho (para renda)",
+      "tentar_novamente": "Não para rendimento semanal",
+      "resumo": "Exercer ocupação de serviços ou ofício técnico para ganhar metade do resultado do teste em PO por semana.",
+      "usos_principais": [
+        "Rendimento semanal (resultado/2 em PO)",
+        "Tarefas específicas da profissão"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "saltar",
+      "nome": "Saltar",
+      "paginas_livro": "83–84",
+      "atributo_chave": "forca",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "normal",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "barbaro",
+        "bardo",
+        "guerreiro",
+        "ladino",
+        "monge",
+        "ranger"
+      ],
+      "talento_afinidade": "Acrobático",
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "saltar",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "acrobacia",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": null
+        }
+      ],
+      "acao": "Nenhuma (parte do movimento)",
+      "tentar_novamente": "Sim",
+      "resumo": "Saltar em distância ou em altura (dobra CD sem 6 m de corrida; ajustado pelo deslocamento: -6 por -3 m abaixo de 9 m, +4 por +3 m acima).",
+      "usos_principais": [
+        "Salto em distância",
+        "Salto em altura",
+        "Subir objeto na altura da cintura (CD 10)",
+        "Descer reduzindo queda em 3 m (CD 15)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "sentir_motivacao",
+      "nome": "Sentir Motivação",
+      "paginas_livro": "84",
+      "atributo_chave": "sabedoria",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino",
+        "monge",
+        "paladino"
+      ],
+      "talento_afinidade": "Negociador",
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "sentir_motivacao",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "diplomacia",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": null
+        }
+      ],
+      "acao": "1 minuto (ou nenhuma como resistência a Blefar)",
+      "tentar_novamente": "Não",
+      "resumo": "Detectar blefes (resistido), pressentir situações suspeitas (CD 20), perceber encantamentos (CD 25/15) e interceptar mensagens secretas.",
+      "usos_principais": [
+        "Resistir a Blefar",
+        "Impressão social (CD 20)",
+        "Perceber encantamento/dominação (CD 25/15)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "sobrevivencia",
+      "nome": "Sobrevivência",
+      "paginas_livro": "84–85",
+      "atributo_chave": "sabedoria",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "barbaro",
+        "druida",
+        "ranger"
+      ],
+      "talento_afinidade": "Auto-Suficiente",
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "sobrevivencia",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "conhecimento_natureza",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": null
+        }
+      ],
+      "acao": "Horas/dia inteiro ou rodada completa (encontrar rastros)",
+      "tentar_novamente": "Varia (1/dia para sobrevivência; 1h/10 min para rastros)",
+      "resumo": "Obter comida/água na natureza, orientar-se (5+ graduações determinam o Norte), prever clima e seguir rastros (CD > 10 exige Rastrear/Ranger).",
+      "usos_principais": [
+        "Sobreviver na natureza (CD 10)",
+        "Resistir a clima/não se perder/prever clima (CD 15)",
+        "Seguir rastros (CD variável)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "usar_cordas",
+      "nome": "Usar Cordas",
+      "paginas_livro": "85",
+      "atributo_chave": "destreza",
+      "somente_treinado": false,
+      "permite_destreinado": true,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "ladino",
+        "ranger"
+      ],
+      "talento_afinidade": "Mãos Leves",
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "usar_cordas",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "escalar",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Envolvendo cordas"
+        },
+        {
+          "pericia_origem": "usar_cordas",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "arte_da_fuga",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Envolvendo cordas"
+        }
+      ],
+      "acao": "Padrão (arpéu), rodada completa (nós), 1 min (amarrar) ou 5 min (entrelaçar)",
+      "tentar_novamente": "Sim",
+      "resumo": "Dar nós firmes/deslizantes, prender arpéu, entrelaçar cordas e amarrar prisioneiros (+2 corda de seda; +10 ao resistir a Arte da Fuga).",
+      "usos_principais": [
+        "Nó firme / Prender arpéu (CD 10+)",
+        "Nó especial / Uma mão / Entrelaçar (CD 15)",
+        "Amarrar criatura (resistido por Arte da Fuga)"
+      ],
+      "observacao": null
+    },
+    {
+      "id": "usar_instrumento_magico",
+      "nome": "Usar Instrumento Mágico",
+      "paginas_livro": "85–86",
+      "atributo_chave": "carisma",
+      "somente_treinado": true,
+      "permite_destreinado": false,
+      "penalidade_armadura": "nenhuma",
+      "tem_especializacoes": false,
+      "especializacoes": [],
+      "classes_de_classe": [
+        "bardo",
+        "ladino"
+      ],
+      "talento_afinidade": "Aptidão Mágica",
+      "sinergias_concedidas": [
+        {
+          "pericia_origem": "usar_instrumento_magico",
+          "graduacoes_minimas": 5,
+          "pericia_destino": "identificar_magia",
+          "tipo_destino": "pericia",
+          "bonus": 2,
+          "condicao": "Para decifrar magias em pergaminhos"
+        }
+      ],
+      "acao": "Nenhuma (parte da ativação) ou 1 min (decifrar)",
+      "tentar_novamente": "Sim (resultado 1 bloqueia o item por 24h)",
+      "resumo": "Ativar pergaminhos, varinhas e itens mágicos simulando listas de magia, atributos, características de classe, raças ou tendências (não pode escolher 10 nem receber auxílio).",
+      "usos_principais": [
+        "Usar varinha / Simular classe (CD 20)",
+        "Usar pergaminho (CD 20 + NC)",
+        "Ativar às cegas / Simular raça (CD 25)",
+        "Decifrar inscrição (CD 25 + nível)",
+        "Simular tendência (CD 30)"
+      ],
+      "observacao": null
+    }
+  ]
+}
