@@ -1,0 +1,1150 @@
+{
+  "metadados": {
+    "sistema": "Dungeons & Dragons 3.5",
+    "edicao": "3.5 — Livro do Jogador (PT-BR)",
+    "arquivo_fonte": "ref/3.5/3.5 - raças básicas.pdf",
+    "paginas_livro": "11–20",
+    "total_paginas_pdf": 10,
+    "versao_schema": 1,
+    "idioma": "pt-BR"
+  },
+  "regras_gerais": {
+    "tabela_ajustes_raciais": [
+      {
+        "raca_id": "humano",
+        "nome": "Humano",
+        "ajustes": {},
+        "classe_favorecida": "qualquer"
+      },
+      {
+        "raca_id": "anao",
+        "nome": "Anão",
+        "ajustes": {
+          "constituicao": 2,
+          "carisma": -2
+        },
+        "classe_favorecida": "guerreiro"
+      },
+      {
+        "raca_id": "elfo",
+        "nome": "Elfo",
+        "ajustes": {
+          "destreza": 2,
+          "constituicao": -2
+        },
+        "classe_favorecida": "mago"
+      },
+      {
+        "raca_id": "gnomo",
+        "nome": "Gnomo",
+        "ajustes": {
+          "constituicao": 2,
+          "forca": -2
+        },
+        "classe_favorecida": "bardo"
+      },
+      {
+        "raca_id": "meio_elfo",
+        "nome": "Meio-elfo",
+        "ajustes": {},
+        "classe_favorecida": "qualquer"
+      },
+      {
+        "raca_id": "meio_orc",
+        "nome": "Meio-orc",
+        "ajustes": {
+          "forca": 2,
+          "inteligencia": -2,
+          "carisma": -2
+        },
+        "classe_favorecida": "barbaro"
+      },
+      {
+        "raca_id": "halfling",
+        "nome": "Halfling",
+        "ajustes": {
+          "destreza": 2,
+          "forca": -2
+        },
+        "classe_favorecida": "ladino"
+      }
+    ],
+    "regra_inteligencia_minima": {
+      "valor_minimo": 3,
+      "descricao": "Os ajustes raciais não têm limite acima de 18 ou abaixo de 3, exceto Inteligência, que nunca pode ser inferior a 3 (se um meio-orc ficar com 1 ou 2, ajusta-se para 3)."
+    },
+    "personagens_pequenos": {
+      "bonus_ca": 1,
+      "bonus_ataque": 1,
+      "bonus_esconder_se": 4,
+      "penalidade_agarrar": -4,
+      "multiplicador_carga": 0.75,
+      "deslocamento_tipico_m": 6,
+      "armas_menores": true
+    },
+    "regras_idiomas": {
+      "todos_falam": "Comum",
+      "idiomas_por_inteligencia": "1 idioma adicional da lista racial para cada ponto de bônus de Inteligência no 1º nível.",
+      "alfabetizacao": "Todos os personagens, exceto bárbaros, sabem ler e escrever em todos os idiomas que conheçam.",
+      "idiomas_extras_por_classe": {
+        "clerigo": [
+          "Abissal",
+          "Celestial",
+          "Infernal"
+        ],
+        "druida": [
+          "Silvestre"
+        ],
+        "mago": [
+          "Dracônico"
+        ]
+      }
+    },
+    "regras_classe_favorecida": "A classe favorecida da raça é desconsiderada ao calcular penalidades de 20% de XP por multiclasse. Para humanos e meio-elfos, desconsidera-se a classe de nível mais elevado."
+  },
+  "racas": [
+    {
+      "id": "humano",
+      "nome": "Humano",
+      "nome_plural": "Humanos",
+      "paginas_livro": "12–13",
+      "descricao": "Os mais adaptáveis, flexíveis e ambiciosos entre as raças comuns.",
+      "ajustes_atributos": {},
+      "tamanho": "Medio",
+      "modificadores_tamanho": {
+        "ca": 0,
+        "ataque": 0,
+        "esconder_se": 0,
+        "agarrar": 0,
+        "multiplicador_carga": 1.0,
+        "usa_armas_menores": false
+      },
+      "deslocamento_m": 9,
+      "ignora_penalidade_deslocamento_armadura_carga": false,
+      "visao": "normal",
+      "classe_favorecida": "qualquer",
+      "classe_favorecida_descricao": "Qualquer uma (a classe de nível mais elevado é ignorada para penalidade de XP multiclasse).",
+      "talento_adicional_nivel_1": 1,
+      "pontos_pericia_extras_nivel_1": 4,
+      "pontos_pericia_extras_por_nivel": 1,
+      "bonus_pericias": {},
+      "bonus_resistencias": {},
+      "bonus_ataque_especial": [],
+      "bonus_ca_esquiva_especial": [],
+      "proficiencias_armas_raciais": [],
+      "familiaridade_armas": [],
+      "imunidades": [],
+      "habilidades_similares_magia": null,
+      "sangue_racial": [],
+      "idiomas_basicos": [
+        "Comum"
+      ],
+      "idiomas_adicionais_permitidos": "Qualquer um (exceto idiomas secretos, como Druídico)",
+      "idade_adulta": 15,
+      "expectativa_vida": "raramente mais de 100 anos",
+      "altura_tipica_m": "1,60–1,90 m",
+      "peso_tipico_kg": "60–80 kg",
+      "tendencia_tipica": "Qualquer uma",
+      "religiao_tipica": "Variada (Pelor é a mais adorada, sem divindade racial central)",
+      "nomes_sugeridos": {
+        "masculinos": [],
+        "femininos": [],
+        "familias_ou_clas": []
+      },
+      "tracos_raciais": [
+        {
+          "id": "tamanho_medio",
+          "nome": "Tamanho Médio",
+          "descricao": "Sem bônus ou penalidades de tamanho."
+        },
+        {
+          "id": "deslocamento_9m",
+          "nome": "Deslocamento 9 m",
+          "descricao": "Deslocamento básico de 9 metros."
+        },
+        {
+          "id": "talento_adicional",
+          "nome": "Talento Adicional",
+          "descricao": "Recebe 1 talento adicional no 1º nível."
+        },
+        {
+          "id": "pericias_extras",
+          "nome": "Versatilidade em Perícias",
+          "descricao": "Recebe +4 pontos de perícia no 1º nível (não multiplicados) e +1 ponto de perícia adicional a cada nível subsequente."
+        },
+        {
+          "id": "idiomas",
+          "nome": "Idiomas",
+          "descricao": "Básico: Comum. Adicionais: qualquer um (exceto idiomas secretos, como Druídico)."
+        },
+        {
+          "id": "classe_favorecida",
+          "nome": "Classe Favorecida: Qualquer uma",
+          "descricao": "A classe de maior nível é ignorada ao calcular penalidades de XP por multiclasse."
+        }
+      ]
+    },
+    {
+      "id": "anao",
+      "nome": "Anão",
+      "nome_plural": "Anões",
+      "paginas_livro": "13–15",
+      "descricao": "Povo vigoroso das montanhas, famoso pela eficiência militar, resistência física/mágica e maestria com pedra e metal.",
+      "ajustes_atributos": {
+        "constituicao": 2,
+        "carisma": -2
+      },
+      "tamanho": "Medio",
+      "modificadores_tamanho": {
+        "ca": 0,
+        "ataque": 0,
+        "esconder_se": 0,
+        "agarrar": 0,
+        "multiplicador_carga": 1.0,
+        "usa_armas_menores": false
+      },
+      "deslocamento_m": 6,
+      "ignora_penalidade_deslocamento_armadura_carga": true,
+      "visao": "visao_no_escuro_18m",
+      "classe_favorecida": "guerreiro",
+      "classe_favorecida_descricao": "Guerreiro.",
+      "talento_adicional_nivel_1": 0,
+      "pontos_pericia_extras_nivel_1": 0,
+      "pontos_pericia_extras_por_nivel": 0,
+      "bonus_pericias": {
+        "procurar_alvenaria": 2,
+        "avaliacao_metal_pedra": 2,
+        "oficios_metal_pedra": 2
+      },
+      "bonus_resistencias": {
+        "veneno": 2,
+        "magias_e_similares": 2
+      },
+      "bonus_ataque_especial": [
+        {
+          "alvo": "orcs_e_goblinoide",
+          "bonus": 1,
+          "tipo": "racial"
+        }
+      ],
+      "bonus_ca_esquiva_especial": [
+        {
+          "alvo": "gigante",
+          "bonus": 4,
+          "tipo": "esquiva"
+        }
+      ],
+      "proficiencias_armas_raciais": [],
+      "familiaridade_armas": [
+        "Machado de guerra anão",
+        "Urgrosh anão"
+      ],
+      "imunidades": [],
+      "habilidades_similares_magia": null,
+      "sangue_racial": [],
+      "idiomas_basicos": [
+        "Comum",
+        "Anão"
+      ],
+      "idiomas_adicionais_permitidos": [
+        "Gigante",
+        "Gnomo",
+        "Goblin",
+        "Orc",
+        "Terran",
+        "Subterrâneo"
+      ],
+      "idade_adulta": 40,
+      "expectativa_vida": "mais de 400 anos",
+      "altura_tipica_m": "1,30–1,50 m",
+      "peso_tipico_kg": "semelhante ao humano",
+      "tendencia_tipica": "Geralmente Leal e Bom",
+      "religiao_tipica": "Moradin (Forjador da Alma)",
+      "nomes_sugeridos": {
+        "masculinos": [
+          "Barendd",
+          "Brottor",
+          "Eberk",
+          "Einkil",
+          "Oskar",
+          "Rurik",
+          "Taklinn",
+          "Tordek",
+          "Trafnar",
+          "Traubon",
+          "Ulfgar",
+          "Veit"
+        ],
+        "femininos": [
+          "Artin",
+          "Audhild",
+          "Dagnal",
+          "Diesa",
+          "Gunnloda",
+          "Hlin",
+          "Ilde",
+          "Liftrasa",
+          "Sannl",
+          "Torgga"
+        ],
+        "familias_ou_clas": [
+          "Balderk",
+          "Dankil",
+          "Gorunn",
+          "Holderhek",
+          "Loderr",
+          "Lutgehr",
+          "Rumnaheim",
+          "Strakeln",
+          "Torunn",
+          "Ungart"
+        ]
+      },
+      "tracos_raciais": [
+        {
+          "id": "ajustes_atributos",
+          "nome": "+2 Constituição, -2 Carisma",
+          "descricao": "Vigorosos e resistentes, porém reservados e rudes."
+        },
+        {
+          "id": "tamanho_medio",
+          "nome": "Tamanho Médio",
+          "descricao": "Sem bônus ou penalidades de tamanho."
+        },
+        {
+          "id": "deslocamento_6m",
+          "nome": "Deslocamento 6 m (Constante)",
+          "descricao": "Deslocamento básico de 6 metros, não reduzido por armaduras médias/pesadas ou carga média/pesada."
+        },
+        {
+          "id": "visao_no_escuro",
+          "nome": "Visão no Escuro (18 m)",
+          "descricao": "Enxerga até 18 metros na escuridão total em preto e branco."
+        },
+        {
+          "id": "ligacao_com_pedras",
+          "nome": "Ligação com Pedras",
+          "descricao": "+2 racial em Procurar trabalhos incomuns de alvenaria; teste automático ao passar a até 3 m; encontra armadilhas de pedra como um ladino; intui profundidade subterrânea."
+        },
+        {
+          "id": "familiaridade_armas",
+          "nome": "Familiaridade com Armas",
+          "descricao": "Trata machado de guerra anão e urgrosh anão como armas comuns, não exóticas."
+        },
+        {
+          "id": "estabilidade",
+          "nome": "Estabilidade",
+          "descricao": "+4 em testes de habilidade para resistir a encontrão ou imobilização quando em pé sobre chão firme."
+        },
+        {
+          "id": "resistencia_veneno",
+          "nome": "+2 contra Venenos",
+          "descricao": "+2 de bônus racial nos testes de resistência contra veneno."
+        },
+        {
+          "id": "resistencia_magia",
+          "nome": "+2 contra Magias",
+          "descricao": "+2 de bônus racial nos testes de resistência contra magias e efeitos similares à magia."
+        },
+        {
+          "id": "ataque_orcs_goblinoide",
+          "nome": "+1 contra Orcs e Goblinoides",
+          "descricao": "+1 de bônus racial nas jogadas de ataque contra orcs e goblinoides (goblins, hobgoblins e bugbears)."
+        },
+        {
+          "id": "esquiva_gigantes",
+          "nome": "+4 na CA contra Gigantes",
+          "descricao": "+4 de bônus de esquiva na CA contra monstros do tipo gigante (perdido se perder Destreza na CA)."
+        },
+        {
+          "id": "avaliacao_oficios",
+          "nome": "+2 em Avaliação e Ofícios (Metal/Pedra)",
+          "descricao": "+2 racial em testes de Avaliação e Ofícios relacionados a objetos de metal ou pedra."
+        },
+        {
+          "id": "idiomas",
+          "nome": "Idiomas",
+          "descricao": "Básicos: Comum e Anão. Adicionais: Gigante, Gnomo, Goblin, Orc, Terran e Subterrâneo."
+        },
+        {
+          "id": "classe_favorecida",
+          "nome": "Classe Favorecida: Guerreiro",
+          "descricao": "A classe guerreiro é ignorada para penalidades de XP por multiclasse."
+        }
+      ]
+    },
+    {
+      "id": "elfo",
+      "nome": "Elfo",
+      "nome_plural": "Elfos",
+      "paginas_livro": "15–16",
+      "descricao": "Povo gracioso e longevo das florestas, famoso pela poesia, magia e perícia com espadas e arcos.",
+      "ajustes_atributos": {
+        "destreza": 2,
+        "constituicao": -2
+      },
+      "tamanho": "Medio",
+      "modificadores_tamanho": {
+        "ca": 0,
+        "ataque": 0,
+        "esconder_se": 0,
+        "agarrar": 0,
+        "multiplicador_carga": 1.0,
+        "usa_armas_menores": false
+      },
+      "deslocamento_m": 9,
+      "ignora_penalidade_deslocamento_armadura_carga": false,
+      "visao": "visao_na_penumbra",
+      "classe_favorecida": "mago",
+      "classe_favorecida_descricao": "Mago.",
+      "talento_adicional_nivel_1": 0,
+      "pontos_pericia_extras_nivel_1": 0,
+      "pontos_pericia_extras_por_nivel": 0,
+      "bonus_pericias": {
+        "ouvir": 2,
+        "procurar": 2,
+        "observar": 2
+      },
+      "bonus_resistencias": {
+        "encantamento": 2
+      },
+      "bonus_ataque_especial": [],
+      "bonus_ca_esquiva_especial": [],
+      "proficiencias_armas_raciais": [
+        "Espada longa",
+        "Sabre",
+        "Arco longo (inclusive composto)",
+        "Arco curto (inclusive composto)"
+      ],
+      "familiaridade_armas": [],
+      "imunidades": [
+        "sono_magico"
+      ],
+      "habilidades_similares_magia": null,
+      "sangue_racial": [],
+      "idiomas_basicos": [
+        "Comum",
+        "Élfico"
+      ],
+      "idiomas_adicionais_permitidos": [
+        "Dracônico",
+        "Gnoll",
+        "Gnomo",
+        "Goblin",
+        "Orc",
+        "Silvestre"
+      ],
+      "idade_adulta": 110,
+      "expectativa_vida": "mais de 700 anos",
+      "altura_tipica_m": "1,40–1,70 m",
+      "peso_tipico_kg": "40–65 kg",
+      "tendencia_tipica": "Geralmente Caótico e Bom",
+      "religiao_tipica": "Corellon Larethian",
+      "nomes_sugeridos": {
+        "masculinos": [
+          "Aramil",
+          "Alanian",
+          "Aust",
+          "Enialis",
+          "Heian",
+          "Himo",
+          "Ivellios",
+          "Laucian",
+          "Quarion",
+          "Soveliss",
+          "Thamior",
+          "Tharivol"
+        ],
+        "femininos": [
+          "Anastrianna",
+          "Antinua",
+          "Drusilia",
+          "Felosial",
+          "Ielenia",
+          "Lia",
+          "Mialee",
+          "Qillthe",
+          "Silaqui",
+          "Vedania",
+          "Valanthe",
+          "Xanaphia"
+        ],
+        "familias_ou_clas": [
+          "Amastacia (Flor Estrela)",
+          "Amakiir (Flor Gema)",
+          "Galanodel (Sussurro da Lua)",
+          "Galamion (Sussurro de Diamante)",
+          "Holimion (Galho de Diamante)",
+          "Liadon (Folhagem de Prata)",
+          "Meliamne (Raiz de Carvalho)",
+          "Náilo (Brisa da Noite)",
+          "Siannodel (Riacho da Lua)",
+          "Ilphukiir (Gema em Flor)",
+          "Xiloscient (Pétala de Ouro)"
+        ]
+      },
+      "tracos_raciais": [
+        {
+          "id": "ajustes_atributos",
+          "nome": "+2 Destreza, -2 Constituição",
+          "descricao": "Ágeis e precisos, porém de constituição frágil."
+        },
+        {
+          "id": "tamanho_medio",
+          "nome": "Tamanho Médio",
+          "descricao": "Sem bônus ou penalidades de tamanho."
+        },
+        {
+          "id": "deslocamento_9m",
+          "nome": "Deslocamento 9 m",
+          "descricao": "Deslocamento básico de 9 metros."
+        },
+        {
+          "id": "transe",
+          "nome": "Transe (4 horas)",
+          "descricao": "Não dorme; medita em transe por 4 horas diárias com o mesmo benefício de 8 horas de sono."
+        },
+        {
+          "id": "imunidade_sono_encantamento",
+          "nome": "Imunidade ao Sono e +2 contra Encantamento",
+          "descricao": "Imune a magias e efeitos de sono; +2 racial nos testes de resistência contra Encantamento."
+        },
+        {
+          "id": "visao_na_penumbra",
+          "nome": "Visão na Penumbra",
+          "descricao": "Enxerga duas vezes mais longe que humanos sob iluminação precária, distinguindo cores e detalhes."
+        },
+        {
+          "id": "usar_armas",
+          "nome": "Usar Armas Élficas",
+          "descricao": "Recebe Usar Arma Comum para espada longa, sabre, arco longo (inclusive composto) e arco curto (inclusive composto)."
+        },
+        {
+          "id": "sentidos_agucados",
+          "nome": "+2 em Ouvir, Procurar e Observar",
+          "descricao": "+2 racial em Ouvir, Procurar e Observar; teste automático de Procurar ao passar a 1,5 m de porta secreta ou escondida."
+        },
+        {
+          "id": "idiomas",
+          "nome": "Idiomas",
+          "descricao": "Básicos: Comum e Élfico. Adicionais: Dracônico, Gnoll, Gnomo, Goblin, Orc e Silvestre."
+        },
+        {
+          "id": "classe_favorecida",
+          "nome": "Classe Favorecida: Mago",
+          "descricao": "A classe mago é ignorada para penalidades de XP por multiclasse."
+        }
+      ]
+    },
+    {
+      "id": "gnomo",
+      "nome": "Gnomo",
+      "nome_plural": "Gnomos",
+      "paginas_livro": "16–17",
+      "descricao": "Inventores, alquimistas e ilusionistas curiosos que vivem em colinas arborizadas.",
+      "ajustes_atributos": {
+        "constituicao": 2,
+        "forca": -2
+      },
+      "tamanho": "Pequeno",
+      "modificadores_tamanho": {
+        "ca": 1,
+        "ataque": 1,
+        "esconder_se": 4,
+        "agarrar": -4,
+        "multiplicador_carga": 0.75,
+        "usa_armas_menores": true
+      },
+      "deslocamento_m": 6,
+      "ignora_penalidade_deslocamento_armadura_carga": false,
+      "visao": "visao_na_penumbra",
+      "classe_favorecida": "bardo",
+      "classe_favorecida_descricao": "Bardo.",
+      "talento_adicional_nivel_1": 0,
+      "pontos_pericia_extras_nivel_1": 0,
+      "pontos_pericia_extras_por_nivel": 0,
+      "bonus_pericias": {
+        "esconder_se_tamanho": 4,
+        "ouvir": 2,
+        "oficios_alquimia": 2
+      },
+      "bonus_resistencias": {
+        "ilusoes": 2
+      },
+      "bonus_ataque_especial": [
+        {
+          "alvo": "kobolds_e_goblinoide",
+          "bonus": 1,
+          "tipo": "racial"
+        }
+      ],
+      "bonus_ca_esquiva_especial": [
+        {
+          "alvo": "gigante",
+          "bonus": 4,
+          "tipo": "esquiva"
+        }
+      ],
+      "proficiencias_armas_raciais": [],
+      "familiaridade_armas": [
+        "Martelo gnomo com gancho"
+      ],
+      "imunidades": [],
+      "habilidades_similares_magia": {
+        "nivel_conjurador": 1,
+        "cd_base": "10 + modificador de Carisma + nível da magia",
+        "inatas": [
+          {
+            "magia": "Falar com Animais",
+            "frequencia": "1/dia",
+            "requisito_carisma": null,
+            "observacao": "Somente mamíferos terrestres (1 minuto de duração)."
+          }
+        ],
+        "condicionais_carisma_10": [
+          {
+            "magia": "Globos de Luz",
+            "frequencia": "1/dia",
+            "requisito_carisma": 10
+          },
+          {
+            "magia": "Som Fantasma",
+            "frequencia": "1/dia",
+            "requisito_carisma": 10
+          },
+          {
+            "magia": "Prestidigitação",
+            "frequencia": "1/dia",
+            "requisito_carisma": 10
+          }
+        ]
+      },
+      "sangue_racial": [],
+      "idiomas_basicos": [
+        "Comum",
+        "Gnomo"
+      ],
+      "idiomas_adicionais_permitidos": [
+        "Dracônico",
+        "Anão",
+        "Élfico",
+        "Gigante",
+        "Goblin",
+        "Orc"
+      ],
+      "idade_adulta": 40,
+      "expectativa_vida": "350 a 500 anos",
+      "altura_tipica_m": "1,00–1,20 m",
+      "peso_tipico_kg": "20–23 kg",
+      "tendencia_tipica": "Geralmente Bom (tende à Ordem em sábios/engenheiros ou Caos em menestréis/enganadores)",
+      "religiao_tipica": "Garl Glittergold (Ouro-Líquido)",
+      "nomes_sugeridos": {
+        "masculinos": [
+          "Boddynock",
+          "Dimble",
+          "Fonkin",
+          "Gimble",
+          "Glim",
+          "Gerbo",
+          "Jebeddo",
+          "Namfoodle",
+          "Roondar",
+          "Seebo",
+          "Zook"
+        ],
+        "femininos": [
+          "Bimpnottin",
+          "Caramip",
+          "Duvamil",
+          "Ellywick",
+          "Ellyjobell",
+          "Loopmottin",
+          "Mardnab",
+          "Roywyn",
+          "Shamil",
+          "Waywocket"
+        ],
+        "familias_ou_clas": [
+          "Beren",
+          "Daergel",
+          "Folkor",
+          "Garrick",
+          "Nackle",
+          "Murnig",
+          "Ningel",
+          "Raulnor",
+          "Scheppen",
+          "Turen"
+        ],
+        "apelidos": [
+          "Destilador",
+          "Coração Cinza",
+          "Texugo",
+          "Manto",
+          "Tranca Dupla",
+          "Isca Roubada",
+          "Tirador",
+          "Um Sapato",
+          "Gema Brilhante",
+          "Pato Trôpego"
+        ]
+      },
+      "tracos_raciais": [
+        {
+          "id": "ajustes_atributos",
+          "nome": "+2 Constituição, -2 Força",
+          "descricao": "Resistentes como os anões, porém menos fortes pela baixa estatura."
+        },
+        {
+          "id": "tamanho_pequeno",
+          "nome": "Tamanho Pequeno",
+          "descricao": "+1 na CA, +1 nas jogadas de ataque, +4 em Esconder-se, -4 em Agarrar, 3/4 da capacidade de carga e usa armas menores."
+        },
+        {
+          "id": "deslocamento_6m",
+          "nome": "Deslocamento 6 m",
+          "descricao": "Deslocamento básico de 6 metros."
+        },
+        {
+          "id": "visao_na_penumbra",
+          "nome": "Visão na Penumbra",
+          "descricao": "Enxerga duas vezes mais longe que humanos sob iluminação precária, distinguindo cores e detalhes."
+        },
+        {
+          "id": "familiaridade_armas",
+          "nome": "Familiaridade com Armas",
+          "descricao": "Trata o martelo gnomo com gancho como arma comum, não exótica."
+        },
+        {
+          "id": "resistencia_ilusoes",
+          "nome": "+2 contra Ilusões",
+          "descricao": "+2 de bônus racial nos testes de resistência contra ilusões."
+        },
+        {
+          "id": "cd_ilusoes",
+          "nome": "+1 na CD de Ilusões",
+          "descricao": "+1 na Classe de Dificuldade contra ilusões conjuradas pelo gnomo (acumula com Foco em Magia)."
+        },
+        {
+          "id": "ataque_kobolds_goblinoide",
+          "nome": "+1 contra Kobolds e Goblinoides",
+          "descricao": "+1 de bônus racial nas jogadas de ataque contra kobolds e goblinoides."
+        },
+        {
+          "id": "esquiva_gigantes",
+          "nome": "+4 na CA contra Gigantes",
+          "descricao": "+4 de bônus de esquiva na CA contra monstros do tipo gigante (perdido se perder Destreza na CA)."
+        },
+        {
+          "id": "ouvir_alquimia",
+          "nome": "+2 em Ouvir e Ofícios (Alquimia)",
+          "descricao": "+2 racial em Ouvir e +2 racial em Ofícios (alquimia)."
+        },
+        {
+          "id": "habilidades_magicas",
+          "nome": "Habilidades Similares à Magia",
+          "descricao": "1/dia — falar com animais (mamíferos terrestres, 1 min). Com Carisma 10+: 1/dia — globos de luz, som fantasma, prestidigitação (NC 1º; CD 10 + mod. CAR + nível da magia)."
+        },
+        {
+          "id": "idiomas",
+          "nome": "Idiomas",
+          "descricao": "Básicos: Comum e Gnomo. Adicionais: Dracônico, Anão, Élfico, Gigante, Goblin e Orc."
+        },
+        {
+          "id": "classe_favorecida",
+          "nome": "Classe Favorecida: Bardo",
+          "descricao": "A classe bardo é ignorada para penalidades de XP por multiclasse."
+        }
+      ]
+    },
+    {
+      "id": "meio_elfo",
+      "nome": "Meio-elfo",
+      "nome_plural": "Meio-elfos",
+      "paginas_livro": "17–18",
+      "descricao": "Híbridos de humanos e elfos, unindo curiosidade e ambição à graça e sentidos aguçados élficos.",
+      "ajustes_atributos": {},
+      "tamanho": "Medio",
+      "modificadores_tamanho": {
+        "ca": 0,
+        "ataque": 0,
+        "esconder_se": 0,
+        "agarrar": 0,
+        "multiplicador_carga": 1.0,
+        "usa_armas_menores": false
+      },
+      "deslocamento_m": 9,
+      "ignora_penalidade_deslocamento_armadura_carga": false,
+      "visao": "visao_na_penumbra",
+      "classe_favorecida": "qualquer",
+      "classe_favorecida_descricao": "Qualquer uma (a classe de nível mais elevado é ignorada para penalidade de XP multiclasse).",
+      "talento_adicional_nivel_1": 0,
+      "pontos_pericia_extras_nivel_1": 0,
+      "pontos_pericia_extras_por_nivel": 0,
+      "bonus_pericias": {
+        "ouvir": 1,
+        "procurar": 1,
+        "observar": 1,
+        "diplomacia": 2,
+        "obter_informacao": 2
+      },
+      "bonus_resistencias": {
+        "encantamento": 2
+      },
+      "bonus_ataque_especial": [],
+      "bonus_ca_esquiva_especial": [],
+      "proficiencias_armas_raciais": [],
+      "familiaridade_armas": [],
+      "imunidades": [
+        "sono_magico"
+      ],
+      "habilidades_similares_magia": null,
+      "sangue_racial": [
+        "elfo"
+      ],
+      "idiomas_basicos": [
+        "Comum",
+        "Élfico"
+      ],
+      "idiomas_adicionais_permitidos": "Qualquer um (exceto idiomas secretos, como Druídico)",
+      "idade_adulta": 20,
+      "expectativa_vida": "mais de 180 anos",
+      "altura_tipica_m": "1,50–1,80 m",
+      "peso_tipico_kg": "45–90 kg",
+      "tendencia_tipica": "Tende ao Caos (sem tendência fixa para Bem ou Mal)",
+      "religiao_tipica": "Corellon Larethian (criados entre elfos) ou Ehlonna (criados entre humanos)",
+      "nomes_sugeridos": {
+        "masculinos": [],
+        "femininos": [],
+        "familias_ou_clas": []
+      },
+      "tracos_raciais": [
+        {
+          "id": "tamanho_medio",
+          "nome": "Tamanho Médio",
+          "descricao": "Sem bônus ou penalidades de tamanho."
+        },
+        {
+          "id": "deslocamento_9m",
+          "nome": "Deslocamento 9 m",
+          "descricao": "Deslocamento básico de 9 metros."
+        },
+        {
+          "id": "imunidade_sono_encantamento",
+          "nome": "Imunidade ao Sono e +2 contra Encantamento",
+          "descricao": "Imune a magias e efeitos de sono; +2 racial nos testes de resistência contra Encantamento."
+        },
+        {
+          "id": "visao_na_penumbra",
+          "nome": "Visão na Penumbra",
+          "descricao": "Enxerga duas vezes mais longe que humanos sob iluminação precária, distinguindo cores e detalhes."
+        },
+        {
+          "id": "sentidos_parciais",
+          "nome": "+1 em Ouvir, Procurar e Observar",
+          "descricao": "+1 racial em Ouvir, Procurar e Observar (não detecta portas secretas automaticamente)."
+        },
+        {
+          "id": "habilidade_social",
+          "nome": "+2 em Diplomacia e Obter Informação",
+          "descricao": "+2 de bônus racial em Diplomacia e Obter Informação."
+        },
+        {
+          "id": "sangue_elfico",
+          "nome": "Sangue Élfico",
+          "descricao": "Para todos os efeitos e habilidades especiais, um meio-elfo é considerado um elfo."
+        },
+        {
+          "id": "idiomas",
+          "nome": "Idiomas",
+          "descricao": "Básicos: Comum e Élfico. Adicionais: qualquer um (exceto idiomas secretos, como Druídico)."
+        },
+        {
+          "id": "classe_favorecida",
+          "nome": "Classe Favorecida: Qualquer uma",
+          "descricao": "A classe de maior nível é ignorada ao calcular penalidades de XP por multiclasse."
+        }
+      ]
+    },
+    {
+      "id": "meio_orc",
+      "nome": "Meio-orc",
+      "nome_plural": "Meio-orcs",
+      "paginas_livro": "18–19",
+      "descricao": "Guerreiros tenazes e corpulentos de linhagem humana e orc, guiados pela força física.",
+      "ajustes_atributos": {
+        "forca": 2,
+        "inteligencia": -2,
+        "carisma": -2
+      },
+      "tamanho": "Medio",
+      "modificadores_tamanho": {
+        "ca": 0,
+        "ataque": 0,
+        "esconder_se": 0,
+        "agarrar": 0,
+        "multiplicador_carga": 1.0,
+        "usa_armas_menores": false
+      },
+      "deslocamento_m": 9,
+      "ignora_penalidade_deslocamento_armadura_carga": false,
+      "visao": "visao_no_escuro_18m",
+      "classe_favorecida": "barbaro",
+      "classe_favorecida_descricao": "Bárbaro.",
+      "talento_adicional_nivel_1": 0,
+      "pontos_pericia_extras_nivel_1": 0,
+      "pontos_pericia_extras_por_nivel": 0,
+      "bonus_pericias": {},
+      "bonus_resistencias": {},
+      "bonus_ataque_especial": [],
+      "bonus_ca_esquiva_especial": [],
+      "proficiencias_armas_raciais": [],
+      "familiaridade_armas": [],
+      "imunidades": [],
+      "habilidades_similares_magia": null,
+      "sangue_racial": [
+        "orc"
+      ],
+      "idiomas_basicos": [
+        "Comum",
+        "Orc"
+      ],
+      "idiomas_adicionais_permitidos": [
+        "Dracônico",
+        "Gigante",
+        "Gnoll",
+        "Goblin",
+        "Abissal"
+      ],
+      "idade_adulta": 14,
+      "expectativa_vida": "raramente mais de 75 anos",
+      "altura_tipica_m": "1,80–2,10 m",
+      "peso_tipico_kg": "90–125 kg",
+      "tendencia_tipica": "Tende ao Caos (muitos criados entre orcs são malignos)",
+      "religiao_tipica": "Gruumsh ou divindades humanas",
+      "nomes_sugeridos": {
+        "masculinos": [
+          "Dench",
+          "Feng",
+          "Gell",
+          "Henk",
+          "Holg",
+          "Imsh",
+          "Keth",
+          "Ront",
+          "Shump",
+          "Thokk"
+        ],
+        "femininos": [
+          "Baggi",
+          "Emen",
+          "Engong",
+          "Myev",
+          "Neega",
+          "Ovak",
+          "Ownka",
+          "Shautha",
+          "Vola",
+          "Volen"
+        ],
+        "familias_ou_clas": []
+      },
+      "tracos_raciais": [
+        {
+          "id": "ajustes_atributos",
+          "nome": "+2 Força, -2 Inteligência, -2 Carisma",
+          "descricao": "Muito fortes, porém rudes e simplórios (Inteligência inicial mínima sempre é 3)."
+        },
+        {
+          "id": "tamanho_medio",
+          "nome": "Tamanho Médio",
+          "descricao": "Sem bônus ou penalidades de tamanho."
+        },
+        {
+          "id": "deslocamento_9m",
+          "nome": "Deslocamento 9 m",
+          "descricao": "Deslocamento básico de 9 metros."
+        },
+        {
+          "id": "visao_no_escuro",
+          "nome": "Visão no Escuro (18 m)",
+          "descricao": "Enxerga até 18 metros na escuridão total em preto e branco."
+        },
+        {
+          "id": "sangue_orc",
+          "nome": "Sangue Orc",
+          "descricao": "Para todos os efeitos e habilidades especiais, um meio-orc é considerado um orc."
+        },
+        {
+          "id": "idiomas",
+          "nome": "Idiomas",
+          "descricao": "Básicos: Comum e Orc. Adicionais: Dracônico, Gigante, Gnoll, Goblin e Abissal."
+        },
+        {
+          "id": "classe_favorecida",
+          "nome": "Classe Favorecida: Bárbaro",
+          "descricao": "A classe bárbaro é ignorada para penalidades de XP por multiclasse."
+        }
+      ]
+    },
+    {
+      "id": "halfling",
+      "nome": "Halfling",
+      "nome_plural": "Halflings",
+      "paginas_livro": "19–20",
+      "descricao": "Sobreviventes espertos, ágeis e oportunistas que encontram espaço em qualquer sociedade.",
+      "ajustes_atributos": {
+        "destreza": 2,
+        "forca": -2
+      },
+      "tamanho": "Pequeno",
+      "modificadores_tamanho": {
+        "ca": 1,
+        "ataque": 1,
+        "esconder_se": 4,
+        "agarrar": -4,
+        "multiplicador_carga": 0.75,
+        "usa_armas_menores": true
+      },
+      "deslocamento_m": 6,
+      "ignora_penalidade_deslocamento_armadura_carga": false,
+      "visao": "normal",
+      "classe_favorecida": "ladino",
+      "classe_favorecida_descricao": "Ladino.",
+      "talento_adicional_nivel_1": 0,
+      "pontos_pericia_extras_nivel_1": 0,
+      "pontos_pericia_extras_por_nivel": 0,
+      "bonus_pericias": {
+        "esconder_se_tamanho": 4,
+        "escalar": 2,
+        "saltar": 2,
+        "furtividade": 2,
+        "ouvir": 2
+      },
+      "bonus_resistencias": {
+        "todos": 1,
+        "medo_moral": 2
+      },
+      "bonus_ataque_especial": [
+        {
+          "alvo": "armas_arremesso_e_fundas",
+          "bonus": 1,
+          "tipo": "racial"
+        }
+      ],
+      "bonus_ca_esquiva_especial": [],
+      "proficiencias_armas_raciais": [],
+      "familiaridade_armas": [],
+      "imunidades": [],
+      "habilidades_similares_magia": null,
+      "sangue_racial": [],
+      "idiomas_basicos": [
+        "Comum",
+        "Halfling"
+      ],
+      "idiomas_adicionais_permitidos": [
+        "Anão",
+        "Élfico",
+        "Gnomo",
+        "Goblin",
+        "Orc"
+      ],
+      "idade_adulta": 20,
+      "expectativa_vida": "pouco mais de 150 anos",
+      "altura_tipica_m": "até 0,90 m",
+      "peso_tipico_kg": "15–18 kg",
+      "tendencia_tipica": "Geralmente Neutro",
+      "religiao_tipica": "Yondalla (a Abençoada)",
+      "nomes_sugeridos": {
+        "masculinos": [
+          "Alton",
+          "Beau",
+          "Cade",
+          "Eldon",
+          "Garret",
+          "Lyle",
+          "Milo",
+          "Osborn",
+          "Roscoe",
+          "Wellby"
+        ],
+        "femininos": [
+          "Amaryllis",
+          "Charmaine",
+          "Cora",
+          "Euphemia",
+          "Jillian",
+          "Lavinia",
+          "Merla",
+          "Portia",
+          "Seraphina",
+          "Verna"
+        ],
+        "familias_ou_clas": [
+          "Goodbarrel (Bombarril)",
+          "Greenbottle (Vasoverde)",
+          "Brishgater (Portalisa)",
+          "Highhill (Colinalta)",
+          "Hilltopple (Tombacolina)",
+          "Leagallow (Forca-Prado)",
+          "Tealeaf (Borra-de-chá)",
+          "Throngate (Quebra-espinho)",
+          "Tosscobble (Contacobre)",
+          "Under-bough (Galhofeiro)"
+        ]
+      },
+      "tracos_raciais": [
+        {
+          "id": "ajustes_atributos",
+          "nome": "+2 Destreza, -2 Força",
+          "descricao": "Rápidos e ágeis, porém pequenos e menos fortes."
+        },
+        {
+          "id": "tamanho_pequeno",
+          "nome": "Tamanho Pequeno",
+          "descricao": "+1 na CA, +1 nas jogadas de ataque, +4 em Esconder-se, -4 em Agarrar, 3/4 da capacidade de carga e usa armas menores."
+        },
+        {
+          "id": "deslocamento_6m",
+          "nome": "Deslocamento 6 m",
+          "descricao": "Deslocamento básico de 6 metros."
+        },
+        {
+          "id": "pericias_atleticas_furtivas",
+          "nome": "+2 em Escalar, Saltar e Furtividade",
+          "descricao": "+2 de bônus racial em Escalar, Saltar e Furtividade."
+        },
+        {
+          "id": "sorte_halfling",
+          "nome": "+1 em Todos os Testes de Resistência",
+          "descricao": "+1 de bônus racial em Fortitude, Reflexos e Vontade."
+        },
+        {
+          "id": "coragem",
+          "nome": "+2 contra Medo",
+          "descricao": "+2 de bônus de moral nos testes de resistência contra medo (acumula com o +1 racial)."
+        },
+        {
+          "id": "pontaria",
+          "nome": "+1 com Arremesso e Fundas",
+          "descricao": "+1 de bônus racial nas jogadas de ataque com armas de arremesso e fundas."
+        },
+        {
+          "id": "audicao_agucada",
+          "nome": "+2 em Ouvir",
+          "descricao": "+2 de bônus racial nos testes de Ouvir."
+        },
+        {
+          "id": "idiomas",
+          "nome": "Idiomas",
+          "descricao": "Básicos: Comum e Halfling. Adicionais: Anão, Élfico, Gnomo, Goblin e Orc."
+        },
+        {
+          "id": "classe_favorecida",
+          "nome": "Classe Favorecida: Ladino",
+          "descricao": "A classe ladino é ignorada para penalidades de XP por multiclasse."
+        }
+      ]
+    }
+  ]
+}

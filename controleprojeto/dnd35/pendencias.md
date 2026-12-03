@@ -20,7 +20,7 @@ Lista viva e priorizada com o que falta ser planejado e implementado no módulo 
 Ordem planejada do menor para o maior volume:
 
 - [ ] **Tendências, Deuses e Características** (`ref/3.5/3.5 tendencias - deuses - caracteristicas.pdf`)
-- [ ] **Raças Básicas** (`ref/3.5/3.5 - raças básicas.pdf`)
+- [x] **Raças Básicas** (`ref/3.5/3.5 - raças básicas.pdf`) (`dados/dnd35/racas.json`)
 - [ ] **Perícias** (`ref/3.5/3.5 - Perícias.pdf`) — atributo-chave, treinada/destreinada, penalidade de armadura e sinergias (`+2` com 5+ graduações)
 - [x] **Classes Básicas** (`ref/3.5/3.5 - classes básico.pdf`) — BBA, Fort/Ref/Von, DV, perícias/nível, perícias de classe, proficiências, magias/dia e habilidades (`dados/dnd35/classes.json`)
 - [ ] **Talentos** (`ref/3.5/3.5 - Talentos.pdf`) — pré-requisitos estruturados declarativamente em JSON (`bba_min`, `atributos_min`, `talentos_req`, `pericias_req`)
