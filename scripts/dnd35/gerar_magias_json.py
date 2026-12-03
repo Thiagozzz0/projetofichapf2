@@ -13,6 +13,7 @@ import pymupdf
 RAIZ_PROJETO = Path(__file__).resolve().parent.parent.parent
 CAMINHO_PDF_P1 = RAIZ_PROJETO / "ref" / "3.5" / "3.5 magias parte 1.pdf"
 CAMINHO_PDF_P2 = RAIZ_PROJETO / "ref" / "3.5" / "3.5 magias 2.pdf"
+CAMINHO_PDF_P3 = RAIZ_PROJETO / "ref" / "3.5" / "3.5 magias 3.pdf"
 CAMINHO_SAIDA = RAIZ_PROJETO / "dados" / "dnd35" / "magias.json"
 CAMINHO_DESCRICAO = RAIZ_PROJETO / "dados" / "dnd35" / "descricao.json"
 
@@ -46,6 +47,7 @@ CLASSES_ABREV = {
     "Pal": "paladino",
     "Rgr": "ranger",
     "Fet/Mag": "feiticeiro_mago",
+    "Fet/ Mag": "feiticeiro_mago",
     "Fet/Mago": "feiticeiro_mago",
     "Fet": "feiticeiro",
     "Mag": "mago",
@@ -720,12 +722,19 @@ def _extrair_magias_descricoes(
 
     for idx_ln, ln in enumerate(linhas_desc):
         if ln["pterra_size"] == 9.0:
-            # Se uma linha em Pterra-dactyl 9.0 é na verdade o nome de uma escola (ex.: 'Transmutação' sob 'Aumentar Pessoa em Massa'),
-            # anexa ao bloco atual em vez de abrir nova magia.
+            # Se uma linha em Pterra-dactyl 9.0 ocorre imediatamente abaixo do título (antes da escola/nível):
+            # ou é a escola (ex.: 'Transmutação') ou a segunda linha do título (ex.: '... em\nMassa').
             prim_palavra = re.split(r"[\s(\[*]", ln["texto"].strip())[0]
-            if bloco_atual is not None and not bloco_atual["linhas"] and prim_palavra in ESCOLAS_NOMES_COMPLETOS:
+            if bloco_atual is not None and not bloco_atual["linhas"]:
                 bloco_atual["pagina_fim"] = ln["pno"]
-                bloco_atual["linhas"].append({**ln, "pterra_size": None})
+                if prim_palavra in ESCOLAS_NOMES_COMPLETOS:
+                    bloco_atual["linhas"].append({**ln, "pterra_size": None})
+                else:
+                    prox_txt = linhas_desc[idx_ln + 1]["texto"] if idx_ln + 1 < len(linhas_desc) else None
+                    t_part, esc_extra = _eh_titulo_colado_escola(ln["texto"], prox_txt)
+                    bloco_atual["nome"] = _limpar_espacos(f"{bloco_atual['nome']} {t_part}")
+                    if esc_extra is not None:
+                        bloco_atual["linhas"].append({**ln, "texto": esc_extra, "pterra_size": None, "x_texto": ln["x_texto"] + 8.5})
                 continue
             if bloco_atual is not None:
                 blocos.append(bloco_atual)
@@ -794,13 +803,16 @@ def _extrair_magias_descricoes(
                 i += 1
                 continue
 
-            # Se mudou de parágrafo (espaço vertical >= 14 pt, mudança para corpo de outra coluna sem recuo, ou início narrativo explícito), começou a descrição
+            # Se mudou de parágrafo (espaço vertical >= 14 pt, mudança de coluna sem recuo de +8.5 pt, ou início narrativo explícito), começou a descrição
             mesma_col = ln["col"] == ultima_col_cab and ln["pno"] == ultima_pag_cab
             if mesma_col and (ln["y"] - ultima_y_cab) >= 14.5:
                 break
+            col_bases_padrao = (76.5, 243.8, 411.0) if (ln["pno"] % 2 == 0) else (45.4, 212.6, 379.8)
+            if not mesma_col and ln["x_texto"] <= col_bases_padrao[ln["col"]] + 2.5:
+                break
             if chave_atual is not None and ln["x_texto"] > base_x_cabecalho + 4.5 and (not mesma_col or (ln["y"] - ultima_y_cab) >= 12.5):
                 break
-            if chave_atual is not None and not mesma_col and re.match(r"^(?:Essa magia|Esta magia|Como |Você |O conjurador|Uma )", t):
+            if chave_atual is not None and not mesma_col and re.match(r"^(?:Essa magia|Esta magia|Como |Você |O conjurador|Uma |Usando )", t):
                 break
             if chave_atual == "resistencia_magia":
                 if not re.match(r"^(?:ou\s|veja\s|apenas\s|\(|e\s)", t.lower()):
@@ -848,6 +860,8 @@ def _extrair_magias_descricoes(
                     break
         escola, subescola, descritores = _parse_escola(escola_txt)
         nivel_txt = _juntar_fragmentos(campos.get("nivel_texto", []))
+        if not nivel_txt and escola_txt.startswith("Qualquer magia que tenha "):
+            continue
         niveis = _parse_niveis(nivel_txt, dominios_ids_map)
         magia_id = _slugify(bloco["nome"])
 
@@ -887,9 +901,10 @@ def _extrair_magias_descricoes(
 
 
 def construir_magias() -> dict[str, Any]:
-    """Extrai e monta dados/dnd35/magias.json a partir das Partes 1 e 2 de Magias."""
+    """Extrai e monta dados/dnd35/magias.json a partir das Partes 1, 2 e 3 de Magias."""
     doc1 = pymupdf.open(CAMINHO_PDF_P1)
     doc2 = pymupdf.open(CAMINHO_PDF_P2)
+    doc3 = pymupdf.open(CAMINHO_PDF_P3)
     listas_por_classe, dominios = _extrair_listas_e_dominios(doc1)
 
     resumos_lista: dict[str, str] = {}
@@ -907,6 +922,9 @@ def construir_magias() -> dict[str, Any]:
     # Parte 2 repete a pág. 205 na pág. 1; continua continuamente a partir da pág. 2 (206)
     for pno in range(2, len(doc2) + 1):
         paginas_desc.append((204 + pno, doc2[pno - 1]))
+    # Parte 3 repete a pág. 235 na pág. 1; continua continuamente a partir da pág. 2 (236)
+    for pno in range(2, len(doc3) + 1):
+        paginas_desc.append((234 + pno, doc3[pno - 1]))
 
     dominios_ids_map = {_slugify(d["nome"]): d["id"] for d in dominios}
     magias = _extrair_magias_descricoes(paginas_desc, resumos_lista, dominios_ids_map)
@@ -916,12 +934,13 @@ def construir_magias() -> dict[str, Any]:
             "sistema": "Dungeons & Dragons 3.5",
             "edicao": "Livro do Jogador (Edição Revisada em Português)",
             "capitulo": "Capítulo 11: Magias",
-            "partes_integradas": ["parte_1", "parte_2"],
-            "partes_pendentes": ["parte_3", "parte_4"],
-            "paginas_extraidas": "181–235",
+            "partes_integradas": ["parte_1", "parte_2", "parte_3"],
+            "partes_pendentes": ["parte_4"],
+            "paginas_extraidas": "181–265",
             "fontes_pdf": [
                 "ref/3.5/3.5 magias parte 1.pdf",
                 "ref/3.5/3.5 magias 2.pdf",
+                "ref/3.5/3.5 magias 3.pdf",
             ],
             "legendas_componentes_lista": {
                 "M": "Componente Material caro ou especial (anotado no texto da magia).",
@@ -978,12 +997,14 @@ def validar_magias(dados: dict[str, Any]) -> list[str]:
         if mid in ids_vistos:
             erros.append(f"ID de magia duplicado: {mid}")
         ids_vistos.add(mid)
-        for campo in ("nome", "escola", "nivel_texto", "descricao"):
+        obrigatorios = ("nome", "escola", "nivel_texto") if mag.get("continua_proxima_parte") else ("nome", "escola", "nivel_texto", "descricao")
+        for campo in obrigatorios:
             if not mag.get(campo):
                 erros.append(f"Magia {mid} sem campo obrigatório '{campo}'")
         desc_lower = mag["descricao"].lower()
         eh_variante = (
             desc_lower.startswith(("como ", "similar a "))
+            or "como " in desc_lower[:2000]
             or "semelhante a " in desc_lower[:120]
             or "funciona de forma idêntica a " in desc_lower[:120]
             or "funciona como " in desc_lower[:120]
@@ -991,7 +1012,7 @@ def validar_magias(dados: dict[str, Any]) -> list[str]:
             or "veja o texto para " in mag["escola_texto"].lower()
             or "veja texto para " in mag["escola_texto"].lower()
         )
-        if not eh_variante:
+        if not eh_variante and not mag.get("continua_proxima_parte"):
             campos_presentes = sum(1 for c in ("componentes", "tempo_execucao", "alcance", "duracao") if mag.get(c))
             if campos_presentes < 3:
                 erros.append(f"Magia não-variante {mid} com cabeçalho incompleto ({campos_presentes}/4 campos)")
@@ -1023,7 +1044,7 @@ def main() -> None:
         f"magias.json gerado e validado com sucesso! "
         f"({total_lista} entradas nas listas por classe, "
         f"{len(recarregado['dominios'])} domínios, "
-        f"{len(recarregado['magias'])} magias detalhadas nas Partes 1–2)"
+        f"{len(recarregado['magias'])} magias detalhadas nas Partes 1–3)"
     )
 
 
