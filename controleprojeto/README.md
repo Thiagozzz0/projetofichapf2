@@ -8,6 +8,7 @@ Este diretório centraliza a governança, o escopo, as pendências e o históric
 | :--- | :--- | :--- | :--- | :--- |
 | **Pathfinder 2e** | `/pf2` | `dados/pf2/` | `motor_pf2/` | [escopo.md](pf2/escopo.md) · [pendencias.md](pf2/pendencias.md) · [finalizado.md](pf2/finalizado.md) |
 | **Castle and Crusades** *(1ª Ed. Brasileira)* | `/cc` | `dados/cc/` | `motor_cc/` | [escopo.md](cc/escopo.md) · [pendencias.md](cc/pendencias.md) · [finalizado.md](cc/finalizado.md) |
+| **D&D 3.5** | `/dnd35` | `dados/dnd35/` | `motor_dnd35/` | [escopo.md](dnd35/escopo.md) · [pendencias.md](dnd35/pendencias.md) · [finalizado.md](dnd35/finalizado.md) |
 
 ---
 

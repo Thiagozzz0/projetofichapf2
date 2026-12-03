@@ -1,0 +1,53 @@
+# Pendências do Projeto — D&D 3.5
+
+Lista viva e priorizada com o que falta ser planejado e implementado no módulo **Dungeons & Dragons 3.5** (`/dnd35`). As entregas concluídas são registradas em [`finalizado.md`](finalizado.md) e nos logs numerados em [`finalizado/`](finalizado/).
+
+---
+
+## Fase 0 — Definição de Escopo, Identidade e Esqueleto
+
+- [ ] **Fechar decisões de MVP do D&D 3.5**
+  - Confirmar escopo inicial: 11 classes básicas e 7 raças do *Livro do Jogador* (níveis 1–20), deixando Classes de Prestígio para fase posterior.
+  - Definir métodos de geração de atributos suportados (ex.: Arranjo Padrão `15/14/13/12/10/8`, *Point Buy*, `4d6` descartando o menor, `3d6`).
+  - Definir paleta e identidade visual da ficha `/dnd35` (ex.: pergaminho clássico estilo PHB 3.5, mobile-first).
+- [ ] **Criar estrutura inicial de pastas e Blueprint**
+  - `dados/dnd35/`, `motor_dnd35/`, `scripts/dnd35/`, `static/css/dnd35/`, `static/js/dnd35/`, `tests/dnd35/`, `rotas/dnd35.py`, `templates/dnd35.html` e card no `templates/hub.html`.
+
+---
+
+## Fase 1 — Extração e Validação de Dados (`ref/3.5/` → `dados/dnd35/`)
+
+Ordem planejada do menor para o maior volume:
+
+- [ ] **Tendências, Deuses e Características** (`ref/3.5/3.5 tendencias - deuses - caracteristicas.pdf`)
+- [ ] **Raças Básicas** (`ref/3.5/3.5 - raças básicas.pdf`)
+- [ ] **Perícias** (`ref/3.5/3.5 - Perícias.pdf`) — atributo-chave, treinada/destreinada, penalidade de armadura e sinergias (`+2` com 5+ graduações)
+- [ ] **Classes Básicas** (`ref/3.5/3.5 - classes básico.pdf`) — BBA, Fort/Ref/Von, DV, perícias/nível, perícias de classe, proficiências, magias/dia e habilidades
+- [ ] **Talentos** (`ref/3.5/3.5 - Talentos.pdf`) — pré-requisitos estruturados declarativamente em JSON (`bba_min`, `atributos_min`, `talentos_req`, `pericias_req`)
+- [ ] **Equipamentos** (`ref/3.5/3.5 Equipamentos.pdf`) — armas, armaduras (bônus máx. DES, falha arcana, penalidade), escudos e itens gerais
+- [ ] **Magias** (`ref/3.5/3.5 magias parte 1.pdf`, `3.5 magias 2.pdf`, `3.5 magias 3.pdf`, `3.5 magias 4.pdf`)
+
+---
+
+## Fase 2 — Motor de Regras (`motor_dnd35/`) + Testes (`tests/dnd35/`)
+
+- [ ] **Atributos e Modificadores** (rolagens/Point Buy, bônus raciais, aumentos nos níveis `4, 8, 12, 16, 20`)
+- [ ] **Progressão Nível a Nível e Multiclasse** (BBA + ataques iterativos, Fort/Ref/Von, DV/PV, pontos de perícia com ×4 no 1º nível)
+- [ ] **Validador de Perícias** (perícia de classe vs. cruzada, teto `nível + 3`, sinergias)
+- [ ] **Validador de Talentos** (slots por nível `1, 3, 6, 9...` + bônus raciais/de classe + checagem de pré-requisitos)
+- [ ] **Combate e Carga** (CA Normal/Toque/Surpreso, Iniciativa, Agarrar, modificadores de Tamanho, capacidade de carga)
+- [ ] **Sistema de Magia** (espaços/dia + bônus por atributo alto, CD `10 + nível + mod`, falha de magia arcana)
+- [ ] **Gerador Procedural** (personagem completo pronto por nível/papel/seed)
+
+---
+
+## Fase 3 — Interface Web (`/dnd35`) e API (`/api/dnd35/*`)
+
+- [ ] **Rotas API e página `/dnd35`**
+- [ ] **Montador interativo + Gerador procedural + Ficha pronta mobile-first**
+
+---
+
+## Fase 4 — Exportação de Fichas
+
+- [ ] **Exportadores `.txt`, `.docx` e `.pdf`** em `motor_dnd35/exportacao/`
