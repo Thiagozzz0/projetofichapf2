@@ -22,7 +22,7 @@ Ordem planejada do menor para o maior volume:
 - [ ] **Tendências, Deuses e Características** (`ref/3.5/3.5 tendencias - deuses - caracteristicas.pdf`)
 - [ ] **Raças Básicas** (`ref/3.5/3.5 - raças básicas.pdf`)
 - [ ] **Perícias** (`ref/3.5/3.5 - Perícias.pdf`) — atributo-chave, treinada/destreinada, penalidade de armadura e sinergias (`+2` com 5+ graduações)
-- [ ] **Classes Básicas** (`ref/3.5/3.5 - classes básico.pdf`) — BBA, Fort/Ref/Von, DV, perícias/nível, perícias de classe, proficiências, magias/dia e habilidades
+- [x] **Classes Básicas** (`ref/3.5/3.5 - classes básico.pdf`) — BBA, Fort/Ref/Von, DV, perícias/nível, perícias de classe, proficiências, magias/dia e habilidades (`dados/dnd35/classes.json`)
 - [ ] **Talentos** (`ref/3.5/3.5 - Talentos.pdf`) — pré-requisitos estruturados declarativamente em JSON (`bba_min`, `atributos_min`, `talentos_req`, `pericias_req`)
 - [ ] **Equipamentos** (`ref/3.5/3.5 Equipamentos.pdf`) — armas, armaduras (bônus máx. DES, falha arcana, penalidade), escudos e itens gerais
 - [ ] **Magias** (`ref/3.5/3.5 magias parte 1.pdf`, `3.5 magias 2.pdf`, `3.5 magias 3.pdf`, `3.5 magias 4.pdf`)

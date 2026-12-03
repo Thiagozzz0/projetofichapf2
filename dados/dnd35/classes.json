@@ -1,0 +1,7313 @@
+{
+  "metadados": {
+    "sistema": "Dungeons & Dragons 3.5",
+    "edicao": "3.5 — Livro do Jogador (PT-BR)",
+    "arquivo_fonte": "ref/3.5/3.5 - classes básico.pdf",
+    "paginas_livro": "21–60",
+    "total_paginas_pdf": 41,
+    "niveis_cobertos": "1–20",
+    "versao_schema": 1,
+    "idioma": "pt-BR"
+  },
+  "regras_gerais": {
+    "tabela_xp_e_beneficios": [
+      {
+        "nivel": 1,
+        "xp_minimo": 0,
+        "graduacao_max_classe": 4,
+        "graduacao_max_cruzada": 2.0,
+        "ganha_talento": true,
+        "numero_talento": 1,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 2,
+        "xp_minimo": 1000,
+        "graduacao_max_classe": 5,
+        "graduacao_max_cruzada": 2.5,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 3,
+        "xp_minimo": 3000,
+        "graduacao_max_classe": 6,
+        "graduacao_max_cruzada": 3.0,
+        "ganha_talento": true,
+        "numero_talento": 2,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 4,
+        "xp_minimo": 6000,
+        "graduacao_max_classe": 7,
+        "graduacao_max_cruzada": 3.5,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": true,
+        "numero_aumento_atributo": 1
+      },
+      {
+        "nivel": 5,
+        "xp_minimo": 10000,
+        "graduacao_max_classe": 8,
+        "graduacao_max_cruzada": 4.0,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 6,
+        "xp_minimo": 15000,
+        "graduacao_max_classe": 9,
+        "graduacao_max_cruzada": 4.5,
+        "ganha_talento": true,
+        "numero_talento": 3,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 7,
+        "xp_minimo": 21000,
+        "graduacao_max_classe": 10,
+        "graduacao_max_cruzada": 5.0,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 8,
+        "xp_minimo": 28000,
+        "graduacao_max_classe": 11,
+        "graduacao_max_cruzada": 5.5,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": true,
+        "numero_aumento_atributo": 2
+      },
+      {
+        "nivel": 9,
+        "xp_minimo": 36000,
+        "graduacao_max_classe": 12,
+        "graduacao_max_cruzada": 6.0,
+        "ganha_talento": true,
+        "numero_talento": 4,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 10,
+        "xp_minimo": 45000,
+        "graduacao_max_classe": 13,
+        "graduacao_max_cruzada": 6.5,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 11,
+        "xp_minimo": 55000,
+        "graduacao_max_classe": 14,
+        "graduacao_max_cruzada": 7.0,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 12,
+        "xp_minimo": 66000,
+        "graduacao_max_classe": 15,
+        "graduacao_max_cruzada": 7.5,
+        "ganha_talento": true,
+        "numero_talento": 5,
+        "ganha_aumento_atributo": true,
+        "numero_aumento_atributo": 3
+      },
+      {
+        "nivel": 13,
+        "xp_minimo": 78000,
+        "graduacao_max_classe": 16,
+        "graduacao_max_cruzada": 8.0,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 14,
+        "xp_minimo": 91000,
+        "graduacao_max_classe": 17,
+        "graduacao_max_cruzada": 8.5,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 15,
+        "xp_minimo": 105000,
+        "graduacao_max_classe": 18,
+        "graduacao_max_cruzada": 9.0,
+        "ganha_talento": true,
+        "numero_talento": 6,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 16,
+        "xp_minimo": 120000,
+        "graduacao_max_classe": 19,
+        "graduacao_max_cruzada": 9.5,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": true,
+        "numero_aumento_atributo": 4
+      },
+      {
+        "nivel": 17,
+        "xp_minimo": 136000,
+        "graduacao_max_classe": 20,
+        "graduacao_max_cruzada": 10.0,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 18,
+        "xp_minimo": 153000,
+        "graduacao_max_classe": 21,
+        "graduacao_max_cruzada": 10.5,
+        "ganha_talento": true,
+        "numero_talento": 7,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 19,
+        "xp_minimo": 171000,
+        "graduacao_max_classe": 22,
+        "graduacao_max_cruzada": 11.0,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": false,
+        "numero_aumento_atributo": null
+      },
+      {
+        "nivel": 20,
+        "xp_minimo": 190000,
+        "graduacao_max_classe": 23,
+        "graduacao_max_cruzada": 11.5,
+        "ganha_talento": false,
+        "numero_talento": null,
+        "ganha_aumento_atributo": true,
+        "numero_aumento_atributo": 5
+      }
+    ],
+    "progressoes_base": [
+      {
+        "nivel_classe": 1,
+        "resistencia_boa": 2,
+        "resistencia_ruim": 0,
+        "bba_bom": 1,
+        "bba_bom_ataques": [
+          1
+        ],
+        "bba_medio": 0,
+        "bba_medio_ataques": [
+          0
+        ],
+        "bba_ruim": 0,
+        "bba_ruim_ataques": [
+          0
+        ]
+      },
+      {
+        "nivel_classe": 2,
+        "resistencia_boa": 3,
+        "resistencia_ruim": 0,
+        "bba_bom": 2,
+        "bba_bom_ataques": [
+          2
+        ],
+        "bba_medio": 1,
+        "bba_medio_ataques": [
+          1
+        ],
+        "bba_ruim": 1,
+        "bba_ruim_ataques": [
+          1
+        ]
+      },
+      {
+        "nivel_classe": 3,
+        "resistencia_boa": 3,
+        "resistencia_ruim": 1,
+        "bba_bom": 3,
+        "bba_bom_ataques": [
+          3
+        ],
+        "bba_medio": 2,
+        "bba_medio_ataques": [
+          2
+        ],
+        "bba_ruim": 1,
+        "bba_ruim_ataques": [
+          1
+        ]
+      },
+      {
+        "nivel_classe": 4,
+        "resistencia_boa": 4,
+        "resistencia_ruim": 1,
+        "bba_bom": 4,
+        "bba_bom_ataques": [
+          4
+        ],
+        "bba_medio": 3,
+        "bba_medio_ataques": [
+          3
+        ],
+        "bba_ruim": 2,
+        "bba_ruim_ataques": [
+          2
+        ]
+      },
+      {
+        "nivel_classe": 5,
+        "resistencia_boa": 4,
+        "resistencia_ruim": 1,
+        "bba_bom": 5,
+        "bba_bom_ataques": [
+          5
+        ],
+        "bba_medio": 3,
+        "bba_medio_ataques": [
+          3
+        ],
+        "bba_ruim": 2,
+        "bba_ruim_ataques": [
+          2
+        ]
+      },
+      {
+        "nivel_classe": 6,
+        "resistencia_boa": 5,
+        "resistencia_ruim": 2,
+        "bba_bom": 6,
+        "bba_bom_ataques": [
+          6,
+          1
+        ],
+        "bba_medio": 4,
+        "bba_medio_ataques": [
+          4
+        ],
+        "bba_ruim": 3,
+        "bba_ruim_ataques": [
+          3
+        ]
+      },
+      {
+        "nivel_classe": 7,
+        "resistencia_boa": 5,
+        "resistencia_ruim": 2,
+        "bba_bom": 7,
+        "bba_bom_ataques": [
+          7,
+          2
+        ],
+        "bba_medio": 5,
+        "bba_medio_ataques": [
+          5
+        ],
+        "bba_ruim": 3,
+        "bba_ruim_ataques": [
+          3
+        ]
+      },
+      {
+        "nivel_classe": 8,
+        "resistencia_boa": 6,
+        "resistencia_ruim": 2,
+        "bba_bom": 8,
+        "bba_bom_ataques": [
+          8,
+          3
+        ],
+        "bba_medio": 6,
+        "bba_medio_ataques": [
+          6,
+          1
+        ],
+        "bba_ruim": 4,
+        "bba_ruim_ataques": [
+          4
+        ]
+      },
+      {
+        "nivel_classe": 9,
+        "resistencia_boa": 6,
+        "resistencia_ruim": 3,
+        "bba_bom": 9,
+        "bba_bom_ataques": [
+          9,
+          4
+        ],
+        "bba_medio": 6,
+        "bba_medio_ataques": [
+          6,
+          1
+        ],
+        "bba_ruim": 4,
+        "bba_ruim_ataques": [
+          4
+        ]
+      },
+      {
+        "nivel_classe": 10,
+        "resistencia_boa": 7,
+        "resistencia_ruim": 3,
+        "bba_bom": 10,
+        "bba_bom_ataques": [
+          10,
+          5
+        ],
+        "bba_medio": 7,
+        "bba_medio_ataques": [
+          7,
+          2
+        ],
+        "bba_ruim": 5,
+        "bba_ruim_ataques": [
+          5
+        ]
+      },
+      {
+        "nivel_classe": 11,
+        "resistencia_boa": 7,
+        "resistencia_ruim": 3,
+        "bba_bom": 11,
+        "bba_bom_ataques": [
+          11,
+          6,
+          1
+        ],
+        "bba_medio": 8,
+        "bba_medio_ataques": [
+          8,
+          3
+        ],
+        "bba_ruim": 5,
+        "bba_ruim_ataques": [
+          5
+        ]
+      },
+      {
+        "nivel_classe": 12,
+        "resistencia_boa": 8,
+        "resistencia_ruim": 4,
+        "bba_bom": 12,
+        "bba_bom_ataques": [
+          12,
+          7,
+          2
+        ],
+        "bba_medio": 9,
+        "bba_medio_ataques": [
+          9,
+          4
+        ],
+        "bba_ruim": 6,
+        "bba_ruim_ataques": [
+          6,
+          1
+        ]
+      },
+      {
+        "nivel_classe": 13,
+        "resistencia_boa": 8,
+        "resistencia_ruim": 4,
+        "bba_bom": 13,
+        "bba_bom_ataques": [
+          13,
+          8,
+          3
+        ],
+        "bba_medio": 9,
+        "bba_medio_ataques": [
+          9,
+          4
+        ],
+        "bba_ruim": 6,
+        "bba_ruim_ataques": [
+          6,
+          1
+        ]
+      },
+      {
+        "nivel_classe": 14,
+        "resistencia_boa": 9,
+        "resistencia_ruim": 4,
+        "bba_bom": 14,
+        "bba_bom_ataques": [
+          14,
+          9,
+          4
+        ],
+        "bba_medio": 10,
+        "bba_medio_ataques": [
+          10,
+          5
+        ],
+        "bba_ruim": 7,
+        "bba_ruim_ataques": [
+          7,
+          2
+        ]
+      },
+      {
+        "nivel_classe": 15,
+        "resistencia_boa": 9,
+        "resistencia_ruim": 5,
+        "bba_bom": 15,
+        "bba_bom_ataques": [
+          15,
+          10,
+          5
+        ],
+        "bba_medio": 11,
+        "bba_medio_ataques": [
+          11,
+          6,
+          1
+        ],
+        "bba_ruim": 7,
+        "bba_ruim_ataques": [
+          7,
+          2
+        ]
+      },
+      {
+        "nivel_classe": 16,
+        "resistencia_boa": 10,
+        "resistencia_ruim": 5,
+        "bba_bom": 16,
+        "bba_bom_ataques": [
+          16,
+          11,
+          6,
+          1
+        ],
+        "bba_medio": 12,
+        "bba_medio_ataques": [
+          12,
+          7,
+          2
+        ],
+        "bba_ruim": 8,
+        "bba_ruim_ataques": [
+          8,
+          3
+        ]
+      },
+      {
+        "nivel_classe": 17,
+        "resistencia_boa": 10,
+        "resistencia_ruim": 5,
+        "bba_bom": 17,
+        "bba_bom_ataques": [
+          17,
+          12,
+          7,
+          2
+        ],
+        "bba_medio": 12,
+        "bba_medio_ataques": [
+          12,
+          7,
+          2
+        ],
+        "bba_ruim": 8,
+        "bba_ruim_ataques": [
+          8,
+          3
+        ]
+      },
+      {
+        "nivel_classe": 18,
+        "resistencia_boa": 11,
+        "resistencia_ruim": 6,
+        "bba_bom": 18,
+        "bba_bom_ataques": [
+          18,
+          13,
+          8,
+          3
+        ],
+        "bba_medio": 13,
+        "bba_medio_ataques": [
+          13,
+          8,
+          3
+        ],
+        "bba_ruim": 9,
+        "bba_ruim_ataques": [
+          9,
+          4
+        ]
+      },
+      {
+        "nivel_classe": 19,
+        "resistencia_boa": 11,
+        "resistencia_ruim": 6,
+        "bba_bom": 19,
+        "bba_bom_ataques": [
+          19,
+          14,
+          9,
+          4
+        ],
+        "bba_medio": 14,
+        "bba_medio_ataques": [
+          14,
+          9,
+          4
+        ],
+        "bba_ruim": 9,
+        "bba_ruim_ataques": [
+          9,
+          4
+        ]
+      },
+      {
+        "nivel_classe": 20,
+        "resistencia_boa": 12,
+        "resistencia_ruim": 6,
+        "bba_bom": 20,
+        "bba_bom_ataques": [
+          20,
+          15,
+          10,
+          5
+        ],
+        "bba_medio": 15,
+        "bba_medio_ataques": [
+          15,
+          10,
+          5
+        ],
+        "bba_ruim": 10,
+        "bba_ruim_ataques": [
+          10,
+          5
+        ]
+      }
+    ],
+    "dados_de_vida": {
+      "d4": [
+        "feiticeiro",
+        "mago"
+      ],
+      "d6": [
+        "bardo",
+        "ladino"
+      ],
+      "d8": [
+        "clerigo",
+        "druida",
+        "monge",
+        "ranger"
+      ],
+      "d10": [
+        "guerreiro",
+        "paladino"
+      ],
+      "d12": [
+        "barbaro"
+      ],
+      "regra_nivel_1": "No 1º nível de personagem, o Dado de Vida fornece o valor máximo + modificador de Constituição (mínimo 1 PV por nível).",
+      "regra_niveis_subsequentes": "A partir do 2º nível, joga-se 1 DV da classe escolhida + modificador de Constituição (mínimo 1 PV por nível)."
+    },
+    "avancando_nivel": {
+      "regra_xp_excedente": "Um personagem só pode avançar um nível por vez; XP excedente suficiente para dois níveis é reduzido para 1 XP abaixo do nível seguinte.",
+      "aumento_constituicao_retroativo": "Se o modificador de Constituição aumentar permanentemente (ex.: nos níveis 4, 8, 12, 16, 20), adicione +1 PV por nível de personagem já possuído.",
+      "pontos_pericia_minimo": 1
+    },
+    "multiclasse": {
+      "acumulo_bba_e_resistencias": "Some os bônus base de ataque e de resistência (Fortitude, Reflexos, Vontade) de cada classe; ataques iterativos derivam do BBA total.",
+      "pericias": "Se uma perícia for perícia de classe de qualquer uma das classes do personagem, o teto é nível do personagem + 3; porém no momento da compra, cada ponto segue o custo (1:1 ou 2:1) da classe adquirida naquele nível.",
+      "talentos_e_atributos": "Talentos (1, 3, 6, 9, 12, 15, 18) e aumentos de atributo (4, 8, 12, 16, 20) dependem do nível total de personagem.",
+      "adicionando_nova_classe": "Não concede PV máximo no 1º DV da nova classe, nem ×4 nos pontos de perícia, nem equipamento/dinheiro inicial.",
+      "penalidade_xp": "20% de penalidade de XP para cada classe não favorecida com 2 ou mais níveis de diferença em relação à classe não favorecida mais alta (classe favorecida racial é ignorada; humanos e meio-elfos ignoram sua classe de maior nível).",
+      "restricoes_especiais": [
+        "Monge e Paladino que avançarem em outra classe nunca mais podem adquirir níveis em Monge ou Paladino, respectivamente.",
+        "Personagem que adquire Bárbaro não se torna analfabeto; Bárbaro que adquire outra classe torna-se alfabetizado.",
+        "Níveis de Bárbaro e Ladino acumulam para Esquiva Sobrenatural; Clérigo e Paladino (nível 4+) acumulam para Expulsar Mortos-Vivos (nível de clérigo + nível de paladino - 3); Feiticeiro e Mago acumulam para Familiar; Druida e Ranger (nível 4+) acumulam para Companheiro Animal (nível de druida + 1/2 nível de ranger)."
+      ]
+    }
+  },
+  "companheiros_e_montarias": {
+    "familiares": {
+      "classes": [
+        "feiticeiro",
+        "mago"
+      ],
+      "custo_invocacao_po": 100,
+      "tempo_invocacao": "24 horas",
+      "pv_mestre": "Metade dos PV totais do mestre (arredondado para baixo).",
+      "morte_ou_dispensa": "Teste de Fortitude CD 15; fracasso perde 200 XP por nível de classe (sucesso perde metade); substituição somente após 1 ano e 1 dia.",
+      "opcoes": [
+        {
+          "id": "cobra",
+          "nome": "Cobra (víbora pequena)",
+          "bonus_mestre": "+3 em Blefar"
+        },
+        {
+          "id": "coruja",
+          "nome": "Coruja",
+          "bonus_mestre": "+3 em Observar na penumbra"
+        },
+        {
+          "id": "corvo",
+          "nome": "Corvo",
+          "bonus_mestre": "+3 em Avaliação e fala um idioma à escolha do mestre"
+        },
+        {
+          "id": "falcao",
+          "nome": "Falcão",
+          "bonus_mestre": "+3 em Observar em locais iluminados"
+        },
+        {
+          "id": "gato",
+          "nome": "Gato",
+          "bonus_mestre": "+3 em Furtividade"
+        },
+        {
+          "id": "lagarto",
+          "nome": "Lagarto",
+          "bonus_mestre": "+3 em Escalar"
+        },
+        {
+          "id": "morcego",
+          "nome": "Morcego",
+          "bonus_mestre": "+3 em Ouvir"
+        },
+        {
+          "id": "rato",
+          "nome": "Rato",
+          "bonus_mestre": "+2 em Fortitude"
+        },
+        {
+          "id": "sapo",
+          "nome": "Sapo",
+          "bonus_mestre": "+3 pontos de vida"
+        },
+        {
+          "id": "texugo",
+          "nome": "Texugo",
+          "bonus_mestre": "+2 em Reflexos"
+        }
+      ],
+      "progressao": [
+        {
+          "niveis_mestre": "1–2",
+          "armadura_natural": 1,
+          "inteligencia": 6,
+          "especiais": [
+            "Prontidão",
+            "Evasão aprimorada",
+            "Partilhar magias",
+            "Vínculo empático"
+          ]
+        },
+        {
+          "niveis_mestre": "3–4",
+          "armadura_natural": 2,
+          "inteligencia": 7,
+          "especiais": [
+            "Transmitir magias de toque"
+          ]
+        },
+        {
+          "niveis_mestre": "5–6",
+          "armadura_natural": 3,
+          "inteligencia": 8,
+          "especiais": [
+            "Falar com mestre"
+          ]
+        },
+        {
+          "niveis_mestre": "7–8",
+          "armadura_natural": 4,
+          "inteligencia": 9,
+          "especiais": [
+            "Falar com animais de sua espécie"
+          ]
+        },
+        {
+          "niveis_mestre": "9–10",
+          "armadura_natural": 5,
+          "inteligencia": 10,
+          "especiais": []
+        },
+        {
+          "niveis_mestre": "11–12",
+          "armadura_natural": 6,
+          "inteligencia": 11,
+          "especiais": [
+            "Resistência à magia (nível do mestre + 5)"
+          ]
+        },
+        {
+          "niveis_mestre": "13–14",
+          "armadura_natural": 7,
+          "inteligencia": 12,
+          "especiais": [
+            "Vidência no familiar (1/dia)"
+          ]
+        },
+        {
+          "niveis_mestre": "15–16",
+          "armadura_natural": 8,
+          "inteligencia": 13,
+          "especiais": []
+        },
+        {
+          "niveis_mestre": "17–18",
+          "armadura_natural": 9,
+          "inteligencia": 14,
+          "especiais": []
+        },
+        {
+          "niveis_mestre": "19–20",
+          "armadura_natural": 10,
+          "inteligencia": 15,
+          "especiais": []
+        }
+      ]
+    },
+    "companheiro_animal": {
+      "classes": [
+        "druida",
+        "ranger"
+      ],
+      "regra_ranger": "O ranger adquire Companheiro Animal no 4º nível e usa metade do seu nível de ranger como nível efetivo de druida.",
+      "iniciais_nivel_1": {
+        "terrestres": [
+          "Águia",
+          "Cachorro",
+          "Cachorro de montaria",
+          "Camelo",
+          "Cavalo leve",
+          "Cavalo pesado",
+          "Coruja",
+          "Falcão",
+          "Lobo",
+          "Pônei",
+          "Rato atroz",
+          "Texugo",
+          "Víbora Pequena",
+          "Víbora Média"
+        ],
+        "aquaticos": [
+          "Crocodilo",
+          "Golfinho",
+          "Lula",
+          "Tubarão Médio"
+        ]
+      },
+      "alternativos": [
+        {
+          "nivel_druida_min": 4,
+          "ajuste_nivel": -3,
+          "terrestres": [
+            "Búfalo",
+            "Carcaju",
+            "Cobra constritora",
+            "Cobra víbora Grande",
+            "Doninha atroz",
+            "Gorila",
+            "Guepardo",
+            "Javali",
+            "Lagarto",
+            "Leopardo",
+            "Morcego atroz",
+            "Texugo atroz",
+            "Urso negro"
+          ],
+          "aquaticos": [
+            "Crocodilo",
+            "Tubarão Grande"
+          ]
+        },
+        {
+          "nivel_druida_min": 7,
+          "ajuste_nivel": -6,
+          "terrestres": [
+            "Carcaju atroz",
+            "Cobra víbora Enorme",
+            "Deinonychus",
+            "Gorila atroz",
+            "Leão",
+            "Lobo atroz",
+            "Porco-do-mato atroz",
+            "Rinoceronte",
+            "Tigre",
+            "Urso marrom"
+          ],
+          "aquaticos": [
+            "Crocodilo gigante",
+            "Elasmossauro"
+          ]
+        },
+        {
+          "nivel_druida_min": 10,
+          "ajuste_nivel": -9,
+          "terrestres": [
+            "Cobra constritora gigante",
+            "Leão atroz",
+            "Megaraptor",
+            "Urso polar"
+          ],
+          "aquaticos": [
+            "Baleia orca",
+            "Tubarão enorme"
+          ]
+        },
+        {
+          "nivel_druida_min": 13,
+          "ajuste_nivel": -12,
+          "terrestres": [
+            "Elefante",
+            "Urso atroz"
+          ],
+          "aquaticos": [
+            "Polvo gigante"
+          ]
+        },
+        {
+          "nivel_druida_min": 16,
+          "ajuste_nivel": -15,
+          "terrestres": [
+            "Tigre atroz",
+            "Tiranossauro",
+            "Triceratops"
+          ],
+          "aquaticos": [
+            "Lula gigante",
+            "Tubarão atroz"
+          ]
+        }
+      ],
+      "progressao": [
+        {
+          "nivel_druida": "1–2",
+          "dv_adicional": 0,
+          "armadura_natural": 0,
+          "bonus_for_des": 0,
+          "truques_adicionais": 1,
+          "especiais": [
+            "Vínculo com companheiro animal",
+            "Partilhar magias"
+          ]
+        },
+        {
+          "nivel_druida": "3–5",
+          "dv_adicional": 2,
+          "armadura_natural": 2,
+          "bonus_for_des": 1,
+          "truques_adicionais": 2,
+          "especiais": [
+            "Evasão"
+          ]
+        },
+        {
+          "nivel_druida": "6–8",
+          "dv_adicional": 4,
+          "armadura_natural": 4,
+          "bonus_for_des": 2,
+          "truques_adicionais": 3,
+          "especiais": [
+            "Devoção (+4 Vontade contra encantamento)"
+          ]
+        },
+        {
+          "nivel_druida": "9–11",
+          "dv_adicional": 6,
+          "armadura_natural": 6,
+          "bonus_for_des": 3,
+          "truques_adicionais": 4,
+          "especiais": [
+            "Ataques múltiplos"
+          ]
+        },
+        {
+          "nivel_druida": "12–14",
+          "dv_adicional": 8,
+          "armadura_natural": 8,
+          "bonus_for_des": 4,
+          "truques_adicionais": 5,
+          "especiais": []
+        },
+        {
+          "nivel_druida": "15–17",
+          "dv_adicional": 10,
+          "armadura_natural": 10,
+          "bonus_for_des": 5,
+          "truques_adicionais": 6,
+          "especiais": [
+            "Evasão aprimorada"
+          ]
+        },
+        {
+          "nivel_druida": "18–20",
+          "dv_adicional": 12,
+          "armadura_natural": 12,
+          "bonus_for_des": 6,
+          "truques_adicionais": 7,
+          "especiais": []
+        }
+      ]
+    },
+    "montaria_especial": {
+      "classe": "paladino",
+      "nivel_inicio": 5,
+      "padrao_medio": "Cavalo de guerra pesado",
+      "padrao_pequeno": "Pônei de guerra",
+      "progressao": [
+        {
+          "nivel_paladino": "5–7",
+          "dv_adicional": 2,
+          "armadura_natural": 4,
+          "bonus_forca": 1,
+          "inteligencia": 6,
+          "especiais": [
+            "Vínculo empático",
+            "Evasão aprimorada",
+            "Partilhar magias",
+            "Partilhar testes de resistência"
+          ]
+        },
+        {
+          "nivel_paladino": "8–10",
+          "dv_adicional": 4,
+          "armadura_natural": 6,
+          "bonus_forca": 2,
+          "inteligencia": 7,
+          "especiais": [
+            "Deslocamento aprimorado (+3 m)"
+          ]
+        },
+        {
+          "nivel_paladino": "11–14",
+          "dv_adicional": 6,
+          "armadura_natural": 8,
+          "bonus_forca": 3,
+          "inteligencia": 8,
+          "especiais": [
+            "Comandar criaturas de sua espécie"
+          ]
+        },
+        {
+          "nivel_paladino": "15–20",
+          "dv_adicional": 8,
+          "armadura_natural": 10,
+          "bonus_forca": 4,
+          "inteligencia": 9,
+          "especiais": [
+            "Resistência à Magia (5 + nível de paladino)"
+          ]
+        }
+      ]
+    }
+  },
+  "classes": [
+    {
+      "id": "barbaro",
+      "nome": "Bárbaro",
+      "abreviacao": "Bbr",
+      "paginas_livro": "24–26",
+      "funcao": "Combatente de linha de frente e batedor veloz das regiões selvagens.",
+      "descricao": "Um combatente violento, que usa a fúria e o instinto para derrotar seus inimigos.",
+      "habilidades_chave": [
+        "forca",
+        "destreza",
+        "constituicao",
+        "sabedoria"
+      ],
+      "tendencia": {
+        "regra": "Qualquer uma, exceto Leal.",
+        "permitidas": [
+          "NB",
+          "CB",
+          "N",
+          "CN",
+          "NM",
+          "CM"
+        ]
+      },
+      "dado_vida": "d12",
+      "dado_vida_lados": 12,
+      "bba_tipo": "bom",
+      "resistencias_boas": [
+        "fortitude"
+      ],
+      "pericias_por_nivel": 4,
+      "pericias_multiplicador_nivel_1": 4,
+      "pericias_de_classe": [
+        "Adestrar Animais",
+        "Cavalgar",
+        "Escalar",
+        "Intimidação",
+        "Natação",
+        "Ofícios",
+        "Ouvir",
+        "Saltar",
+        "Sobrevivência"
+      ],
+      "pericias_de_classe_ids": [
+        "adestrar_animais",
+        "cavalgar",
+        "escalar",
+        "intimidacao",
+        "natacao",
+        "oficios",
+        "ouvir",
+        "saltar",
+        "sobrevivencia"
+      ],
+      "proficiencias": {
+        "armas": [
+          "Todas as armas simples",
+          "Todas as armas comuns"
+        ],
+        "armaduras": [
+          "Armaduras leves",
+          "Armaduras médias"
+        ],
+        "escudos": [
+          "Todos os escudos (exceto escudo de corpo)"
+        ],
+        "observacoes": null
+      },
+      "conjuracao": null,
+      "habilidades": [
+        {
+          "id": "movimento_rapido",
+          "nome": "Movimento Rápido",
+          "tipo": "Ext",
+          "nivel_aquisicao": 1,
+          "descricao": "Deslocamento básico +3 m quando sem armadura ou com armadura leve ou média e sem carga pesada."
+        },
+        {
+          "id": "analfabetismo",
+          "nome": "Analfabetismo",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Não sabe ler/escrever automaticamente; aprende por 2 pontos de perícia ou ao adquirir nível em outra classe."
+        },
+        {
+          "id": "furia",
+          "nome": "Fúria",
+          "tipo": "Ext",
+          "nivel_aquisicao": 1,
+          "descricao": "1/dia (aumenta nos níveis 4, 8, 12, 16 e 20; máx. 6/dia). Concede +4 FOR, +4 CON (+2 PV/nível) e +2 moral em Vontade, com -2 na CA. Dura 3 + mod. CON ajustado em rodadas; deixa fatigado ao terminar."
+        },
+        {
+          "id": "esquiva_sobrenatural",
+          "nome": "Esquiva Sobrenatural",
+          "tipo": "Ext",
+          "nivel_aquisicao": 2,
+          "descricao": "Mantém bônus de Destreza na CA mesmo surpreso ou contra atacante invisível (perde se imobilizado). Acumula com outras classes para Esquiva Sobrenatural Aprimorada."
+        },
+        {
+          "id": "sentir_armadilhas",
+          "nome": "Sentir Armadilhas",
+          "tipo": "Ext",
+          "nivel_aquisicao": 3,
+          "descricao": "+1 em Reflexos contra armadilhas e +1 de esquiva na CA contra armadilhas (aumenta +1 a cada 3 níveis: 6º, 9º, 12º, 15º e 18º)."
+        },
+        {
+          "id": "esquiva_sobrenatural_aprimorada",
+          "nome": "Esquiva Sobrenatural Aprimorada",
+          "tipo": "Ext",
+          "nivel_aquisicao": 5,
+          "descricao": "Não pode ser flanqueado; somente ladinos com pelo menos 4 níveis acima do nível de bárbaro podem flanqueá-lo para ataque furtivo."
+        },
+        {
+          "id": "reducao_de_dano",
+          "nome": "Redução de Dano",
+          "tipo": "Ext",
+          "nivel_aquisicao": 7,
+          "descricao": "Ignora 1/- de dano de armas e ataques naturais no 7º nível, aumentando +1 a cada 3 níveis (2/- no 10º, 3/- no 13º, 4/- no 16º e 5/- no 19º)."
+        },
+        {
+          "id": "furia_maior",
+          "nome": "Fúria Maior",
+          "tipo": "Ext",
+          "nivel_aquisicao": 11,
+          "descricao": "Durante a fúria, bônus de Força e Constituição sobe para +6 e bônus de moral em Vontade sobe para +3 (penalidade na CA continua -2)."
+        },
+        {
+          "id": "vontade_inabalavel",
+          "nome": "Vontade Inabalável",
+          "tipo": "Ext",
+          "nivel_aquisicao": 14,
+          "descricao": "Enquanto em fúria, recebe +4 de bônus em testes de Vontade contra magias de encantamento (acumula com bônus de moral da fúria)."
+        },
+        {
+          "id": "furia_incansavel",
+          "nome": "Fúria Incansável",
+          "tipo": "Ext",
+          "nivel_aquisicao": 17,
+          "descricao": "Não fica mais fatigado ao término da fúria."
+        },
+        {
+          "id": "furia_poderosa",
+          "nome": "Fúria Poderosa",
+          "tipo": "Ext",
+          "nivel_aquisicao": 20,
+          "descricao": "Durante a fúria, bônus de Força e Constituição sobe para +8 e bônus de moral em Vontade sobe para +4 (penalidade na CA continua -2)."
+        }
+      ],
+      "progressao": [
+        {
+          "nivel": 1,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 2,
+          "reflexos": 0,
+          "vontade": 0,
+          "especiais": [
+            "Movimento rápido",
+            "Analfabetismo",
+            "Fúria 1/dia"
+          ]
+        },
+        {
+          "nivel": 2,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 3,
+          "reflexos": 0,
+          "vontade": 0,
+          "especiais": [
+            "Esquiva sobrenatural"
+          ]
+        },
+        {
+          "nivel": 3,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 3,
+          "reflexos": 1,
+          "vontade": 1,
+          "especiais": [
+            "Sentir armadilhas +1"
+          ]
+        },
+        {
+          "nivel": 4,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 4,
+          "reflexos": 1,
+          "vontade": 1,
+          "especiais": [
+            "Fúria 2/dia"
+          ]
+        },
+        {
+          "nivel": 5,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 4,
+          "reflexos": 1,
+          "vontade": 1,
+          "especiais": [
+            "Esquiva sobrenatural aprimorada"
+          ]
+        },
+        {
+          "nivel": 6,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 5,
+          "reflexos": 2,
+          "vontade": 2,
+          "especiais": [
+            "Sentir armadilhas +2"
+          ]
+        },
+        {
+          "nivel": 7,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 5,
+          "reflexos": 2,
+          "vontade": 2,
+          "especiais": [
+            "Redução de dano 1/-"
+          ]
+        },
+        {
+          "nivel": 8,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 6,
+          "reflexos": 2,
+          "vontade": 2,
+          "especiais": [
+            "Fúria 3/dia"
+          ]
+        },
+        {
+          "nivel": 9,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 6,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": [
+            "Sentir armadilhas +3"
+          ]
+        },
+        {
+          "nivel": 10,
+          "bba": 10,
+          "ataques_iterativos": [
+            10,
+            5
+          ],
+          "fortitude": 7,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": [
+            "Redução de dano 2/-"
+          ]
+        },
+        {
+          "nivel": 11,
+          "bba": 11,
+          "ataques_iterativos": [
+            11,
+            6,
+            1
+          ],
+          "fortitude": 7,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": [
+            "Fúria maior"
+          ]
+        },
+        {
+          "nivel": 12,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 8,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": [
+            "Fúria 4/dia",
+            "Sentir armadilhas +4"
+          ]
+        },
+        {
+          "nivel": 13,
+          "bba": 13,
+          "ataques_iterativos": [
+            13,
+            8,
+            3
+          ],
+          "fortitude": 8,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": [
+            "Redução de dano 3/-"
+          ]
+        },
+        {
+          "nivel": 14,
+          "bba": 14,
+          "ataques_iterativos": [
+            14,
+            9,
+            4
+          ],
+          "fortitude": 9,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": [
+            "Vontade inabalável"
+          ]
+        },
+        {
+          "nivel": 15,
+          "bba": 15,
+          "ataques_iterativos": [
+            15,
+            10,
+            5
+          ],
+          "fortitude": 9,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": [
+            "Sentir armadilhas +5"
+          ]
+        },
+        {
+          "nivel": 16,
+          "bba": 16,
+          "ataques_iterativos": [
+            16,
+            11,
+            6,
+            1
+          ],
+          "fortitude": 10,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": [
+            "Redução de dano 4/-",
+            "Fúria 5/dia"
+          ]
+        },
+        {
+          "nivel": 17,
+          "bba": 17,
+          "ataques_iterativos": [
+            17,
+            12,
+            7,
+            2
+          ],
+          "fortitude": 10,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": [
+            "Fúria incansável"
+          ]
+        },
+        {
+          "nivel": 18,
+          "bba": 18,
+          "ataques_iterativos": [
+            18,
+            13,
+            8,
+            3
+          ],
+          "fortitude": 11,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": [
+            "Sentir armadilhas +6"
+          ]
+        },
+        {
+          "nivel": 19,
+          "bba": 19,
+          "ataques_iterativos": [
+            19,
+            14,
+            9,
+            4
+          ],
+          "fortitude": 11,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": [
+            "Redução de dano 5/-"
+          ]
+        },
+        {
+          "nivel": 20,
+          "bba": 20,
+          "ataques_iterativos": [
+            20,
+            15,
+            10,
+            5
+          ],
+          "fortitude": 12,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": [
+            "Fúria poderosa",
+            "Fúria 6/dia"
+          ]
+        }
+      ],
+      "ex_membro": "Um bárbaro que se torne Leal perde a habilidade Fúria e não pode mais adquirir níveis de bárbaro, mantendo as demais características."
+    },
+    {
+      "id": "bardo",
+      "nome": "Bardo",
+      "abreviacao": "Brd",
+      "paginas_livro": "26–30",
+      "funcao": "Suporte versátil, porta-voz social, conjurador arcano espontâneo e especialista em perícias.",
+      "descricao": "Um artista cuja música cria magia — um viajante, um contador de histórias e um faz-tudo.",
+      "habilidades_chave": [
+        "carisma",
+        "destreza",
+        "inteligencia"
+      ],
+      "tendencia": {
+        "regra": "Qualquer uma, exceto Leal.",
+        "permitidas": [
+          "NB",
+          "CB",
+          "N",
+          "CN",
+          "NM",
+          "CM"
+        ]
+      },
+      "dado_vida": "d6",
+      "dado_vida_lados": 6,
+      "bba_tipo": "medio",
+      "resistencias_boas": [
+        "reflexos",
+        "vontade"
+      ],
+      "pericias_por_nivel": 6,
+      "pericias_multiplicador_nivel_1": 4,
+      "pericias_de_classe": [
+        "Acrobacia",
+        "Arte da Fuga",
+        "Atuação",
+        "Avaliação",
+        "Blefar",
+        "Concentração",
+        "Conhecimento (todos)",
+        "Decifrar Escrita",
+        "Diplomacia",
+        "Disfarces",
+        "Equilíbrio",
+        "Escalar",
+        "Esconder-se",
+        "Falar Idioma",
+        "Furtividade",
+        "Identificar Magia",
+        "Natação",
+        "Obter Informação",
+        "Ofícios",
+        "Ouvir",
+        "Prestidigitação",
+        "Profissão",
+        "Saltar",
+        "Sentir Motivação",
+        "Usar Instrumento Mágico"
+      ],
+      "pericias_de_classe_ids": [
+        "acrobacia",
+        "arte_da_fuga",
+        "atuacao",
+        "avaliacao",
+        "blefar",
+        "concentracao",
+        "conhecimento_todos",
+        "decifrar_escrita",
+        "diplomacia",
+        "disfarces",
+        "equilibrio",
+        "escalar",
+        "esconder_se",
+        "falar_idioma",
+        "furtividade",
+        "identificar_magia",
+        "natacao",
+        "obter_informacao",
+        "oficios",
+        "ouvir",
+        "prestidigitacao",
+        "profissao",
+        "saltar",
+        "sentir_motivacao",
+        "usar_instrumento_magico"
+      ],
+      "proficiencias": {
+        "armas": [
+          "Todas as armas simples",
+          "Espada longa",
+          "Sabre",
+          "Bastão",
+          "Espada curta",
+          "Arco curto",
+          "Chicote"
+        ],
+        "armaduras": [
+          "Armaduras leves"
+        ],
+        "escudos": [
+          "Escudos (exceto escudo de corpo)"
+        ],
+        "observacoes": "Conjura magias de bardo em armadura leve sem falha de magia arcana; armaduras médias/pesadas e escudos causam falha arcana normal."
+      },
+      "conjuracao": {
+        "tipo": "arcana",
+        "estilo": "espontanea",
+        "atributo": "carisma",
+        "nivel_inicio": 1,
+        "circulo_maximo": 6,
+        "espaco_dominio_extra": false,
+        "magias_por_dia": {
+          "1": {
+            "0": 2
+          },
+          "2": {
+            "0": 3,
+            "1": 0
+          },
+          "3": {
+            "0": 3,
+            "1": 1
+          },
+          "4": {
+            "0": 3,
+            "1": 2,
+            "2": 0
+          },
+          "5": {
+            "0": 3,
+            "1": 3,
+            "2": 1
+          },
+          "6": {
+            "0": 3,
+            "1": 3,
+            "2": 2
+          },
+          "7": {
+            "0": 3,
+            "1": 3,
+            "2": 2,
+            "3": 0
+          },
+          "8": {
+            "0": 3,
+            "1": 3,
+            "2": 3,
+            "3": 1
+          },
+          "9": {
+            "0": 3,
+            "1": 3,
+            "2": 3,
+            "3": 2
+          },
+          "10": {
+            "0": 3,
+            "1": 3,
+            "2": 3,
+            "3": 2,
+            "4": 0
+          },
+          "11": {
+            "0": 3,
+            "1": 3,
+            "2": 3,
+            "3": 3,
+            "4": 1
+          },
+          "12": {
+            "0": 3,
+            "1": 3,
+            "2": 3,
+            "3": 3,
+            "4": 2
+          },
+          "13": {
+            "0": 3,
+            "1": 3,
+            "2": 3,
+            "3": 3,
+            "4": 2,
+            "5": 0
+          },
+          "14": {
+            "0": 4,
+            "1": 3,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 1
+          },
+          "15": {
+            "0": 4,
+            "1": 4,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 2
+          },
+          "16": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 3,
+            "4": 3,
+            "5": 2,
+            "6": 0
+          },
+          "17": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 3,
+            "5": 3,
+            "6": 1
+          },
+          "18": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 3,
+            "6": 2
+          },
+          "19": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 3
+          },
+          "20": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4
+          }
+        },
+        "magias_conhecidas": {
+          "1": {
+            "0": 4
+          },
+          "2": {
+            "0": 5,
+            "1": 2
+          },
+          "3": {
+            "0": 6,
+            "1": 3
+          },
+          "4": {
+            "0": 6,
+            "1": 3,
+            "2": 2
+          },
+          "5": {
+            "0": 6,
+            "1": 4,
+            "2": 3
+          },
+          "6": {
+            "0": 6,
+            "1": 4,
+            "2": 3
+          },
+          "7": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 2
+          },
+          "8": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 3
+          },
+          "9": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 3
+          },
+          "10": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 2
+          },
+          "11": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 3
+          },
+          "12": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 3
+          },
+          "13": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 2
+          },
+          "14": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 3
+          },
+          "15": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 3
+          },
+          "16": {
+            "0": 6,
+            "1": 5,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 2
+          },
+          "17": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 3
+          },
+          "18": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 4,
+            "5": 4,
+            "6": 3
+          },
+          "19": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 4,
+            "6": 4
+          },
+          "20": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 4
+          }
+        },
+        "troca_magia_niveis": [
+          5,
+          8,
+          11,
+          14,
+          17,
+          20
+        ],
+        "observacoes": "Todas as magias de bardo possuem componente verbal; 0 na tabela indica apenas espaços bônus de Carisma."
+      },
+      "habilidades": [
+        {
+          "id": "musica_de_bardo",
+          "nome": "Música de Bardo",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "1 uso/dia por nível de bardo. Ativa efeitos mágicos por música ou poesia mediante requisitos em Atuação (20% falha se ensurdecido)."
+        },
+        {
+          "id": "conhecimento_de_bardo",
+          "nome": "Conhecimento de Bardo",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Teste com 1d20 + nível de bardo + mod. Inteligência (+2 com 5 graduações em Conhecimento [história]) para lembrar lendas, itens e figuras locais."
+        },
+        {
+          "id": "musica_de_protecao",
+          "nome": "Música de Proteção",
+          "tipo": "Sob",
+          "nivel_aquisicao": 1,
+          "descricao": "Requer 3 graduações em Atuação. Aliados a até 9 m usam teste de Atuação no lugar de resistência contra efeitos sônicos ou dependentes de idioma (até 10 rodadas)."
+        },
+        {
+          "id": "fascinar",
+          "nome": "Fascinar",
+          "tipo": "SM",
+          "nivel_aquisicao": 1,
+          "descricao": "Requer 3 graduações em Atuação. Fascina 1 criatura (+1 a cada 3 níveis após o 1º) a até 27 m; Vontade CD = teste de Atuação."
+        },
+        {
+          "id": "inspirar_coragem",
+          "nome": "Inspirar Coragem",
+          "tipo": "Sob",
+          "nivel_aquisicao": 1,
+          "descricao": "Requer 3 graduações em Atuação. Aliados que ouvirem recebem +1 moral em ataques, dano e resistência contra medo/encantamento (+2 no 8º, +3 no 14º, +4 no 20º)."
+        },
+        {
+          "id": "inspirar_competencia",
+          "nome": "Inspirar Competência",
+          "tipo": "Sob",
+          "nivel_aquisicao": 3,
+          "descricao": "Requer 6 graduações em Atuação. Um aliado a até 9 m recebe +2 de competência em uma perícia por até 2 minutos."
+        },
+        {
+          "id": "sugestao",
+          "nome": "Sugestão",
+          "tipo": "SM",
+          "nivel_aquisicao": 6,
+          "descricao": "Requer 9 graduações em Atuação. Aplica efeito similar a Sugestão em criatura fascinada (Vontade CD 10 + 1/2 nível + mod. CAR)."
+        },
+        {
+          "id": "inspirar_grandeza",
+          "nome": "Inspirar Grandeza",
+          "tipo": "Sob",
+          "nivel_aquisicao": 9,
+          "descricao": "Requer 12 graduações em Atuação. Concede a si ou aliado (+1 alvo a cada 3 níveis após o 9º) +2 DV (d10), +2 ataque e +1 Fortitude."
+        },
+        {
+          "id": "melodia_da_libertacao",
+          "nome": "Melodia da Libertação",
+          "tipo": "SM",
+          "nivel_aquisicao": 12,
+          "descricao": "Requer 15 graduações em Atuação. Após 1 min de música, aplica Cancelar Encantamento em um aliado a até 9 m."
+        },
+        {
+          "id": "inspirar_heroismo",
+          "nome": "Inspirar Heroísmo",
+          "tipo": "Sob",
+          "nivel_aquisicao": 15,
+          "descricao": "Requer 18 graduações em Atuação. Concede a si ou aliado (+1 alvo a cada 3 níveis após o 15º) +4 moral em resistências e +4 esquiva na CA."
+        },
+        {
+          "id": "sugestao_em_massa",
+          "nome": "Sugestão em Massa",
+          "tipo": "SM",
+          "nivel_aquisicao": 18,
+          "descricao": "Requer 21 graduações em Atuação. Aplica Sugestão simultânea a quaisquer criaturas fascinadas."
+        }
+      ],
+      "progressao": [
+        {
+          "nivel": 1,
+          "bba": 0,
+          "ataques_iterativos": [
+            0
+          ],
+          "fortitude": 0,
+          "reflexos": 2,
+          "vontade": 2,
+          "especiais": [
+            "Música de bardo",
+            "Conhecimento de bardo",
+            "Música de proteção",
+            "Fascinar",
+            "Inspirar coragem +1"
+          ]
+        },
+        {
+          "nivel": 2,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 0,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": []
+        },
+        {
+          "nivel": 3,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 1,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": [
+            "Inspirar competência"
+          ]
+        },
+        {
+          "nivel": 4,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 1,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 5,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 1,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 6,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 2,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": [
+            "Sugestão"
+          ]
+        },
+        {
+          "nivel": 7,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 2,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": []
+        },
+        {
+          "nivel": 8,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 2,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": [
+            "Inspirar coragem +2"
+          ]
+        },
+        {
+          "nivel": 9,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 3,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": [
+            "Inspirar grandeza"
+          ]
+        },
+        {
+          "nivel": 10,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 3,
+          "reflexos": 7,
+          "vontade": 7,
+          "especiais": []
+        },
+        {
+          "nivel": 11,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 3,
+          "reflexos": 7,
+          "vontade": 7,
+          "especiais": []
+        },
+        {
+          "nivel": 12,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 4,
+          "reflexos": 8,
+          "vontade": 8,
+          "especiais": [
+            "Melodia da libertação"
+          ]
+        },
+        {
+          "nivel": 13,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 4,
+          "reflexos": 8,
+          "vontade": 8,
+          "especiais": []
+        },
+        {
+          "nivel": 14,
+          "bba": 10,
+          "ataques_iterativos": [
+            10,
+            5
+          ],
+          "fortitude": 4,
+          "reflexos": 9,
+          "vontade": 9,
+          "especiais": [
+            "Inspirar coragem +3"
+          ]
+        },
+        {
+          "nivel": 15,
+          "bba": 11,
+          "ataques_iterativos": [
+            11,
+            6,
+            1
+          ],
+          "fortitude": 5,
+          "reflexos": 9,
+          "vontade": 9,
+          "especiais": [
+            "Inspirar heroísmo"
+          ]
+        },
+        {
+          "nivel": 16,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 5,
+          "reflexos": 10,
+          "vontade": 10,
+          "especiais": []
+        },
+        {
+          "nivel": 17,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 5,
+          "reflexos": 10,
+          "vontade": 10,
+          "especiais": []
+        },
+        {
+          "nivel": 18,
+          "bba": 13,
+          "ataques_iterativos": [
+            13,
+            8,
+            3
+          ],
+          "fortitude": 6,
+          "reflexos": 11,
+          "vontade": 11,
+          "especiais": [
+            "Sugestão em massa"
+          ]
+        },
+        {
+          "nivel": 19,
+          "bba": 14,
+          "ataques_iterativos": [
+            14,
+            9,
+            4
+          ],
+          "fortitude": 6,
+          "reflexos": 11,
+          "vontade": 11,
+          "especiais": []
+        },
+        {
+          "nivel": 20,
+          "bba": 15,
+          "ataques_iterativos": [
+            15,
+            10,
+            5
+          ],
+          "fortitude": 6,
+          "reflexos": 12,
+          "vontade": 12,
+          "especiais": [
+            "Inspirar coragem +4"
+          ]
+        }
+      ],
+      "ex_membro": "Um bardo que se torne Leal não pode adquirir mais níveis de bardo, mas conserva todas as habilidades anteriores."
+    },
+    {
+      "id": "clerigo",
+      "nome": "Clérigo",
+      "abreviacao": "Clr",
+      "paginas_livro": "30–33",
+      "funcao": "Principal curandeiro, suporte mágico divino e combatente defensivo.",
+      "descricao": "Um mestre da magia divina e um guerreiro treinado.",
+      "habilidades_chave": [
+        "sabedoria",
+        "constituicao",
+        "carisma"
+      ],
+      "tendencia": {
+        "regra": "A tendência do clérigo deve estar a até um passo da tendência de sua divindade (St. Cuthbert só LB ou LN). Não pode ser Neutro autêntico a menos que a divindade seja Neutra.",
+        "permitidas": [
+          "LB",
+          "NB",
+          "CB",
+          "LN",
+          "N",
+          "CN",
+          "LM",
+          "NM",
+          "CM"
+        ]
+      },
+      "dado_vida": "d8",
+      "dado_vida_lados": 8,
+      "bba_tipo": "medio",
+      "resistencias_boas": [
+        "fortitude",
+        "vontade"
+      ],
+      "pericias_por_nivel": 2,
+      "pericias_multiplicador_nivel_1": 4,
+      "pericias_de_classe": [
+        "Concentração",
+        "Conhecimento (arcano)",
+        "Conhecimento (história)",
+        "Conhecimento (planos)",
+        "Conhecimento (religião)",
+        "Cura",
+        "Diplomacia",
+        "Identificar Magia",
+        "Ofícios",
+        "Profissão"
+      ],
+      "pericias_de_classe_ids": [
+        "concentracao",
+        "conhecimento_arcano",
+        "conhecimento_historia",
+        "conhecimento_planos",
+        "conhecimento_religiao",
+        "cura",
+        "diplomacia",
+        "identificar_magia",
+        "oficios",
+        "profissao"
+      ],
+      "proficiencias": {
+        "armas": [
+          "Todas as armas simples"
+        ],
+        "armaduras": [
+          "Armaduras leves",
+          "Armaduras médias",
+          "Armaduras pesadas"
+        ],
+        "escudos": [
+          "Escudos (exceto escudo de corpo)"
+        ],
+        "observacoes": "Domínio Guerra concede Foco em Arma e Usar Arma Comum na arma predileta da divindade, se aplicável."
+      },
+      "conjuracao": {
+        "tipo": "divina",
+        "estilo": "preparada",
+        "atributo": "sabedoria",
+        "nivel_inicio": 1,
+        "circulo_maximo": 9,
+        "espaco_dominio_extra": true,
+        "magias_por_dia": {
+          "1": {
+            "0": 3,
+            "1": 1
+          },
+          "2": {
+            "0": 4,
+            "1": 2
+          },
+          "3": {
+            "0": 4,
+            "1": 2,
+            "2": 1
+          },
+          "4": {
+            "0": 5,
+            "1": 3,
+            "2": 2
+          },
+          "5": {
+            "0": 5,
+            "1": 3,
+            "2": 2,
+            "3": 1
+          },
+          "6": {
+            "0": 5,
+            "1": 3,
+            "2": 3,
+            "3": 2
+          },
+          "7": {
+            "0": 6,
+            "1": 4,
+            "2": 3,
+            "3": 2,
+            "4": 1
+          },
+          "8": {
+            "0": 6,
+            "1": 4,
+            "2": 3,
+            "3": 3,
+            "4": 2
+          },
+          "9": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 3,
+            "4": 2,
+            "5": 1
+          },
+          "10": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 3,
+            "4": 3,
+            "5": 2
+          },
+          "11": {
+            "0": 6,
+            "1": 5,
+            "2": 4,
+            "3": 4,
+            "4": 3,
+            "5": 2,
+            "6": 1
+          },
+          "12": {
+            "0": 6,
+            "1": 5,
+            "2": 4,
+            "3": 4,
+            "4": 3,
+            "5": 3,
+            "6": 2
+          },
+          "13": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 3,
+            "6": 2,
+            "7": 1
+          },
+          "14": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 3,
+            "6": 3,
+            "7": 2
+          },
+          "15": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 4,
+            "5": 4,
+            "6": 3,
+            "7": 2,
+            "8": 1
+          },
+          "16": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 4,
+            "5": 4,
+            "6": 3,
+            "7": 3,
+            "8": 2
+          },
+          "17": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 2,
+            "9": 1
+          },
+          "18": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 2
+          },
+          "19": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 4,
+            "7": 4,
+            "8": 3,
+            "9": 3
+          },
+          "20": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4
+          }
+        },
+        "magias_conhecidas": null,
+        "observacoes": "Recebe +1 magia de domínio por dia em cada círculo do 1º ao 9º (não conta para bônus de Sabedoria). Possui Conversão Espontânea (Curar ou Infligir)."
+      },
+      "habilidades": [
+        {
+          "id": "aura",
+          "nome": "Aura",
+          "tipo": "Ext",
+          "nivel_aquisicao": 1,
+          "descricao": "Emana aura poderosa correspondente à tendência de sua divindade ou dos domínios Caos/Mal/Bem/Ordem."
+        },
+        {
+          "id": "dominios_e_magias_de_dominio",
+          "nome": "Domínios e Magias de Domínio",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Escolhe 2 domínios de sua divindade (ou filosofia), recebendo 2 poderes concedidos e +1 espaço de magia de domínio por círculo (1º–9º)."
+        },
+        {
+          "id": "conversao_espontanea",
+          "nome": "Conversão Espontânea",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Clérigos Bons (ou Neutros que escolham energia positiva) convertem magias preparadas não-domínio em magias de Curar; Maus (ou energia negativa) convertem em Infligir."
+        },
+        {
+          "id": "expulsar_ou_fascinar_mortos_vivos",
+          "nome": "Expulsar ou Fascinar Mortos-Vivos",
+          "tipo": "Sob",
+          "nivel_aquisicao": 1,
+          "descricao": "3 + mod. Carisma usos/dia (+2 no teste com 5 graduações em Conhecimento [religião]). Bons expulsam/destroem; Maus fascinam/comandam."
+        }
+      ],
+      "progressao": [
+        {
+          "nivel": 1,
+          "bba": 0,
+          "ataques_iterativos": [
+            0
+          ],
+          "fortitude": 2,
+          "reflexos": 0,
+          "vontade": 2,
+          "especiais": [
+            "Expulsar ou fascinar mortos-vivos"
+          ]
+        },
+        {
+          "nivel": 2,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 3,
+          "reflexos": 0,
+          "vontade": 3,
+          "especiais": []
+        },
+        {
+          "nivel": 3,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 3,
+          "reflexos": 1,
+          "vontade": 3,
+          "especiais": []
+        },
+        {
+          "nivel": 4,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 4,
+          "reflexos": 1,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 5,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 4,
+          "reflexos": 1,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 6,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 5,
+          "reflexos": 2,
+          "vontade": 5,
+          "especiais": []
+        },
+        {
+          "nivel": 7,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 5,
+          "reflexos": 2,
+          "vontade": 5,
+          "especiais": []
+        },
+        {
+          "nivel": 8,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 6,
+          "reflexos": 2,
+          "vontade": 6,
+          "especiais": []
+        },
+        {
+          "nivel": 9,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 6,
+          "reflexos": 3,
+          "vontade": 6,
+          "especiais": []
+        },
+        {
+          "nivel": 10,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 7,
+          "reflexos": 3,
+          "vontade": 7,
+          "especiais": []
+        },
+        {
+          "nivel": 11,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 7,
+          "reflexos": 3,
+          "vontade": 7,
+          "especiais": []
+        },
+        {
+          "nivel": 12,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 8,
+          "reflexos": 4,
+          "vontade": 8,
+          "especiais": []
+        },
+        {
+          "nivel": 13,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 8,
+          "reflexos": 4,
+          "vontade": 8,
+          "especiais": []
+        },
+        {
+          "nivel": 14,
+          "bba": 10,
+          "ataques_iterativos": [
+            10,
+            5
+          ],
+          "fortitude": 9,
+          "reflexos": 4,
+          "vontade": 9,
+          "especiais": []
+        },
+        {
+          "nivel": 15,
+          "bba": 11,
+          "ataques_iterativos": [
+            11,
+            6,
+            1
+          ],
+          "fortitude": 9,
+          "reflexos": 5,
+          "vontade": 9,
+          "especiais": []
+        },
+        {
+          "nivel": 16,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 10,
+          "reflexos": 5,
+          "vontade": 10,
+          "especiais": []
+        },
+        {
+          "nivel": 17,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 10,
+          "reflexos": 5,
+          "vontade": 10,
+          "especiais": []
+        },
+        {
+          "nivel": 18,
+          "bba": 13,
+          "ataques_iterativos": [
+            13,
+            8,
+            3
+          ],
+          "fortitude": 11,
+          "reflexos": 6,
+          "vontade": 11,
+          "especiais": []
+        },
+        {
+          "nivel": 19,
+          "bba": 14,
+          "ataques_iterativos": [
+            14,
+            9,
+            4
+          ],
+          "fortitude": 11,
+          "reflexos": 6,
+          "vontade": 11,
+          "especiais": []
+        },
+        {
+          "nivel": 20,
+          "bba": 15,
+          "ataques_iterativos": [
+            15,
+            10,
+            5
+          ],
+          "fortitude": 12,
+          "reflexos": 6,
+          "vontade": 12,
+          "especiais": []
+        }
+      ],
+      "ex_membro": "Clérigo que viole gravemente o código de sua divindade perde magias e habilidades de classe (mantém armas, armaduras e escudos) até realizar Penitência.",
+      "idiomas_adicionais": [
+        "Celestial",
+        "Abissal",
+        "Infernal"
+      ],
+      "dominios_pericias_extras": {
+        "animais": [
+          "Conhecimento (natureza)"
+        ],
+        "plantas": [
+          "Conhecimento (natureza)"
+        ],
+        "conhecimento": [
+          "Conhecimento (todos)"
+        ],
+        "viagem": [
+          "Sobrevivência"
+        ],
+        "enganacao": [
+          "Blefar",
+          "Disfarces",
+          "Esconder-se"
+        ]
+      }
+    },
+    {
+      "id": "druida",
+      "nome": "Druida",
+      "abreviacao": "Drd",
+      "paginas_livro": "33–37",
+      "funcao": "Conjurador divino versátil, combatente metamorfo (Forma Selvagem) e suporte natural.",
+      "descricao": "Um sábio que extrai energia do mundo natural para conjurar magias divinas e adquirir estranhos poderes mágicos.",
+      "habilidades_chave": [
+        "sabedoria",
+        "destreza"
+      ],
+      "tendencia": {
+        "regra": "Neutro e Bom, Leal e Neutro, Neutro, Caótico e Neutro ou Neutro e Mau.",
+        "permitidas": [
+          "NB",
+          "LN",
+          "N",
+          "CN",
+          "NM"
+        ]
+      },
+      "dado_vida": "d8",
+      "dado_vida_lados": 8,
+      "bba_tipo": "medio",
+      "resistencias_boas": [
+        "fortitude",
+        "vontade"
+      ],
+      "pericias_por_nivel": 4,
+      "pericias_multiplicador_nivel_1": 4,
+      "pericias_de_classe": [
+        "Adestrar Animais",
+        "Cavalgar",
+        "Concentração",
+        "Conhecimento (natureza)",
+        "Cura",
+        "Diplomacia",
+        "Identificar Magia",
+        "Natação",
+        "Observar",
+        "Ofícios",
+        "Ouvir",
+        "Profissão",
+        "Sobrevivência"
+      ],
+      "pericias_de_classe_ids": [
+        "adestrar_animais",
+        "cavalgar",
+        "concentracao",
+        "conhecimento_natureza",
+        "cura",
+        "diplomacia",
+        "identificar_magia",
+        "natacao",
+        "observar",
+        "oficios",
+        "ouvir",
+        "profissao",
+        "sobrevivencia"
+      ],
+      "proficiencias": {
+        "armas": [
+          "Adaga",
+          "Bordão",
+          "Cimitarra",
+          "Clava",
+          "Dardo",
+          "Foice",
+          "Funda",
+          "Lança",
+          "Lança curta",
+          "Ataques naturais da Forma Selvagem"
+        ],
+        "armaduras": [
+          "Armaduras leves e médias (não metálicas: acolchoada, corselete de couro, gibão de peles)"
+        ],
+        "escudos": [
+          "Escudos de madeira (exceto escudo de corpo)"
+        ],
+        "observacoes": "Usar armadura metálica ou escudo proibido bloqueia magias e habilidades sobrenaturais/similares à magia por 24 horas."
+      },
+      "conjuracao": {
+        "tipo": "divina",
+        "estilo": "preparada",
+        "atributo": "sabedoria",
+        "nivel_inicio": 1,
+        "circulo_maximo": 9,
+        "espaco_dominio_extra": false,
+        "magias_por_dia": {
+          "1": {
+            "0": 3,
+            "1": 1
+          },
+          "2": {
+            "0": 4,
+            "1": 2
+          },
+          "3": {
+            "0": 4,
+            "1": 2,
+            "2": 1
+          },
+          "4": {
+            "0": 5,
+            "1": 3,
+            "2": 2
+          },
+          "5": {
+            "0": 5,
+            "1": 3,
+            "2": 2,
+            "3": 1
+          },
+          "6": {
+            "0": 5,
+            "1": 3,
+            "2": 3,
+            "3": 2
+          },
+          "7": {
+            "0": 6,
+            "1": 4,
+            "2": 3,
+            "3": 2,
+            "4": 1
+          },
+          "8": {
+            "0": 6,
+            "1": 4,
+            "2": 3,
+            "3": 3,
+            "4": 2
+          },
+          "9": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 3,
+            "4": 2,
+            "5": 1
+          },
+          "10": {
+            "0": 6,
+            "1": 4,
+            "2": 4,
+            "3": 3,
+            "4": 3,
+            "5": 2
+          },
+          "11": {
+            "0": 6,
+            "1": 5,
+            "2": 4,
+            "3": 4,
+            "4": 3,
+            "5": 2,
+            "6": 1
+          },
+          "12": {
+            "0": 6,
+            "1": 5,
+            "2": 4,
+            "3": 4,
+            "4": 3,
+            "5": 3,
+            "6": 2
+          },
+          "13": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 3,
+            "6": 2,
+            "7": 1
+          },
+          "14": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 3,
+            "6": 3,
+            "7": 2
+          },
+          "15": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 4,
+            "5": 4,
+            "6": 3,
+            "7": 2,
+            "8": 1
+          },
+          "16": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 4,
+            "5": 4,
+            "6": 3,
+            "7": 3,
+            "8": 2
+          },
+          "17": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 2,
+            "9": 1
+          },
+          "18": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 2
+          },
+          "19": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 4,
+            "7": 4,
+            "8": 3,
+            "9": 3
+          },
+          "20": {
+            "0": 6,
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4
+          }
+        },
+        "magias_conhecidas": null,
+        "observacoes": "Possui Conversão Espontânea para magias Invocar Aliado da Natureza do mesmo nível ou inferior."
+      },
+      "habilidades": [
+        {
+          "id": "companheiro_animal",
+          "nome": "Companheiro Animal",
+          "tipo": "Ext",
+          "nivel_aquisicao": 1,
+          "descricao": "Recebe um animal companheiro fiel que evolui conforme o nível de druida (listas alternativas a partir do 4º, 7º, 10º, 13º e 16º níveis)."
+        },
+        {
+          "id": "senso_da_natureza",
+          "nome": "Senso da Natureza",
+          "tipo": "Ext",
+          "nivel_aquisicao": 1,
+          "descricao": "+2 de bônus nos testes de Conhecimento (natureza) e Sobrevivência."
+        },
+        {
+          "id": "empatia_com_a_natureza",
+          "nome": "Empatia com a Natureza",
+          "tipo": "Ext",
+          "nivel_aquisicao": 1,
+          "descricao": "1d20 + nível de druida + mod. Carisma para melhorar atitude de animais (-4 para bestas mágicas com Int 1 ou 2)."
+        },
+        {
+          "id": "caminho_da_floresta",
+          "nome": "Caminho da Floresta",
+          "tipo": "Ext",
+          "nivel_aquisicao": 2,
+          "descricao": "Move-se através de terrenos naturais difíceis com deslocamento normal sem sofrer dano ou impedimentos."
+        },
+        {
+          "id": "rastro_invisivel",
+          "nome": "Rastro Invisível",
+          "tipo": "Ext",
+          "nivel_aquisicao": 3,
+          "descricao": "Não deixa rastros em ambientes naturais e não pode ser rastreado."
+        },
+        {
+          "id": "resistir_a_tentacao_da_natureza",
+          "nome": "Resistir à Tentação da Natureza",
+          "tipo": "Ext",
+          "nivel_aquisicao": 4,
+          "descricao": "+4 de bônus nos testes de resistência contra habilidades similares à magia de fadas."
+        },
+        {
+          "id": "forma_selvagem",
+          "nome": "Forma Selvagem",
+          "tipo": "Sob",
+          "nivel_aquisicao": 5,
+          "descricao": "Assume forma de animal Pequeno/Médio 1/dia (2/dia N6, 3/dia N7, Grande N8, 4/dia N10, Miúdo N11, Plantas N12, 5/dia N14, Enorme N15, Elemental 1/dia N16, 6/dia e Elemental 2/dia N18, Elemental 3/dia e Enorme N20)."
+        },
+        {
+          "id": "imunidade_a_venenos",
+          "nome": "Imunidade a Venenos",
+          "tipo": "Ext",
+          "nivel_aquisicao": 9,
+          "descricao": "Imunidade contra todos os venenos."
+        },
+        {
+          "id": "mil_faces",
+          "nome": "Mil Faces",
+          "tipo": "Sob",
+          "nivel_aquisicao": 13,
+          "descricao": "Muda aparência à vontade como Transformação Momentânea (sem limite diário)."
+        },
+        {
+          "id": "corpo_atemporal",
+          "nome": "Corpo Atemporal",
+          "tipo": "Ext",
+          "nivel_aquisicao": 15,
+          "descricao": "Não sofre mais penalidades por envelhecimento e é imune a envelhecimento mágico."
+        }
+      ],
+      "progressao": [
+        {
+          "nivel": 1,
+          "bba": 0,
+          "ataques_iterativos": [
+            0
+          ],
+          "fortitude": 2,
+          "reflexos": 0,
+          "vontade": 2,
+          "especiais": [
+            "Companheiro animal",
+            "Senso da natureza",
+            "Empatia com a natureza"
+          ]
+        },
+        {
+          "nivel": 2,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 3,
+          "reflexos": 0,
+          "vontade": 3,
+          "especiais": [
+            "Caminho da floresta"
+          ]
+        },
+        {
+          "nivel": 3,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 3,
+          "reflexos": 1,
+          "vontade": 3,
+          "especiais": [
+            "Rastro invisível"
+          ]
+        },
+        {
+          "nivel": 4,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 4,
+          "reflexos": 1,
+          "vontade": 4,
+          "especiais": [
+            "Resistir à tentação da natureza"
+          ]
+        },
+        {
+          "nivel": 5,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 4,
+          "reflexos": 1,
+          "vontade": 4,
+          "especiais": [
+            "Forma selvagem (1/dia)"
+          ]
+        },
+        {
+          "nivel": 6,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 5,
+          "reflexos": 2,
+          "vontade": 5,
+          "especiais": [
+            "Forma selvagem (2/dia)"
+          ]
+        },
+        {
+          "nivel": 7,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 5,
+          "reflexos": 2,
+          "vontade": 5,
+          "especiais": [
+            "Forma selvagem (3/dia)"
+          ]
+        },
+        {
+          "nivel": 8,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 6,
+          "reflexos": 2,
+          "vontade": 6,
+          "especiais": [
+            "Forma selvagem (Grande)"
+          ]
+        },
+        {
+          "nivel": 9,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 6,
+          "reflexos": 3,
+          "vontade": 6,
+          "especiais": [
+            "Imunidade a venenos"
+          ]
+        },
+        {
+          "nivel": 10,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 7,
+          "reflexos": 3,
+          "vontade": 7,
+          "especiais": [
+            "Forma selvagem (4/dia)"
+          ]
+        },
+        {
+          "nivel": 11,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 7,
+          "reflexos": 3,
+          "vontade": 7,
+          "especiais": [
+            "Forma selvagem (Miúda)"
+          ]
+        },
+        {
+          "nivel": 12,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 8,
+          "reflexos": 4,
+          "vontade": 8,
+          "especiais": [
+            "Forma selvagem (plantas)"
+          ]
+        },
+        {
+          "nivel": 13,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 8,
+          "reflexos": 4,
+          "vontade": 8,
+          "especiais": [
+            "Mil faces"
+          ]
+        },
+        {
+          "nivel": 14,
+          "bba": 10,
+          "ataques_iterativos": [
+            10,
+            5
+          ],
+          "fortitude": 9,
+          "reflexos": 4,
+          "vontade": 9,
+          "especiais": [
+            "Forma selvagem (5/dia)"
+          ]
+        },
+        {
+          "nivel": 15,
+          "bba": 11,
+          "ataques_iterativos": [
+            11,
+            6,
+            1
+          ],
+          "fortitude": 9,
+          "reflexos": 5,
+          "vontade": 9,
+          "especiais": [
+            "Corpo atemporal",
+            "Forma selvagem (Enorme)"
+          ]
+        },
+        {
+          "nivel": 16,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 10,
+          "reflexos": 5,
+          "vontade": 10,
+          "especiais": [
+            "Forma selvagem (elemental 1/dia)"
+          ]
+        },
+        {
+          "nivel": 17,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 10,
+          "reflexos": 5,
+          "vontade": 10,
+          "especiais": []
+        },
+        {
+          "nivel": 18,
+          "bba": 13,
+          "ataques_iterativos": [
+            13,
+            8,
+            3
+          ],
+          "fortitude": 11,
+          "reflexos": 6,
+          "vontade": 11,
+          "especiais": [
+            "Forma selvagem (6/dia, elemental 2/dia)"
+          ]
+        },
+        {
+          "nivel": 19,
+          "bba": 14,
+          "ataques_iterativos": [
+            14,
+            9,
+            4
+          ],
+          "fortitude": 11,
+          "reflexos": 6,
+          "vontade": 11,
+          "especiais": []
+        },
+        {
+          "nivel": 20,
+          "bba": 15,
+          "ataques_iterativos": [
+            15,
+            10,
+            5
+          ],
+          "fortitude": 12,
+          "reflexos": 6,
+          "vontade": 12,
+          "especiais": [
+            "Forma selvagem (elemental 3/dia, elemental Enorme)"
+          ]
+        }
+      ],
+      "ex_membro": "Druida que deixe de reverenciar a natureza, adote tendência proibida ou ensine Druídico a não-druida perde magias, habilidades e companheiro animal até realizar Penitência.",
+      "idiomas_gratuitos": [
+        "Druídico"
+      ],
+      "idiomas_adicionais": [
+        "Silvestre"
+      ]
+    },
+    {
+      "id": "feiticeiro",
+      "nome": "Feiticeiro",
+      "abreviacao": "Fet",
+      "paginas_livro": "37–41",
+      "funcao": "Conjurador arcano espontâneo ofensivo ou de controle e porta-voz carismático.",
+      "descricao": "Um conjurador com habilidades mágicas inatas.",
+      "habilidades_chave": [
+        "carisma",
+        "destreza",
+        "constituicao"
+      ],
+      "tendencia": {
+        "regra": "Qualquer uma.",
+        "permitidas": [
+          "LB",
+          "NB",
+          "CB",
+          "LN",
+          "N",
+          "CN",
+          "LM",
+          "NM",
+          "CM"
+        ]
+      },
+      "dado_vida": "d4",
+      "dado_vida_lados": 4,
+      "bba_tipo": "ruim",
+      "resistencias_boas": [
+        "vontade"
+      ],
+      "pericias_por_nivel": 2,
+      "pericias_multiplicador_nivel_1": 4,
+      "pericias_de_classe": [
+        "Blefar",
+        "Concentração",
+        "Conhecimento (arcano)",
+        "Identificar Magia",
+        "Ofícios",
+        "Profissão"
+      ],
+      "pericias_de_classe_ids": [
+        "blefar",
+        "concentracao",
+        "conhecimento_arcano",
+        "identificar_magia",
+        "oficios",
+        "profissao"
+      ],
+      "proficiencias": {
+        "armas": [
+          "Todas as armas simples"
+        ],
+        "armaduras": [],
+        "escudos": [],
+        "observacoes": "Não sabe usar armaduras nem escudos; armaduras impõem chance de falha de magia arcana em magias com componente gestual."
+      },
+      "conjuracao": {
+        "tipo": "arcana",
+        "estilo": "espontanea",
+        "atributo": "carisma",
+        "nivel_inicio": 1,
+        "circulo_maximo": 9,
+        "espaco_dominio_extra": false,
+        "magias_por_dia": {
+          "1": {
+            "0": 5,
+            "1": 3
+          },
+          "2": {
+            "0": 6,
+            "1": 4
+          },
+          "3": {
+            "0": 6,
+            "1": 5
+          },
+          "4": {
+            "0": 6,
+            "1": 6,
+            "2": 3
+          },
+          "5": {
+            "0": 6,
+            "1": 6,
+            "2": 4
+          },
+          "6": {
+            "0": 6,
+            "1": 6,
+            "2": 5,
+            "3": 3
+          },
+          "7": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 4
+          },
+          "8": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 5,
+            "4": 3
+          },
+          "9": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 4
+          },
+          "10": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 5,
+            "5": 3
+          },
+          "11": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 4
+          },
+          "12": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 5,
+            "6": 3
+          },
+          "13": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 4
+          },
+          "14": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 5,
+            "7": 3
+          },
+          "15": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 4
+          },
+          "16": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 5,
+            "8": 3
+          },
+          "17": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 6,
+            "8": 4
+          },
+          "18": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 6,
+            "8": 5,
+            "9": 3
+          },
+          "19": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 6,
+            "8": 6,
+            "9": 4
+          },
+          "20": {
+            "0": 6,
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 6,
+            "8": 6,
+            "9": 6
+          }
+        },
+        "magias_conhecidas": {
+          "1": {
+            "0": 4,
+            "1": 2
+          },
+          "2": {
+            "0": 5,
+            "1": 2
+          },
+          "3": {
+            "0": 5,
+            "1": 3
+          },
+          "4": {
+            "0": 6,
+            "1": 3,
+            "2": 1
+          },
+          "5": {
+            "0": 6,
+            "1": 4,
+            "2": 2
+          },
+          "6": {
+            "0": 7,
+            "1": 4,
+            "2": 2,
+            "3": 1
+          },
+          "7": {
+            "0": 7,
+            "1": 5,
+            "2": 3,
+            "3": 2
+          },
+          "8": {
+            "0": 8,
+            "1": 5,
+            "2": 3,
+            "3": 2,
+            "4": 1
+          },
+          "9": {
+            "0": 8,
+            "1": 5,
+            "2": 4,
+            "3": 3,
+            "4": 2
+          },
+          "10": {
+            "0": 9,
+            "1": 5,
+            "2": 4,
+            "3": 3,
+            "4": 2,
+            "5": 1
+          },
+          "11": {
+            "0": 9,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 3,
+            "5": 2
+          },
+          "12": {
+            "0": 9,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 3,
+            "5": 2,
+            "6": 1
+          },
+          "13": {
+            "0": 9,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 3,
+            "6": 2
+          },
+          "14": {
+            "0": 9,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 3,
+            "6": 2,
+            "7": 1
+          },
+          "15": {
+            "0": 9,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 3,
+            "7": 2
+          },
+          "16": {
+            "0": 9,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 3,
+            "7": 2,
+            "8": 1
+          },
+          "17": {
+            "0": 9,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 3,
+            "7": 3,
+            "8": 2
+          },
+          "18": {
+            "0": 9,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 3,
+            "7": 3,
+            "8": 2,
+            "9": 1
+          },
+          "19": {
+            "0": 9,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 3,
+            "7": 3,
+            "8": 3,
+            "9": 2
+          },
+          "20": {
+            "0": 9,
+            "1": 5,
+            "2": 5,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 3,
+            "7": 3,
+            "8": 3,
+            "9": 3
+          }
+        },
+        "troca_magia_niveis": [
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "observacoes": "Usa lista Feiticeiro/Mago. Pode trocar 1 magia conhecida (2 círculos abaixo do máximo) nos níveis pares a partir do 4º."
+      },
+      "habilidades": [
+        {
+          "id": "invocar_familiar",
+          "nome": "Invocar Familiar",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Ritual de 24h e 100 PO em materiais mágicos para vincular um familiar (besta mágica) que concede bônus ao mestre e evolui com seus níveis arcanos."
+        }
+      ],
+      "progressao": [
+        {
+          "nivel": 1,
+          "bba": 0,
+          "ataques_iterativos": [
+            0
+          ],
+          "fortitude": 0,
+          "reflexos": 0,
+          "vontade": 2,
+          "especiais": [
+            "Invocar familiar"
+          ]
+        },
+        {
+          "nivel": 2,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 0,
+          "reflexos": 0,
+          "vontade": 3,
+          "especiais": []
+        },
+        {
+          "nivel": 3,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 1,
+          "reflexos": 1,
+          "vontade": 3,
+          "especiais": []
+        },
+        {
+          "nivel": 4,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 1,
+          "reflexos": 1,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 5,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 1,
+          "reflexos": 1,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 6,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 2,
+          "reflexos": 2,
+          "vontade": 5,
+          "especiais": []
+        },
+        {
+          "nivel": 7,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 2,
+          "reflexos": 2,
+          "vontade": 5,
+          "especiais": []
+        },
+        {
+          "nivel": 8,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 2,
+          "reflexos": 2,
+          "vontade": 6,
+          "especiais": []
+        },
+        {
+          "nivel": 9,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 3,
+          "reflexos": 3,
+          "vontade": 6,
+          "especiais": []
+        },
+        {
+          "nivel": 10,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 3,
+          "reflexos": 3,
+          "vontade": 7,
+          "especiais": []
+        },
+        {
+          "nivel": 11,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 3,
+          "reflexos": 3,
+          "vontade": 7,
+          "especiais": []
+        },
+        {
+          "nivel": 12,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 4,
+          "reflexos": 4,
+          "vontade": 8,
+          "especiais": []
+        },
+        {
+          "nivel": 13,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 4,
+          "reflexos": 4,
+          "vontade": 8,
+          "especiais": []
+        },
+        {
+          "nivel": 14,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 4,
+          "reflexos": 4,
+          "vontade": 9,
+          "especiais": []
+        },
+        {
+          "nivel": 15,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 5,
+          "reflexos": 5,
+          "vontade": 9,
+          "especiais": []
+        },
+        {
+          "nivel": 16,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 5,
+          "reflexos": 5,
+          "vontade": 10,
+          "especiais": []
+        },
+        {
+          "nivel": 17,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 5,
+          "reflexos": 5,
+          "vontade": 10,
+          "especiais": []
+        },
+        {
+          "nivel": 18,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 6,
+          "reflexos": 6,
+          "vontade": 11,
+          "especiais": []
+        },
+        {
+          "nivel": 19,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 6,
+          "reflexos": 6,
+          "vontade": 11,
+          "especiais": []
+        },
+        {
+          "nivel": 20,
+          "bba": 10,
+          "ataques_iterativos": [
+            10,
+            5
+          ],
+          "fortitude": 6,
+          "reflexos": 6,
+          "vontade": 12,
+          "especiais": []
+        }
+      ],
+      "ex_membro": null
+    },
+    {
+      "id": "guerreiro",
+      "nome": "Guerreiro",
+      "abreviacao": "Gue",
+      "paginas_livro": "41–43",
+      "funcao": "Combatente versátil de linha de frente ou arqueiro especialista em táticas e armas.",
+      "descricao": "Um combatente com técnicas de combate excepcionais e habilidade inigualável com armas.",
+      "habilidades_chave": [
+        "forca",
+        "constituicao",
+        "destreza"
+      ],
+      "tendencia": {
+        "regra": "Qualquer uma.",
+        "permitidas": [
+          "LB",
+          "NB",
+          "CB",
+          "LN",
+          "N",
+          "CN",
+          "LM",
+          "NM",
+          "CM"
+        ]
+      },
+      "dado_vida": "d10",
+      "dado_vida_lados": 10,
+      "bba_tipo": "bom",
+      "resistencias_boas": [
+        "fortitude"
+      ],
+      "pericias_por_nivel": 2,
+      "pericias_multiplicador_nivel_1": 4,
+      "pericias_de_classe": [
+        "Adestrar Animais",
+        "Cavalgar",
+        "Escalar",
+        "Intimidação",
+        "Natação",
+        "Ofícios",
+        "Saltar"
+      ],
+      "pericias_de_classe_ids": [
+        "adestrar_animais",
+        "cavalgar",
+        "escalar",
+        "intimidacao",
+        "natacao",
+        "oficios",
+        "saltar"
+      ],
+      "proficiencias": {
+        "armas": [
+          "Todas as armas simples",
+          "Todas as armas comuns"
+        ],
+        "armaduras": [
+          "Armaduras leves",
+          "Armaduras médias",
+          "Armaduras pesadas"
+        ],
+        "escudos": [
+          "Todos os escudos (incluindo escudos de corpo)"
+        ],
+        "observacoes": null
+      },
+      "conjuracao": null,
+      "habilidades": [
+        {
+          "id": "talentos_adicionais",
+          "nome": "Talentos Adicionais",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Recebe um talento adicional de combate no 1º, 2º, 4º, 6º, 8º, 10º, 12º, 14º, 16º, 18º e 20º níveis (lista de talentos adicionais do guerreiro, devendo cumprir pré-requisitos)."
+        }
+      ],
+      "progressao": [
+        {
+          "nivel": 1,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 2,
+          "reflexos": 0,
+          "vontade": 0,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 2,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 3,
+          "reflexos": 0,
+          "vontade": 0,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 3,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 3,
+          "reflexos": 1,
+          "vontade": 1,
+          "especiais": []
+        },
+        {
+          "nivel": 4,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 4,
+          "reflexos": 1,
+          "vontade": 1,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 5,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 4,
+          "reflexos": 1,
+          "vontade": 1,
+          "especiais": []
+        },
+        {
+          "nivel": 6,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 5,
+          "reflexos": 2,
+          "vontade": 2,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 7,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 5,
+          "reflexos": 2,
+          "vontade": 2,
+          "especiais": []
+        },
+        {
+          "nivel": 8,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 6,
+          "reflexos": 2,
+          "vontade": 2,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 9,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 6,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": []
+        },
+        {
+          "nivel": 10,
+          "bba": 10,
+          "ataques_iterativos": [
+            10,
+            5
+          ],
+          "fortitude": 7,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 11,
+          "bba": 11,
+          "ataques_iterativos": [
+            11,
+            6,
+            1
+          ],
+          "fortitude": 7,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": []
+        },
+        {
+          "nivel": 12,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 8,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 13,
+          "bba": 13,
+          "ataques_iterativos": [
+            13,
+            8,
+            3
+          ],
+          "fortitude": 8,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 14,
+          "bba": 14,
+          "ataques_iterativos": [
+            14,
+            9,
+            4
+          ],
+          "fortitude": 9,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 15,
+          "bba": 15,
+          "ataques_iterativos": [
+            15,
+            10,
+            5
+          ],
+          "fortitude": 9,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": []
+        },
+        {
+          "nivel": 16,
+          "bba": 16,
+          "ataques_iterativos": [
+            16,
+            11,
+            6,
+            1
+          ],
+          "fortitude": 10,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 17,
+          "bba": 17,
+          "ataques_iterativos": [
+            17,
+            12,
+            7,
+            2
+          ],
+          "fortitude": 10,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": []
+        },
+        {
+          "nivel": 18,
+          "bba": 18,
+          "ataques_iterativos": [
+            18,
+            13,
+            8,
+            3
+          ],
+          "fortitude": 11,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 19,
+          "bba": 19,
+          "ataques_iterativos": [
+            19,
+            14,
+            9,
+            4
+          ],
+          "fortitude": 11,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": []
+        },
+        {
+          "nivel": 20,
+          "bba": 20,
+          "ataques_iterativos": [
+            20,
+            15,
+            10,
+            5
+          ],
+          "fortitude": 12,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": [
+            "Talento adicional"
+          ]
+        }
+      ],
+      "ex_membro": null
+    },
+    {
+      "id": "ladino",
+      "nome": "Ladino",
+      "abreviacao": "Lad",
+      "paginas_livro": "43–45",
+      "funcao": "Batedor furtivo, especialista em perícias/armadilhas e combatente de precisão.",
+      "descricao": "Um espião repleto de perícias e truques, que prefere vencer através da furtividade em vez da força bruta.",
+      "habilidades_chave": [
+        "destreza",
+        "inteligencia",
+        "sabedoria"
+      ],
+      "tendencia": {
+        "regra": "Qualquer uma.",
+        "permitidas": [
+          "LB",
+          "NB",
+          "CB",
+          "LN",
+          "N",
+          "CN",
+          "LM",
+          "NM",
+          "CM"
+        ]
+      },
+      "dado_vida": "d6",
+      "dado_vida_lados": 6,
+      "bba_tipo": "medio",
+      "resistencias_boas": [
+        "reflexos"
+      ],
+      "pericias_por_nivel": 8,
+      "pericias_multiplicador_nivel_1": 4,
+      "pericias_de_classe": [
+        "Abrir Fechaduras",
+        "Acrobacia",
+        "Arte da Fuga",
+        "Atuação",
+        "Avaliação",
+        "Blefar",
+        "Conhecimento (local)",
+        "Decifrar Escrita",
+        "Diplomacia",
+        "Disfarces",
+        "Equilíbrio",
+        "Escalar",
+        "Esconder-se",
+        "Falsificação",
+        "Furtividade",
+        "Intimidação",
+        "Natação",
+        "Observar",
+        "Obter Informação",
+        "Ofícios",
+        "Operar Mecanismo",
+        "Ouvir",
+        "Prestidigitação",
+        "Procurar",
+        "Profissão",
+        "Saltar",
+        "Sentir Motivação",
+        "Usar Cordas",
+        "Usar Instrumento Mágico"
+      ],
+      "pericias_de_classe_ids": [
+        "abrir_fechaduras",
+        "acrobacia",
+        "arte_da_fuga",
+        "atuacao",
+        "avaliacao",
+        "blefar",
+        "conhecimento_local",
+        "decifrar_escrita",
+        "diplomacia",
+        "disfarces",
+        "equilibrio",
+        "escalar",
+        "esconder_se",
+        "falsificacao",
+        "furtividade",
+        "intimidacao",
+        "natacao",
+        "observar",
+        "obter_informacao",
+        "oficios",
+        "operar_mecanismo",
+        "ouvir",
+        "prestidigitacao",
+        "procurar",
+        "profissao",
+        "saltar",
+        "sentir_motivacao",
+        "usar_cordas",
+        "usar_instrumento_magico"
+      ],
+      "proficiencias": {
+        "armas": [
+          "Todas as armas simples",
+          "Besta de mão",
+          "Sabre",
+          "Porrete",
+          "Arco curto",
+          "Espada curta"
+        ],
+        "armaduras": [
+          "Armaduras leves"
+        ],
+        "escudos": [],
+        "observacoes": null
+      },
+      "conjuracao": null,
+      "habilidades": [
+        {
+          "id": "ataque_furtivo",
+          "nome": "Ataque Furtivo",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Causa +1d6 de dano adicional (+1d6 a cada 2 níveis, até +10d6 no 19º) quando o alvo perde bônus de Destreza na CA ou está flanqueado (até 9 m à distância)."
+        },
+        {
+          "id": "encontrar_armadilhas",
+          "nome": "Encontrar Armadilhas",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Usa Procurar para localizar armadilhas com CD > 20 (ou mágicas CD 25 + nível da magia) e Operar Mecanismo para desarmar armadilhas mágicas."
+        },
+        {
+          "id": "evasao",
+          "nome": "Evasão",
+          "tipo": "Ext",
+          "nivel_aquisicao": 2,
+          "descricao": "Sem armadura ou com armadura leve, não sofre dano ao passar em teste de Reflexos que normalmente causaria metade do dano."
+        },
+        {
+          "id": "sentir_armadilhas",
+          "nome": "Sentir Armadilhas",
+          "tipo": "Ext",
+          "nivel_aquisicao": 3,
+          "descricao": "+1 em Reflexos contra armadilhas e +1 de esquiva na CA contra armadilhas (aumenta +1 a cada 3 níveis: 6º, 9º, 12º, 15º e 18º)."
+        },
+        {
+          "id": "esquiva_sobrenatural",
+          "nome": "Esquiva Sobrenatural",
+          "tipo": "Ext",
+          "nivel_aquisicao": 4,
+          "descricao": "Conserva bônus de Destreza na CA mesmo surpreso ou contra atacante invisível (perde se imobilizado)."
+        },
+        {
+          "id": "esquiva_sobrenatural_aprimorada",
+          "nome": "Esquiva Sobrenatural Aprimorada",
+          "tipo": "Ext",
+          "nivel_aquisicao": 8,
+          "descricao": "Não pode ser flanqueado; somente ladinos com pelo menos 4 níveis acima do personagem podem flanqueá-lo."
+        },
+        {
+          "id": "habilidades_especiais",
+          "nome": "Habilidades Especiais",
+          "tipo": null,
+          "nivel_aquisicao": 10,
+          "descricao": "Nos níveis 10, 13, 16 e 19 escolhe uma habilidade: Ataque Incapacitante, Amortecer Impacto, Evasão Aprimorada, Oportunismo, Maestria em Perícia, Mente Escorregadia ou um Talento adicional."
+        }
+      ],
+      "progressao": [
+        {
+          "nivel": 1,
+          "bba": 0,
+          "ataques_iterativos": [
+            0
+          ],
+          "fortitude": 0,
+          "reflexos": 2,
+          "vontade": 0,
+          "especiais": [
+            "Ataque furtivo +1d6",
+            "Encontrar armadilhas"
+          ]
+        },
+        {
+          "nivel": 2,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 0,
+          "reflexos": 3,
+          "vontade": 0,
+          "especiais": [
+            "Evasão"
+          ]
+        },
+        {
+          "nivel": 3,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 1,
+          "reflexos": 3,
+          "vontade": 1,
+          "especiais": [
+            "Ataque furtivo +2d6",
+            "Sentir armadilhas +1"
+          ]
+        },
+        {
+          "nivel": 4,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 1,
+          "reflexos": 4,
+          "vontade": 1,
+          "especiais": [
+            "Esquiva sobrenatural"
+          ]
+        },
+        {
+          "nivel": 5,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 1,
+          "reflexos": 4,
+          "vontade": 1,
+          "especiais": [
+            "Ataque furtivo +3d6"
+          ]
+        },
+        {
+          "nivel": 6,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 2,
+          "reflexos": 5,
+          "vontade": 2,
+          "especiais": [
+            "Sentir armadilhas +2"
+          ]
+        },
+        {
+          "nivel": 7,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 2,
+          "reflexos": 5,
+          "vontade": 2,
+          "especiais": [
+            "Ataque furtivo +4d6"
+          ]
+        },
+        {
+          "nivel": 8,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 2,
+          "reflexos": 6,
+          "vontade": 2,
+          "especiais": [
+            "Esquiva sobrenatural aprimorada"
+          ]
+        },
+        {
+          "nivel": 9,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 3,
+          "reflexos": 6,
+          "vontade": 3,
+          "especiais": [
+            "Ataque furtivo +5d6",
+            "Sentir armadilhas +3"
+          ]
+        },
+        {
+          "nivel": 10,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 3,
+          "reflexos": 7,
+          "vontade": 3,
+          "especiais": [
+            "Habilidade especial"
+          ]
+        },
+        {
+          "nivel": 11,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 3,
+          "reflexos": 7,
+          "vontade": 3,
+          "especiais": [
+            "Ataque furtivo +6d6"
+          ]
+        },
+        {
+          "nivel": 12,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 4,
+          "reflexos": 8,
+          "vontade": 4,
+          "especiais": [
+            "Sentir armadilhas +4"
+          ]
+        },
+        {
+          "nivel": 13,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 4,
+          "reflexos": 8,
+          "vontade": 4,
+          "especiais": [
+            "Ataque furtivo +7d6",
+            "Habilidade especial"
+          ]
+        },
+        {
+          "nivel": 14,
+          "bba": 10,
+          "ataques_iterativos": [
+            10,
+            5
+          ],
+          "fortitude": 4,
+          "reflexos": 9,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 15,
+          "bba": 11,
+          "ataques_iterativos": [
+            11,
+            6,
+            1
+          ],
+          "fortitude": 5,
+          "reflexos": 9,
+          "vontade": 5,
+          "especiais": [
+            "Ataque furtivo +8d6",
+            "Sentir armadilhas +5"
+          ]
+        },
+        {
+          "nivel": 16,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 5,
+          "reflexos": 10,
+          "vontade": 5,
+          "especiais": [
+            "Habilidade especial"
+          ]
+        },
+        {
+          "nivel": 17,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 5,
+          "reflexos": 10,
+          "vontade": 5,
+          "especiais": [
+            "Ataque furtivo +9d6"
+          ]
+        },
+        {
+          "nivel": 18,
+          "bba": 13,
+          "ataques_iterativos": [
+            13,
+            8,
+            3
+          ],
+          "fortitude": 6,
+          "reflexos": 11,
+          "vontade": 6,
+          "especiais": [
+            "Sentir armadilhas +6"
+          ]
+        },
+        {
+          "nivel": 19,
+          "bba": 14,
+          "ataques_iterativos": [
+            14,
+            9,
+            4
+          ],
+          "fortitude": 6,
+          "reflexos": 11,
+          "vontade": 6,
+          "especiais": [
+            "Ataque furtivo +10d6",
+            "Habilidade especial"
+          ]
+        },
+        {
+          "nivel": 20,
+          "bba": 15,
+          "ataques_iterativos": [
+            15,
+            10,
+            5
+          ],
+          "fortitude": 6,
+          "reflexos": 12,
+          "vontade": 6,
+          "especiais": []
+        }
+      ],
+      "ex_membro": null,
+      "habilidades_especiais_opcoes": [
+        {
+          "id": "ataque_incapacitante",
+          "nome": "Ataque Incapacitante",
+          "tipo": "Ext",
+          "descricao": "Ataque furtivo causa também 2 pontos de dano em Força."
+        },
+        {
+          "id": "amortecer_impacto",
+          "nome": "Amortecer Impacto",
+          "tipo": "Ext",
+          "descricao": "1/dia reduz à metade dano letal de ataque físico com Reflexos CD = dano sofrido."
+        },
+        {
+          "id": "evasao_aprimorada",
+          "nome": "Evasão Aprimorada",
+          "tipo": "Ext",
+          "descricao": "Sofre 0 de dano no sucesso e apenas metade do dano no fracasso em Reflexos para metade."
+        },
+        {
+          "id": "oportunismo",
+          "nome": "Oportunismo",
+          "tipo": "Ext",
+          "descricao": "1/rodada realiza ataque de oportunidade contra inimigo atingido em combate por outro personagem."
+        },
+        {
+          "id": "maestria_em_pericia",
+          "nome": "Maestria em Perícia",
+          "tipo": null,
+          "descricao": "Escolhe 3 + mod. Inteligência perícias nas quais pode escolher 10 mesmo sob tensão."
+        },
+        {
+          "id": "mente_escorregadia",
+          "nome": "Mente Escorregadia",
+          "tipo": "Ext",
+          "descricao": "Permite repetir teste de resistência contra encantamento após 1 rodada em caso de falha."
+        },
+        {
+          "id": "talento_adicional",
+          "nome": "Talento Adicional",
+          "tipo": null,
+          "descricao": "Escolhe um talento adicional no lugar da habilidade especial."
+        }
+      ]
+    },
+    {
+      "id": "mago",
+      "nome": "Mago",
+      "abreviacao": "Mag",
+      "paginas_livro": "45–48",
+      "funcao": "Conjurador arcano versátil preparado por grimório, controle de campo e utilidade.",
+      "descricao": "Um conjurador poderoso, versado nas artes arcanas.",
+      "habilidades_chave": [
+        "inteligencia",
+        "destreza",
+        "constituicao"
+      ],
+      "tendencia": {
+        "regra": "Qualquer uma.",
+        "permitidas": [
+          "LB",
+          "NB",
+          "CB",
+          "LN",
+          "N",
+          "CN",
+          "LM",
+          "NM",
+          "CM"
+        ]
+      },
+      "dado_vida": "d4",
+      "dado_vida_lados": 4,
+      "bba_tipo": "ruim",
+      "resistencias_boas": [
+        "vontade"
+      ],
+      "pericias_por_nivel": 2,
+      "pericias_multiplicador_nivel_1": 4,
+      "pericias_de_classe": [
+        "Concentração",
+        "Conhecimento (todos)",
+        "Decifrar Escrita",
+        "Identificar Magia",
+        "Ofícios",
+        "Profissão"
+      ],
+      "pericias_de_classe_ids": [
+        "concentracao",
+        "conhecimento_todos",
+        "decifrar_escrita",
+        "identificar_magia",
+        "oficios",
+        "profissao"
+      ],
+      "proficiencias": {
+        "armas": [
+          "Clava",
+          "Adaga",
+          "Besta pesada",
+          "Besta leve",
+          "Bordão"
+        ],
+        "armaduras": [],
+        "escudos": [],
+        "observacoes": "Não sabe usar armaduras nem escudos; armaduras impõem chance de falha de magia arcana em magias com componente gestual."
+      },
+      "conjuracao": {
+        "tipo": "arcana",
+        "estilo": "preparada_grimorio",
+        "atributo": "inteligencia",
+        "nivel_inicio": 1,
+        "circulo_maximo": 9,
+        "espaco_dominio_extra": false,
+        "magias_por_dia": {
+          "1": {
+            "0": 3,
+            "1": 1
+          },
+          "2": {
+            "0": 4,
+            "1": 2
+          },
+          "3": {
+            "0": 4,
+            "1": 2,
+            "2": 1
+          },
+          "4": {
+            "0": 4,
+            "1": 3,
+            "2": 2
+          },
+          "5": {
+            "0": 4,
+            "1": 3,
+            "2": 2,
+            "3": 1
+          },
+          "6": {
+            "0": 4,
+            "1": 3,
+            "2": 3,
+            "3": 2
+          },
+          "7": {
+            "0": 4,
+            "1": 4,
+            "2": 3,
+            "3": 2,
+            "4": 1
+          },
+          "8": {
+            "0": 4,
+            "1": 4,
+            "2": 3,
+            "3": 3,
+            "4": 2
+          },
+          "9": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 3,
+            "4": 2,
+            "5": 1
+          },
+          "10": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 3,
+            "4": 3,
+            "5": 2
+          },
+          "11": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 3,
+            "5": 2,
+            "6": 1
+          },
+          "12": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 3,
+            "5": 3,
+            "6": 2
+          },
+          "13": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 3,
+            "6": 2,
+            "7": 1
+          },
+          "14": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 3,
+            "6": 3,
+            "7": 2
+          },
+          "15": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 3,
+            "7": 2,
+            "8": 1
+          },
+          "16": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 3,
+            "7": 3,
+            "8": 2
+          },
+          "17": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 2,
+            "9": 1
+          },
+          "18": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 2
+          },
+          "19": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 3,
+            "9": 3
+          },
+          "20": {
+            "0": 4,
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4
+          }
+        },
+        "magias_conhecidas": null,
+        "observacoes": "Grimório inicial possui todas as magias de nível 0 (exceto escolas proibidas) + 3 magias de 1º nível + 1 por ponto de mod. Inteligência; ganha 2 novas magias no grimório por nível. Especialista prepara +1 magia/dia por círculo da escola escolhida."
+      },
+      "habilidades": [
+        {
+          "id": "especializacao_em_escola",
+          "nome": "Especialização em Escola",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Opcional no 1º nível: escolhe 1 escola para preparar +1 magia/dia por círculo e +2 em Identificar Magia para aprender magias dela; abdica de 2 escolas proibidas (ou 1 se Adivinhação; nunca Adivinhação)."
+        },
+        {
+          "id": "invocar_familiar",
+          "nome": "Invocar Familiar",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Ritual de 24h e 100 PO para vincular um familiar que concede bônus ao mestre e evolui com níveis de mago/feiticeiro."
+        },
+        {
+          "id": "escrever_pergaminho",
+          "nome": "Escrever Pergaminho",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Recebe Escrever Pergaminho como talento adicional no 1º nível."
+        },
+        {
+          "id": "grimorio",
+          "nome": "Grimório",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Prepara magias estudando seu grimório por 1 hora após descanso (Ler Magias pode ser preparada de memória)."
+        },
+        {
+          "id": "talentos_adicionais",
+          "nome": "Talentos Adicionais",
+          "tipo": null,
+          "nivel_aquisicao": 5,
+          "descricao": "Nos níveis 5, 10, 15 e 20 escolhe um talento metamágico, de criação de item ou Dominar Magia."
+        }
+      ],
+      "progressao": [
+        {
+          "nivel": 1,
+          "bba": 0,
+          "ataques_iterativos": [
+            0
+          ],
+          "fortitude": 0,
+          "reflexos": 0,
+          "vontade": 2,
+          "especiais": [
+            "Invocar familiar",
+            "Escrever Pergaminho"
+          ]
+        },
+        {
+          "nivel": 2,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 0,
+          "reflexos": 0,
+          "vontade": 3,
+          "especiais": []
+        },
+        {
+          "nivel": 3,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 1,
+          "reflexos": 1,
+          "vontade": 3,
+          "especiais": []
+        },
+        {
+          "nivel": 4,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 1,
+          "reflexos": 1,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 5,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 1,
+          "reflexos": 1,
+          "vontade": 4,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 6,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 2,
+          "reflexos": 2,
+          "vontade": 5,
+          "especiais": []
+        },
+        {
+          "nivel": 7,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 2,
+          "reflexos": 2,
+          "vontade": 5,
+          "especiais": []
+        },
+        {
+          "nivel": 8,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 2,
+          "reflexos": 2,
+          "vontade": 6,
+          "especiais": []
+        },
+        {
+          "nivel": 9,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 3,
+          "reflexos": 3,
+          "vontade": 6,
+          "especiais": []
+        },
+        {
+          "nivel": 10,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 3,
+          "reflexos": 3,
+          "vontade": 7,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 11,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 3,
+          "reflexos": 3,
+          "vontade": 7,
+          "especiais": []
+        },
+        {
+          "nivel": 12,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 4,
+          "reflexos": 4,
+          "vontade": 8,
+          "especiais": []
+        },
+        {
+          "nivel": 13,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 4,
+          "reflexos": 4,
+          "vontade": 8,
+          "especiais": []
+        },
+        {
+          "nivel": 14,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 4,
+          "reflexos": 4,
+          "vontade": 9,
+          "especiais": []
+        },
+        {
+          "nivel": 15,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 5,
+          "reflexos": 5,
+          "vontade": 9,
+          "especiais": [
+            "Talento adicional"
+          ]
+        },
+        {
+          "nivel": 16,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 5,
+          "reflexos": 5,
+          "vontade": 10,
+          "especiais": []
+        },
+        {
+          "nivel": 17,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 5,
+          "reflexos": 5,
+          "vontade": 10,
+          "especiais": []
+        },
+        {
+          "nivel": 18,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 6,
+          "reflexos": 6,
+          "vontade": 11,
+          "especiais": []
+        },
+        {
+          "nivel": 19,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 6,
+          "reflexos": 6,
+          "vontade": 11,
+          "especiais": []
+        },
+        {
+          "nivel": 20,
+          "bba": 10,
+          "ataques_iterativos": [
+            10,
+            5
+          ],
+          "fortitude": 6,
+          "reflexos": 6,
+          "vontade": 12,
+          "especiais": [
+            "Talento adicional"
+          ]
+        }
+      ],
+      "ex_membro": null,
+      "idiomas_adicionais": [
+        "Dracônico"
+      ],
+      "escolas_magia": [
+        {
+          "id": "abjuracao",
+          "nome": "Abjuração",
+          "especialista": "Abjurador",
+          "escolas_proibidas_qtd": 2
+        },
+        {
+          "id": "adivinhacao",
+          "nome": "Adivinhação",
+          "especialista": "Adivinho",
+          "escolas_proibidas_qtd": 1
+        },
+        {
+          "id": "conjuracao",
+          "nome": "Conjuração",
+          "especialista": "Invocador",
+          "escolas_proibidas_qtd": 2
+        },
+        {
+          "id": "encantamento",
+          "nome": "Encantamento",
+          "especialista": "Encantador",
+          "escolas_proibidas_qtd": 2
+        },
+        {
+          "id": "evocacao",
+          "nome": "Evocação",
+          "especialista": "Evocador",
+          "escolas_proibidas_qtd": 2
+        },
+        {
+          "id": "ilusao",
+          "nome": "Ilusão",
+          "especialista": "Ilusionista",
+          "escolas_proibidas_qtd": 2
+        },
+        {
+          "id": "necromancia",
+          "nome": "Necromancia",
+          "especialista": "Necromante",
+          "escolas_proibidas_qtd": 2
+        },
+        {
+          "id": "transmutacao",
+          "nome": "Transmutação",
+          "especialista": "Transmutador",
+          "escolas_proibidas_qtd": 2
+        }
+      ]
+    },
+    {
+      "id": "monge",
+      "nome": "Monge",
+      "abreviacao": "Mng",
+      "paginas_livro": "48–51",
+      "funcao": "Combatente oportunista de alta mobilidade, lutador desarmado e batedor furtivo.",
+      "descricao": "Um artista marcial cujos ataques desarmados são rápidos e fortes — um mestre de poderes exóticos.",
+      "habilidades_chave": [
+        "sabedoria",
+        "destreza",
+        "forca"
+      ],
+      "tendencia": {
+        "regra": "Leal e Bom, Leal e Neutro ou Leal e Mau.",
+        "permitidas": [
+          "LB",
+          "LN",
+          "LM"
+        ]
+      },
+      "dado_vida": "d8",
+      "dado_vida_lados": 8,
+      "bba_tipo": "medio",
+      "resistencias_boas": [
+        "fortitude",
+        "reflexos",
+        "vontade"
+      ],
+      "pericias_por_nivel": 4,
+      "pericias_multiplicador_nivel_1": 4,
+      "pericias_de_classe": [
+        "Acrobacia",
+        "Arte da Fuga",
+        "Atuação",
+        "Concentração",
+        "Conhecimento (arcano)",
+        "Conhecimento (religião)",
+        "Diplomacia",
+        "Equilíbrio",
+        "Escalar",
+        "Esconder-se",
+        "Furtividade",
+        "Natação",
+        "Observar",
+        "Ofícios",
+        "Ouvir",
+        "Profissão",
+        "Saltar",
+        "Sentir Motivação"
+      ],
+      "pericias_de_classe_ids": [
+        "acrobacia",
+        "arte_da_fuga",
+        "atuacao",
+        "concentracao",
+        "conhecimento_arcano",
+        "conhecimento_religiao",
+        "diplomacia",
+        "equilibrio",
+        "escalar",
+        "esconder_se",
+        "furtividade",
+        "natacao",
+        "observar",
+        "oficios",
+        "ouvir",
+        "profissao",
+        "saltar",
+        "sentir_motivacao"
+      ],
+      "proficiencias": {
+        "armas": [
+          "Clava",
+          "Besta leve",
+          "Besta pesada",
+          "Adaga",
+          "Machadinha",
+          "Azagaia",
+          "Kama",
+          "Nunchaku",
+          "Bordão",
+          "Sai",
+          "Shuriken",
+          "Siangham",
+          "Funda"
+        ],
+        "armaduras": [],
+        "escudos": [],
+        "observacoes": "Armadura, escudo ou carga média/pesada desativam bônus de Sabedoria na CA, bônus de CA por nível, Movimento Rápido e Rajada de Golpes."
+      },
+      "conjuracao": null,
+      "habilidades": [
+        {
+          "id": "bonus_na_ca",
+          "nome": "Bônus na CA",
+          "tipo": "Ext",
+          "nivel_aquisicao": 1,
+          "descricao": "Sem armadura e com carga leve ou inferior, adiciona mod. Sabedoria na CA (inclusive toque e surpresa) +1 a cada 5 níveis (+1 N5, +2 N10, +3 N15, +4 N20)."
+        },
+        {
+          "id": "rajada_de_golpes",
+          "nome": "Rajada de Golpes",
+          "tipo": "Ext",
+          "nivel_aquisicao": 1,
+          "descricao": "Sem armadura, em ataque total com ataques desarmados ou armas de monge, realiza 1 ataque extra no maior bônus (-2 em todos os ataques; -1 no N5; 0 no N9; 2º ataque extra no N11)."
+        },
+        {
+          "id": "ataque_desarmado",
+          "nome": "Ataque Desarmado",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Recebe Ataque Desarmado Aprimorado no 1º nível; aplica 1× Força em todos os golpes, causa dano letal ou por contusão e usa progressão especial de dano."
+        },
+        {
+          "id": "talentos_adicionais",
+          "nome": "Talentos Adicionais",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "N1: Agarrar Aprimorado ou Ataque Atordoante; N2: Reflexos de Combate ou Desviar Objetos; N6: Desarme Aprimorado ou Imobilização Aprimorada (sem pré-requisitos)."
+        },
+        {
+          "id": "evasao",
+          "nome": "Evasão",
+          "tipo": "Ext",
+          "nivel_aquisicao": 2,
+          "descricao": "Sem armadura ou armadura leve, não sofre dano ao passar em Reflexos que causariam metade do dano."
+        },
+        {
+          "id": "movimento_rapido",
+          "nome": "Movimento Rápido",
+          "tipo": "Ext",
+          "nivel_aquisicao": 3,
+          "descricao": "Bônus de aprimoramento no deslocamento sem armadura e com carga leve: +3 m (N3), +6 m (N6), +9 m (N9), +12 m (N12), +15 m (N15), +18 m (N18)."
+        },
+        {
+          "id": "mente_tranquila",
+          "nome": "Mente Tranquila",
+          "tipo": "Ext",
+          "nivel_aquisicao": 3,
+          "descricao": "+2 nos testes de resistência contra magias e efeitos da escola de Encantamento."
+        },
+        {
+          "id": "ataque_chi",
+          "nome": "Ataque Chi",
+          "tipo": "Sob",
+          "nivel_aquisicao": 4,
+          "descricao": "Ataques desarmados superam Redução de Dano como arma mágica (N4), Ordeira (N10) e de adamante (N16, também supera dureza de objetos)."
+        },
+        {
+          "id": "queda_lenta",
+          "nome": "Queda Lenta",
+          "tipo": "Ext",
+          "nivel_aquisicao": 4,
+          "descricao": "Adjacente a uma parede, reduz queda efetiva em 6 m (N4), +3 m a cada 2 níveis até 27 m (N18) e qualquer distância no 20º nível."
+        },
+        {
+          "id": "pureza_corporal",
+          "nome": "Pureza Corporal",
+          "tipo": "Ext",
+          "nivel_aquisicao": 5,
+          "descricao": "Imunidade a todas as doenças não mágicas/sobrenaturais."
+        },
+        {
+          "id": "integridade_corporal",
+          "nome": "Integridade Corporal",
+          "tipo": "Sob",
+          "nivel_aquisicao": 7,
+          "descricao": "Recupera até 2 × nível de monge em PV por dia, divididos como desejar."
+        },
+        {
+          "id": "evasao_aprimorada",
+          "nome": "Evasão Aprimorada",
+          "tipo": "Ext",
+          "nivel_aquisicao": 9,
+          "descricao": "Sem armadura, sofre 0 no sucesso e metade do dano mesmo no fracasso em Reflexos para metade."
+        },
+        {
+          "id": "corpo_de_diamante",
+          "nome": "Corpo de Diamante",
+          "tipo": "Sob",
+          "nivel_aquisicao": 11,
+          "descricao": "Imunidade a todos os tipos de veneno."
+        },
+        {
+          "id": "passo_etereo",
+          "nome": "Passo Etéreo",
+          "tipo": "Sob",
+          "nivel_aquisicao": 12,
+          "descricao": "1/dia desloca-se como Porta Dimensional (nível de conjurador = 1/2 nível de monge)."
+        },
+        {
+          "id": "alma_de_diamante",
+          "nome": "Alma de Diamante",
+          "tipo": "Ext",
+          "nivel_aquisicao": 13,
+          "descricao": "Resistência à Magia igual a nível de monge + 10."
+        },
+        {
+          "id": "mao_vibrante",
+          "nome": "Mão Vibrante",
+          "tipo": "Sob",
+          "nivel_aquisicao": 15,
+          "descricao": "1/semana pode matar alvo atingido posteriormente com Fortitude CD 10 + 1/2 nível + mod. SAB."
+        },
+        {
+          "id": "corpo_atemporal",
+          "nome": "Corpo Atemporal",
+          "tipo": "Ext",
+          "nivel_aquisicao": 17,
+          "descricao": "Imune a penalidades de envelhecimento e envelhecimento mágico."
+        },
+        {
+          "id": "idiomas_do_sol_e_da_lua",
+          "nome": "Idiomas do Sol e da Lua",
+          "tipo": "Ext",
+          "nivel_aquisicao": 17,
+          "descricao": "Pode falar com qualquer criatura viva."
+        },
+        {
+          "id": "corpo_vazio",
+          "nome": "Corpo Vazio",
+          "tipo": "Sob",
+          "nivel_aquisicao": 19,
+          "descricao": "Fica etéreo (como Forma Etérea) por 1 rodada/nível por dia."
+        },
+        {
+          "id": "auto_perfeicao",
+          "nome": "Auto-Perfeição",
+          "tipo": null,
+          "nivel_aquisicao": 20,
+          "descricao": "Passa a ser tratado como extra-planar (ainda pode ser ressuscitado) e ganha Redução de Dano 10/mágica."
+        }
+      ],
+      "progressao": [
+        {
+          "nivel": 1,
+          "bba": 0,
+          "ataques_iterativos": [
+            0
+          ],
+          "fortitude": 2,
+          "reflexos": 2,
+          "vontade": 2,
+          "especiais": [
+            "Talento adicional",
+            "Rajada de golpes",
+            "Ataque desarmado"
+          ],
+          "rajada_de_golpes": [
+            -2,
+            -2
+          ],
+          "dano_desarmado": "1d6",
+          "bonus_ca": 0,
+          "bonus_deslocamento_m": 0
+        },
+        {
+          "nivel": 2,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 3,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": [
+            "Talento adicional",
+            "Evasão"
+          ],
+          "rajada_de_golpes": [
+            -1,
+            -1
+          ],
+          "dano_desarmado": "1d6",
+          "bonus_ca": 0,
+          "bonus_deslocamento_m": 0
+        },
+        {
+          "nivel": 3,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 3,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": [
+            "Mente tranquila"
+          ],
+          "rajada_de_golpes": [
+            0,
+            0
+          ],
+          "dano_desarmado": "1d6",
+          "bonus_ca": 0,
+          "bonus_deslocamento_m": 3
+        },
+        {
+          "nivel": 4,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 4,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": [
+            "Ataque chi (mágico)",
+            "Queda lenta 6 m"
+          ],
+          "rajada_de_golpes": [
+            1,
+            1
+          ],
+          "dano_desarmado": "1d8",
+          "bonus_ca": 0,
+          "bonus_deslocamento_m": 3
+        },
+        {
+          "nivel": 5,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 4,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": [
+            "Pureza corporal"
+          ],
+          "rajada_de_golpes": [
+            2,
+            2
+          ],
+          "dano_desarmado": "1d8",
+          "bonus_ca": 1,
+          "bonus_deslocamento_m": 3
+        },
+        {
+          "nivel": 6,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 5,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": [
+            "Talento adicional",
+            "Queda lenta 9 m"
+          ],
+          "rajada_de_golpes": [
+            3,
+            3
+          ],
+          "dano_desarmado": "1d8",
+          "bonus_ca": 1,
+          "bonus_deslocamento_m": 6
+        },
+        {
+          "nivel": 7,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 5,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": [
+            "Integridade corporal"
+          ],
+          "rajada_de_golpes": [
+            4,
+            4
+          ],
+          "dano_desarmado": "1d8",
+          "bonus_ca": 1,
+          "bonus_deslocamento_m": 6
+        },
+        {
+          "nivel": 8,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 6,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": [
+            "Queda lenta 12 m"
+          ],
+          "rajada_de_golpes": [
+            5,
+            5,
+            0
+          ],
+          "dano_desarmado": "1d10",
+          "bonus_ca": 1,
+          "bonus_deslocamento_m": 6
+        },
+        {
+          "nivel": 9,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 6,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": [
+            "Evasão aprimorada"
+          ],
+          "rajada_de_golpes": [
+            6,
+            6,
+            1
+          ],
+          "dano_desarmado": "1d10",
+          "bonus_ca": 1,
+          "bonus_deslocamento_m": 9
+        },
+        {
+          "nivel": 10,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 7,
+          "reflexos": 7,
+          "vontade": 7,
+          "especiais": [
+            "Ataque chi (ordem)",
+            "Queda lenta 15 m"
+          ],
+          "rajada_de_golpes": [
+            7,
+            7,
+            2
+          ],
+          "dano_desarmado": "1d10",
+          "bonus_ca": 2,
+          "bonus_deslocamento_m": 9
+        },
+        {
+          "nivel": 11,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 7,
+          "reflexos": 7,
+          "vontade": 7,
+          "especiais": [
+            "Corpo de diamante",
+            "Rajada maior"
+          ],
+          "rajada_de_golpes": [
+            8,
+            8,
+            8,
+            3
+          ],
+          "dano_desarmado": "1d10",
+          "bonus_ca": 2,
+          "bonus_deslocamento_m": 9
+        },
+        {
+          "nivel": 12,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 8,
+          "reflexos": 8,
+          "vontade": 8,
+          "especiais": [
+            "Passo etéreo",
+            "Queda lenta 18 m"
+          ],
+          "rajada_de_golpes": [
+            9,
+            9,
+            9,
+            4
+          ],
+          "dano_desarmado": "2d6",
+          "bonus_ca": 2,
+          "bonus_deslocamento_m": 12
+        },
+        {
+          "nivel": 13,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 8,
+          "reflexos": 8,
+          "vontade": 8,
+          "especiais": [
+            "Alma de diamante"
+          ],
+          "rajada_de_golpes": [
+            9,
+            9,
+            9,
+            4
+          ],
+          "dano_desarmado": "2d6",
+          "bonus_ca": 2,
+          "bonus_deslocamento_m": 12
+        },
+        {
+          "nivel": 14,
+          "bba": 10,
+          "ataques_iterativos": [
+            10,
+            5
+          ],
+          "fortitude": 9,
+          "reflexos": 9,
+          "vontade": 9,
+          "especiais": [
+            "Queda lenta 21 m"
+          ],
+          "rajada_de_golpes": [
+            10,
+            10,
+            10,
+            5
+          ],
+          "dano_desarmado": "2d6",
+          "bonus_ca": 2,
+          "bonus_deslocamento_m": 12
+        },
+        {
+          "nivel": 15,
+          "bba": 11,
+          "ataques_iterativos": [
+            11,
+            6,
+            1
+          ],
+          "fortitude": 9,
+          "reflexos": 9,
+          "vontade": 9,
+          "especiais": [
+            "Mão vibrante"
+          ],
+          "rajada_de_golpes": [
+            11,
+            11,
+            11,
+            6,
+            1
+          ],
+          "dano_desarmado": "2d6",
+          "bonus_ca": 3,
+          "bonus_deslocamento_m": 15
+        },
+        {
+          "nivel": 16,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 10,
+          "reflexos": 10,
+          "vontade": 10,
+          "especiais": [
+            "Ataque chi (adamante)",
+            "Queda lenta 24 m"
+          ],
+          "rajada_de_golpes": [
+            12,
+            12,
+            12,
+            7,
+            2
+          ],
+          "dano_desarmado": "2d8",
+          "bonus_ca": 3,
+          "bonus_deslocamento_m": 15
+        },
+        {
+          "nivel": 17,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 10,
+          "reflexos": 10,
+          "vontade": 10,
+          "especiais": [
+            "Corpo atemporal",
+            "Idiomas do sol e da lua"
+          ],
+          "rajada_de_golpes": [
+            12,
+            12,
+            12,
+            7,
+            2
+          ],
+          "dano_desarmado": "2d8",
+          "bonus_ca": 3,
+          "bonus_deslocamento_m": 15
+        },
+        {
+          "nivel": 18,
+          "bba": 13,
+          "ataques_iterativos": [
+            13,
+            8,
+            3
+          ],
+          "fortitude": 11,
+          "reflexos": 11,
+          "vontade": 11,
+          "especiais": [
+            "Queda lenta 27 m"
+          ],
+          "rajada_de_golpes": [
+            13,
+            13,
+            13,
+            8,
+            3
+          ],
+          "dano_desarmado": "2d8",
+          "bonus_ca": 3,
+          "bonus_deslocamento_m": 18
+        },
+        {
+          "nivel": 19,
+          "bba": 14,
+          "ataques_iterativos": [
+            14,
+            9,
+            4
+          ],
+          "fortitude": 11,
+          "reflexos": 11,
+          "vontade": 11,
+          "especiais": [
+            "Corpo vazio"
+          ],
+          "rajada_de_golpes": [
+            14,
+            14,
+            14,
+            9,
+            4
+          ],
+          "dano_desarmado": "2d8",
+          "bonus_ca": 3,
+          "bonus_deslocamento_m": 18
+        },
+        {
+          "nivel": 20,
+          "bba": 15,
+          "ataques_iterativos": [
+            15,
+            10,
+            5
+          ],
+          "fortitude": 12,
+          "reflexos": 12,
+          "vontade": 12,
+          "especiais": [
+            "Auto-perfeição",
+            "Queda lenta qualquer distância"
+          ],
+          "rajada_de_golpes": [
+            15,
+            15,
+            15,
+            10,
+            5
+          ],
+          "dano_desarmado": "2d10",
+          "bonus_ca": 4,
+          "bonus_deslocamento_m": 18
+        }
+      ],
+      "ex_membro": "Monge que abandone a tendência Leal não pode adquirir mais níveis de monge (mantém habilidades). Monge que avance em outra classe nunca mais pode ganhar níveis de monge.",
+      "dano_desarmado_por_tamanho": [
+        {
+          "niveis": "1–3",
+          "pequeno": "1d4",
+          "medio": "1d6",
+          "grande": "1d8"
+        },
+        {
+          "niveis": "4–7",
+          "pequeno": "1d6",
+          "medio": "1d8",
+          "grande": "2d6"
+        },
+        {
+          "niveis": "8–11",
+          "pequeno": "1d8",
+          "medio": "1d10",
+          "grande": "2d8"
+        },
+        {
+          "niveis": "12–15",
+          "pequeno": "1d10",
+          "medio": "2d6",
+          "grande": "3d6"
+        },
+        {
+          "niveis": "16–19",
+          "pequeno": "2d6",
+          "medio": "2d8",
+          "grande": "3d8"
+        },
+        {
+          "niveis": "20",
+          "pequeno": "2d8",
+          "medio": "2d10",
+          "grande": "4d8"
+        }
+      ]
+    },
+    {
+      "id": "paladino",
+      "nome": "Paladino",
+      "abreviacao": "Pal",
+      "paginas_livro": "51–55",
+      "funcao": "Combatente blindado de linha de frente, líder moral, curandeiro auxiliar e destruidor do mal.",
+      "descricao": "Um campeão da justiça e destruidor do mal, protegido e apoiado por uma enorme variedade de poderes divinos.",
+      "habilidades_chave": [
+        "carisma",
+        "forca",
+        "sabedoria"
+      ],
+      "tendencia": {
+        "regra": "Leal e Bom.",
+        "permitidas": [
+          "LB"
+        ]
+      },
+      "dado_vida": "d10",
+      "dado_vida_lados": 10,
+      "bba_tipo": "bom",
+      "resistencias_boas": [
+        "fortitude"
+      ],
+      "pericias_por_nivel": 2,
+      "pericias_multiplicador_nivel_1": 4,
+      "pericias_de_classe": [
+        "Adestrar Animais",
+        "Cavalgar",
+        "Concentração",
+        "Conhecimento (nobreza e realeza)",
+        "Conhecimento (religião)",
+        "Cura",
+        "Diplomacia",
+        "Ofícios",
+        "Profissão",
+        "Sentir Motivação"
+      ],
+      "pericias_de_classe_ids": [
+        "adestrar_animais",
+        "cavalgar",
+        "concentracao",
+        "conhecimento_nobreza_e_realeza",
+        "conhecimento_religiao",
+        "cura",
+        "diplomacia",
+        "oficios",
+        "profissao",
+        "sentir_motivacao"
+      ],
+      "proficiencias": {
+        "armas": [
+          "Todas as armas simples",
+          "Todas as armas comuns"
+        ],
+        "armaduras": [
+          "Armaduras leves",
+          "Armaduras médias",
+          "Armaduras pesadas"
+        ],
+        "escudos": [
+          "Escudos (exceto escudo de corpo)"
+        ],
+        "observacoes": null
+      },
+      "conjuracao": {
+        "tipo": "divina",
+        "estilo": "preparada",
+        "atributo": "sabedoria",
+        "nivel_inicio": 4,
+        "circulo_maximo": 4,
+        "espaco_dominio_extra": false,
+        "nivel_conjurador_formula": "metade do nível de paladino a partir do 4º nível",
+        "magias_por_dia": {
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {
+            "1": 0
+          },
+          "5": {
+            "1": 0
+          },
+          "6": {
+            "1": 1
+          },
+          "7": {
+            "1": 1
+          },
+          "8": {
+            "1": 1,
+            "2": 0
+          },
+          "9": {
+            "1": 1,
+            "2": 0
+          },
+          "10": {
+            "1": 1,
+            "2": 1
+          },
+          "11": {
+            "1": 1,
+            "2": 1,
+            "3": 0
+          },
+          "12": {
+            "1": 1,
+            "2": 1,
+            "3": 1
+          },
+          "13": {
+            "1": 1,
+            "2": 1,
+            "3": 1
+          },
+          "14": {
+            "1": 2,
+            "2": 1,
+            "3": 1,
+            "4": 0
+          },
+          "15": {
+            "1": 2,
+            "2": 1,
+            "3": 1,
+            "4": 1
+          },
+          "16": {
+            "1": 2,
+            "2": 2,
+            "3": 1,
+            "4": 1
+          },
+          "17": {
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 1
+          },
+          "18": {
+            "1": 3,
+            "2": 2,
+            "3": 2,
+            "4": 1
+          },
+          "19": {
+            "1": 3,
+            "2": 3,
+            "3": 3,
+            "4": 2
+          },
+          "20": {
+            "1": 3,
+            "2": 3,
+            "3": 3,
+            "4": 3
+          }
+        },
+        "magias_conhecidas": null,
+        "observacoes": "Sem nível de conjurador até o 3º nível; 0 na tabela indica apenas espaços bônus por Sabedoria elevada."
+      },
+      "habilidades": [
+        {
+          "id": "aura_do_bem",
+          "nome": "Aura do Bem",
+          "tipo": "Ext",
+          "nivel_aquisicao": 1,
+          "descricao": "Emana aura de Bem com poder igual ao seu nível de paladino."
+        },
+        {
+          "id": "detectar_o_mal",
+          "nome": "Detectar o Mal",
+          "tipo": "SM",
+          "nivel_aquisicao": 1,
+          "descricao": "Usa Detectar Maldade sem limite diário."
+        },
+        {
+          "id": "destruir_o_mal",
+          "nome": "Destruir o Mal",
+          "tipo": "Sob",
+          "nivel_aquisicao": 1,
+          "descricao": "1/dia (+1 a cada 5 níveis até 5/dia no N20) soma mod. Carisma ao ataque corporal e +1 dano/nível contra criatura maligna."
+        },
+        {
+          "id": "graca_divina",
+          "nome": "Graça Divina",
+          "tipo": "Sob",
+          "nivel_aquisicao": 2,
+          "descricao": "Soma modificador de Carisma (se positivo) em todos os testes de resistência."
+        },
+        {
+          "id": "cura_pelas_maos",
+          "nome": "Cura pelas Mãos",
+          "tipo": "Sob",
+          "nivel_aquisicao": 2,
+          "descricao": "Com Carisma 12+, cura até nível de paladino × mod. Carisma em PV por dia (ou causa dano em mortos-vivos com ataque de toque)."
+        },
+        {
+          "id": "aura_de_coragem",
+          "nome": "Aura de Coragem",
+          "tipo": "Sob",
+          "nivel_aquisicao": 3,
+          "descricao": "Imune a medo; aliados a até 3 m recebem +4 moral contra medo enquanto consciente."
+        },
+        {
+          "id": "saude_divina",
+          "nome": "Saúde Divina",
+          "tipo": "Ext",
+          "nivel_aquisicao": 3,
+          "descricao": "Imune a todas as doenças, inclusive mágicas e sobrenaturais."
+        },
+        {
+          "id": "expulsar_mortos_vivos",
+          "nome": "Expulsar Mortos-Vivos",
+          "tipo": "Sob",
+          "nivel_aquisicao": 4,
+          "descricao": "3 + mod. Carisma vezes/dia, expulsa mortos-vivos como um clérigo de nível (paladino - 3)."
+        },
+        {
+          "id": "montaria_especial",
+          "nome": "Montaria Especial",
+          "tipo": "SM",
+          "nivel_aquisicao": 5,
+          "descricao": "Convoca 1/dia montaria celestial inteligente (2h/nível) que evolui com o paladino."
+        },
+        {
+          "id": "remover_doencas",
+          "nome": "Remover Doenças",
+          "tipo": "SM",
+          "nivel_aquisicao": 6,
+          "descricao": "Remove doenças 1/semana (+1 a cada 3 níveis: 9º, 12º, 15º e 18º)."
+        }
+      ],
+      "progressao": [
+        {
+          "nivel": 1,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 2,
+          "reflexos": 0,
+          "vontade": 0,
+          "especiais": [
+            "Aura do bem",
+            "Detectar o mal",
+            "Destruir o mal 1/dia"
+          ]
+        },
+        {
+          "nivel": 2,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 3,
+          "reflexos": 0,
+          "vontade": 0,
+          "especiais": [
+            "Graça divina",
+            "Cura pelas mãos"
+          ]
+        },
+        {
+          "nivel": 3,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 3,
+          "reflexos": 1,
+          "vontade": 1,
+          "especiais": [
+            "Aura de coragem",
+            "Saúde divina"
+          ]
+        },
+        {
+          "nivel": 4,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 4,
+          "reflexos": 1,
+          "vontade": 1,
+          "especiais": [
+            "Expulsar mortos-vivos"
+          ]
+        },
+        {
+          "nivel": 5,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 4,
+          "reflexos": 1,
+          "vontade": 1,
+          "especiais": [
+            "Destruir o mal 2/dia",
+            "Montaria especial"
+          ]
+        },
+        {
+          "nivel": 6,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 5,
+          "reflexos": 2,
+          "vontade": 2,
+          "especiais": [
+            "Remover doenças 1/semana"
+          ]
+        },
+        {
+          "nivel": 7,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 5,
+          "reflexos": 2,
+          "vontade": 2,
+          "especiais": []
+        },
+        {
+          "nivel": 8,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 6,
+          "reflexos": 2,
+          "vontade": 2,
+          "especiais": []
+        },
+        {
+          "nivel": 9,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 6,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": [
+            "Remover doenças 2/semana"
+          ]
+        },
+        {
+          "nivel": 10,
+          "bba": 10,
+          "ataques_iterativos": [
+            10,
+            5
+          ],
+          "fortitude": 7,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": [
+            "Destruir o mal 3/dia"
+          ]
+        },
+        {
+          "nivel": 11,
+          "bba": 11,
+          "ataques_iterativos": [
+            11,
+            6,
+            1
+          ],
+          "fortitude": 7,
+          "reflexos": 3,
+          "vontade": 3,
+          "especiais": []
+        },
+        {
+          "nivel": 12,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 8,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": [
+            "Remover doenças 3/semana"
+          ]
+        },
+        {
+          "nivel": 13,
+          "bba": 13,
+          "ataques_iterativos": [
+            13,
+            8,
+            3
+          ],
+          "fortitude": 8,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 14,
+          "bba": 14,
+          "ataques_iterativos": [
+            14,
+            9,
+            4
+          ],
+          "fortitude": 9,
+          "reflexos": 4,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 15,
+          "bba": 15,
+          "ataques_iterativos": [
+            15,
+            10,
+            5
+          ],
+          "fortitude": 9,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": [
+            "Remover doenças 4/semana",
+            "Destruir o mal 4/dia"
+          ]
+        },
+        {
+          "nivel": 16,
+          "bba": 16,
+          "ataques_iterativos": [
+            16,
+            11,
+            6,
+            1
+          ],
+          "fortitude": 10,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": []
+        },
+        {
+          "nivel": 17,
+          "bba": 17,
+          "ataques_iterativos": [
+            17,
+            12,
+            7,
+            2
+          ],
+          "fortitude": 10,
+          "reflexos": 5,
+          "vontade": 5,
+          "especiais": []
+        },
+        {
+          "nivel": 18,
+          "bba": 18,
+          "ataques_iterativos": [
+            18,
+            13,
+            8,
+            3
+          ],
+          "fortitude": 11,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": [
+            "Remover doenças 5/semana"
+          ]
+        },
+        {
+          "nivel": 19,
+          "bba": 19,
+          "ataques_iterativos": [
+            19,
+            14,
+            9,
+            4
+          ],
+          "fortitude": 11,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": []
+        },
+        {
+          "nivel": 20,
+          "bba": 20,
+          "ataques_iterativos": [
+            20,
+            15,
+            10,
+            5
+          ],
+          "fortitude": 12,
+          "reflexos": 6,
+          "vontade": 6,
+          "especiais": [
+            "Destruir o mal 5/dia"
+          ]
+        }
+      ],
+      "ex_membro": "Paladino que deixe de ser LB, cometa ato maligno voluntário ou viole código de conduta perde poderes e magias até Penitência. Se avançar em outra classe, nunca mais pode adquirir níveis de paladino."
+    },
+    {
+      "id": "ranger",
+      "nome": "Ranger",
+      "abreviacao": "Rgr",
+      "paginas_livro": "55–58",
+      "funcao": "Batedor selvagem, rastreador, arqueiro ou combatente de duas armas.",
+      "descricao": "Um guerreiro da natureza sagaz e habilidoso.",
+      "habilidades_chave": [
+        "destreza",
+        "forca",
+        "sabedoria"
+      ],
+      "tendencia": {
+        "regra": "Qualquer uma.",
+        "permitidas": [
+          "LB",
+          "NB",
+          "CB",
+          "LN",
+          "N",
+          "CN",
+          "LM",
+          "NM",
+          "CM"
+        ]
+      },
+      "dado_vida": "d8",
+      "dado_vida_lados": 8,
+      "bba_tipo": "bom",
+      "resistencias_boas": [
+        "fortitude",
+        "reflexos"
+      ],
+      "pericias_por_nivel": 6,
+      "pericias_multiplicador_nivel_1": 4,
+      "pericias_de_classe": [
+        "Adestrar Animais",
+        "Cavalgar",
+        "Concentração",
+        "Conhecimento (geografia)",
+        "Conhecimento (masmorras)",
+        "Conhecimento (natureza)",
+        "Cura",
+        "Escalar",
+        "Esconder-se",
+        "Furtividade",
+        "Natação",
+        "Observar",
+        "Ofícios",
+        "Ouvir",
+        "Procurar",
+        "Profissão",
+        "Saltar",
+        "Sobrevivência",
+        "Usar Cordas"
+      ],
+      "pericias_de_classe_ids": [
+        "adestrar_animais",
+        "cavalgar",
+        "concentracao",
+        "conhecimento_geografia",
+        "conhecimento_masmorras",
+        "conhecimento_natureza",
+        "cura",
+        "escalar",
+        "esconder_se",
+        "furtividade",
+        "natacao",
+        "observar",
+        "oficios",
+        "ouvir",
+        "procurar",
+        "profissao",
+        "saltar",
+        "sobrevivencia",
+        "usar_cordas"
+      ],
+      "proficiencias": {
+        "armas": [
+          "Todas as armas simples",
+          "Todas as armas comuns"
+        ],
+        "armaduras": [
+          "Armaduras leves"
+        ],
+        "escudos": [
+          "Escudos (exceto escudo de corpo)"
+        ],
+        "observacoes": "Benefícios de Estilo de Combate só funcionam sem armadura ou com armadura leve."
+      },
+      "conjuracao": {
+        "tipo": "divina",
+        "estilo": "preparada",
+        "atributo": "sabedoria",
+        "nivel_inicio": 4,
+        "circulo_maximo": 4,
+        "espaco_dominio_extra": false,
+        "nivel_conjurador_formula": "metade do nível de ranger a partir do 4º nível",
+        "magias_por_dia": {
+          "1": {},
+          "2": {},
+          "3": {},
+          "4": {
+            "1": 0
+          },
+          "5": {
+            "1": 0
+          },
+          "6": {
+            "1": 1
+          },
+          "7": {
+            "1": 1
+          },
+          "8": {
+            "1": 1,
+            "2": 0
+          },
+          "9": {
+            "1": 1,
+            "2": 0
+          },
+          "10": {
+            "1": 1,
+            "2": 1
+          },
+          "11": {
+            "1": 1,
+            "2": 1,
+            "3": 0
+          },
+          "12": {
+            "1": 1,
+            "2": 1,
+            "3": 1
+          },
+          "13": {
+            "1": 1,
+            "2": 1,
+            "3": 1
+          },
+          "14": {
+            "1": 2,
+            "2": 1,
+            "3": 1,
+            "4": 0
+          },
+          "15": {
+            "1": 2,
+            "2": 1,
+            "3": 1,
+            "4": 1
+          },
+          "16": {
+            "1": 2,
+            "2": 2,
+            "3": 1,
+            "4": 1
+          },
+          "17": {
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 1
+          },
+          "18": {
+            "1": 3,
+            "2": 2,
+            "3": 2,
+            "4": 1
+          },
+          "19": {
+            "1": 3,
+            "2": 3,
+            "3": 3,
+            "4": 2
+          },
+          "20": {
+            "1": 3,
+            "2": 3,
+            "3": 3,
+            "4": 3
+          }
+        },
+        "magias_conhecidas": null,
+        "observacoes": "Sem nível de conjurador até o 3º nível; 0 na tabela indica apenas espaços bônus por Sabedoria elevada."
+      },
+      "habilidades": [
+        {
+          "id": "inimigo_predileto",
+          "nome": "Inimigo Predileto",
+          "tipo": "Ext",
+          "nivel_aquisicao": 1,
+          "descricao": "Escolhe um tipo de criatura no 1º nível (+2 em Blefar, Ouvir, Sentir Motivação, Observar, Sobrevivência, ataque e dano). Ganha novo tipo nos níveis 5, 10, 15 e 20 e +2 adicional em um à escolha."
+        },
+        {
+          "id": "rastrear",
+          "nome": "Rastrear",
+          "tipo": null,
+          "nivel_aquisicao": 1,
+          "descricao": "Recebe Rastrear como talento adicional."
+        },
+        {
+          "id": "empatia_com_a_natureza",
+          "nome": "Empatia com a Natureza",
+          "tipo": "Ext",
+          "nivel_aquisicao": 1,
+          "descricao": "1d20 + nível de ranger + mod. Carisma para melhorar atitude de animais (-4 para bestas mágicas com Int 1 ou 2)."
+        },
+        {
+          "id": "estilo_de_combate",
+          "nome": "Estilo de Combate",
+          "tipo": "Ext",
+          "nivel_aquisicao": 2,
+          "descricao": "Sem armadura ou com armadura leve, escolhe Arquearia (Tiro Rápido) ou Combate com Duas Armas (Combater com Duas Armas) sem pré-requisitos."
+        },
+        {
+          "id": "tolerancia",
+          "nome": "Tolerância",
+          "tipo": null,
+          "nivel_aquisicao": 3,
+          "descricao": "Recebe Tolerância como talento adicional."
+        },
+        {
+          "id": "companheiro_animal",
+          "nome": "Companheiro Animal",
+          "tipo": "Ext",
+          "nivel_aquisicao": 4,
+          "descricao": "Recebe companheiro animal como druida de nível efetivo = metade do nível de ranger."
+        },
+        {
+          "id": "estilo_de_combate_aprimorado",
+          "nome": "Estilo de Combate Aprimorado",
+          "tipo": "Ext",
+          "nivel_aquisicao": 6,
+          "descricao": "Recebe Tiro Múltiplo (Arquearia) ou Combater com Duas Armas Aprimorado (Duas Armas) em armadura leve ou sem armadura."
+        },
+        {
+          "id": "caminho_da_floresta",
+          "nome": "Caminho da Floresta",
+          "tipo": "Ext",
+          "nivel_aquisicao": 7,
+          "descricao": "Move-se através de terrenos naturais difíceis sem dano ou redução de movimento."
+        },
+        {
+          "id": "rastreador_eficaz",
+          "nome": "Rastreador Eficaz",
+          "tipo": "Ext",
+          "nivel_aquisicao": 8,
+          "descricao": "Move-se em deslocamento normal rastreando sem penalidade (-5 vira 0) e com -10 (em vez de -20) no dobro do deslocamento."
+        },
+        {
+          "id": "evasao",
+          "nome": "Evasão",
+          "tipo": "Ext",
+          "nivel_aquisicao": 9,
+          "descricao": "Sem armadura ou com armadura leve, sofre 0 de dano ao passar em Reflexos para metade."
+        },
+        {
+          "id": "dominio_do_estilo_de_combate",
+          "nome": "Domínio do Estilo de Combate",
+          "tipo": "Ext",
+          "nivel_aquisicao": 11,
+          "descricao": "Recebe Tiro Preciso Aprimorado (Arquearia) ou Combater com Duas Armas Maior (Duas Armas) em armadura leve ou sem armadura."
+        },
+        {
+          "id": "camuflagem",
+          "nome": "Camuflagem",
+          "tipo": "Ext",
+          "nivel_aquisicao": 13,
+          "descricao": "Usa Esconder-se em qualquer terreno natural mesmo sem cobertura ou esconderijo."
+        },
+        {
+          "id": "mimetismo",
+          "nome": "Mimetismo",
+          "tipo": "Ext",
+          "nivel_aquisicao": 17,
+          "descricao": "Usa Esconder-se em qualquer terreno natural mesmo enquanto está sendo observado."
+        }
+      ],
+      "progressao": [
+        {
+          "nivel": 1,
+          "bba": 1,
+          "ataques_iterativos": [
+            1
+          ],
+          "fortitude": 2,
+          "reflexos": 2,
+          "vontade": 0,
+          "especiais": [
+            "1º inimigo predileto",
+            "Rastrear",
+            "Empatia com a natureza"
+          ]
+        },
+        {
+          "nivel": 2,
+          "bba": 2,
+          "ataques_iterativos": [
+            2
+          ],
+          "fortitude": 3,
+          "reflexos": 3,
+          "vontade": 0,
+          "especiais": [
+            "Estilo de combate"
+          ]
+        },
+        {
+          "nivel": 3,
+          "bba": 3,
+          "ataques_iterativos": [
+            3
+          ],
+          "fortitude": 3,
+          "reflexos": 3,
+          "vontade": 1,
+          "especiais": [
+            "Tolerância"
+          ]
+        },
+        {
+          "nivel": 4,
+          "bba": 4,
+          "ataques_iterativos": [
+            4
+          ],
+          "fortitude": 4,
+          "reflexos": 4,
+          "vontade": 1,
+          "especiais": [
+            "Companheiro animal"
+          ]
+        },
+        {
+          "nivel": 5,
+          "bba": 5,
+          "ataques_iterativos": [
+            5
+          ],
+          "fortitude": 4,
+          "reflexos": 4,
+          "vontade": 1,
+          "especiais": [
+            "2º inimigo predileto"
+          ]
+        },
+        {
+          "nivel": 6,
+          "bba": 6,
+          "ataques_iterativos": [
+            6,
+            1
+          ],
+          "fortitude": 5,
+          "reflexos": 5,
+          "vontade": 2,
+          "especiais": [
+            "Estilo de combate aprimorado"
+          ]
+        },
+        {
+          "nivel": 7,
+          "bba": 7,
+          "ataques_iterativos": [
+            7,
+            2
+          ],
+          "fortitude": 5,
+          "reflexos": 5,
+          "vontade": 2,
+          "especiais": [
+            "Caminho da floresta"
+          ]
+        },
+        {
+          "nivel": 8,
+          "bba": 8,
+          "ataques_iterativos": [
+            8,
+            3
+          ],
+          "fortitude": 6,
+          "reflexos": 6,
+          "vontade": 2,
+          "especiais": [
+            "Rastreador eficaz"
+          ]
+        },
+        {
+          "nivel": 9,
+          "bba": 9,
+          "ataques_iterativos": [
+            9,
+            4
+          ],
+          "fortitude": 6,
+          "reflexos": 6,
+          "vontade": 3,
+          "especiais": [
+            "Evasão"
+          ]
+        },
+        {
+          "nivel": 10,
+          "bba": 10,
+          "ataques_iterativos": [
+            10,
+            5
+          ],
+          "fortitude": 7,
+          "reflexos": 7,
+          "vontade": 3,
+          "especiais": [
+            "3º inimigo predileto"
+          ]
+        },
+        {
+          "nivel": 11,
+          "bba": 11,
+          "ataques_iterativos": [
+            11,
+            6,
+            1
+          ],
+          "fortitude": 7,
+          "reflexos": 7,
+          "vontade": 3,
+          "especiais": [
+            "Domínio do estilo de combate"
+          ]
+        },
+        {
+          "nivel": 12,
+          "bba": 12,
+          "ataques_iterativos": [
+            12,
+            7,
+            2
+          ],
+          "fortitude": 8,
+          "reflexos": 8,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 13,
+          "bba": 13,
+          "ataques_iterativos": [
+            13,
+            8,
+            3
+          ],
+          "fortitude": 8,
+          "reflexos": 8,
+          "vontade": 4,
+          "especiais": [
+            "Camuflagem"
+          ]
+        },
+        {
+          "nivel": 14,
+          "bba": 14,
+          "ataques_iterativos": [
+            14,
+            9,
+            4
+          ],
+          "fortitude": 9,
+          "reflexos": 9,
+          "vontade": 4,
+          "especiais": []
+        },
+        {
+          "nivel": 15,
+          "bba": 15,
+          "ataques_iterativos": [
+            15,
+            10,
+            5
+          ],
+          "fortitude": 9,
+          "reflexos": 9,
+          "vontade": 5,
+          "especiais": [
+            "4º inimigo predileto"
+          ]
+        },
+        {
+          "nivel": 16,
+          "bba": 16,
+          "ataques_iterativos": [
+            16,
+            11,
+            6,
+            1
+          ],
+          "fortitude": 10,
+          "reflexos": 10,
+          "vontade": 5,
+          "especiais": []
+        },
+        {
+          "nivel": 17,
+          "bba": 17,
+          "ataques_iterativos": [
+            17,
+            12,
+            7,
+            2
+          ],
+          "fortitude": 10,
+          "reflexos": 10,
+          "vontade": 5,
+          "especiais": [
+            "Mimetismo"
+          ]
+        },
+        {
+          "nivel": 18,
+          "bba": 18,
+          "ataques_iterativos": [
+            18,
+            13,
+            8,
+            3
+          ],
+          "fortitude": 11,
+          "reflexos": 11,
+          "vontade": 6,
+          "especiais": []
+        },
+        {
+          "nivel": 19,
+          "bba": 19,
+          "ataques_iterativos": [
+            19,
+            14,
+            9,
+            4
+          ],
+          "fortitude": 11,
+          "reflexos": 11,
+          "vontade": 6,
+          "especiais": []
+        },
+        {
+          "nivel": 20,
+          "bba": 20,
+          "ataques_iterativos": [
+            20,
+            15,
+            10,
+            5
+          ],
+          "fortitude": 12,
+          "reflexos": 12,
+          "vontade": 6,
+          "especiais": [
+            "5º inimigo predileto"
+          ]
+        }
+      ],
+      "ex_membro": null,
+      "inimigos_prediletos_tipos": [
+        "Aberração",
+        "Animal",
+        "Besta Mágica",
+        "Constructo",
+        "Dragão",
+        "Elemental",
+        "Extra-Planar (água)",
+        "Extra-Planar (ar)",
+        "Extra-Planar (bom)",
+        "Extra-Planar (caótico)",
+        "Extra-Planar (fogo)",
+        "Extra-Planar (leal)",
+        "Extra-Planar (mal)",
+        "Extra-Planar (nativo)",
+        "Extra-Planar (terra)",
+        "Fada",
+        "Gigante",
+        "Humanoide (anão)",
+        "Humanoide (aquático)",
+        "Humanoide (elfo)",
+        "Humanoide (gnoll)",
+        "Humanoide (gnomo)",
+        "Humanoide (goblinóide)",
+        "Humanoide (halfling)",
+        "Humanoide (humano)",
+        "Humanoide (orc)",
+        "Humanoide (réptil)",
+        "Humanoide Monstruoso",
+        "Inseto",
+        "Limo",
+        "Morto-vivo",
+        "Planta"
+      ]
+    }
+  ]
+}

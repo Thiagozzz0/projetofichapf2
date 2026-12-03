@@ -11,3 +11,4 @@ Este arquivo funciona como índice mestre de tudo que já foi finalizado no mód
 | Etapa | Data e Hora | Resumo | Arquivo |
 | :--- | :--- | :--- | :--- |
 | **01** | `02/12/2026 — 22:47` | Criação da governança inicial do módulo **D&D 3.5** em `controleprojeto/dnd35/` (`escopo.md` com o plano de arquitetura e roteiro por fases, `pendencias.md`, `finalizado.md`, `finalizado/01.md` e `sugestoes/README.md`) e inclusão no índice `controleprojeto/README.md` | [01.md](finalizado/01.md) |
+| **02** | `03/12/2026 — 09:21` | Extração e geração de `dados/dnd35/classes.json` via `scripts/dnd35/gerar_classes_json.py` com as 11 classes básicas (níveis 1–20), magias/dia e conhecidas, regras de multiclasse, familiares, companheiro animal e montaria especial | [02.md](finalizado/02.md) |
