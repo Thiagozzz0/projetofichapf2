@@ -34,6 +34,11 @@ Ordem planejada do menor para o maior volume:
 
 ## Fase 2 — Motor de Regras (`motor/motor_dnd35/`) + Testes (`tests/dnd35/`)
 
+- **Diretriz de Arquitetura (Obrigatória desde o Nível 1): Resolvedor de Bônus Tipados / Empilhamento**
+  - Implementar um acumulador modular de modificadores `{valor, tipo, fonte}` em vez de somas diretas.
+  - Regra oficial 3.5: bônus do mesmo `tipo` (armadura, escudo, melhoria, moral, sorte, deflexão, natural, competência, sagrado/profano, etc.) **não se acumulam** (prevalece o maior); `esquiva`, `circunstancia` (fontes distintas), `sem_tipo` e penalidades acumulam normalmente.
+  - Preservar a rastreabilidade (`fonte`) para exibir o detalhamento dos cálculos na ficha.
+
 - [ ] **Marco Nível 1 (Base completa e validada)**
   - Atributos e Modificadores (rolagens/Point Buy, bônus raciais)
   - Classe inicial no 1º nível (DV cheio, BBA, Fort/Ref/Von, proficiências, habilidades de classe)
