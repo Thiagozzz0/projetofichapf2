@@ -7,7 +7,8 @@ Lista viva e priorizada com o que falta ser planejado e implementado no módulo 
 ## Fase 0 — Definição de Escopo, Identidade e Esqueleto
 
 - [ ] **Fechar decisões de MVP do D&D 3.5**
-  - Confirmar escopo inicial: 11 classes básicas e 7 raças do *Livro do Jogador* (níveis 1–20), deixando Classes de Prestígio para fase posterior.
+  - Estratégia incremental por marcos de nível: **Nível 1** (ponta a ponta: motor + web + exportação e ajustes) → **Nível 5** → **Nível 10** → **Nível 15** → **Nível 20**.
+  - Confirmar escopo inicial: 11 classes básicas e 7 raças do *Livro do Jogador*, deixando Classes de Prestígio para fase posterior.
   - Definir métodos de geração de atributos suportados (ex.: Arranjo Padrão `15/14/13/12/10/8`, *Point Buy*, `4d6` descartando o menor, `3d6`).
   - Definir paleta e identidade visual da ficha `/dnd35` (ex.: pergaminho clássico estilo PHB 3.5, mobile-first).
 - [ ] **Criar estrutura inicial de pastas e Blueprint**
@@ -33,13 +34,18 @@ Ordem planejada do menor para o maior volume:
 
 ## Fase 2 — Motor de Regras (`motor/motor_dnd35/`) + Testes (`tests/dnd35/`)
 
-- [ ] **Atributos e Modificadores** (rolagens/Point Buy, bônus raciais, aumentos nos níveis `4, 8, 12, 16, 20`)
-- [ ] **Progressão Nível a Nível e Multiclasse** (BBA + ataques iterativos, Fort/Ref/Von, DV/PV, pontos de perícia com ×4 no 1º nível)
-- [ ] **Validador de Perícias** (perícia de classe vs. cruzada, teto `nível + 3`, sinergias)
-- [ ] **Validador de Talentos** (slots por nível `1, 3, 6, 9...` + bônus raciais/de classe + checagem de pré-requisitos)
-- [ ] **Combate e Carga** (CA Normal/Toque/Surpreso, Iniciativa, Agarrar, modificadores de Tamanho, capacidade de carga)
-- [ ] **Sistema de Magia** (espaços/dia + bônus por atributo alto, CD `10 + nível + mod`, falha de magia arcana)
-- [ ] **Gerador Procedural** (personagem completo pronto por nível/papel/seed)
+- [ ] **Marco Nível 1 (Base completa e validada)**
+  - Atributos e Modificadores (rolagens/Point Buy, bônus raciais)
+  - Classe inicial no 1º nível (DV cheio, BBA, Fort/Ref/Von, proficiências, habilidades de classe)
+  - Validador de Perícias (`×4` no 1º nível, classe vs. cruzada, teto `4` / `2`, sinergias)
+  - Validador de Talentos (1º nível + bônus raciais/de classe + checagem de pré-requisitos)
+  - Combate e Carga (CA Normal/Toque/Surpreso, Iniciativa, Agarrar, Tamanho, capacidade de carga)
+  - Sistema de Magia nível 0 e 1 (espaços/dia + bônus por atributo alto, CD `10 + nível + mod`, falha de magia arcana)
+  - Gerador Procedural de Nível 1 (personagem completo pronto por classe/raça/seed)
+- [ ] **Marco Nível 5** (progressão 2–5, aumento de atributo no 4º nível, talento no 3º, magias até 3º círculo, multiclasse básica)
+- [ ] **Marco Nível 10** (progressão 6–10, ataques iterativos, aumento no 8º, talentos 6/9, magias até 5º círculo)
+- [ ] **Marco Nível 15** (progressão 11–15, aumento no 12º, talentos 12/15, magias até 8º círculo)
+- [ ] **Marco Nível 20** (progressão 16–20, aumentos 16/20, talento 18, magias até 9º círculo)
 
 ---
 
