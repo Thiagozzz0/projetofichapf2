@@ -182,9 +182,9 @@ body.hub-page {
 /* Grade de Sistemas */
 .hub-grid {
   width: 100%;
-  max-width: 820px;
+  max-width: 1080px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 28px;
 }
 
@@ -241,6 +241,24 @@ body.hub-page {
   background: #050404;
   border-color: rgba(155, 116, 52, 0.45);
   padding: 10px;
+}
+
+.hub-card-emblema--dnd35 {
+  background: radial-gradient(circle at center, #fbf3e1 0%, #ead8b8 100%);
+  border-color: rgba(155, 116, 52, 0.5);
+  padding: 12px;
+}
+
+.hub-card-svg-dnd35 {
+  width: 100%;
+  height: 100%;
+  max-width: 190px;
+  filter: drop-shadow(0 6px 12px rgba(60, 11, 9, 0.22));
+  transition: transform 0.28s ease;
+}
+
+.hub-card:hover .hub-card-svg-dnd35 {
+  transform: scale(1.04);
 }
 
 .hub-card:hover .hub-card-emblema {
@@ -431,6 +449,11 @@ html[data-tema="escuro"] body.hub-page .hub-card-emblema--pf2 {
   background: radial-gradient(circle at center, #332a23 0%, #241d18 100%);
 }
 
+html[data-tema="escuro"] body.hub-page .hub-card-emblema--dnd35 {
+  background: radial-gradient(circle at center, #2d211b 0%, #1b1310 100%);
+  border-color: rgba(201, 162, 89, 0.4);
+}
+
 html[data-tema="escuro"] body.hub-page .hub-card-nome,
 html[data-tema="escuro"] body.hub-page .cc-painel h1 {
   color: #f0d7a7;
@@ -452,6 +475,13 @@ html[data-tema="escuro"] body.hub-page .cc-badge-status {
 }
 
 /* Responsivo */
+@media (max-width: 960px) {
+  .hub-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 760px;
+  }
+}
+
 @media (max-width: 680px) {
   .hub-topbar-inner {
     padding: 14px 16px;

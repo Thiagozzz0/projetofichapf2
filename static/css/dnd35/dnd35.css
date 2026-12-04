@@ -1,0 +1,404 @@
+/* D&D 3.5 — Identidade Visual PHB 3.5 (Pergaminho Clássico + Carmesim + Ouro Antigo) */
+
+:root {
+  --dnd35-bg: #efe4cf;
+  --dnd35-bg-soft: #e3d2b3;
+  --dnd35-paper: #fcf7eb;
+  --dnd35-tint: #f4ead6;
+  --dnd35-border: #c5ae86;
+  --dnd35-border-soft: #dfd0b2;
+  --dnd35-accent: #7a1c17;
+  --dnd35-accent-dark: #4b0f0c;
+  --dnd35-gold: #a5792e;
+  --dnd35-gold-soft: #dfc07b;
+  --dnd35-ink: #231912;
+  --dnd35-muted: #5f4e40;
+  --dnd35-shadow: 0 10px 26px rgba(49, 25, 13, 0.09);
+}
+
+html[data-tema="escuro"] body.dnd35-page {
+  --dnd35-bg: #171310;
+  --dnd35-bg-soft: #100d0b;
+  --dnd35-paper: #221b16;
+  --dnd35-tint: #2b221c;
+  --dnd35-border: #4d3e30;
+  --dnd35-border-soft: #3a2e24;
+  --dnd35-accent: #cf5d52;
+  --dnd35-accent-dark: #5a1815;
+  --dnd35-gold: #c9a155;
+  --dnd35-gold-soft: #e5c686;
+  --dnd35-ink: #efe5d5;
+  --dnd35-muted: #bfb09a;
+  --dnd35-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body.dnd35-page {
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--dnd35-ink);
+  background:
+    radial-gradient(ellipse at top center, rgba(165, 121, 46, 0.14) 0%, transparent 62%),
+    linear-gradient(180deg, var(--dnd35-bg) 0%, var(--dnd35-bg-soft) 100%);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.dnd35-topbar {
+  background: linear-gradient(135deg, var(--dnd35-accent-dark) 0%, var(--dnd35-accent) 100%);
+  color: #fdf7eb;
+  border-bottom: 3px solid var(--dnd35-gold);
+  box-shadow: 0 4px 16px rgba(34, 15, 10, 0.18);
+}
+
+.dnd35-topbar-inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.dnd35-topbar-esq {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.dnd35-marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dnd35-marca-selo {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgba(253, 247, 235, 0.14);
+  border: 1px solid rgba(223, 192, 123, 0.65);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #f4d692;
+}
+
+.dnd35-marca-titulo {
+  margin: 0;
+  font-family: "Cinzel", Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #fdf7eb;
+}
+
+.dnd35-marca-sub {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: rgba(253, 247, 235, 0.8);
+}
+
+.dnd35-btn-voltar,
+.dnd35-btn-tema {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(223, 192, 123, 0.55);
+  background: rgba(253, 247, 235, 0.14);
+  color: #fdf7eb;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.dnd35-btn-voltar:hover,
+.dnd35-btn-tema:hover {
+  background: rgba(253, 247, 235, 0.24);
+  border-color: #f2d48f;
+}
+
+.dnd35-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 28px 20px 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.dnd35-hero {
+  background: var(--dnd35-paper);
+  border: 1px solid var(--dnd35-border);
+  border-top: 4px solid var(--dnd35-accent);
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: var(--dnd35-shadow);
+  text-align: center;
+}
+
+.dnd35-badge-fase {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dnd35-accent);
+  background: var(--dnd35-tint);
+  border: 1px solid var(--dnd35-border);
+  margin-bottom: 12px;
+}
+
+.dnd35-hero h2 {
+  margin: 0 0 10px;
+  font-family: "Cinzel", Georgia, "Times New Roman", serif;
+  font-size: clamp(1.45rem, 3vw, 2rem);
+  color: var(--dnd35-accent);
+}
+
+.dnd35-hero-desc {
+  max-width: 680px;
+  margin: 0 auto 18px;
+  font-family: "Crimson Pro", Georgia, serif;
+  font-size: 1.12rem;
+  line-height: 1.5;
+  color: var(--dnd35-muted);
+}
+
+.dnd35-marcos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.dnd35-marco {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--dnd35-muted);
+  background: var(--dnd35-tint);
+  border: 1px solid var(--dnd35-border-soft);
+}
+
+.dnd35-marco--ativo {
+  color: #fdf7eb;
+  background: var(--dnd35-accent);
+  border-color: var(--dnd35-gold);
+}
+
+.dnd35-marco-seta {
+  color: var(--dnd35-gold);
+  font-weight: 700;
+}
+
+.dnd35-modos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.dnd35-modo-card {
+  background: var(--dnd35-paper);
+  border: 1px solid var(--dnd35-border);
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: var(--dnd35-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dnd35-modo-etiqueta {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dnd35-gold);
+  margin-bottom: 4px;
+}
+
+.dnd35-modo-topo h3 {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.25rem;
+  color: var(--dnd35-accent);
+}
+
+.dnd35-modo-card p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--dnd35-muted);
+  flex: 1;
+}
+
+.dnd35-btn {
+  min-height: 46px;
+  width: 100%;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--dnd35-gold);
+  transition: filter 0.18s ease, transform 0.15s ease;
+}
+
+.dnd35-btn:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.dnd35-btn--primario {
+  background: linear-gradient(135deg, var(--dnd35-accent-dark), var(--dnd35-accent));
+  color: #fdf7eb;
+}
+
+.dnd35-btn--secundario {
+  background: var(--dnd35-tint);
+  color: var(--dnd35-ink);
+}
+
+.dnd35-feedback {
+  margin: 0;
+  padding: 14px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--dnd35-gold);
+  background: var(--dnd35-paper);
+  color: var(--dnd35-ink);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.dnd35-catalogo {
+  background: var(--dnd35-paper);
+  border: 1px solid var(--dnd35-border);
+  border-radius: 14px;
+  padding: 22px;
+  box-shadow: var(--dnd35-shadow);
+}
+
+.dnd35-catalogo-cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.dnd35-catalogo-cabecalho h3 {
+  margin: 0 0 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.1rem;
+  color: var(--dnd35-accent);
+}
+
+.dnd35-catalogo-cabecalho p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--dnd35-muted);
+}
+
+.dnd35-status-pill {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--dnd35-tint);
+  border: 1px solid var(--dnd35-border);
+  color: var(--dnd35-accent);
+}
+
+.dnd35-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dnd35-stat {
+  background: var(--dnd35-tint);
+  border: 1px solid var(--dnd35-border-soft);
+  border-radius: 10px;
+  padding: 14px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dnd35-stat-valor {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--dnd35-accent);
+}
+
+.dnd35-stat-label {
+  font-size: 0.8rem;
+  color: var(--dnd35-muted);
+}
+
+.dnd35-footer {
+  text-align: center;
+  padding: 14px 20px 24px;
+  font-size: 0.8rem;
+  color: var(--dnd35-muted);
+}
+
+@media (max-width: 760px) {
+  .dnd35-modos {
+    grid-template-columns: 1fr;
+  }
+
+  .dnd35-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .dnd35-main {
+    padding: 18px 14px 32px;
+  }
+
+  .dnd35-hero,
+  .dnd35-modo-card,
+  .dnd35-catalogo {
+    padding: 18px 16px;
+  }
+
+  .dnd35-btn {
+    font-size: 16px;
+  }
+}

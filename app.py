@@ -1,4 +1,4 @@
-"""Aplicação Flask e fábrica de rotas do Portal Multi-Sistema de Fichas RPG (Pathfinder 2e e Castles & Crusades)."""
+"""Aplicação Flask e fábrica de rotas do Portal Multi-Sistema de Fichas RPG (Pathfinder 2e, Castles & Crusades e D&D 3.5)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from flask import Flask
 from rotas import registrar_rotas
 
 _DEBUG_ATIVO = os.environ.get("FLASK_DEBUG", "0").strip().lower() in {"1", "true", "yes"}
-ASSET_VERSION = "83"
+ASSET_VERSION = "84"
 
 
 def criar_app() -> Flask:

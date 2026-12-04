@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dungeons &amp; Dragons 3.5 — Portal de Fichas RPG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dnd35/dnd35.css') }}?v={{ asset_v }}">
+</head>
+<body class="dnd35-page">
+  <header class="dnd35-topbar">
+    <div class="dnd35-topbar-inner">
+      <div class="dnd35-topbar-esq">
+        <a href="{{ url_for('hub.index') }}" class="dnd35-btn-voltar" aria-label="Voltar ao Portal de Sistemas">← Sistemas</a>
+        <div class="dnd35-marca">
+          <span class="dnd35-marca-selo" aria-hidden="true">d20</span>
+          <div>
+            <h1 class="dnd35-marca-titulo">Dungeons &amp; Dragons 3.5</h1>
+            <p class="dnd35-marca-sub">Livro do Jogador — Base Estruturada &amp; Motor Modular</p>
+          </div>
+        </div>
+      </div>
+      <div class="dnd35-topbar-acoes">
+        <button type="button" id="btn-alternar-tema" class="dnd35-btn-tema" aria-pressed="false">🌙 Grimório Noturno</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dnd35-main">
+    <section class="dnd35-hero" aria-labelledby="dnd35-hero-titulo">
+      <span class="dnd35-badge-fase">Fase 0 Concluída • Marco Atual: Nível 1 em Preparação</span>
+      <h2 id="dnd35-hero-titulo">Forje seu Aventureiro de D&amp;D 3.5</h2>
+      <p class="dnd35-hero-desc">
+        Base oficial do <em>Livro do Jogador</em> pronta em memória. A construção do motor será validada passo a passo começando pelo <strong>1º nível completo</strong> (com resolvedor de bônus tipados) até o nível 20.
+      </p>
+
+      <div class="dnd35-marcos" aria-label="Roteiro incremental por nível">
+        <span class="dnd35-marco dnd35-marco--ativo">Nível 1 (Próximo)</span>
+        <span class="dnd35-marco-seta" aria-hidden="true">→</span>
+        <span class="dnd35-marco">Nível 5</span>
+        <span class="dnd35-marco-seta" aria-hidden="true">→</span>
+        <span class="dnd35-marco">Nível 10</span>
+        <span class="dnd35-marco-seta" aria-hidden="true">→</span>
+        <span class="dnd35-marco">Nível 15</span>
+        <span class="dnd35-marco-seta" aria-hidden="true">→</span>
+        <span class="dnd35-marco">Nível 20</span>
+      </div>
+    </section>
+
+    <section class="dnd35-modos" aria-label="Caminhos de criação da ficha">
+      <article class="dnd35-modo-card">
+        <div class="dnd35-modo-topo">
+          <span class="dnd35-modo-etiqueta">Passo a Passo + Assistente</span>
+          <h3>Criar Ficha (Manual)</h3>
+        </div>
+        <p>Monte raça, classe, atributos, perícias (×4 no 1º nível), talentos e equipamentos manualmente, com botões de <strong>Gerar / Sugerir</strong> dentro de cada etapa.</p>
+        <button type="button" id="btn-dnd35-modo-manual" class="dnd35-btn dnd35-btn--primario" data-modo="manual">
+          Preparar Modo Manual (Nível 1)
+        </button>
+      </article>
+
+      <article class="dnd35-modo-card">
+        <div class="dnd35-modo-topo">
+          <span class="dnd35-modo-etiqueta">Ficha Pronta</span>
+          <h3>Gerar Procedural</h3>
+        </div>
+        <p>Gere um personagem completo pronto para mesa em segundos por nível, classe, conceito e semente reproduzível, pronto para exportar em TXT, DOCX e PDF.</p>
+        <button type="button" id="btn-dnd35-modo-procedural" class="dnd35-btn dnd35-btn--secundario" data-modo="procedural">
+          Preparar Gerador Procedural (Nível 1)
+        </button>
+      </article>
+    </section>
+
+    <p id="dnd35-feedback-modo" class="dnd35-feedback" role="status" aria-live="polite" hidden></p>
+
+    <section class="dnd35-catalogo" aria-labelledby="dnd35-catalogo-titulo">
+      <div class="dnd35-catalogo-cabecalho">
+        <div>
+          <h3 id="dnd35-catalogo-titulo">Acervo Carregado do Sistema</h3>
+          <p>Dados extraídos e validados em <code>dados/dnd35/</code> prontos para o motor de regras.</p>
+        </div>
+        <span id="dnd35-status-api" class="dnd35-status-pill">Verificando API...</span>
+      </div>
+
+      <div class="dnd35-stats-grid">
+        <div class="dnd35-stat">
+          <span class="dnd35-stat-valor" data-stat="racas">—</span>
+          <span class="dnd35-stat-label">Raças Básicas</span>
+        </div>
+        <div class="dnd35-stat">
+          <span class="dnd35-stat-valor" data-stat="classes">—</span>
+          <span class="dnd35-stat-label">Classes Básicas</span>
+        </div>
+        <div class="dnd35-stat">
+          <span class="dnd35-stat-valor" data-stat="pericias">—</span>
+          <span class="dnd35-stat-label">Perícias</span>
+        </div>
+        <div class="dnd35-stat">
+          <span class="dnd35-stat-valor" data-stat="talentos">—</span>
+          <span class="dnd35-stat-label">Talentos</span>
+        </div>
+        <div class="dnd35-stat">
+          <span class="dnd35-stat-valor" data-stat="magias">—</span>
+          <span class="dnd35-stat-label">Magias</span>
+        </div>
+        <div class="dnd35-stat">
+          <span class="dnd35-stat-valor" data-stat="dominios">—</span>
+          <span class="dnd35-stat-label">Domínios</span>
+        </div>
+        <div class="dnd35-stat">
+          <span class="dnd35-stat-valor" data-stat="metodos_atributos">—</span>
+          <span class="dnd35-stat-label">Métodos de Atributos</span>
+        </div>
+        <div class="dnd35-stat">
+          <span class="dnd35-stat-valor" data-stat="itens_combate">—</span>
+          <span class="dnd35-stat-label">Armas, Armaduras e Escudos</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dnd35-footer">
+    Dungeons &amp; Dragons 3.5 • Arquitetura isolada em <code>/dnd35</code> e <code>/api/dnd35/*</code>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/shared/tema.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/dnd35/dnd35.js') }}?v={{ asset_v }}"></script>
+</body>
+</html>
