@@ -1,0 +1,97 @@
+"""Testes unitários do Orquestrador e Gerador Procedural Nível 1 (D&D 3.5)."""
+
+from __future__ import annotations
+
+import unittest
+
+from motor.motor_dnd35 import (
+    gerar_ficha_dnd35_nivel_1,
+    gerar_personagem_procedural_dnd35,
+    listar_classes,
+    listar_racas,
+)
+
+
+class TestProceduralDnd35(unittest.TestCase):
+    """Valida integração completa entre módulos na geração manual/híbrida e procedural."""
+
+    def test_gerar_ficha_manual_integra_modificadores_entre_modulos(self) -> None:
+        # Guerreiro Humano com Vitalidade (+3 PV) e Iniciativa Aprimorada (+4 Iniciativa) e Cota de Malha (-5 pen.)
+        ficha = gerar_ficha_dnd35_nivel_1(
+            {
+                "nome": "Sir Aldric",
+                "classe_id": "guerreiro",
+                "raca_id": "humano",
+                "tendencia": "LB",
+                "atributos_base": {
+                    "forca": 16,
+                    "destreza": 14,
+                    "constituicao": 14,
+                    "inteligencia": 10,
+                    "sabedoria": 10,
+                    "carisma": 8,
+                },
+                "talento_bonus_classe": "foco_em_arma",
+                "talentos_escolhidos": ["vitalidade", "iniciativa_aprimorada"],
+                "armadura_id": "cota_de_malha",
+                "escudo_id": "escudo_grande_de_metal",
+                "armas_ids": ["espada_longa"],
+                "modo_ouro": "maximo",
+            }
+        )
+
+        # PV: 10 (d10) + 2 (CON) + 3 (Vitalidade) = 15
+        self.assertEqual(ficha["classe"]["pv"]["total"], 15)
+        # Iniciativa: +2 (DES) + 4 (Iniciativa Aprimorada) = +6
+        self.assertEqual(ficha["combate"]["iniciativa"]["total"], 6)
+        # Penalidade de armadura efetiva (cota_de_malha -5 + escudo_grande_de_metal -2 = -7) afeta Natação (x2 = -14)
+        natacao = ficha["pericias"]["pericias"]["natacao"]
+        self.assertEqual(natacao["calculo"]["bonus_total"], 3 - 14)  # +3 FOR -14 armadura = -11
+        self.assertTrue(ficha["talentos"]["valido"])
+        self.assertTrue(ficha["pericias"]["validacao"]["valido"])
+        self.assertEqual(ficha["classe"]["ouro_inicial"]["total_po"], 240.0)
+
+    def test_gerador_procedural_todas_11_classes_e_7_racas(self) -> None:
+        classes = [c["id"] for c in listar_classes()]
+        racas = [r["id"] for r in listar_racas()]
+
+        for idx, cid in enumerate(classes):
+            rid = racas[idx % len(racas)]
+            f1 = gerar_personagem_procedural_dnd35(
+                classe_id=cid,
+                raca_id=rid,
+                metodo_atributos="padrao_4d6_descarta_menor",
+                seed=100 + idx,
+            )
+            f2 = gerar_personagem_procedural_dnd35(
+                classe_id=cid,
+                raca_id=rid,
+                metodo_atributos="padrao_4d6_descarta_menor",
+                seed=100 + idx,
+            )
+            self.assertEqual(f1, f2, f"Procedural não foi determinístico para {cid}/{rid}")
+            self.assertEqual(f1["cabecalho"]["nivel"], 1)
+            self.assertTrue(f1["talentos"]["valido"], f"Talentos inválidos em {cid}: {f1['talentos']['erros']}")
+            self.assertTrue(f1["pericias"]["validacao"]["valido"], f"Perícias inválidas em {cid}")
+            self.assertGreaterEqual(f1["classe"]["pv"]["total"], 1)
+            self.assertGreaterEqual(f1["combate"]["ca"]["normal"], 8)
+
+    def test_procedural_com_point_buy_e_valores_de_elite(self) -> None:
+        pb = gerar_personagem_procedural_dnd35(
+            classe_id="mago",
+            raca_id="elfo",
+            metodo_atributos="compra_por_pontos_padrao",
+            seed=7,
+        )
+        self.assertTrue(pb["magia"]["conjura"])
+        self.assertGreaterEqual(pb["magia"]["valor_atributo"], 15)
+
+        elite = gerar_personagem_procedural_dnd35(
+            classe_id="clerigo",
+            raca_id="anao",
+            metodo_atributos="valores_de_elite",
+            seed=9,
+        )
+        self.assertEqual(elite["rolagem_atributos"]["valores"], [15, 14, 13, 12, 10, 8])
+        self.assertTrue(elite["magia"]["conjura"])
+        self.assertEqual(len(elite["magia"]["dominios"]), 2)

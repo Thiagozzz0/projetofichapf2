@@ -40,14 +40,14 @@ Ordem planejada do menor para o maior volume:
   - Regra oficial 3.5: bônus do mesmo `tipo` (armadura, escudo, melhoria, moral, sorte, deflexão, natural, competência, sagrado/profano, etc.) **não se acumulam** (prevalece o maior); `esquiva`, `circunstancia` (fontes distintas), `sem_tipo`, `racial`, `sinergia` e penalidades acumulam conforme regra.
   - Rastreabilidade preservada (`ativos`, `sobrepostos`, `condicionais`) para auditoria e exibição na ficha.
 
-- [ ] **Marco Nível 1 (Base completa e validada)**
+- [x] **Marco Nível 1 (Base completa e validada)**
   - [x] **Resolvedor de Bônus Tipados + Atributos e Modificadores** (`motor/motor_dnd35/bonus.py` e `motor/motor_dnd35/atributos.py` — 9 métodos oficiais, Point Buy, sugestões procedurais, bônus raciais, piso de Inteligência 3, aumentos `4/8/12/16/20` e 10 novos testes em `tests/dnd35/`)
   - [x] **Raças e Classe inicial no 1º nível** (`motor/motor_dnd35/racas.py` e `motor/motor_dnd35/classes.py` — traços das 7 raças, DV cheio + `mod_con`, BBA, Fort/Ref/Von via `AcumuladorBonus`, proficiências, habilidades de classe, validação de tendência, ouro inicial nos 3 modos e pontos de perícia `×4` com 6 novos testes em `tests/dnd35/`)
   - [x] **Validador de Perícias (sem sinergias)** (`motor/motor_dnd35/pericias.py` — expansão `conhecimento_todos`, classe vs. cruzada, teto `4` / `2`, meia-graduação, `falar_idioma`, `somente_treinado`, penalidade de armadura `1x`/`2x`, bônus raciais via `AcumuladorBonus` e 5 novos testes em `tests/dnd35/`)
   - [x] **Validador de Talentos** (`motor/motor_dnd35/talentos.py` — slots de 1º nível, bônus Humano/Guerreiro/Monge/Mago/Ranger, checagem completa de pré-requisitos, extração de modificadores tipados, sugestor procedural por classe e 5 novos testes em `tests/dnd35/`)
   - [x] **Combate e Carga** (`motor/motor_dnd35/equipamentos.py` e `motor/motor_dnd35/combate.py` — Tabela 9-1 de carga em kg com fator de tamanho, deslocamento Anão/Bárbaro, pior penalidade equipamento vs. carga, falha arcana, CA Normal/Toque/Surpreso com Sabedoria do Monge, Iniciativa, Agarrar, Ataques 1M/2M/Acuidade/Distância e 5 novos testes em `tests/dnd35/`)
-  - Sistema de Magia nível 0 e 1 (espaços/dia + bônus por atributo alto, CD `10 + nível + mod`, falha de magia arcana)
-  - Gerador Procedural de Nível 1 (personagem completo pronto por classe/raça/seed)
+  - [x] **Sistema de Magia nível 0 e 1** (`motor/motor_dnd35/magias.py` — atributo mínimo `10 + círculo` bloqueando espaços e magias conhecidas, bônus por atributo alto, CD `10 + círculo + mod`, falha de magia arcana com exceção de armadura leve do Bardo, domínios de Clérigo e 4 novos testes em `tests/dnd35/`)
+  - [x] **Gerador Procedural de Nível 1** (`motor/motor_dnd35/procedural.py` — orquestrador Manual/Híbrido `gerar_ficha_dnd35_nivel_1` + gerador determinístico `gerar_personagem_procedural_dnd35` para todas as 11 classes e 7 raças com 3 novos testes em `tests/dnd35/`)
 - [ ] **Marco Nível 5** (progressão 2–5, aumento de atributo no 4º nível, talento no 3º, sinergias de perícias `5+ graduações`, magias até 3º círculo, multiclasse básica)
 - [ ] **Marco Nível 10** (progressão 6–10, ataques iterativos, aumento no 8º, talentos 6/9, magias até 5º círculo)
 - [ ] **Marco Nível 15** (progressão 11–15, aumento no 12º, talentos 12/15, magias até 8º círculo)

@@ -140,8 +140,14 @@ Consomem `dados/dnd35/equipamentos.json`, `racas.py` e `bonus.py`:
 
 ---
 
-## 8. Integração Futura no Marco Nível 1
+## 8. Módulo de Magia (`motor/motor_dnd35/magias.py`) e Orquestrador (`motor/motor_dnd35/procedural.py`)
 
-Todos os próximos módulos de `motor/motor_dnd35/` dependerão diretamente desta base:
-- **`magias.py`**: usa atributo-chave de conjuração para bônus de magias/dia e CD (`10 + circulo + mod`).
-- **`procedural.py`**: reutiliza `rolar_atributos_dnd35`, `sugerir_alocacao_atributos`, `sugerir_point_buy`, `sugerir_distribuicao_pericias`, `sugerir_talentos_nivel_1` e validadores dos demais módulos.
+- **`magias.py`**:
+  - Regra fundamental de atributo mínimo: `pode_conjurar_circulo(valor_atributo, circulo)` exige `valor >= 10 + círculo`. Quando o atributo é insuficiente, tanto os espaços por dia quanto as magias conhecidas daquele círculo são bloqueados/zerados.
+  - `magias_bonus_por_atributo`: aplica `1 + (mod - circulo) // 4` apenas para `circulo >= 1` quando o círculo está desbloqueado.
+  - `calcular_cd_magia`: `10 + círculo + mod_atributo + extras`.
+  - `calcular_falha_magia_arcana`: Bardo ignora armadura leve; Mago/Feiticeiro somam armadura + escudo; divinos `0%`.
+  - `calcular_conjuracao_nivel_1` e `sugerir_magias_nivel_1`: tratam Clérigo (+1 espaço de domínio e escolha obrigatória de 2 domínios), Druida, Mago (grimório inicial `3 + mod_int` no 1º círculo), Feiticeiro/Bardo (espontâneo) e Paladino/Ranger (sem conjuração no 1º nível).
+- **`procedural.py`**:
+  - `gerar_ficha_dnd35_nivel_1(payload)`: orquestra o fluxo completo (Manual ou Híbrido), injetando modificadores de talentos em PV, resistências, perícias, CA e iniciativa, além da penalidade efetiva de armadura/carga nas perícias.
+  - `gerar_personagem_procedural_dnd35(...)`: gera personagem completo pronto para mesa com `seed` determinística para qualquer uma das 11 classes e 7 raças.

@@ -277,14 +277,18 @@ def calcular_classe_nivel_1(
 
     conjuracao = classe.get("conjuracao")
     conjuracao_nv1: dict[str, Any] | None = None
-    if isinstance(conjuracao, dict) and conjuracao.get("conjura"):
+    if isinstance(conjuracao, dict):
+        niv_inicio = int(conjuracao.get("nivel_inicio") or 1)
+        mpd_1 = (conjuracao.get("magias_por_dia") or {}).get("1") or {}
+        mc_1 = (conjuracao.get("magias_conhecidas") or {}).get("1")
         conjuracao_nv1 = {
-            "conjura": True,
+            "conjura": 1 >= niv_inicio and bool(mpd_1),
             "tipo": conjuracao.get("tipo"),
-            "atributo_chave": conjuracao.get("atributo_chave"),
-            "nivel_inicio": conjuracao.get("nivel_inicio"),
-            "magias_por_dia_nivel_1": linha_1.get("magias_por_dia"),
-            "magias_conhecidas_nivel_1": linha_1.get("magias_conhecidas"),
+            "estilo": conjuracao.get("estilo"),
+            "atributo_chave": conjuracao.get("atributo"),
+            "nivel_inicio": niv_inicio,
+            "magias_por_dia_nivel_1": mpd_1,
+            "magias_conhecidas_nivel_1": mc_1,
         }
 
     tendencia_validacao = (
