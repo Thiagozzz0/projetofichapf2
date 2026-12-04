@@ -1,0 +1,283 @@
+{
+  "metadados": {
+    "sistema": "Dungeons & Dragons 3.5",
+    "edicao": "Livro do Mestre (Edição Revisada em Português)",
+    "capitulo": "Capítulo 6: Personagens — Valores de Habilidades",
+    "paginas": "169–170",
+    "fonte_pdf": "ref/3.5/Estilos de Rolagens de Atributos.pdf"
+  },
+  "regras_base": {
+    "ordem_atributos": [
+      "forca",
+      "destreza",
+      "constituicao",
+      "inteligencia",
+      "sabedoria",
+      "carisma"
+    ],
+    "formula_modificador": "floor((valor - 10) / 2)",
+    "niveis_aumento_atributo": [
+      4,
+      8,
+      12,
+      16,
+      20
+    ]
+  },
+  "compra_por_pontos": {
+    "valor_inicial": 8,
+    "valor_minimo": 8,
+    "valor_maximo": 18,
+    "tabela_custos": {
+      "8": 0,
+      "9": 1,
+      "10": 2,
+      "11": 3,
+      "12": 4,
+      "13": 5,
+      "14": 6,
+      "15": 8,
+      "16": 10,
+      "17": 13,
+      "18": 16
+    },
+    "orcamentos_campanha": [
+      {
+        "id": "campanha_poder_reduzido",
+        "nome": "Campanha de poder reduzido",
+        "pontos": 15
+      },
+      {
+        "id": "campanha_desafiadora",
+        "nome": "Campanha desafiadora",
+        "pontos": 22
+      },
+      {
+        "id": "padrao",
+        "nome": "Compra por Pontos Padrão",
+        "pontos": 25
+      },
+      {
+        "id": "campanha_dificil",
+        "nome": "Campanha difícil",
+        "pontos": 28
+      },
+      {
+        "id": "campanha_poder_elevado",
+        "nome": "Campanha de poder elevado",
+        "pontos": 32
+      }
+    ]
+  },
+  "metodos": [
+    {
+      "id": "padrao_4d6_descarta_menor",
+      "numero_variacao": null,
+      "nome": "Método Padrão (4d6, descarta o menor)",
+      "categoria": "rolagem",
+      "distribuicao_livre": true,
+      "ordem_fixa": null,
+      "parametros": {
+        "dados": "4d6",
+        "dados_por_habilidade": 4,
+        "faces": 6,
+        "descartar_menores": 1,
+        "quantidade_jogadas": 6,
+        "rolagem_extra_menor_dado_uma_vez": false,
+        "rerolar_uma_habilidade_mantendo_maior": false,
+        "trocar_duas_habilidades": false,
+        "regra_rerolagem_completa": null
+      },
+      "descricao": "Jogar 4d6 seis vezes, descartar o menor resultado de cada jogada e distribuir os seis totais entre as habilidades conforme desejar (Livro do Jogador)."
+    },
+    {
+      "id": "compra_por_pontos_padrao",
+      "numero_variacao": 1,
+      "nome": "Compra por Pontos Padrão",
+      "categoria": "compra_pontos",
+      "distribuicao_livre": true,
+      "ordem_fixa": null,
+      "parametros": {
+        "valor_inicial": 8,
+        "valor_minimo": 8,
+        "valor_maximo": 18,
+        "pontos_disponiveis": 25,
+        "perfis_campanha": [
+          "padrao"
+        ],
+        "usa_tabela_custos_padrao": true
+      },
+      "descricao": "Todas as habilidades começam no valor 8 e o jogador distribui 25 pontos conforme a tabela de custos (1 ponto até 14; custo progressivo de 15 a 18)."
+    },
+    {
+      "id": "compra_por_pontos_opcional",
+      "numero_variacao": 2,
+      "nome": "Método Opcional de Compra por Pontos",
+      "categoria": "compra_pontos",
+      "distribuicao_livre": true,
+      "ordem_fixa": null,
+      "parametros": {
+        "valor_inicial": 8,
+        "valor_minimo": 8,
+        "valor_maximo": 18,
+        "pontos_disponiveis": [
+          15,
+          22,
+          28,
+          32
+        ],
+        "perfis_campanha": [
+          "campanha_poder_reduzido",
+          "campanha_desafiadora",
+          "campanha_dificil",
+          "campanha_poder_elevado"
+        ],
+        "usa_tabela_custos_padrao": true
+      },
+      "descricao": "Usa a mesma tabela da Compra por Pontos Padrão, variando o orçamento conforme o nível de poder da campanha (15, 22, 28 ou 32 pontos)."
+    },
+    {
+      "id": "valores_de_elite",
+      "numero_variacao": 3,
+      "nome": "Valores de Elite",
+      "categoria": "arranjo_fixo",
+      "distribuicao_livre": true,
+      "ordem_fixa": null,
+      "parametros": {
+        "valores": [
+          15,
+          14,
+          13,
+          12,
+          10,
+          8
+        ]
+      },
+      "descricao": "Distribua os valores fixos 15, 14, 13, 12, 10 e 8 entre as seis habilidades conforme desejar (método padrão dos exemplos de PdMs do Capítulo 4)."
+    },
+    {
+      "id": "jogada_flutuante",
+      "numero_variacao": 4,
+      "nome": "Jogada Flutuante",
+      "categoria": "rolagem",
+      "distribuicao_livre": true,
+      "ordem_fixa": null,
+      "parametros": {
+        "dados": "4d6",
+        "dados_por_habilidade": 4,
+        "faces": 6,
+        "descartar_menores": 1,
+        "quantidade_jogadas": 6,
+        "rolagem_extra_menor_dado_uma_vez": true,
+        "rerolar_uma_habilidade_mantendo_maior": false,
+        "trocar_duas_habilidades": false,
+        "regra_rerolagem_completa": null
+      },
+      "descricao": "Jogue 4d6 seis vezes descartando o menor resultado. Uma única vez durante todo o processo, pode-se jogar novamente o dado que obtiver o menor resultado. Distribuição livre."
+    },
+    {
+      "id": "personagens_organicos",
+      "numero_variacao": 5,
+      "nome": "Personagens Orgânicos",
+      "categoria": "rolagem",
+      "distribuicao_livre": false,
+      "ordem_fixa": [
+        "forca",
+        "destreza",
+        "constituicao",
+        "inteligencia",
+        "sabedoria",
+        "carisma"
+      ],
+      "parametros": {
+        "dados": "4d6",
+        "dados_por_habilidade": 4,
+        "faces": 6,
+        "descartar_menores": 1,
+        "quantidade_jogadas": 6,
+        "rolagem_extra_menor_dado_uma_vez": false,
+        "rerolar_uma_habilidade_mantendo_maior": true,
+        "trocar_duas_habilidades": true,
+        "regra_rerolagem_completa": null
+      },
+      "descricao": "Jogue 4d6 seis vezes descartando o menor resultado e atribua na ordem (FOR, DES, CON, INT, SAB, CAR). Jogue novamente uma habilidade à escolha mantendo o maior valor e depois troque os valores entre duas habilidades."
+    },
+    {
+      "id": "personagens_padrao_personalizados",
+      "numero_variacao": 6,
+      "nome": "Personagens Padrão Personalizados",
+      "categoria": "rolagem",
+      "distribuicao_livre": true,
+      "ordem_fixa": null,
+      "parametros": {
+        "dados": "3d6",
+        "dados_por_habilidade": 3,
+        "faces": 6,
+        "descartar_menores": 0,
+        "quantidade_jogadas": 6,
+        "rolagem_extra_menor_dado_uma_vez": false,
+        "rerolar_uma_habilidade_mantendo_maior": false,
+        "trocar_duas_habilidades": false,
+        "regra_rerolagem_completa": {
+          "soma_modificadores_min_exclusiva": -3,
+          "maior_atributo_min": 12
+        }
+      },
+      "descricao": "Jogue 3d6 seis vezes e distribua livremente. Re-role todo o conjunto se a soma dos modificadores for <= -3 ou se nenhuma habilidade for >= 12."
+    },
+    {
+      "id": "personagens_padrao_aleatorios",
+      "numero_variacao": 7,
+      "nome": "Personagens Padrão Aleatórios",
+      "categoria": "rolagem",
+      "distribuicao_livre": false,
+      "ordem_fixa": [
+        "forca",
+        "destreza",
+        "constituicao",
+        "inteligencia",
+        "sabedoria",
+        "carisma"
+      ],
+      "parametros": {
+        "dados": "3d6",
+        "dados_por_habilidade": 3,
+        "faces": 6,
+        "descartar_menores": 0,
+        "quantidade_jogadas": 6,
+        "rolagem_extra_menor_dado_uma_vez": false,
+        "rerolar_uma_habilidade_mantendo_maior": false,
+        "trocar_duas_habilidades": false,
+        "regra_rerolagem_completa": {
+          "soma_modificadores_min_exclusiva": -3,
+          "maior_atributo_min": 12
+        }
+      },
+      "descricao": "Jogue 3d6 seis vezes e atribua em ordem (FOR, DES, CON, INT, SAB, CAR). Re-role todo o conjunto se a soma dos modificadores for <= -3 ou se nenhuma habilidade for >= 12."
+    },
+    {
+      "id": "personagens_poderosos",
+      "numero_variacao": 8,
+      "nome": "Personagens Poderosos",
+      "categoria": "rolagem",
+      "distribuicao_livre": true,
+      "ordem_fixa": null,
+      "parametros": {
+        "dados": "5d6",
+        "dados_por_habilidade": 5,
+        "faces": 6,
+        "descartar_menores": 2,
+        "quantidade_jogadas": 6,
+        "rolagem_extra_menor_dado_uma_vez": false,
+        "rerolar_uma_habilidade_mantendo_maior": false,
+        "trocar_duas_habilidades": false,
+        "regra_rerolagem_completa": {
+          "soma_modificadores_min_exclusiva": 2,
+          "maior_atributo_min": 15
+        }
+      },
+      "descricao": "Jogue 5d6 seis vezes, descartando sempre os dois resultados menores, e distribua livremente. Re-role todo o conjunto se a soma dos modificadores for <= +2 ou se nenhuma habilidade for >= 15."
+    }
+  ],
+  "nota_rpga": "No programa de campanhas administrado pela RPGA Network, os PJs utilizam o método de compra por pontos padrão (25 pontos); campanhas anteriores como Living Greyhawk utilizavam o método opcional com 28 pontos."
+}
