@@ -2,6 +2,24 @@
 
 from __future__ import annotations
 
+from .atributos import (
+    NIVEIS_AUMENTO_ATRIBUTO,
+    ORDEM_ATRIBUTOS,
+    aumentos_permitidos_por_nivel,
+    calcular_atributos_finais,
+    calcular_custo_point_buy,
+    calcular_modificador,
+    rolar_atributos_dnd35,
+    sugerir_alocacao_atributos,
+    sugerir_point_buy,
+)
+from .bonus import (
+    TIPOS_ACUMULAVEIS,
+    TIPOS_NAO_ACUMULAVEIS,
+    AcumuladorBonus,
+    Modificador,
+    resolver_bonus,
+)
 from .dados import (
     DIR_DADOS_DND35,
     RAIZ_PROJETO,
@@ -34,8 +52,18 @@ from .dados import (
 
 __all__ = [
     "DIR_DADOS_DND35",
+    "NIVEIS_AUMENTO_ATRIBUTO",
+    "ORDEM_ATRIBUTOS",
     "RAIZ_PROJETO",
     "TEMPLATE_PDF_DND35",
+    "TIPOS_ACUMULAVEIS",
+    "TIPOS_NAO_ACUMULAVEIS",
+    "AcumuladorBonus",
+    "Modificador",
+    "aumentos_permitidos_por_nivel",
+    "calcular_atributos_finais",
+    "calcular_custo_point_buy",
+    "calcular_modificador",
     "carregar_atributos",
     "carregar_classes",
     "carregar_descricao",
@@ -59,5 +87,9 @@ __all__ = [
     "mapa_pericias",
     "mapa_racas",
     "mapa_talentos",
+    "resolver_bonus",
     "resumo_catalogo_dnd35",
+    "rolar_atributos_dnd35",
+    "sugerir_alocacao_atributos",
+    "sugerir_point_buy",
 ]

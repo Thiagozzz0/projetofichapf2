@@ -35,14 +35,14 @@ Ordem planejada do menor para o maior volume:
 
 ## Fase 2 — Motor de Regras (`motor/motor_dnd35/`) + Testes (`tests/dnd35/`)
 
-- **Diretriz de Arquitetura (Obrigatória desde o Nível 1): Resolvedor de Bônus Tipados / Empilhamento**
-  - Implementar um acumulador modular de modificadores `{valor, tipo, fonte}` em vez de somas diretas.
-  - Regra oficial 3.5: bônus do mesmo `tipo` (armadura, escudo, melhoria, moral, sorte, deflexão, natural, competência, sagrado/profano, etc.) **não se acumulam** (prevalece o maior); `esquiva`, `circunstancia` (fontes distintas), `sem_tipo` e penalidades acumulam normalmente.
-  - Preservar a rastreabilidade (`fonte`) para exibir o detalhamento dos cálculos na ficha.
+- **Diretriz de Arquitetura (Obrigatória desde o Nível 1): Resolvedor de Bônus Tipados / Empilhamento** — documentada em [`arquitetura_motor.md`](arquitetura_motor.md) e implementada em `motor/motor_dnd35/bonus.py`
+  - Acumulador modular de modificadores `{valor, tipo, fonte}` aplicado a todas as fórmulas.
+  - Regra oficial 3.5: bônus do mesmo `tipo` (armadura, escudo, melhoria, moral, sorte, deflexão, natural, competência, sagrado/profano, etc.) **não se acumulam** (prevalece o maior); `esquiva`, `circunstancia` (fontes distintas), `sem_tipo`, `racial`, `sinergia` e penalidades acumulam conforme regra.
+  - Rastreabilidade preservada (`ativos`, `sobrepostos`, `condicionais`) para auditoria e exibição na ficha.
 
 - [ ] **Marco Nível 1 (Base completa e validada)**
-  - Atributos e Modificadores (rolagens/Point Buy, bônus raciais)
-  - Classe inicial no 1º nível (DV cheio, BBA, Fort/Ref/Von, proficiências, habilidades de classe)
+  - [x] **Resolvedor de Bônus Tipados + Atributos e Modificadores** (`motor/motor_dnd35/bonus.py` e `motor/motor_dnd35/atributos.py` — 9 métodos oficiais, Point Buy, sugestões procedurais, bônus raciais, piso de Inteligência 3, aumentos `4/8/12/16/20` e 10 novos testes em `tests/dnd35/`)
+  - [ ] Classe inicial no 1º nível (DV cheio, BBA, Fort/Ref/Von, proficiências, habilidades de classe)
   - Validador de Perícias (`×4` no 1º nível, classe vs. cruzada, teto `4` / `2`, sinergias)
   - Validador de Talentos (1º nível + bônus raciais/de classe + checagem de pré-requisitos)
   - Combate e Carga (CA Normal/Toque/Surpreso, Iniciativa, Agarrar, Tamanho, capacidade de carga)
