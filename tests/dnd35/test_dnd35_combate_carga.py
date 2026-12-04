@@ -171,3 +171,74 @@ class TestCombateECargaDnd35(unittest.TestCase):
         self.assertEqual(len(comb["ataques"]), 2)
         self.assertGreater(comb["equipamento_carga"]["peso_total_kg"], 20.0)
         self.assertEqual(comb["equipamento_carga"]["falha_magia_arcana_pct"], 45)
+
+    def test_monge_desarmado_peso_pequeno_e_bonus_raciais_combate(self) -> None:
+        # 1. Monge Humano (1d6) vs Monge Halfling (1d4) no ataque desarmado
+        atq_monge_hum = calcular_ataque_arma(
+            "ataque_desarmado",
+            bba=0,
+            atributos_finais=self.atributos_guerreiro,
+            raca_id="humano",
+            classe_id="monge",
+        )
+        self.assertEqual(atq_monge_hum["dano_dado"], "1d6")
+        self.assertEqual(atq_monge_hum["dano_texto"], "1d6+3")
+
+        atq_monge_half = calcular_ataque_arma(
+            "ataque_desarmado",
+            bba=0,
+            atributos_finais=self.atributos_ladino_halfling,
+            raca_id="halfling",
+            classe_id="monge",
+        )
+        self.assertEqual(atq_monge_half["dano_dado"], "1d4")
+        self.assertEqual(atq_monge_half["dano_texto"], "1d4")
+
+        # 2. Peso x0.5 para equipamentos de raças Pequenas (Brunea 15kg + Espada Longa 2kg -> 8.5kg)
+        comb_half = calcular_combate_nivel_1(
+            atributos_finais=self.atributos_ladino_halfling,
+            bba=1,
+            raca_id="halfling",
+            classe_id="guerreiro",
+            armadura_id="brunea",
+            armas_ids=["espada_longa"],
+            peso_extra_kg=1.0,
+        )
+        self.assertEqual(comb_half["equipamento_carga"]["fator_peso_tamanho"], 0.5)
+        self.assertEqual(comb_half["equipamento_carga"]["peso_total_kg"], 9.5)
+
+        # 3. Halfling: +1 racial fixo com funda/azagaia e +1 condicional quando adaga é arremessada
+        atq_funda = calcular_ataque_arma(
+            "funda",
+            bba=0,
+            atributos_finais=self.atributos_ladino_halfling,
+            raca_id="halfling",
+        )
+        # DES +4 + Tam +1 + Racial Halfling +1 = +6
+        self.assertEqual(atq_funda["bonus_ataque"], 6)
+
+        atq_adaga_half = calcular_ataque_arma(
+            "adaga",
+            bba=0,
+            atributos_finais=self.atributos_ladino_halfling,
+            raca_id="halfling",
+            talentos_possuidos=["acuidade_com_arma"],
+        )
+        # Corpo a corpo fica +5, mas traz condicional "+1 quando arremessada"
+        self.assertEqual(atq_adaga_half["bonus_ataque"], 5)
+        self.assertEqual(len(atq_adaga_half["calculo_ataque"]["condicionais"]), 1)
+
+        # 4. Anão: +4 esquiva condicional na CA contra gigantes e +1 condicional em ataque vs orcs/goblinoides
+        ca_anao = calcular_ca(self.atributos_guerreiro, raca_id="anao", armadura_id="brunea")
+        self.assertEqual(ca_anao["normal"], 16)  # 10 + 4 + 2 (condicional não altera CA fixa)
+        self.assertEqual(len(ca_anao["detalhes"]["normal"]["condicionais"]), 1)
+        self.assertEqual(ca_anao["detalhes"]["normal"]["condicionais"][0]["valor"], 4)
+
+        atq_anao = calcular_ataque_arma(
+            "machado_de_batalha",
+            bba=1,
+            atributos_finais=self.atributos_guerreiro,
+            raca_id="anao",
+        )
+        self.assertEqual(len(atq_anao["calculo_ataque"]["condicionais"]), 1)
+        self.assertEqual(atq_anao["calculo_ataque"]["condicionais"][0]["valor"], 1)

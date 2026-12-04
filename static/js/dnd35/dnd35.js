@@ -19,6 +19,8 @@
     etapaAtual: 1,
     fichaAtual: null,
     ultimosValoresRolados: null,
+    catalogoMagiasClasse: {},
+    buscaMagias: "",
     manual: {
       nome: "",
       jogador: "",
@@ -44,6 +46,7 @@
       armas_ids: [],
       modo_ouro: "media",
       dominios_ids: ["da_cura", "do_bem"],
+      magias_escolhidas: { "0": [], "1": [] },
       magias_preview: null,
     },
   };
@@ -569,35 +572,169 @@
     }
   }
 
-  async function atualizarPreviewMagias() {
+  async function carregarCatalogoMagiasClasse(classeId) {
+    if (state.catalogoMagiasClasse[classeId]) {
+      return state.catalogoMagiasClasse[classeId];
+    }
+    const [r0, r1] = await Promise.all([
+      fetch(`/api/dnd35/magias?classe=${encodeURIComponent(classeId)}&circulo=0`, { headers: { Accept: "application/json" } }),
+      fetch(`/api/dnd35/magias?classe=${encodeURIComponent(classeId)}&circulo=1`, { headers: { Accept: "application/json" } }),
+    ]);
+    const d0 = r0.ok ? await r0.json() : { magias: [] };
+    const d1 = r1.ok ? await r1.json() : { magias: [] };
+    const mapa = { "0": d0.magias || [], "1": d1.magias || [] };
+    state.catalogoMagiasClasse[classeId] = mapa;
+    return mapa;
+  }
+
+  function renderSelecaoMagias(prevEl, sug, catalogo) {
+    const cid = state.manual.classe_id;
+    const estilo = String(sug.estilo || "");
+    const conhecMax = sug.magias_conhecidas_max;
+    const espacos = sug.espacos_por_circulo || {};
+    const busca = state.buscaMagias.trim().toLowerCase();
+
+    const blocosHtml = Object.keys(espacos)
+      .sort((a, b) => Number(a) - Number(b))
+      .map((cStr) => {
+        const esp = espacos[cStr];
+        if (esp.bloqueado_por_atributo) {
+          state.manual.magias_escolhidas[cStr] = [];
+          return `<div class="dnd35-magia-circulo-box">
+            <div class="dnd35-magia-circulo-cab">
+              <strong>${esc(cStr)}º Círculo</strong>
+              <span class="dnd35-hint" style="margin:0;">Bloqueado (requer atributo ≥ ${esc(esp.atributo_minimo)})</span>
+            </div>
+          </div>`;
+        }
+
+        if (cid === "mago" && cStr === "0") {
+          const totalTruques = (catalogo["0"] || []).length;
+          return `<div class="dnd35-magia-circulo-box">
+            <div class="dnd35-magia-circulo-cab">
+              <strong>0º Círculo (Truques) — ${esc(esp.espacos_total)} espaço(s)/dia • CD ${esc(esp.cd)}</strong>
+              <span class="dnd35-hint" style="margin:0;">Todos os ${esc(totalTruques)} truques já constam no grimório inicial</span>
+            </div>
+          </div>`;
+        }
+
+        const limite = conhecMax
+          ? Number(conhecMax[cStr] || 0)
+          : Number(esp.espacos_base || 0) + Number(esp.espacos_bonus || 0);
+        const selecionadas = (state.manual.magias_escolhidas[cStr] || []).slice(0, limite);
+        state.manual.magias_escolhidas[cStr] = selecionadas;
+        const setSel = new Set(selecionadas);
+
+        const rotuloModo = estilo === "preparada_grimorio"
+          ? "Grimório inicial"
+          : conhecMax
+            ? "Conhecidas"
+            : "Preparadas";
+
+        const lista = (catalogo[cStr] || []).filter((m) => {
+          if (!busca) return true;
+          return (
+            String(m.nome || "").toLowerCase().includes(busca) ||
+            String(m.resumo || "").toLowerCase().includes(busca)
+          );
+        });
+
+        const checksHtml = lista
+          .map((m) => {
+            const mid = String(m.magia_id || m.id || "");
+            const checked = setSel.has(mid);
+            const disabled = !checked && selecionadas.length >= limite;
+            return `
+              <label class="dnd35-check-item ${disabled ? "is-disabled" : ""}">
+                <input type="checkbox" data-magia-circ="${esc(cStr)}" data-magia-id="${esc(mid)}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}>
+                <span>
+                  <span class="dnd35-check-nome">${esc(m.nome)}</span>
+                  <span class="dnd35-check-desc">${esc(m.resumo || "")}</span>
+                </span>
+              </label>`;
+          })
+          .join("");
+
+        return `<div class="dnd35-magia-circulo-box">
+          <div class="dnd35-magia-circulo-cab">
+            <strong>${esc(cStr)}º Círculo (${esc(esp.espacos_total)} espaço(s)/dia • CD ${esc(esp.cd)})</strong>
+            <span class="dnd35-saldo-pill" style="min-height:34px; padding:4px 10px;">${esc(rotuloModo)}: ${esc(selecionadas.length)} / ${esc(limite)}</span>
+          </div>
+          <div class="dnd35-check-grid dnd35-check-grid--compact">${checksHtml}</div>
+        </div>`;
+      })
+      .join("");
+
+    prevEl.innerHTML = `
+      <div class="dnd35-subpainel-cab">
+        <span class="dnd35-hint" style="margin:0;">Opcional: marque suas magias ou deixe vazio / clique em Sugerir Magias.</span>
+        <input type="search" id="man-magias-busca" value="${esc(state.buscaMagias)}" placeholder="Filtrar magias...">
+      </div>
+      ${blocosHtml}
+    `;
+
+    const buscaInp = prevEl.querySelector("#man-magias-busca");
+    if (buscaInp) {
+      buscaInp.addEventListener("input", (e) => {
+        state.buscaMagias = e.target.value;
+        const pos = e.target.selectionStart;
+        renderSelecaoMagias(prevEl, sug, catalogo);
+        const reInp = prevEl.querySelector("#man-magias-busca");
+        if (reInp) {
+          reInp.focus();
+          if (pos !== null) reInp.setSelectionRange(pos, pos);
+        }
+      });
+    }
+
+    prevEl.querySelectorAll("[data-magia-id]").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        const cStr = chk.getAttribute("data-magia-circ");
+        const mid = chk.getAttribute("data-magia-id");
+        const listaSel = state.manual.magias_escolhidas[cStr] || [];
+        if (chk.checked) {
+          if (!listaSel.includes(mid)) listaSel.push(mid);
+          state.manual.magias_escolhidas[cStr] = listaSel;
+        } else {
+          state.manual.magias_escolhidas[cStr] = listaSel.filter((x) => x !== mid);
+        }
+        renderSelecaoMagias(prevEl, sug, catalogo);
+      });
+    });
+  }
+
+  async function atualizarPreviewMagias(aplicarSugestao = false) {
     const prevEl = document.getElementById("man-magias-preview");
     if (!prevEl) return;
     try {
-      const sug = await postJson("/api/dnd35/sugerir-etapa", {
-        etapa: "magias",
-        classe_id: state.manual.classe_id,
-        raca_id: state.manual.raca_id,
-        atributos_base: state.manual.atributos_base,
-        dominios_ids: state.manual.classe_id === "clerigo" ? state.manual.dominios_ids : null,
-      });
+      const [sug, catalogo] = await Promise.all([
+        postJson("/api/dnd35/sugerir-etapa", {
+          etapa: "magias",
+          classe_id: state.manual.classe_id,
+          raca_id: state.manual.raca_id,
+          atributos_base: state.manual.atributos_base,
+          dominios_ids: state.manual.classe_id === "clerigo" ? state.manual.dominios_ids : null,
+        }),
+        carregarCatalogoMagiasClasse(state.manual.classe_id),
+      ]);
       state.manual.magias_preview = sug;
       if (!sug.conjura) {
         prevEl.innerHTML = `<p class="dnd35-hint">${esc(sug.motivo)}</p>`;
         return;
       }
-      const linhas = Object.keys(sug.espacos_por_circulo || {})
-        .sort((a, b) => Number(a) - Number(b))
-        .map((cStr) => {
+      if (aplicarSugestao) {
+        const novas = { "0": [], "1": [] };
+        Object.keys(sug.espacos_por_circulo || {}).forEach((cStr) => {
           const esp = sug.espacos_por_circulo[cStr];
-          if (esp.bloqueado_por_atributo) {
-            return `<div><strong>${esc(cStr)}º Círculo:</strong> Bloqueado (requer atributo ≥ ${esc(esp.atributo_minimo)}).</div>`;
-          }
-          const lista = (sug.preparadas_sugeridas?.[cStr]?.length ? sug.preparadas_sugeridas[cStr] : sug.conhecidas_sugeridas?.[cStr]) || [];
-          const nomes = lista.map((m) => esc(m.nome)).join(", ") || "Lista completa da classe";
-          return `<div><strong>${esc(cStr)}º Círculo (${esc(esp.espacos_total)} espaço(s)/dia, CD ${esc(esp.cd)}):</strong> ${nomes}</div>`;
-        })
-        .join("");
-      prevEl.innerHTML = `<div class="dnd35-hint" style="display:flex; flex-direction:column; gap:6px;">${linhas}</div>`;
+          if (esp.bloqueado_por_atributo) return;
+          const listaSug = sug.magias_conhecidas_max
+            ? sug.conhecidas_sugeridas?.[cStr] || []
+            : sug.preparadas_sugeridas?.[cStr] || [];
+          novas[cStr] = listaSug.map((m) => String(m.magia_id || m.id || "")).filter(Boolean);
+        });
+        state.manual.magias_escolhidas = novas;
+      }
+      renderSelecaoMagias(prevEl, sug, catalogo);
     } catch (err) {
       prevEl.innerHTML = `<p class="dnd35-hint">${esc(err.message)}</p>`;
     }
@@ -682,6 +819,17 @@
         if (f.magia?.dominios?.length === 2) {
           state.manual.dominios_ids = f.magia.dominios.map((d) => d.id);
         }
+        state.manual.magias_escolhidas = { "0": [], "1": [] };
+        if (f.magia?.conjura) {
+          ["0", "1"].forEach((cStr) => {
+            const lista = f.magia.magias_conhecidas_max
+              ? f.magia.conhecidas_sugeridas?.[cStr] || []
+              : f.magia.preparadas_sugeridas?.[cStr] || [];
+            state.manual.magias_escolhidas[cStr] = lista
+              .map((m) => String(m.magia_id || m.id || ""))
+              .filter(Boolean);
+          });
+        }
         abrirModo("manual");
         irParaEtapa(1);
       },
@@ -756,6 +904,8 @@
       state.manual.graduacoes_pericias = {};
       state.manual.talentos_escolhidos = [];
       state.manual.talento_bonus_classe = "";
+      state.manual.magias_escolhidas = { "0": [], "1": [] };
+      state.buscaMagias = "";
       aplicarPerfilPadraoClasse(state.manual.classe_id, true);
       atualizarTendenciasPermitidas();
       atualizarInfoRacaEClasse();
@@ -898,10 +1048,28 @@
         mostrarFeedback(err.message, true);
       }
     });
-    document.getElementById("btn-man-sugerir-magias")?.addEventListener("click", () => atualizarPreviewMagias());
+    document.getElementById("btn-man-sugerir-magias")?.addEventListener("click", () => {
+      atualizarPreviewMagias(true).then(() => mostrarFeedback("Magias sugeridas automaticamente para a classe."));
+    });
 
     // Montar Ficha Manual
     const montarManual = async () => {
+      const magSel = state.manual.magias_escolhidas || { "0": [], "1": [] };
+      const temMagiasManuais = (magSel["0"] && magSel["0"].length > 0) || (magSel["1"] && magSel["1"].length > 0);
+      let magiasPayload = undefined;
+      if (temMagiasManuais) {
+        magiasPayload = {
+          "0": [...(magSel["0"] || [])],
+          "1": [...(magSel["1"] || [])],
+        };
+        if (state.manual.classe_id === "mago" && magiasPayload["0"].length === 0) {
+          const catMago = state.catalogoMagiasClasse["mago"];
+          if (catMago?.["0"]?.length) {
+            magiasPayload["0"] = catMago["0"].map((m) => String(m.magia_id || m.id || "")).filter(Boolean);
+          }
+        }
+      }
+
       const payload = {
         nome: state.manual.nome || undefined,
         jogador: state.manual.jogador || "",
@@ -929,6 +1097,7 @@
         armas_ids: state.manual.armas_ids,
         modo_ouro: state.manual.modo_ouro,
         dominios_ids: state.manual.classe_id === "clerigo" ? state.manual.dominios_ids : undefined,
+        magias_escolhidas: magiasPayload,
       };
       // Se usuário não escolheu talentos ainda, remove a chave para o motor sugerir no híbrido
       if (!state.manual.talentos_escolhidos.length && !state.manual.talento_bonus_classe) {

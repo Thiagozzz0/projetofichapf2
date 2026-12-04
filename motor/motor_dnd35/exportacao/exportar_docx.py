@@ -25,6 +25,7 @@ from motor.motor_dnd35.exportacao.comum import (
     fmt_peso,
     formatar_magias_resumo,
     formatar_metodo_atributos,
+    obter_falha_arcana_efetiva,
 )
 
 _RE_XML_INVALIDO = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -276,10 +277,12 @@ def exportar_ficha_dnd35_docx(ficha: dict[str, Any]) -> bytes:
     partes.append(_titulo_secao("EQUIPAMENTO & CAPACIDADE DE CARGA"))
     arm_nome = eq["armadura"]["nome"] if eq.get("armadura") else "Nenhuma"
     esc_nome = eq["escudo"]["nome"] if eq.get("escudo") else "Nenhum"
+    falha_efetiva, falha_nota = obter_falha_arcana_efetiva(ficha)
+    falha_txt = f"{falha_efetiva}% ({falha_nota})" if falha_nota else f"{falha_efetiva}%"
     partes.append(
         _p(
             f"Armadura: {arm_nome} | Escudo: {esc_nome} | Penalidade efetiva: {eq['penalidade_armadura_efetiva']} | "
-            f"Falha arcana: {eq['falha_magia_arcana_pct']}% | Carga: {fmt_peso(carga['peso_total_kg'])} ({carga['categoria'].capitalize()}) "
+            f"Falha arcana: {falha_txt} | Carga: {fmt_peso(carga['peso_total_kg'])} ({carga['categoria'].capitalize()}) "
             f"[Leve {fmt_peso(limites['leve_max_kg'])}, Média {fmt_peso(limites['media_max_kg'])}, Pesada {fmt_peso(limites['pesada_max_kg'])}]"
         )
     )

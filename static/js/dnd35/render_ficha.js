@@ -72,7 +72,30 @@
     const resMap = cls.resistencias;
     const talentosMap = new Map((opcoes?.talentos || []).map((t) => [t.id, t]));
     const tracos = cls.tracos_raciais?.tracos_raciais || [];
-    const idiomas = cls.tracos_raciais?.idiomas_basicos || ["Comum"];
+    const idiomas = [...(cls.tracos_raciais?.idiomas_basicos || ["Comum"])];
+    const idiomasEscolhidos = cls.tracos_raciais?.idiomas_escolhidos || [];
+    idiomasEscolhidos.forEach((idExtra) => {
+      if (idExtra && !idiomas.includes(idExtra)) idiomas.push(idExtra);
+    });
+    const extrasInt = Number(cls.tracos_raciais?.idiomas_adicionais_qtd || 0);
+    const extrasPer = Number(ficha.pericias?.pericias?.falar_idioma?.graduacao_efetiva || 0);
+    const restInt = Math.max(0, extrasInt - idiomasEscolhidos.length);
+    const restPer = Math.max(0, extrasPer - Math.max(0, idiomasEscolhidos.length - extrasInt));
+    if (restInt > 0) idiomas.push(`+${restInt} adicional(is) por INT`);
+    if (restPer > 0) idiomas.push(`+${restPer} por Falar Idioma`);
+
+    let falhaEfetiva = 0;
+    let falhaNota = "";
+    if (!ficha.magia?.conjura) {
+      falhaNota = Number(eq.falha_magia_arcana_pct || 0) > 0 ? " (não conjurador)" : "";
+    } else if (String(ficha.magia.tipo || "").toLowerCase() !== "arcana") {
+      falhaNota = Number(eq.falha_magia_arcana_pct || 0) > 0 ? " (conjuração divina)" : "";
+    } else {
+      falhaEfetiva = Number(ficha.magia.falha_magia_arcana_pct || 0);
+      if (falhaEfetiva === 0 && Number(eq.falha_magia_arcana_pct || 0) > 0) {
+        falhaNota = " (isento: Bardo em armadura leve)";
+      }
+    }
     const todasPericias = Object.values(ficha.pericias.pericias || {}).sort((a, b) =>
       String(a.nome).localeCompare(String(b.nome), "pt-BR")
     );
@@ -218,7 +241,7 @@
           Armadura: <strong>${esc(eq.armadura?.nome || "Nenhuma")}</strong> •
           Escudo: <strong>${esc(eq.escudo?.nome || "Nenhum")}</strong> •
           Penalidade efetiva: <strong>${esc(eq.penalidade_armadura_efetiva)}</strong> •
-          Falha arcana: <strong>${esc(eq.falha_magia_arcana_pct)}%</strong>
+          Falha arcana: <strong>${esc(falhaEfetiva)}%</strong>${esc(falhaNota)}
         </p>
         ${ataquesHtml}
       </div>

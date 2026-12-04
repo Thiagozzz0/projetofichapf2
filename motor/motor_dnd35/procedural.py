@@ -434,6 +434,7 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         talentos_possuidos=talentos_res["talentos_finais"],
         modificadores_ca=mods_tal["ca"],
         modificadores_iniciativa=mods_tal["iniciativa"],
+        modificadores_agarrar=mods_tal["agarrar"],
     )
 
     if payload.get("magias_escolhidas") is not None:
@@ -455,6 +456,10 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         magia_res["falha_magia_arcana_pct"] = calcular_falha_magia_arcana(
             classe["id"], armadura_id=armadura_id, escudo_id=escudo_id
         )
+
+    idiomas_extras = [str(i).strip() for i in (payload.get("idiomas_extras") or []) if str(i).strip()]
+    if idiomas_extras and isinstance(classe_res.get("tracos_raciais"), dict):
+        classe_res["tracos_raciais"]["idiomas_escolhidos"] = idiomas_extras
 
     talentos_serializado = {
         **talentos_res,

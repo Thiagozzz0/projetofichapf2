@@ -1001,3 +1001,27 @@ body.dnd35-page {
     width: 100%;
   }
 }
+
+.dnd35-magias-sel-area {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dnd35-magia-circulo-box {
+  background: var(--dnd35-paper);
+  border: 1px solid var(--dnd35-border-soft);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dnd35-magia-circulo-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}

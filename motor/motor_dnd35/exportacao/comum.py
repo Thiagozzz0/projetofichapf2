@@ -164,13 +164,52 @@ def coletar_tracos_raciais(ficha: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def coletar_idiomas(ficha: dict[str, Any]) -> list[str]:
-    """Extrai os idiomas iniciais do personagem."""
+    """Extrai os idiomas iniciais e saldos adicionais por Inteligência / Falar Idioma."""
     bloco = ficha.get("classe", {}).get("tracos_raciais")
+    idiomas: list[str] = []
+    escolhidos: list[str] = []
+    extras_int = 0
     if isinstance(bloco, dict):
-        basicos = [str(i) for i in (bloco.get("idiomas_basicos") or []) if str(i).strip()]
-        if basicos:
-            return basicos
-    return ["Comum"]
+        idiomas = [str(i) for i in (bloco.get("idiomas_basicos") or []) if str(i).strip()]
+        escolhidos = [str(i) for i in (bloco.get("idiomas_escolhidos") or []) if str(i).strip()]
+        extras_int = int(bloco.get("idiomas_adicionais_qtd") or 0)
+    if not idiomas:
+        idiomas = ["Comum"]
+
+    for item in escolhidos:
+        if item not in idiomas:
+            idiomas.append(item)
+
+    falar_per = (ficha.get("pericias", {}).get("pericias") or {}).get("falar_idioma") or {}
+    extras_per = int(falar_per.get("graduacao_efetiva") or 0)
+
+    cobertos = len(escolhidos)
+    rest_int = max(0, extras_int - cobertos)
+    sobra_cobertos = max(0, cobertos - extras_int)
+    rest_per = max(0, extras_per - sobra_cobertos)
+
+    if rest_int > 0:
+        idiomas.append(f"+{rest_int} adicional(is) por INT")
+    if rest_per > 0:
+        idiomas.append(f"+{rest_per} por Falar Idioma")
+    return idiomas
+
+
+def obter_falha_arcana_efetiva(ficha: dict[str, Any]) -> tuple[int, str]:
+    """Retorna (percentual_efetivo, nota_explicativa) alinhado entre Equipamentos e Magias."""
+    mag = ficha.get("magia") or {}
+    eq = (ficha.get("combate") or {}).get("equipamento_carga") or {}
+    bruta = int(eq.get("falha_magia_arcana_pct") or 0)
+
+    if not mag.get("conjura"):
+        return (0, "não conjurador") if bruta > 0 else (0, "")
+    if str(mag.get("tipo") or "").lower() != "arcana":
+        return (0, "conjuração divina") if bruta > 0 else (0, "")
+
+    efetiva = int(mag.get("falha_magia_arcana_pct") or 0)
+    if efetiva == 0 and bruta > 0:
+        return (0, "isento: Bardo em armadura leve")
+    return (efetiva, "")
 
 
 def coletar_condicionais_resistencias(ficha: dict[str, Any]) -> list[str]:

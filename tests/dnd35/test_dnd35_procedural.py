@@ -95,3 +95,27 @@ class TestProceduralDnd35(unittest.TestCase):
         self.assertEqual(elite["rolagem_atributos"]["valores"], [15, 14, 13, 12, 10, 8])
         self.assertTrue(elite["magia"]["conjura"])
         self.assertEqual(len(elite["magia"]["dominios"]), 2)
+
+    def test_monge_com_agarrar_aprimorado_e_dano_desarmado_na_ficha(self) -> None:
+        ficha_monge = gerar_ficha_dnd35_nivel_1(
+            {
+                "nome": "Shen",
+                "classe_id": "monge",
+                "raca_id": "humano",
+                "tendencia": "LN",
+                "atributos_base": {
+                    "forca": 14,
+                    "destreza": 14,
+                    "constituicao": 12,
+                    "inteligencia": 10,
+                    "sabedoria": 15,
+                    "carisma": 8,
+                },
+                "talento_bonus_classe": "agarrar_aprimorado",
+                "talentos_escolhidos": ["iniciativa_aprimorada", "esquiva"],
+                "armas_ids": ["ataque_desarmado"],
+            }
+        )
+        # Agarrar: BBA 0 + FOR +2 + Agarrar Aprimorado +4 = +6
+        self.assertEqual(ficha_monge["combate"]["agarrar"]["total"], 6)
+        self.assertEqual(ficha_monge["combate"]["ataques"][0]["dano_texto"], "1d6+2")

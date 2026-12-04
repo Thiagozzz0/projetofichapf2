@@ -222,7 +222,7 @@ def _preencher_pagina_1(page: pymupdf.Page, bloco_p1: dict[str, Any], ficha: dic
     agarrar_rects = bloco_p1["combate_base"]["agarrar"]
     ag_tot = int(comb["agarrar"]["total"])
     mod_for = int(attrs["forca"]["modificador"])
-    mod_tam_ag = -4 if cab["tamanho"] == "pequeno" else 0
+    mod_tam_ag = -4 if str(cab.get("tamanho") or "").strip().lower() == "pequeno" else 0
     ag_out = ag_tot - int(cls["bba"]) - mod_for - mod_tam_ag
     _escrever_caixa(page, agarrar_rects["total"], fmt_mod(ag_tot), fontsize=9.0, align=pymupdf.TEXT_ALIGN_CENTER)
     _escrever_caixa(page, agarrar_rects["bba"], fmt_mod(cls["bba"]), fontsize=9.0, align=pymupdf.TEXT_ALIGN_CENTER)

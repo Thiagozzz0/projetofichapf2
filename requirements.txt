@@ -1,6 +1,6 @@
-# Dependências do Portal Multi-Sistema de Fichas RPG (Pathfinder 2E e Castles & Crusades)
+# Dependências do Portal Multi-Sistema de Fichas RPG (Pathfinder 2E, Castles & Crusades e D&D 3.5)
 # Os exportadores .txt e .docx usam apenas a biblioteca padrão do Python 3,
-# os exportadores .pdf utilizam PyMuPDF sobre dados/{pf2,cc}/templates/ficha_oficial_*.pdf,
+# os exportadores .pdf utilizam PyMuPDF sobre dados/{pf2,cc,dnd35}/templates/ficha_oficial_*.pdf,
 # e o gunicorn atua como servidor WSGI de produção (Render).
 Flask>=3.0,<4.0
 PyMuPDF>=1.24

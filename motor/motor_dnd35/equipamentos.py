@@ -248,9 +248,10 @@ def calcular_equipamento_e_carga(
     escudo = obter_escudo(escudo_id) if escudo_id else None
     armas = [obter_arma(aid) for aid in (armas_ids or ())]
 
-    peso_armadura = float(armadura["peso_kg"]) if armadura else 0.0
-    peso_escudo = float(escudo["peso_kg"]) if escudo else 0.0
-    peso_armas = sum(float(a.get("peso_kg") or 0.0) for a in armas)
+    fator_peso = 0.5 if _normalizar_tamanho(str(raca.get("tamanho") or "Medio")) == "pequeno" else 1.0
+    peso_armadura = (float(armadura["peso_kg"]) * fator_peso) if armadura else 0.0
+    peso_escudo = (float(escudo["peso_kg"]) * fator_peso) if escudo else 0.0
+    peso_armas = sum(float(a.get("peso_kg") or 0.0) * fator_peso for a in armas)
     peso_total = peso_armadura + peso_escudo + peso_armas + float(peso_extra_kg)
 
     carga = avaliar_carga(
@@ -287,6 +288,7 @@ def calcular_equipamento_e_carga(
         "armadura": armadura,
         "escudo": escudo,
         "armas": armas,
+        "fator_peso_tamanho": fator_peso,
         "peso_total_kg": round(peso_total, 2),
         "carga": carga,
         "penalidade_armadura_equipamento": pen_equipamento,

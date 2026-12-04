@@ -18,6 +18,7 @@ from motor.motor_dnd35.exportacao.comum import (
     fmt_peso,
     formatar_magias_resumo,
     formatar_metodo_atributos,
+    obter_falha_arcana_efetiva,
 )
 
 
@@ -110,11 +111,13 @@ def exportar_ficha_dnd35_txt(ficha: dict[str, Any]) -> str:
     linhas.append(subsep)
     arm_nome = eq["armadura"]["nome"] if eq.get("armadura") else "Nenhuma"
     esc_nome = eq["escudo"]["nome"] if eq.get("escudo") else "Nenhum"
+    falha_efetiva, falha_nota = obter_falha_arcana_efetiva(ficha)
+    falha_txt = f"{falha_efetiva}% ({falha_nota})" if falha_nota else f"{falha_efetiva}%"
     linhas.append(
         f"Armadura: {arm_nome} | Escudo: {esc_nome} | "
         f"Penalidade Efetiva: {eq['penalidade_armadura_efetiva']} | "
         f"DES Máx.: {eq['bonus_max_destreza_efetivo'] if eq['bonus_max_destreza_efetivo'] is not None else '—'} | "
-        f"Falha Arcana: {eq['falha_magia_arcana_pct']}%"
+        f"Falha Arcana: {falha_txt}"
     )
     linhas.append(
         f"Peso Total: {fmt_peso(carga['peso_total_kg'])} (Carga: {carga['categoria'].capitalize()}) | "

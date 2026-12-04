@@ -288,6 +288,7 @@ def modificadores_de_talentos(talentos_ids: list[str] | tuple[str, ...]) -> dict
     pv: list[Modificador] = []
     iniciativa: list[Modificador] = []
     ca: list[Modificador] = []
+    agarrar: list[Modificador] = []
 
     for tid_raw in talentos_ids:
         talento = obter_talento(tid_raw)
@@ -312,6 +313,8 @@ def modificadores_de_talentos(talentos_ids: list[str] | tuple[str, ...]) -> dict
             pv.append(Modificador(3, tipo="sem_tipo", fonte=fonte))
         elif tid == "esquiva":
             ca.append(Modificador(1, tipo="esquiva", fonte=fonte, condicao="contra 1 alvo designado"))
+        elif tid == "agarrar_aprimorado":
+            agarrar.append(Modificador(4, tipo="sem_tipo", fonte=fonte))
 
     return {
         "pericias": pericias,
@@ -319,6 +322,7 @@ def modificadores_de_talentos(talentos_ids: list[str] | tuple[str, ...]) -> dict
         "pv": pv,
         "iniciativa": iniciativa,
         "ca": ca,
+        "agarrar": agarrar,
     }
 
 

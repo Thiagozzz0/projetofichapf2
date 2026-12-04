@@ -149,13 +149,14 @@ class TestTalentosDnd35(unittest.TestCase):
 
     def test_modificadores_de_talentos(self) -> None:
         mods = modificadores_de_talentos(
-            ["prontidao", "fortitude_maior", "iniciativa_aprimorada", "esquiva", "vitalidade"]
+            ["prontidao", "fortitude_maior", "iniciativa_aprimorada", "esquiva", "vitalidade", "agarrar_aprimorado"]
         )
         self.assertEqual(resolver_bonus(mods["pericias"]["ouvir"])["bonus_total"], 2)
         self.assertEqual(resolver_bonus(mods["pericias"]["observar"])["bonus_total"], 2)
         self.assertEqual(resolver_bonus(mods["resistencias"]["fortitude"])["bonus_total"], 2)
         self.assertEqual(resolver_bonus(mods["iniciativa"])["bonus_total"], 4)
         self.assertEqual(resolver_bonus(mods["pv"])["bonus_total"], 3)
+        self.assertEqual(resolver_bonus(mods["agarrar"])["bonus_total"], 4)
         # Esquiva é condicional ("contra 1 alvo designado")
         ca_res = resolver_bonus(mods["ca"], base=10)
         self.assertEqual(ca_res["total"], 10)

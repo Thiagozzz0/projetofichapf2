@@ -70,6 +70,18 @@ def calcular_ca(
             Modificador(mod_tam_ca, tipo="tamanho", fonte=f"Tamanho ({raca['tamanho']})")
         )
 
+    if raca:
+        for item in raca.get("bonus_ca_esquiva_especial") or ():
+            alvo = str(item.get("alvo") or "alvo").replace("_", " ")
+            mods_base.append(
+                Modificador(
+                    int(item["bonus"]),
+                    tipo=str(item.get("tipo") or "esquiva"),
+                    fonte=f"Raça: {raca['nome']}",
+                    condicao=f"contra {alvo}s",
+                )
+            )
+
     cid = str(classe_id or "").strip().lower()
     cat_carga = str(categoria_carga or "leve").strip().lower()
     if cid == "monge" and armadura is None and escudo is None and cat_carga == "leve" and mod_sab > 0:
@@ -165,6 +177,7 @@ def calcular_ataque_arma(
     bba: int,
     atributos_finais: dict[str, Any],
     raca_id: str | None = None,
+    classe_id: str | None = None,
     talentos_possuidos: list[str] | tuple[str, ...] | set[str] | None = None,
     duas_maos: bool = False,
     escudo_id: str | None = None,
@@ -181,7 +194,10 @@ def calcular_ataque_arma(
     tamanho = str(raca.get("tamanho") or "Medio") if raca else "Medio"
     mod_tam_atq = int((raca.get("modificadores_tamanho") or {}).get("ataque") or 0) if raca else 0
     usa_pequeno = tamanho.strip().lower() == "pequeno"
-    dano_dado = str(arma.get("dano_p") or arma.get("dano_m") or "1d3") if usa_pequeno else str(arma.get("dano_m") or "1d4")
+    if arma["id"] == "ataque_desarmado" and str(classe_id or "").strip().lower() == "monge":
+        dano_dado = "1d4" if usa_pequeno else "1d6"
+    else:
+        dano_dado = str(arma.get("dano_p") or arma.get("dano_m") or "1d3") if usa_pequeno else str(arma.get("dano_m") or "1d4")
 
     props = set(arma.get("propriedades") or [])
     cat_uso = str(arma.get("categoria_uso") or "")
@@ -193,6 +209,32 @@ def calcular_ataque_arma(
 
     if mod_tam_atq != 0 and raca:
         acum_atq.adicionar(mod_tam_atq, tipo="tamanho", fonte=f"Tamanho ({tamanho})")
+
+    if raca:
+        for item in raca.get("bonus_ataque_especial") or ():
+            alvo = str(item.get("alvo") or "")
+            bonus_val = int(item.get("bonus") or 0)
+            tipo_b = str(item.get("tipo") or "racial")
+            fonte_b = f"Raça: {raca['nome']}"
+            if alvo == "armas_arremesso_e_fundas":
+                eh_funda = "funda" in str(arma["id"])
+                if eh_distancia and ("arremesso" in props or eh_funda):
+                    acum_atq.adicionar(bonus_val, tipo=tipo_b, fonte=f"{fonte_b} (Arremesso/Funda)")
+                elif not eh_distancia and "arremesso" in props:
+                    acum_atq.adicionar(
+                        bonus_val,
+                        tipo=tipo_b,
+                        fonte=f"{fonte_b} (Arremesso)",
+                        condicao="quando arremessada",
+                    )
+            else:
+                alvo_txt = alvo.replace("_", " ").replace("e goblinoide", "e goblinoides")
+                acum_atq.adicionar(
+                    bonus_val,
+                    tipo=tipo_b,
+                    fonte=fonte_b,
+                    condicao=f"contra {alvo_txt}",
+                )
 
     if escudo_id and str(escudo_id).strip().lower() == "escudo_de_corpo":
         acum_atq.adicionar(-2, tipo="sem_tipo", fonte="Escudo de corpo")
@@ -309,6 +351,7 @@ def calcular_combate_nivel_1(
             bba=bba,
             atributos_finais=atributos_finais,
             raca_id=raca_id,
+            classe_id=classe_id,
             talentos_possuidos=talentos_possuidos,
             escudo_id=escudo_id,
         )
