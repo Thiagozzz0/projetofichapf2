@@ -294,9 +294,21 @@ def exportar_ficha_dnd35_docx(ficha: dict[str, Any]) -> bytes:
     for p in sorted(todas_per, key=lambda x: str(x["nome"])):
         if float(p.get("graduacao") or 0) <= 0 and not p.get("de_classe"):
             continue
+        atr_chave = p.get("atributo_chave")
+        if not atr_chave or atr_chave not in attrs:
+            qtd_idiomas = int(p.get("graduacao_efetiva") or p.get("graduacao") or 0)
+            linhas_per.append(
+                [
+                    f"{p['nome']} ({'Classe' if p.get('de_classe') else 'Cruzada'})",
+                    f"{qtd_idiomas} idioma(s)" if qtd_idiomas > 0 else "—",
+                    "—",
+                    fmt_graduacao(p["graduacao"]),
+                ]
+            )
+            continue
         tot_str = fmt_mod(p["total"]) if p.get("total") is not None else "N/T"
-        sigla_atr = NOMES_ATRIBUTOS_COMPLETOS[p["atributo_chave"]][0]
-        mod_atr = int(attrs[p["atributo_chave"]]["modificador"])
+        sigla_atr = NOMES_ATRIBUTOS_COMPLETOS[atr_chave][0]
+        mod_atr = int(attrs[atr_chave]["modificador"])
         linhas_per.append(
             [
                 f"{p['nome']} ({'Classe' if p.get('de_classe') else 'Cruzada'})",

@@ -27,7 +27,7 @@
       tendencia: "LB",
       deus: "",
       metodo_atributos: "valores_de_elite",
-      orcamento_pontos: 25,
+      orcamento_pontos: 28,
       atributos_base: {
         forca: 15,
         destreza: 14,
@@ -55,6 +55,15 @@
     painelMan: document.getElementById("dnd35-painel-manual"),
     fichaContainer: document.getElementById("dnd35-ficha-container"),
   };
+
+  function esc(val) {
+    return String(val ?? "")
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
 
   function mostrarFeedback(msg, isErro = false) {
     if (!els.feedback) return;
@@ -257,18 +266,18 @@
         .map(([k, v]) => `${k.slice(0, 3).toUpperCase()} ${fmtMod(v)}`)
         .join(", ");
       boxR.innerHTML = `
-        <strong>${r.nome}</strong> (${r.tamanho}, ${r.deslocamento_m} m)<br>
-        Ajustes: ${aj || "Nenhum"} • Visão: ${r.visao || "Normal"}<br>
-        Extras: ${r.talento_adicional_nivel_1 ? "+1 Talento no 1º nv." : "Padrão"}${r.pontos_pericia_extras_nivel_1 ? ` • +${r.pontos_pericia_extras_nivel_1} pts perícia` : ""}
+        <strong>${esc(r.nome)}</strong> (${esc(r.tamanho)}, ${esc(r.deslocamento_m)} m)<br>
+        Ajustes: ${esc(aj || "Nenhum")} • Visão: ${esc(r.visao || "Normal")}<br>
+        Extras: ${r.talento_adicional_nivel_1 ? "+1 Talento no 1º nv." : "Padrão"}${r.pontos_pericia_extras_nivel_1 ? ` • +${esc(r.pontos_pericia_extras_nivel_1)} pts perícia` : ""}
       `;
     }
 
     if (boxC && c) {
       const bbaTxt = c.bba_tipo === "alto" ? "+1" : "+0";
       boxC.innerHTML = `
-        <strong>${c.nome}</strong> (DV ${c.dado_vida}, BBA ${bbaTxt})<br>
-        Resistências boas: ${(c.resistencias_boas || []).join(", ") || "—"}<br>
-        Perícias: (${c.pericias_por_nivel} + INT) × 4 • Tendência: ${c.tendencia?.regra || "Qualquer"}
+        <strong>${esc(c.nome)}</strong> (DV ${esc(c.dado_vida)}, BBA ${esc(bbaTxt)})<br>
+        Resistências boas: ${esc((c.resistencias_boas || []).join(", ") || "—")}<br>
+        Perícias: (${esc(c.pericias_por_nivel)} + INT) × 4 • Tendência: ${esc(c.tendencia?.regra || "Qualquer")}
       `;
     }
   }
@@ -286,7 +295,7 @@
     const orcamento =
       state.manual.metodo_atributos === "compra_por_pontos_padrao"
         ? 25
-        : Number(state.manual.orcamento_pontos || 25);
+        : Number(state.manual.orcamento_pontos || 28);
 
     const finais = atributosFinaisEstimados();
     let gastoPb = 0;
@@ -306,12 +315,12 @@
       return `
         <div class="dnd35-atr-card">
           <div class="dnd35-atr-card-topo">
-            <span class="dnd35-atr-sigla">${sigla} — ${nome}</span>
-            <span class="dnd35-atr-mod">${fmtMod(fin.modificador)}</span>
+            <span class="dnd35-atr-sigla">${esc(sigla)} — ${esc(nome)}</span>
+            <span class="dnd35-atr-mod">${esc(fmtMod(fin.modificador))}</span>
           </div>
           <div class="dnd35-atr-input-row">
-            <input type="number" min="3" max="20" data-atr-input="${id}" value="${base}" aria-label="Base de ${nome}">
-            <span class="dnd35-hint" style="margin:0;">Final: <strong>${fin.total}</strong>${ajTxt}</span>
+            <input type="number" min="3" max="20" data-atr-input="${esc(id)}" value="${esc(base)}" aria-label="Base de ${esc(nome)}">
+            <span class="dnd35-hint" style="margin:0;">Final: <strong>${esc(fin.total)}</strong>${esc(ajTxt)}</span>
           </div>
         </div>`;
     }).join("");
@@ -371,25 +380,37 @@
     const busca = (document.getElementById("man-pericias-busca")?.value || "").trim().toLowerCase();
     const lista = state.opcoes.pericias.filter((p) => {
       if (!busca) return true;
-      return p.nome.toLowerCase().includes(busca) || p.atributo_chave.toLowerCase().includes(busca);
+      return (
+        String(p.nome || "").toLowerCase().includes(busca) ||
+        String(p.atributo_chave || "").toLowerCase().includes(busca)
+      );
     });
 
     tbody.innerHTML = lista
       .map((p) => {
         const isCls = deClasse.has(p.id);
-        const maxGrad = isCls ? 4 : 2;
-        const step = isCls ? 1 : 0.5;
+        const semAtributo = p.id === "falar_idioma" || !p.atributo_chave;
+        const maxGrad = isCls ? 4 : semAtributo ? Math.max(0, Math.floor(totalPts / 2)) : 2;
+        const step = isCls || semAtributo ? 1 : 0.5;
         const grad = Number(state.manual.graduacoes_pericias[p.id] || 0);
-        const modA = est[p.atributo_chave]?.modificador || 0;
-        const totEst = p.somente_treinado && grad <= 0 ? "N/T" : fmtMod(Math.trunc(grad) + modA);
+
+        let atrCelula = "—";
+        let totEst = grad > 0 ? `${Math.trunc(grad)} idioma(s)` : "—";
+        if (!semAtributo) {
+          const modA = est[p.atributo_chave]?.modificador || 0;
+          atrCelula = `${String(p.atributo_chave).slice(0, 3).toUpperCase()} (${fmtMod(modA)})`;
+          totEst = p.somente_treinado && grad <= 0 ? "N/T" : fmtMod(Math.trunc(grad) + modA);
+        }
+
+        const tagTexto = isCls ? "Classe (1:1)" : semAtributo ? "Idioma (2:1)" : "Cruz. (2:1)";
         return `<tr>
-          <td><strong>${p.nome}</strong>${p.somente_treinado ? " <small>(Trein.)</small>" : ""}</td>
-          <td><span class="dnd35-tag-classe ${isCls ? "dnd35-tag-classe--sim" : "dnd35-tag-classe--nao"}">${isCls ? "Classe (1:1)" : "Cruz. (2:1)"}</span></td>
-          <td>${p.atributo_chave.slice(0, 3).toUpperCase()} (${fmtMod(modA)})</td>
+          <td><strong>${esc(p.nome)}</strong>${p.somente_treinado ? " <small>(Trein.)</small>" : ""}</td>
+          <td><span class="dnd35-tag-classe ${isCls ? "dnd35-tag-classe--sim" : "dnd35-tag-classe--nao"}">${esc(tagTexto)}</span></td>
+          <td>${esc(atrCelula)}</td>
           <td>
-            <input type="number" class="dnd35-grad-input" min="0" max="${maxGrad}" step="${step}" data-per-grad="${p.id}" value="${grad}" aria-label="Graduações em ${p.nome}">
+            <input type="number" class="dnd35-grad-input" min="0" max="${esc(maxGrad)}" step="${esc(step)}" data-per-grad="${esc(p.id)}" value="${esc(grad)}" aria-label="Graduações em ${esc(p.nome)}">
           </td>
-          <td><strong>${totEst}</strong></td>
+          <td><strong>${esc(totEst)}</strong></td>
         </tr>`;
       })
       .join("");
@@ -465,10 +486,10 @@
         const disabled = !checked && escolhidos.size >= maxGerais;
         return `
           <label class="dnd35-check-item ${disabled ? "is-disabled" : ""}">
-            <input type="checkbox" data-tal-id="${t.id}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}>
+            <input type="checkbox" data-tal-id="${esc(t.id)}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}>
             <span>
-              <span class="dnd35-check-nome">${t.nome}</span>
-              <span class="dnd35-check-desc">${t.resumo || ""}</span>
+              <span class="dnd35-check-nome">${esc(t.nome)}</span>
+              <span class="dnd35-check-desc">${esc(t.resumo || "")}</span>
             </span>
           </label>`;
       })
@@ -508,10 +529,10 @@
           const checked = selArmas.has(a.id);
           return `
             <label class="dnd35-check-item">
-              <input type="checkbox" data-arma-id="${a.id}" ${checked ? "checked" : ""}>
+              <input type="checkbox" data-arma-id="${esc(a.id)}" ${checked ? "checked" : ""}>
               <span>
-                <span class="dnd35-check-nome">${a.nome}</span>
-                <span class="dnd35-check-desc">Dano ${a.dano_m} (${a.decisivo}) • ${a.proficiencia}</span>
+                <span class="dnd35-check-nome">${esc(a.nome)}</span>
+                <span class="dnd35-check-desc">Dano ${esc(a.dano_m)} (${esc(a.decisivo)}) • ${esc(a.proficiencia)}</span>
               </span>
             </label>`;
         })
@@ -561,7 +582,7 @@
       });
       state.manual.magias_preview = sug;
       if (!sug.conjura) {
-        prevEl.innerHTML = `<p class="dnd35-hint">${sug.motivo}</p>`;
+        prevEl.innerHTML = `<p class="dnd35-hint">${esc(sug.motivo)}</p>`;
         return;
       }
       const linhas = Object.keys(sug.espacos_por_circulo || {})
@@ -569,16 +590,16 @@
         .map((cStr) => {
           const esp = sug.espacos_por_circulo[cStr];
           if (esp.bloqueado_por_atributo) {
-            return `<div><strong>${cStr}º Círculo:</strong> Bloqueado (requer atributo ≥ ${esp.atributo_minimo}).</div>`;
+            return `<div><strong>${esc(cStr)}º Círculo:</strong> Bloqueado (requer atributo ≥ ${esc(esp.atributo_minimo)}).</div>`;
           }
           const lista = (sug.preparadas_sugeridas?.[cStr]?.length ? sug.preparadas_sugeridas[cStr] : sug.conhecidas_sugeridas?.[cStr]) || [];
-          const nomes = lista.map((m) => m.nome).join(", ") || "Lista completa da classe";
-          return `<div><strong>${cStr}º Círculo (${esp.espacos_total} espaço(s)/dia, CD ${esp.cd}):</strong> ${nomes}</div>`;
+          const nomes = lista.map((m) => esc(m.nome)).join(", ") || "Lista completa da classe";
+          return `<div><strong>${esc(cStr)}º Círculo (${esc(esp.espacos_total)} espaço(s)/dia, CD ${esc(esp.cd)}):</strong> ${nomes}</div>`;
         })
         .join("");
       prevEl.innerHTML = `<div class="dnd35-hint" style="display:flex; flex-direction:column; gap:6px;">${linhas}</div>`;
     } catch (err) {
-      prevEl.innerHTML = `<p class="dnd35-hint">${err.message}</p>`;
+      prevEl.innerHTML = `<p class="dnd35-hint">${esc(err.message)}</p>`;
     }
   }
 
@@ -644,6 +665,7 @@
         state.manual.tendencia = cab.tendencia;
         state.manual.deus = cab.deus || "";
         state.manual.metodo_atributos = cab.metodo_atributos || "manual";
+        if (cab.orcamento_pontos) state.manual.orcamento_pontos = Number(cab.orcamento_pontos);
         Object.entries(f.atributos.atributos).forEach(([k, v]) => {
           state.manual.atributos_base[k] = Number(v.base ?? v.total);
         });
@@ -695,7 +717,7 @@
         metodo_atributos: metodo,
         orcamento_pontos:
           metodo === "compra_por_pontos_opcional"
-            ? Number(document.getElementById("proc-orcamento")?.value || 25)
+            ? Number(document.getElementById("proc-orcamento")?.value || 28)
             : null,
         nome: document.getElementById("proc-nome")?.value?.trim() || null,
         seed: document.getElementById("proc-seed")?.value?.trim() || null,
@@ -719,6 +741,11 @@
     document.getElementById("man-deus")?.addEventListener("change", (e) => { state.manual.deus = e.target.value; });
     document.getElementById("man-raca")?.addEventListener("change", (e) => {
       state.manual.raca_id = e.target.value;
+      const novaRaca = getRaca(state.manual.raca_id);
+      const maxGerais = 1 + (novaRaca?.talento_adicional_nivel_1 ? 1 : 0);
+      if (state.manual.talentos_escolhidos.length > maxGerais) {
+        state.manual.talentos_escolhidos = state.manual.talentos_escolhidos.slice(0, maxGerais);
+      }
       atualizarInfoRacaEClasse();
       renderEditorAtributos();
       renderEditorPericias();
@@ -726,6 +753,9 @@
     });
     document.getElementById("man-classe")?.addEventListener("change", (e) => {
       state.manual.classe_id = e.target.value;
+      state.manual.graduacoes_pericias = {};
+      state.manual.talentos_escolhidos = [];
+      state.manual.talento_bonus_classe = "";
       aplicarPerfilPadraoClasse(state.manual.classe_id, true);
       atualizarTendenciasPermitidas();
       atualizarInfoRacaEClasse();
@@ -740,7 +770,7 @@
       renderEditorAtributos();
     });
     document.getElementById("man-orcamento")?.addEventListener("change", (e) => {
-      state.manual.orcamento_pontos = Number(e.target.value || 25);
+      state.manual.orcamento_pontos = Number(e.target.value || 28);
       renderEditorAtributos();
     });
 
@@ -880,6 +910,12 @@
         tendencia: state.manual.tendencia,
         deus: state.manual.deus || "",
         metodo_atributos: state.manual.metodo_atributos,
+        orcamento_pontos:
+          state.manual.metodo_atributos === "compra_por_pontos_padrao"
+            ? 25
+            : state.manual.metodo_atributos === "compra_por_pontos_opcional"
+              ? state.manual.orcamento_pontos
+              : undefined,
         atributos_base: state.manual.atributos_base,
         graduacoes_pericias: Object.keys(state.manual.graduacoes_pericias).length
           ? state.manual.graduacoes_pericias

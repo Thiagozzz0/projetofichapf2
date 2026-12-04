@@ -281,8 +281,14 @@ def _preencher_pagina_1(page: pymupdf.Page, bloco_p1: dict[str, Any], ficha: dic
             r_nome = linha["rect_nome"]
             _escrever_caixa(page, [r_nome[0] + 48.0, r_nome[1], r_nome[2], r_nome[3]], subtipo_txt, fontsize=6.5)
 
-        mod_atr = int(attrs[dado_per["atributo_chave"]]["modificador"])
+        atr_chave = dado_per.get("atributo_chave")
         grad = float(dado_per.get("graduacao") or 0.0)
+        if not atr_chave or atr_chave not in attrs:
+            _escrever_caixa(page, linha["rect_total"], "—", fontsize=7.5, align=pymupdf.TEXT_ALIGN_CENTER)
+            _escrever_caixa(page, linha["rect_graduacao"], fmt_graduacao(grad) if grad > 0 else "0", fontsize=7.0, align=pymupdf.TEXT_ALIGN_CENTER)
+            continue
+
+        mod_atr = int(attrs[atr_chave]["modificador"])
         tot = dado_per.get("total")
         outros_val = (int(tot) - int(grad) - mod_atr) if tot is not None else 0
 

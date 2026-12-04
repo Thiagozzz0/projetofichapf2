@@ -264,7 +264,11 @@
         : todasPericias.filter((p) => Number(p.graduacao || 0) > 0 || p.de_classe);
       tbody.innerHTML = filtradas
         .map((p) => {
-          const tot = p.total !== null && typeof p.total !== "undefined" ? fmtMod(p.total) : "N/T";
+          let tot = p.total !== null && typeof p.total !== "undefined" ? fmtMod(p.total) : "N/T";
+          if (p.id === "falar_idioma" || p.atributo_chave === null) {
+            const qtd = Math.trunc(Number(p.graduacao || 0));
+            tot = qtd > 0 ? `${qtd} idioma(s)` : "—";
+          }
           return `<tr>
             <td>${esc(p.nome)}</td>
             <td><span class="dnd35-tag-classe ${p.de_classe ? "dnd35-tag-classe--sim" : "dnd35-tag-classe--nao"}">${p.de_classe ? "Classe" : "Cruzada"}</span></td>

@@ -7,6 +7,7 @@ from typing import Any
 
 from .atributos import (
     calcular_atributos_finais,
+    calcular_custo_point_buy,
     rolar_atributos_dnd35,
     sugerir_alocacao_atributos,
     sugerir_point_buy,
@@ -318,9 +319,25 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
     pele = str(payload.get("pele") or "").strip()
 
     atributos_base = payload.get("atributos_base")
+    orcamento_pb: int | None = None
+    if metodo_atributos == "compra_por_pontos_padrao":
+        orcamento_pb = 25
+    elif metodo_atributos == "compra_por_pontos_opcional":
+        orc_raw = payload.get("orcamento_pontos")
+        orcamento_pb = int(orc_raw) if orc_raw not in (None, "") else 28
+        permitidos_pb = [int(p) for p in (mapa_metodos_atributos()["compra_por_pontos_opcional"]["parametros"]["pontos_disponiveis"])]
+        if orcamento_pb not in permitidos_pb:
+            raise ValueError(
+                f"Orçamento {orcamento_pb} inválido para 'compra_por_pontos_opcional'; permitidos: {permitidos_pb}."
+            )
+
     if atributos_base is None:
-        pb = sugerir_point_buy(perfil["prioridades_atributos"], pontos_disponiveis=25)
+        pb = sugerir_point_buy(perfil["prioridades_atributos"], pontos_disponiveis=orcamento_pb or 25)
         atributos_base = pb["atributos"]
+    elif orcamento_pb is not None:
+        pb_val = calcular_custo_point_buy(atributos_base, pontos_disponiveis=orcamento_pb)
+        if not pb_val["valido"]:
+            raise ValueError("; ".join(pb_val["erros"]))
 
     atributos_finais = calcular_atributos_finais(
         atributos_base=atributos_base,
@@ -466,6 +483,7 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
             "pele": pele,
             "metodo_atributos": metodo_atributos,
             "metodo_atributos_nome": metodo_atributos_nome,
+            "orcamento_pontos": orcamento_pb,
             "tamanho": raca["tamanho"],
         },
         "atributos": atributos_finais,
@@ -716,6 +734,7 @@ def gerar_personagem_procedural_dnd35(
             "raca_id": rid,
             "tendencia": perfil["tendencia_padrao"],
             "metodo_atributos": metodo_atributos,
+            "orcamento_pontos": int(rolagem["pontos_disponiveis"]) if categoria == "compra_pontos" else None,
             "atributos_base": atributos_base,
             "modo_ouro": "rolar",
             "seed_ouro": seed_sub,

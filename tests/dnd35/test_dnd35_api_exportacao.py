@@ -194,3 +194,144 @@ class TestApiExportacaoDnd35(unittest.TestCase):
             self.assertIn("Domínios:", texto_p2)
         finally:
             doc.close()
+
+    def test_exportacoes_todas_11_classes_e_falar_idioma(self) -> None:
+        from motor.motor_dnd35 import (
+            exportar_ficha_dnd35_docx,
+            exportar_ficha_dnd35_pdf,
+            exportar_ficha_dnd35_txt,
+            gerar_ficha_dnd35_nivel_1,
+            gerar_personagem_procedural_dnd35,
+            listar_classes,
+            listar_racas,
+        )
+
+        classes = [c["id"] for c in listar_classes()]
+        racas = [r["id"] for r in listar_racas()]
+
+        for idx, cid in enumerate(classes):
+            rid = racas[idx % len(racas)]
+            ficha = gerar_personagem_procedural_dnd35(classe_id=cid, raca_id=rid, seed=200 + idx)
+            txt = exportar_ficha_dnd35_txt(ficha)
+            self.assertIn(ficha["cabecalho"]["nome"], txt)
+            docx = exportar_ficha_dnd35_docx(ficha)
+            with zipfile.ZipFile(io.BytesIO(docx), "r") as zf:
+                self.assertIn("word/document.xml", zf.namelist())
+            pdf = exportar_ficha_dnd35_pdf(ficha)
+            doc = pymupdf.open(stream=pdf, filetype="pdf")
+            try:
+                self.assertEqual(len(doc), 2)
+            finally:
+                doc.close()
+
+        # Guerreiro não-Bardo comprando 1 idioma via falar_idioma (custo 2 pts)
+        ficha_idioma = gerar_ficha_dnd35_nivel_1(
+            {
+                "nome": "Kael Poliglota",
+                "classe_id": "guerreiro",
+                "raca_id": "humano",
+                "tendencia": "LN",
+                "atributos_base": {
+                    "forca": 15,
+                    "destreza": 14,
+                    "constituicao": 13,
+                    "inteligencia": 12,
+                    "sabedoria": 10,
+                    "carisma": 8,
+                },
+                "graduacoes_pericias": {"intimidacao": 4, "escalar": 4, "saltar": 4, "falar_idioma": 1},
+            }
+        )
+        self.assertTrue(ficha_idioma["pericias"]["validacao"]["valido"])
+        txt_id = exportar_ficha_dnd35_txt(ficha_idioma)
+        self.assertIn("1 idioma(s)", txt_id)
+        with zipfile.ZipFile(io.BytesIO(exportar_ficha_dnd35_docx(ficha_idioma)), "r") as zf_id:
+            self.assertIn("1 idioma(s)", zf_id.read("word/document.xml").decode("utf-8"))
+        doc_id = pymupdf.open(stream=exportar_ficha_dnd35_pdf(ficha_idioma), filetype="pdf")
+        try:
+            self.assertEqual(len(doc_id), 2)
+        finally:
+            doc_id.close()
+
+    def test_validacao_point_buy_em_gerar_manual(self) -> None:
+        # Point Buy Padrão (25 pts) válido -> 200
+        resp_ok = self.client.post(
+            "/api/dnd35/gerar",
+            json={
+                "classe_id": "guerreiro",
+                "raca_id": "humano",
+                "tendencia": "LN",
+                "metodo_atributos": "compra_por_pontos_padrao",
+                "atributos_base": {
+                    "forca": 15,
+                    "destreza": 14,
+                    "constituicao": 13,
+                    "inteligencia": 12,
+                    "sabedoria": 10,
+                    "carisma": 8,
+                },
+            },
+        )
+        self.assertEqual(resp_ok.status_code, 200)
+
+        # Point Buy Padrão (25 pts) estourado -> 400
+        resp_estouro = self.client.post(
+            "/api/dnd35/gerar",
+            json={
+                "classe_id": "guerreiro",
+                "raca_id": "humano",
+                "tendencia": "LN",
+                "metodo_atributos": "compra_por_pontos_padrao",
+                "atributos_base": {
+                    "forca": 18,
+                    "destreza": 18,
+                    "constituicao": 18,
+                    "inteligencia": 10,
+                    "sabedoria": 10,
+                    "carisma": 10,
+                },
+            },
+        )
+        self.assertEqual(resp_estouro.status_code, 400)
+        self.assertIn("erro", resp_estouro.get_json())
+
+        # Point Buy Opcional (32 pts) válido -> 200
+        resp_32 = self.client.post(
+            "/api/dnd35/gerar",
+            json={
+                "classe_id": "paladino",
+                "raca_id": "humano",
+                "tendencia": "LB",
+                "metodo_atributos": "compra_por_pontos_opcional",
+                "orcamento_pontos": 32,
+                "atributos_base": {
+                    "forca": 16,
+                    "destreza": 12,
+                    "constituicao": 14,
+                    "inteligencia": 10,
+                    "sabedoria": 14,
+                    "carisma": 14,
+                },  # 10 + 4 + 6 + 2 + 6 + 6 = 34? Opa: 16(10)+12(4)+14(6)+10(2)+14(6)+12(4) = 32!
+            },
+        )
+        self.assertEqual(resp_32.status_code, 400)  # 34 pts > 32
+
+        resp_32_ok = self.client.post(
+            "/api/dnd35/gerar",
+            json={
+                "classe_id": "paladino",
+                "raca_id": "humano",
+                "tendencia": "LB",
+                "metodo_atributos": "compra_por_pontos_opcional",
+                "orcamento_pontos": 32,
+                "atributos_base": {
+                    "forca": 16,
+                    "destreza": 12,
+                    "constituicao": 14,
+                    "inteligencia": 10,
+                    "sabedoria": 14,
+                    "carisma": 12,
+                },
+            },
+        )
+        self.assertEqual(resp_32_ok.status_code, 200)

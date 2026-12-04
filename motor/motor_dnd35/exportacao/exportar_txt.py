@@ -134,10 +134,17 @@ def exportar_ficha_dnd35_txt(ficha: dict[str, Any]) -> str:
     ]
     for p in sorted(treinadas_ou_classe, key=lambda x: str(x["nome"])):
         tag = "[C]" if p.get("de_classe") else "[X]"
+        atr_chave = p.get("atributo_chave")
+        if not atr_chave or atr_chave not in attrs:
+            qtd_idiomas = int(p.get("graduacao_efetiva") or p.get("graduacao") or 0)
+            linhas.append(
+                f"  {tag} {p['nome']:<32} Total: {'—':>4}  (Sem atributo, {qtd_idiomas} idioma(s))"
+            )
+            continue
         tot_str = fmt_mod(p["total"]) if p.get("total") is not None else "N/T"
-        mod_atr = int(attrs[p["atributo_chave"]]["modificador"])
+        mod_atr = int(attrs[atr_chave]["modificador"])
         grad = fmt_graduacao(p["graduacao"])
-        sigla_atr = NOMES_ATRIBUTOS_COMPLETOS[p["atributo_chave"]][0]
+        sigla_atr = NOMES_ATRIBUTOS_COMPLETOS[atr_chave][0]
         linhas.append(
             f"  {tag} {p['nome']:<32} Total: {tot_str:>4}  ({sigla_atr} {fmt_mod(mod_atr):>3}, Grad {grad})"
         )
