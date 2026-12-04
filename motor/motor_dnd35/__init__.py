@@ -20,6 +20,15 @@ from .bonus import (
     Modificador,
     resolver_bonus,
 )
+from .classes import (
+    calcular_classe_nivel_1,
+    calcular_pontos_pericia_nivel_1,
+    calcular_pv_nivel_1,
+    calcular_resistencias_base,
+    obter_classe,
+    rolar_ouro_inicial,
+    validar_tendencia_classe,
+)
 from .dados import (
     DIR_DADOS_DND35,
     RAIZ_PROJETO,
@@ -49,6 +58,11 @@ from .dados import (
     mapa_talentos,
     resumo_catalogo_dnd35,
 )
+from .racas import (
+    calcular_tracos_raciais,
+    modificadores_resistencia_raciais,
+    obter_raca,
+)
 
 __all__ = [
     "DIR_DADOS_DND35",
@@ -62,8 +76,13 @@ __all__ = [
     "Modificador",
     "aumentos_permitidos_por_nivel",
     "calcular_atributos_finais",
+    "calcular_classe_nivel_1",
     "calcular_custo_point_buy",
     "calcular_modificador",
+    "calcular_pontos_pericia_nivel_1",
+    "calcular_pv_nivel_1",
+    "calcular_resistencias_base",
+    "calcular_tracos_raciais",
     "carregar_atributos",
     "carregar_classes",
     "carregar_descricao",
@@ -87,9 +106,14 @@ __all__ = [
     "mapa_pericias",
     "mapa_racas",
     "mapa_talentos",
+    "modificadores_resistencia_raciais",
+    "obter_classe",
+    "obter_raca",
     "resolver_bonus",
     "resumo_catalogo_dnd35",
     "rolar_atributos_dnd35",
+    "rolar_ouro_inicial",
     "sugerir_alocacao_atributos",
     "sugerir_point_buy",
+    "validar_tendencia_classe",
 ]

@@ -82,10 +82,30 @@ Para cada atributo em `ORDEM_ATRIBUTOS`:
 
 ---
 
-## 3. Integração Futura no Marco Nível 1
+## 3. Módulo de Raças (`motor/motor_dnd35/racas.py`)
+
+Consome `dados/dnd35/racas.json` e `bonus.py`:
+- `obter_raca(raca_id)`: validação e busca segura por ID.
+- `modificadores_resistencia_raciais(raca_id)`: traduz `bonus_resistencias` (`todos`, `medo_moral`, `veneno`, `magias_e_similares`, `encantamento`, `ilusoes`) para objetos `Modificador` (separando os fixos, como Halfling `+1`, dos condicionais, como Anão `+2 contra venenos`).
+- `calcular_tracos_raciais(raca_id, mod_inteligencia=0, nivel=1)`: consolida tamanho, deslocamento, visão, classe favorecida, talento/perícia extra (Humano), idiomas básicos/adicionais, proficiências e habilidades raciais.
+
+---
+
+## 4. Módulo de Classes — Marco Nível 1 (`motor/motor_dnd35/classes.py`)
+
+Consome `dados/dnd35/classes.json`, `dados/dnd35/equipamentos.json`, `racas.py` e `bonus.py`:
+- `obter_classe(classe_id)` e `validar_tendencia_classe(classe_id, tendencia)`.
+- `calcular_pv_nivel_1(classe_id, mod_constituicao, modificadores_extras=None)`: DV cheio no 1º nível + `mod_con` + extras via `AcumuladorBonus`, com piso oficial `>= 1`.
+- `calcular_pontos_pericia_nivel_1(classe_id, mod_inteligencia, raca_id=None)`: aplica `max(1, base_classe + mod_int) * 4` e soma bônus racial do 1º nível (`+4` para Humano).
+- `calcular_resistencias_base(classe_id, atributos_finais, raca_id=None, nivel=1, modificadores_extras=None)`: resolve Fortitude (`CON`), Reflexos (`DES`) e Vontade (`SAB`) com bônus base da classe, atributo, modificadores raciais e extras via `AcumuladorBonus`.
+- `rolar_ouro_inicial(classe_id, modo="rolar", seed=None)`: suporta `rolar`, `media` e `maximo` para todas as 11 classes (incluindo o caso especial do Monge: `5d4 PO`, média `12.5`).
+- `calcular_classe_nivel_1(...)`: consolida todos os cálculos de 1º nível da classe (incluindo BBA, ataques iterativos, proficiências, habilidades de nível 1 e bloco inicial de conjuração).
+
+---
+
+## 5. Integração Futura no Marco Nível 1
 
 Todos os próximos módulos de `motor/motor_dnd35/` dependerão diretamente desta base:
-- **`classes.py`**: recebe `atributos` e calcula PV inicial (DV cheio + `mod_con`), BBA, Fort/Ref/Von base e pontos de perícia (`(base_classe + mod_int) * 4`, mínimo `4` no 1º nível).
 - **`pericias.py`**: usa `AcumuladorBonus` para somar graduações + `mod_atributo` + `sinergia` + `racial` + `competencia` + penalidade de armadura.
 - **`talentos.py`**: valida pré-requisitos usando atributos finais, BBA, raça, classe e perícias.
 - **`combate.py`**: usa `AcumuladorBonus` para CA (`10 + Des + armadura + escudo + natural + deflexao + esquiva + tamanho`), Iniciativa, Ataques e Agarrar.
