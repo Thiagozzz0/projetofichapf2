@@ -55,13 +55,13 @@ Ordem planejada do menor para o maior volume:
 
 ---
 
-## Fase 3 — Interface Web (`/dnd35`) e API (`/api/dnd35/*`)
+## Fase 3 — Interface Web (`/dnd35`) e API (`/api/dnd35/*`) — Marco Nível 1
 
-- [ ] **Rotas API e página `/dnd35`**
-- [ ] **Montador interativo + Gerador procedural + Ficha pronta mobile-first**
+- [x] **Rotas API e página `/dnd35`** (`rotas/dnd35.py` — `/api/dnd35/opcoes`, `/magias`, `/rolar-atributos`, `/sugerir-atributos`, `/sugerir-etapa`, `/gerar`, `/procedural` e `/exportar/{txt,docx,pdf}`)
+- [x] **Montador interativo + Gerador procedural + Ficha pronta mobile-first** (`templates/dnd35.html`, `static/css/dnd35/dnd35.css`, `static/js/dnd35/render_ficha.js`, `static/js/dnd35/dnd35.js`)
 
 ---
 
-## Fase 4 — Exportação de Fichas
+## Fase 4 — Exportação de Fichas — Marco Nível 1
 
-- [ ] **Exportadores `.txt`, `.docx` e `.pdf`** em `motor/motor_dnd35/exportacao/`
+- [x] **Exportadores `.txt`, `.docx` e `.pdf`** em `motor/motor_dnd35/exportacao/` (`comum.py`, `exportar_txt.py`, `exportar_docx.py`, `exportar_pdf.py`, validados em `tests/dnd35/test_dnd35_api_exportacao.py`)

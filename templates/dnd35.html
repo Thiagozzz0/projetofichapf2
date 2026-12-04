@@ -18,7 +18,7 @@
           <span class="dnd35-marca-selo" aria-hidden="true">d20</span>
           <div>
             <h1 class="dnd35-marca-titulo">Dungeons &amp; Dragons 3.5</h1>
-            <p class="dnd35-marca-sub">Livro do Jogador — Base Estruturada &amp; Motor Modular</p>
+            <p class="dnd35-marca-sub">Livro do Jogador — Criador Nível 1 &amp; Exportação Oficial</p>
           </div>
         </div>
       </div>
@@ -30,14 +30,14 @@
 
   <main class="dnd35-main">
     <section class="dnd35-hero" aria-labelledby="dnd35-hero-titulo">
-      <span class="dnd35-badge-fase">Fase 0 Concluída • Marco Atual: Nível 1 em Preparação</span>
+      <span class="dnd35-badge-fase">Marco Nível 1 Completo • Motor + Web + Exportação (TXT, DOCX, PDF)</span>
       <h2 id="dnd35-hero-titulo">Forje seu Aventureiro de D&amp;D 3.5</h2>
       <p class="dnd35-hero-desc">
-        Base oficial do <em>Livro do Jogador</em> pronta em memória. A construção do motor será validada passo a passo começando pelo <strong>1º nível completo</strong> (com resolvedor de bônus tipados) até o nível 20.
+        Crie sua ficha passo a passo com o assistente híbrido por etapa ou gere um personagem pronto para mesa no 1º nível com regras oficiais do <em>Livro do Jogador</em>.
       </p>
 
       <div class="dnd35-marcos" aria-label="Roteiro incremental por nível">
-        <span class="dnd35-marco dnd35-marco--ativo">Nível 1 (Próximo)</span>
+        <span class="dnd35-marco dnd35-marco--ativo">Nível 1 (Ativo)</span>
         <span class="dnd35-marco-seta" aria-hidden="true">→</span>
         <span class="dnd35-marco">Nível 5</span>
         <span class="dnd35-marco-seta" aria-hidden="true">→</span>
@@ -55,9 +55,9 @@
           <span class="dnd35-modo-etiqueta">Passo a Passo + Assistente</span>
           <h3>Criar Ficha (Manual)</h3>
         </div>
-        <p>Monte raça, classe, atributos, perícias (×4 no 1º nível), talentos e equipamentos manualmente, com botões de <strong>Gerar / Sugerir</strong> dentro de cada etapa.</p>
+        <p>Monte raça, classe, atributos, perícias (×4 no 1º nível), talentos, equipamentos e magias manualmente, com botões de <strong>Gerar / Sugerir</strong> em cada etapa.</p>
         <button type="button" id="btn-dnd35-modo-manual" class="dnd35-btn dnd35-btn--primario" data-modo="manual">
-          Preparar Modo Manual (Nível 1)
+          Abrir Montador Manual (Nível 1)
         </button>
       </article>
 
@@ -66,15 +66,261 @@
           <span class="dnd35-modo-etiqueta">Ficha Pronta</span>
           <h3>Gerar Procedural</h3>
         </div>
-        <p>Gere um personagem completo pronto para mesa em segundos por nível, classe, conceito e semente reproduzível, pronto para exportar em TXT, DOCX e PDF.</p>
+        <p>Gere um personagem completo pronto para mesa em segundos escolhendo raça, classe, método de atributos e semente reproduzível.</p>
         <button type="button" id="btn-dnd35-modo-procedural" class="dnd35-btn dnd35-btn--secundario" data-modo="procedural">
-          Preparar Gerador Procedural (Nível 1)
+          Abrir Gerador Procedural (Nível 1)
         </button>
       </article>
     </section>
 
     <p id="dnd35-feedback-modo" class="dnd35-feedback" role="status" aria-live="polite" hidden></p>
 
+    <!-- Painel Gerador Procedural -->
+    <section id="dnd35-painel-procedural" class="dnd35-painel" aria-labelledby="dnd35-proc-titulo" hidden>
+      <div class="dnd35-painel-cab">
+        <div>
+          <h3 id="dnd35-proc-titulo">Gerador Procedural — Nível 1</h3>
+          <p>Deixe Raça ou Classe em <em>Aleatória</em> para sortear automaticamente.</p>
+        </div>
+      </div>
+
+      <div class="dnd35-form-grid">
+        <label class="dnd35-campo">
+          <span>Raça</span>
+          <select id="proc-raca"></select>
+        </label>
+        <label class="dnd35-campo">
+          <span>Classe</span>
+          <select id="proc-classe"></select>
+        </label>
+        <label class="dnd35-campo">
+          <span>Método de Atributos</span>
+          <select id="proc-metodo"></select>
+        </label>
+        <label class="dnd35-campo" id="proc-orcamento-wrap" hidden>
+          <span>Orçamento (Compra por Pontos)</span>
+          <select id="proc-orcamento">
+            <option value="15">15 pontos (Difícil)</option>
+            <option value="22">22 pontos (Moderado)</option>
+            <option value="25" selected>25 pontos (Padrão)</option>
+            <option value="28">28 pontos (Desafiador)</option>
+            <option value="32">32 pontos (Alta Fantasia)</option>
+          </select>
+        </label>
+        <label class="dnd35-campo">
+          <span>Nome (opcional)</span>
+          <input type="text" id="proc-nome" placeholder="Sugerido pela raça se vazio" maxlength="60">
+        </label>
+        <label class="dnd35-campo">
+          <span>Semente / Seed (opcional)</span>
+          <input type="text" id="proc-seed" placeholder="Ex.: 42 ou mesa-sabado" maxlength="40">
+        </label>
+      </div>
+
+      <div class="dnd35-acoes-linha">
+        <button type="button" id="btn-proc-gerar" class="dnd35-btn dnd35-btn--primario">
+          🎲 Gerar Personagem Pronto
+        </button>
+      </div>
+    </section>
+
+    <!-- Painel Montador Manual / Híbrido -->
+    <section id="dnd35-painel-manual" class="dnd35-painel" aria-labelledby="dnd35-man-titulo" hidden>
+      <div class="dnd35-painel-cab">
+        <div>
+          <h3 id="dnd35-man-titulo">Montador de Ficha — Nível 1</h3>
+          <p id="man-resumo-topo">Configure cada etapa manualmente ou use os botões de sugestão automática.</p>
+        </div>
+        <button type="button" id="btn-man-montar-topo" class="dnd35-btn-mini dnd35-btn-mini--destaque">
+          ⚡ Montar Ficha
+        </button>
+      </div>
+
+      <nav class="dnd35-etapas-nav" aria-label="Etapas do montador manual">
+        <button type="button" class="dnd35-etapa-tab is-active" data-etapa="1">1. Raça &amp; Classe</button>
+        <button type="button" class="dnd35-etapa-tab" data-etapa="2">2. Atributos</button>
+        <button type="button" class="dnd35-etapa-tab" data-etapa="3">3. Perícias (×4)</button>
+        <button type="button" class="dnd35-etapa-tab" data-etapa="4">4. Talentos</button>
+        <button type="button" class="dnd35-etapa-tab" data-etapa="5">5. Equip. &amp; Magias</button>
+      </nav>
+
+      <!-- Etapa 1: Identidade, Raça e Classe -->
+      <div class="dnd35-etapa-painel" data-etapa-painel="1">
+        <div class="dnd35-form-grid">
+          <label class="dnd35-campo">
+            <span>Nome do Personagem</span>
+            <input type="text" id="man-nome" placeholder="Ex.: Sir Aldric" maxlength="60">
+          </label>
+          <label class="dnd35-campo">
+            <span>Jogador (opcional)</span>
+            <input type="text" id="man-jogador" placeholder="Nome do jogador" maxlength="50">
+          </label>
+          <label class="dnd35-campo">
+            <span>Raça</span>
+            <select id="man-raca"></select>
+          </label>
+          <label class="dnd35-campo">
+            <span>Classe (Nível 1)</span>
+            <select id="man-classe"></select>
+          </label>
+          <label class="dnd35-campo">
+            <span>Tendência</span>
+            <select id="man-tendencia"></select>
+          </label>
+          <label class="dnd35-campo">
+            <span>Divindade (opcional)</span>
+            <select id="man-deus"></select>
+          </label>
+        </div>
+
+        <div class="dnd35-info-grid">
+          <div id="man-info-raca" class="dnd35-info-box"></div>
+          <div id="man-info-classe" class="dnd35-info-box"></div>
+        </div>
+      </div>
+
+      <!-- Etapa 2: Atributos -->
+      <div class="dnd35-etapa-painel" data-etapa-painel="2" hidden>
+        <div class="dnd35-etapa-toolbar">
+          <label class="dnd35-campo dnd35-campo--inline">
+            <span>Método de Atributos</span>
+            <select id="man-metodo"></select>
+          </label>
+          <label class="dnd35-campo dnd35-campo--inline" id="man-orcamento-wrap" hidden>
+            <span>Orçamento</span>
+            <select id="man-orcamento">
+              <option value="15">15 pts</option>
+              <option value="22">22 pts</option>
+              <option value="25" selected>25 pts</option>
+              <option value="28">28 pts</option>
+              <option value="32">32 pts</option>
+            </select>
+          </label>
+          <div class="dnd35-toolbar-botoes">
+            <button type="button" id="btn-man-rolar-atr" class="dnd35-btn-mini">🎲 Rolar / Gerar</button>
+            <button type="button" id="btn-man-sugerir-atr" class="dnd35-btn-mini dnd35-btn-mini--ouro">✨ Sugerir p/ Classe</button>
+          </div>
+        </div>
+
+        <p id="man-atr-status" class="dnd35-hint"></p>
+        <div id="man-atributos-grid" class="dnd35-atr-editor-grid"></div>
+      </div>
+
+      <!-- Etapa 3: Perícias -->
+      <div class="dnd35-etapa-painel" data-etapa-painel="3" hidden>
+        <div class="dnd35-etapa-toolbar">
+          <div id="man-pericias-saldo" class="dnd35-saldo-pill">Pontos: 0 / 0</div>
+          <label class="dnd35-campo dnd35-campo--busca">
+            <span>Buscar perícia</span>
+            <input type="search" id="man-pericias-busca" placeholder="Filtrar por nome ou atributo...">
+          </label>
+          <button type="button" id="btn-man-sugerir-pericias" class="dnd35-btn-mini dnd35-btn-mini--ouro">✨ Sugerir Perícias</button>
+        </div>
+        <div class="dnd35-table-wrap">
+          <table class="dnd35-table" id="man-pericias-tabela">
+            <thead>
+              <tr>
+                <th>Perícia</th>
+                <th>Tipo</th>
+                <th>Atr.</th>
+                <th>Grad.</th>
+                <th>Total Est.</th>
+              </tr>
+            </thead>
+            <tbody id="man-pericias-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Etapa 4: Talentos -->
+      <div class="dnd35-etapa-painel" data-etapa-painel="4" hidden>
+        <div class="dnd35-etapa-toolbar">
+          <div id="man-talentos-slots" class="dnd35-saldo-pill">Slots de 1º nível</div>
+          <label class="dnd35-campo dnd35-campo--busca">
+            <span>Buscar talento</span>
+            <input type="search" id="man-talentos-busca" placeholder="Filtrar por nome ou resumo...">
+          </label>
+          <button type="button" id="btn-man-sugerir-talentos" class="dnd35-btn-mini dnd35-btn-mini--ouro">✨ Sugerir Talentos</button>
+        </div>
+
+        <div id="man-talento-bonus-wrap" class="dnd35-subpainel" hidden>
+          <label class="dnd35-campo">
+            <span id="man-talento-bonus-label">Talento Bônus de Classe</span>
+            <select id="man-talento-bonus"></select>
+          </label>
+        </div>
+
+        <div id="man-talentos-lista" class="dnd35-check-grid"></div>
+      </div>
+
+      <!-- Etapa 5: Equipamento & Magias -->
+      <div class="dnd35-etapa-painel" data-etapa-painel="5" hidden>
+        <div class="dnd35-etapa-toolbar">
+          <div class="dnd35-saldo-pill">Equipamento, Ouro &amp; Conjuração</div>
+          <button type="button" id="btn-man-sugerir-equip" class="dnd35-btn-mini dnd35-btn-mini--ouro">✨ Sugerir Equipamento</button>
+        </div>
+
+        <div class="dnd35-form-grid">
+          <label class="dnd35-campo">
+            <span>Armadura</span>
+            <select id="man-armadura"></select>
+          </label>
+          <label class="dnd35-campo">
+            <span>Escudo</span>
+            <select id="man-escudo"></select>
+          </label>
+          <label class="dnd35-campo">
+            <span>Ouro Inicial</span>
+            <select id="man-modo-ouro">
+              <option value="media" selected>Média da Classe</option>
+              <option value="maximo">Máximo da Classe</option>
+              <option value="rolar">Rolar Dados</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="dnd35-subpainel">
+          <div class="dnd35-subpainel-cab">
+            <strong>Armas Equipadas (selecione uma ou mais)</strong>
+            <input type="search" id="man-armas-busca" placeholder="Filtrar armas...">
+          </div>
+          <div id="man-armas-lista" class="dnd35-check-grid dnd35-check-grid--compact"></div>
+        </div>
+
+        <div id="man-magias-box" class="dnd35-subpainel" hidden>
+          <div class="dnd35-subpainel-cab">
+            <strong id="man-magias-titulo">Magias de 1º Nível</strong>
+            <button type="button" id="btn-man-sugerir-magias" class="dnd35-btn-mini dnd35-btn-mini--ouro">✨ Sugerir Magias</button>
+          </div>
+          <div id="man-dominios-wrap" class="dnd35-form-grid" hidden>
+            <label class="dnd35-campo">
+              <span>1º Domínio de Clérigo</span>
+              <select id="man-dominio-1"></select>
+            </label>
+            <label class="dnd35-campo">
+              <span>2º Domínio de Clérigo</span>
+              <select id="man-dominio-2"></select>
+            </label>
+          </div>
+          <div id="man-magias-preview" class="dnd35-magias-sel-area"></div>
+        </div>
+      </div>
+
+      <div class="dnd35-wizard-rodape">
+        <button type="button" id="btn-man-anterior" class="dnd35-btn-mini">← Anterior</button>
+        <div class="dnd35-wizard-rodape-dir">
+          <button type="button" id="btn-man-proximo" class="dnd35-btn-mini">Próximo →</button>
+          <button type="button" id="btn-man-finalizar" class="dnd35-btn dnd35-btn--primario dnd35-btn--compacto">
+            ⚔️ Montar Ficha Completa
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ficha Pronta Renderizada -->
+    <section id="dnd35-ficha-container" class="dnd35-ficha-wrap" aria-live="polite" hidden></section>
+
+    <!-- Resumo do Acervo -->
     <section class="dnd35-catalogo" aria-labelledby="dnd35-catalogo-titulo">
       <div class="dnd35-catalogo-cabecalho">
         <div>
@@ -126,6 +372,7 @@
   </footer>
 
   <script src="{{ url_for('static', filename='js/shared/tema.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/dnd35/render_ficha.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/dnd35/dnd35.js') }}?v={{ asset_v }}"></script>
 </body>
 </html>

@@ -11,15 +11,31 @@ from .atributos import (
     sugerir_alocacao_atributos,
     sugerir_point_buy,
 )
+from .bonus import Modificador
 from .classes import (
     calcular_classe_nivel_1,
     calcular_pontos_pericia_nivel_1,
     obter_classe,
 )
 from .combate import calcular_combate_nivel_1
-from .dados import listar_classes, listar_racas
+from .dados import (
+    carregar_descricao,
+    carregar_equipamentos,
+    listar_classes,
+    listar_dominios,
+    listar_metodos_atributos,
+    listar_pericias,
+    listar_racas,
+    listar_talentos,
+    mapa_metodos_atributos,
+)
 from .equipamentos import calcular_equipamento_e_carga
-from .magias import calcular_falha_magia_arcana, sugerir_magias_nivel_1
+from .magias import (
+    calcular_conjuracao_nivel_1,
+    calcular_falha_magia_arcana,
+    listar_magias_classe,
+    sugerir_magias_nivel_1,
+)
 from .pericias import calcular_pericias_personagem, sugerir_distribuicao_pericias
 from .racas import obter_raca
 from .talentos import sugerir_talentos_nivel_1, validar_selecao_talentos
@@ -154,6 +170,128 @@ def _escolher_nome_sugerido(raca_id: str, rng: random.Random) -> str:
     return rng.choice(candidatos)
 
 
+def _serializar_modificadores(mods: Any) -> Any:
+    """Converte instâncias de Modificador em dicionários JSON-compatíveis."""
+    if isinstance(mods, Modificador):
+        return mods.to_dict()
+    if isinstance(mods, list):
+        return [_serializar_modificadores(item) for item in mods]
+    if isinstance(mods, tuple):
+        return [_serializar_modificadores(item) for item in mods]
+    if isinstance(mods, dict):
+        return {k: _serializar_modificadores(v) for k, v in mods.items()}
+    return mods
+
+
+def _rotulo_metodo_atributos(metodo_id: str) -> str:
+    if metodo_id == "manual":
+        return "Manual (Valores Informados)"
+    mapa = mapa_metodos_atributos()
+    if metodo_id in mapa:
+        return str(mapa[metodo_id].get("nome") or metodo_id)
+    return metodo_id
+
+
+def _aplicar_magias_escolhidas(
+    classe_id: str,
+    atributos_finais: dict[str, Any],
+    dominios_ids: list[str] | tuple[str, ...] | None,
+    magias_escolhidas: dict[str, Any],
+    magias_preparadas: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Valida e aplica seleção manual de magias de 0º e 1º círculo sobre a conjuração."""
+    if not isinstance(magias_escolhidas, dict):
+        raise TypeError("magias_escolhidas deve ser um dicionário indexado por círculo ('0', '1').")
+
+    doms_uso = list(dominios_ids) if dominios_ids else ([] if classe_id != "clerigo" else ["da_cura", "do_bem"])
+    info = calcular_conjuracao_nivel_1(
+        classe_id=classe_id,
+        atributos_finais=atributos_finais,
+        dominios_ids=doms_uso if classe_id == "clerigo" else None,
+        nivel=1,
+    )
+    if not info.get("conjura"):
+        return {
+            **info,
+            "conhecidas_sugeridas": {},
+            "preparadas_sugeridas": {},
+        }
+
+    estilo = str(info.get("estilo") or "")
+    conhecidas_max = info.get("magias_conhecidas_max")
+    espacos = info["espacos_por_circulo"]
+    conhecidas_res: dict[str, list[dict[str, Any]]] = {}
+    preparadas_res: dict[str, list[dict[str, Any]]] = {}
+
+    for circ_str, dados_esp in espacos.items():
+        circ = int(circ_str)
+        escolhidas_raw = magias_escolhidas.get(circ_str)
+        if escolhidas_raw is None:
+            escolhidas_raw = magias_escolhidas.get(circ)  # type: ignore[arg-type]
+        escolhidas_ids = [str(x).strip().lower() for x in (escolhidas_raw or []) if str(x).strip()]
+
+        if dados_esp["bloqueado_por_atributo"]:
+            if escolhidas_ids:
+                raise ValueError(
+                    f"Atributo insuficiente para o {circ}º círculo (mínimo {dados_esp['atributo_minimo']})."
+                )
+            conhecidas_res[circ_str] = []
+            preparadas_res[circ_str] = []
+            continue
+
+        lista_classe = listar_magias_classe(classe_id, circulo=circ)
+        por_id = {str(m.get("magia_id") or m.get("id")): m for m in lista_classe}
+        itens_escolhidos: list[dict[str, Any]] = []
+        for mid in escolhidas_ids:
+            if mid not in por_id:
+                raise ValueError(f"Magia '{mid}' não pertence à lista de {circ}º círculo de {classe_id}.")
+            itens_escolhidos.append(por_id[mid])
+
+        if isinstance(conhecidas_max, dict):
+            limite_conh = int(conhecidas_max.get(circ_str) or 0)
+            if len(set(escolhidas_ids)) != len(escolhidas_ids):
+                raise ValueError(f"Magias conhecidas do {circ}º círculo não podem se repetir.")
+            if len(itens_escolhidos) > limite_conh:
+                raise ValueError(
+                    f"Excesso de magias conhecidas no {circ}º círculo: {len(itens_escolhidos)} > {limite_conh}."
+                )
+            conhecidas_res[circ_str] = itens_escolhidos
+        else:
+            conhecidas_res[circ_str] = lista_classe
+
+        if estilo == "preparada_grimorio":
+            qtd_prep = int(dados_esp["espacos_base"]) + int(dados_esp["espacos_bonus"])
+            prep_raw = None
+            if isinstance(magias_preparadas, dict):
+                prep_raw = magias_preparadas.get(circ_str) or magias_preparadas.get(circ)  # type: ignore[arg-type]
+            if prep_raw is not None:
+                prep_ids = [str(x).strip().lower() for x in prep_raw if str(x).strip()]
+                if len(prep_ids) > qtd_prep:
+                    raise ValueError(
+                        f"Excesso de magias preparadas no {circ}º círculo: {len(prep_ids)} > {qtd_prep}."
+                    )
+                grimorio_ids = {str(m.get("magia_id") or m.get("id")) for m in conhecidas_res[circ_str]}
+                for pid in prep_ids:
+                    if pid not in grimorio_ids:
+                        raise ValueError(f"Magia preparada '{pid}' não consta no grimório do {circ}º círculo.")
+                preparadas_res[circ_str] = [por_id[pid] for pid in prep_ids]
+            else:
+                preparadas_res[circ_str] = itens_escolhidos[:qtd_prep]
+        elif estilo.startswith("preparada"):
+            qtd_prep = int(dados_esp["espacos_base"]) + int(dados_esp["espacos_bonus"])
+            if len(itens_escolhidos) > qtd_prep:
+                raise ValueError(
+                    f"Excesso de magias preparadas no {circ}º círculo: {len(itens_escolhidos)} > {qtd_prep}."
+                )
+            preparadas_res[circ_str] = itens_escolhidos
+
+    return {
+        **info,
+        "conhecidas_sugeridas": conhecidas_res,
+        "preparadas_sugeridas": preparadas_res,
+    }
+
+
 def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
     """Monta e valida uma ficha completa de D&D 3.5 no 1º nível (manual ou híbrida)."""
     if not isinstance(payload, dict):
@@ -168,6 +306,16 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
     nome = str(payload.get("nome") or f"{raca['nome']} {classe['nome']}").strip()
     tendencia = str(payload.get("tendencia") or perfil["tendencia_padrao"]).strip().upper()
     metodo_atributos = str(payload.get("metodo_atributos") or "manual").strip()
+    metodo_atributos_nome = _rotulo_metodo_atributos(metodo_atributos)
+    jogador = str(payload.get("jogador") or "").strip()
+    deus = str(payload.get("deus") or "").strip()
+    idade = str(payload.get("idade") or "").strip()
+    sexo = str(payload.get("sexo") or "").strip()
+    altura = str(payload.get("altura") or "").strip()
+    peso = str(payload.get("peso") or "").strip()
+    olhos = str(payload.get("olhos") or "").strip()
+    cabelo = str(payload.get("cabelo") or "").strip()
+    pele = str(payload.get("pele") or "").strip()
 
     atributos_base = payload.get("atributos_base")
     if atributos_base is None:
@@ -271,36 +419,250 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         modificadores_iniciativa=mods_tal["iniciativa"],
     )
 
-    magia_res = sugerir_magias_nivel_1(
-        classe_id=classe["id"],
-        atributos_finais=atributos_finais,
-        dominios_ids=payload.get("dominios_ids"),
-    )
+    if payload.get("magias_escolhidas") is not None:
+        magia_res = _aplicar_magias_escolhidas(
+            classe_id=classe["id"],
+            atributos_finais=atributos_finais,
+            dominios_ids=payload.get("dominios_ids"),
+            magias_escolhidas=payload["magias_escolhidas"],
+            magias_preparadas=payload.get("magias_preparadas"),
+        )
+    else:
+        magia_res = sugerir_magias_nivel_1(
+            classe_id=classe["id"],
+            atributos_finais=atributos_finais,
+            dominios_ids=payload.get("dominios_ids"),
+        )
+
     if magia_res.get("conjura"):
         magia_res["falha_magia_arcana_pct"] = calcular_falha_magia_arcana(
             classe["id"], armadura_id=armadura_id, escudo_id=escudo_id
         )
+
+    talentos_serializado = {
+        **talentos_res,
+        "modificadores": _serializar_modificadores(mods_tal),
+    }
 
     return {
         "sistema": "D&D 3.5",
         "marco": "nivel_1",
         "cabecalho": {
             "nome": nome,
+            "jogador": jogador,
             "raca_id": raca["id"],
             "raca_nome": raca["nome"],
             "classe_id": classe["id"],
             "classe_nome": classe["nome"],
             "nivel": 1,
             "tendencia": tendencia,
+            "deus": deus,
+            "idade": idade,
+            "sexo": sexo,
+            "altura": altura,
+            "peso": peso,
+            "olhos": olhos,
+            "cabelo": cabelo,
+            "pele": pele,
             "metodo_atributos": metodo_atributos,
+            "metodo_atributos_nome": metodo_atributos_nome,
             "tamanho": raca["tamanho"],
         },
         "atributos": atributos_finais,
         "classe": classe_res,
         "pericias": pericias_res,
-        "talentos": talentos_res,
+        "talentos": talentos_serializado,
         "combate": combate_res,
         "magia": magia_res,
+    }
+
+
+def obter_opcoes_criacao_dnd35() -> dict[str, Any]:
+    """Retorna os catálogos compactos necessários para criação de personagens no front-end."""
+    desc = carregar_descricao()
+    equip = carregar_equipamentos()
+
+    racas_resumo = [
+        {
+            "id": r["id"],
+            "nome": r["nome"],
+            "tamanho": r["tamanho"],
+            "deslocamento_m": r["deslocamento_m"],
+            "ajustes_atributos": r.get("ajustes_atributos") or {},
+            "classe_favorecida": r.get("classe_favorecida"),
+            "talento_adicional_nivel_1": bool(r.get("talento_adicional_nivel_1")),
+            "pontos_pericia_extras_nivel_1": int(r.get("pontos_pericia_extras_nivel_1") or 0),
+            "visao": r.get("visao"),
+            "idiomas_basicos": r.get("idiomas_basicos") or [],
+            "tracos_raciais": r.get("tracos_raciais") or [],
+        }
+        for r in listar_racas()
+    ]
+
+    classes_resumo = [
+        {
+            "id": c["id"],
+            "nome": c["nome"],
+            "abreviacao": c.get("abreviacao"),
+            "funcao": c.get("funcao"),
+            "dado_vida": c["dado_vida"],
+            "dado_vida_lados": int(c["dado_vida_lados"]),
+            "bba_tipo": c.get("bba_tipo"),
+            "resistencias_boas": c.get("resistencias_boas") or [],
+            "pericias_por_nivel": int(c["pericias_por_nivel"]),
+            "pericias_de_classe_ids": c.get("pericias_de_classe_ids") or [],
+            "habilidades_chave": c.get("habilidades_chave") or [],
+            "tendencia": c.get("tendencia") or {},
+            "proficiencias": c.get("proficiencias") or {},
+            "conjuracao": c.get("conjuracao"),
+        }
+        for c in listar_classes()
+    ]
+
+    metodos_resumo = [
+        {
+            "id": m["id"],
+            "nome": m["nome"],
+            "categoria": m.get("categoria"),
+            "subtitulo": m.get("subtitulo"),
+            "resumo": m.get("resumo"),
+            "valores_fixos": m.get("valores_fixos"),
+            "orcamento_padrao": m.get("orcamento_padrao"),
+            "orcamentos_disponiveis": m.get("orcamentos_disponiveis"),
+            "atribuicao_livre": m.get("atribuicao_livre", True),
+        }
+        for m in listar_metodos_atributos()
+    ]
+
+    tendencias_resumo = [
+        {
+            "id": t["id"],
+            "sigla": t["sigla"],
+            "nome": t["nome"],
+            "arquetipo": t.get("arquetipo"),
+            "recomendada_para_pjs": bool(t.get("recomendada_para_pjs")),
+        }
+        for t in (desc.get("tendencias", {}).get("lista") or [])
+    ]
+
+    deuses_resumo = [
+        {
+            "id": d["id"],
+            "nome": d["nome"],
+            "tendencia_sigla": d.get("tendencia_sigla"),
+            "funcao": d.get("funcao"),
+            "dominios": d.get("dominios") or [],
+            "arma_predileta_texto": d.get("arma_predileta_texto"),
+        }
+        for d in (desc.get("religiao", {}).get("deuses") or [])
+    ]
+
+    pericias_resumo = [
+        {
+            "id": p["id"],
+            "nome": p["nome"],
+            "atributo_chave": p["atributo_chave"],
+            "somente_treinado": bool(p.get("somente_treinado")),
+            "penalidade_armadura": p.get("penalidade_armadura"),
+            "resumo": p.get("resumo"),
+        }
+        for p in listar_pericias()
+    ]
+
+    talentos_resumo = [
+        {
+            "id": t["id"],
+            "nome": t["nome"],
+            "tipo": t.get("tipo"),
+            "talento_adicional_guerreiro": bool(t.get("talento_adicional_guerreiro")),
+            "talento_adicional_mago": bool(t.get("talento_adicional_mago")),
+            "multiplas_escolhas": bool(t.get("multiplas_escolhas")),
+            "pre_requisitos": t.get("pre_requisitos") or {},
+            "resumo": t.get("resumo"),
+            "paginas_livro": t.get("paginas_livro"),
+        }
+        for t in listar_talentos()
+    ]
+
+    dominios_resumo = [
+        {
+            "id": dom["id"],
+            "nome": dom["nome"],
+            "poder_concedido": dom.get("poder_concedido"),
+            "magia_nivel_1": next((m for m in (dom.get("magias") or []) if int(m.get("circulo") or 0) == 1), None),
+        }
+        for dom in listar_dominios()
+    ]
+
+    armas_resumo = [
+        {
+            "id": a["id"],
+            "nome": a["nome"],
+            "proficiencia": a.get("proficiencia"),
+            "categoria_uso": a.get("categoria_uso"),
+            "dano_p": a.get("dano_p"),
+            "dano_m": a.get("dano_m"),
+            "decisivo": a.get("decisivo"),
+            "incremento_distancia_m": a.get("incremento_distancia_m"),
+            "peso_kg": a.get("peso_kg"),
+            "custo_po": a.get("custo_po"),
+        }
+        for a in (equip.get("armas") or [])
+    ]
+
+    armaduras_resumo = [
+        {
+            "id": a["id"],
+            "nome": a["nome"],
+            "categoria": a.get("categoria"),
+            "bonus_ca": a.get("bonus_ca"),
+            "bonus_max_destreza": a.get("bonus_max_destreza"),
+            "penalidade_armadura": a.get("penalidade_armadura"),
+            "falha_magia_arcana_pct": a.get("falha_magia_arcana_pct"),
+            "peso_kg": a.get("peso_kg"),
+            "custo_po": a.get("custo_po"),
+        }
+        for a in (equip.get("armaduras") or [])
+    ]
+
+    escudos_resumo = [
+        {
+            "id": e["id"],
+            "nome": e["nome"],
+            "bonus_ca": e.get("bonus_ca"),
+            "bonus_max_destreza": e.get("bonus_max_destreza"),
+            "penalidade_armadura": e.get("penalidade_armadura"),
+            "falha_magia_arcana_pct": e.get("falha_magia_arcana_pct"),
+            "peso_kg": e.get("peso_kg"),
+            "custo_po": e.get("custo_po"),
+        }
+        for e in (equip.get("escudos") or [])
+    ]
+
+    return {
+        "marco": "nivel_1",
+        "racas": racas_resumo,
+        "classes": classes_resumo,
+        "metodos_atributos": metodos_resumo,
+        "tendencias": tendencias_resumo,
+        "deuses": deuses_resumo,
+        "pericias": pericias_resumo,
+        "talentos": talentos_resumo,
+        "dominios": dominios_resumo,
+        "armas": armas_resumo,
+        "armaduras": armaduras_resumo,
+        "escudos": escudos_resumo,
+        "perfis_classe": {
+            cid: {
+                "prioridades_atributos": list(p["prioridades_atributos"]),
+                "prioridades_pericias": list(p["prioridades_pericias"]),
+                "tendencia_padrao": p["tendencia_padrao"],
+                "armadura": p["armadura"],
+                "escudo": p["escudo"],
+                "armas": list(p["armas"]),
+            }
+            for cid, p in _PERFIS_CLASSE_NV1.items()
+        },
     }
 
 

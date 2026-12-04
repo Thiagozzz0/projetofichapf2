@@ -1,0 +1,233 @@
+"""Funções auxiliares compartilhadas pelos exportadores de Dungeons & Dragons 3.5."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from typing import Any
+
+from motor.motor_dnd35.dados import mapa_talentos
+
+NOMES_ATRIBUTOS_COMPLETOS = {
+    "forca": ("FOR", "Força"),
+    "destreza": ("DES", "Destreza"),
+    "constituicao": ("CON", "Constituição"),
+    "inteligencia": ("INT", "Inteligência"),
+    "sabedoria": ("SAB", "Sabedoria"),
+    "carisma": ("CAR", "Carisma"),
+}
+
+
+def nome_arquivo_seguro_dnd35(
+    nome: str | None,
+    classe: str | None,
+    nivel: int,
+    extensao: str,
+) -> str:
+    """Gera nome de arquivo seguro (ASCII/slug) para download da ficha D&D 3.5."""
+    base = f"{nome or 'personagem'}_{classe or 'classe'}_nv{int(nivel)}"
+    sem_acento = unicodedata.normalize("NFKD", base).encode("ascii", "ignore").decode("ascii")
+    slug = re.sub(r"[^a-zA-Z0-9]+", "_", sem_acento.lower()).strip("_")
+    ext = extensao.lstrip(".").lower()
+    return f"ficha_dnd35_{slug}.{ext}"
+
+
+def fmt_mod(valor: int | float) -> str:
+    """Formata modificador com sinal (+N, 0, -N)."""
+    iv = int(valor)
+    if iv > 0:
+        return f"+{iv}"
+    return str(iv)
+
+
+def fmt_movimento(metros: float | int) -> str:
+    """Formata deslocamento em metros sem .0 desnecessário."""
+    f = float(metros)
+    if f.is_integer():
+        return f"{int(f)} m"
+    return f"{str(round(f, 1)).replace('.', ',')} m"
+
+
+def fmt_peso(kg: float | int) -> str:
+    """Formata peso em kg para exibição limpa."""
+    f = float(kg)
+    if f.is_integer():
+        return f"{int(f)} kg"
+    return f"{str(round(f, 1)).replace('.', ',')} kg"
+
+
+def fmt_graduacao(valor: float | int) -> str:
+    """Formata graduações (inteiro ou .5)."""
+    f = float(valor)
+    if f.is_integer():
+        return str(int(f))
+    return f"{f:.1f}".rstrip("0").rstrip(".")
+
+
+def formatar_metodo_atributos(cabecalho: dict[str, Any]) -> str:
+    """Retorna rótulo legível do método de atributos estampado no cabeçalho."""
+    nome = str(cabecalho.get("metodo_atributos_nome") or "").strip()
+    if nome:
+        return nome
+    return str(cabecalho.get("metodo_atributos") or "Manual")
+
+
+def salvar_pdf_somente_leitura(doc: Any, pymupdf_mod: Any) -> bytes:
+    """Grava o PDF com trava de edição (somente leitura AES-256), permitindo imprimir e copiar."""
+    perm = int(
+        pymupdf_mod.PDF_PERM_PRINT
+        | pymupdf_mod.PDF_PERM_COPY
+        | pymupdf_mod.PDF_PERM_ACCESSIBILITY
+    )
+    return doc.tobytes(
+        garbage=3,
+        deflate=True,
+        encryption=pymupdf_mod.PDF_ENCRYPT_AES_256,
+        owner_pw="dnd35-ficha-trava-edicao",
+        user_pw="",
+        permissions=perm,
+    )
+
+
+def extrair_parcelas_ca(ficha: dict[str, Any]) -> dict[str, int]:
+    """Extrai as parcelas numéricas oficiais da Classe de Armadura para exibição e PDF."""
+    ca = ficha["combate"]["ca"]
+    eq = ficha["combate"]["equipamento_carga"]
+    ativos = (ca.get("detalhes") or {}).get("normal", {}).get("ativos") or []
+
+    armadura = int((eq.get("armadura") or {}).get("bonus_ca") or 0)
+    escudo = int((eq.get("escudo") or {}).get("bonus_ca") or 0)
+    destreza = int(ca.get("destreza_aplicada") or 0)
+    tamanho = 0
+    arm_nat = 0
+    deflexao = 0
+    outros = 0
+
+    for item in ativos:
+        tipo = str(item.get("tipo") or "")
+        fonte = str(item.get("fonte") or "")
+        val = int(item.get("valor") or 0)
+        if fonte == "Destreza" or tipo in {"armadura", "escudo"}:
+            continue
+        if tipo == "tamanho":
+            tamanho += val
+        elif tipo == "armadura_natural":
+            arm_nat += val
+        elif tipo == "deflexao":
+            deflexao += val
+        else:
+            outros += val
+
+    return {
+        "normal": int(ca["normal"]),
+        "toque": int(ca["toque"]),
+        "surpreso": int(ca["surpreso"]),
+        "armadura": armadura,
+        "escudo": escudo,
+        "destreza": destreza,
+        "tamanho": tamanho,
+        "armadura_natural": arm_nat,
+        "deflexao": deflexao,
+        "outros": outros,
+    }
+
+
+def coletar_talentos_detalhados(ficha: dict[str, Any]) -> list[dict[str, Any]]:
+    """Resolve os IDs de talentos da ficha com nome, resumo e página do livro."""
+    cat = mapa_talentos()
+    saida: list[dict[str, Any]] = []
+    for tid in ficha.get("talentos", {}).get("talentos_finais") or []:
+        tal = cat.get(tid)
+        if tal:
+            saida.append(
+                {
+                    "id": tal["id"],
+                    "nome": tal["nome"],
+                    "tipo": tal.get("tipo") or "geral",
+                    "resumo": tal.get("resumo") or "",
+                    "paginas_livro": tal.get("paginas_livro"),
+                }
+            )
+        else:
+            saida.append({"id": tid, "nome": tid, "tipo": "geral", "resumo": "", "paginas_livro": None})
+    return saida
+
+
+def coletar_tracos_raciais(ficha: dict[str, Any]) -> list[dict[str, Any]]:
+    """Extrai a lista de traços raciais da ficha com segurança."""
+    bloco = ficha.get("classe", {}).get("tracos_raciais")
+    if isinstance(bloco, dict):
+        return list(bloco.get("tracos_raciais") or [])
+    if isinstance(bloco, list):
+        return list(bloco)
+    return []
+
+
+def coletar_idiomas(ficha: dict[str, Any]) -> list[str]:
+    """Extrai os idiomas iniciais do personagem."""
+    bloco = ficha.get("classe", {}).get("tracos_raciais")
+    if isinstance(bloco, dict):
+        basicos = [str(i) for i in (bloco.get("idiomas_basicos") or []) if str(i).strip()]
+        if basicos:
+            return basicos
+    return ["Comum"]
+
+
+def coletar_condicionais_resistencias(ficha: dict[str, Any]) -> list[str]:
+    """Agrupa textos únicos de bônus condicionais em Testes de Resistência."""
+    vistos: set[str] = set()
+    itens: list[str] = []
+    res_map = ficha.get("classe", {}).get("resistencias") or {}
+    for nome_tr, rotulo in (("fortitude", "Fort"), ("reflexos", "Ref"), ("vontade", "Von")):
+        conds = (res_map.get(nome_tr) or {}).get("calculo", {}).get("condicionais") or []
+        for c in conds:
+            txt = f"{fmt_mod(c['valor'])} {c.get('condicao') or ''} ({c.get('fonte') or rotulo})".strip()
+            if txt not in vistos:
+                vistos.add(txt)
+                itens.append(txt)
+    return itens
+
+
+def formatar_magias_resumo(ficha: dict[str, Any]) -> dict[str, Any]:
+    """Consolida o bloco de magias da ficha para os exportadores."""
+    mag = ficha.get("magia") or {}
+    if not mag.get("conjura"):
+        return {"conjura": False, "motivo": mag.get("motivo") or "Sem conjuração no 1º nível."}
+
+    estilo = str(mag.get("estilo") or "")
+    espacos = mag.get("espacos_por_circulo") or {}
+    conhecidas = mag.get("conhecidas_sugeridas") or {}
+    preparadas = mag.get("preparadas_sugeridas") or {}
+
+    circulos: list[dict[str, Any]] = []
+    for circ_str in sorted(espacos.keys(), key=lambda x: int(x)):
+        dados = espacos[circ_str]
+        conh_lista = conhecidas.get(circ_str) or []
+        prep_lista = preparadas.get(circ_str) or []
+        circulos.append(
+            {
+                "circulo": int(circ_str),
+                "espacos_total": int(dados.get("espacos_total") or 0),
+                "espacos_base": int(dados.get("espacos_base") or 0),
+                "espacos_bonus": int(dados.get("espacos_bonus") or 0),
+                "espacos_dominio": int(dados.get("espacos_dominio") or 0),
+                "cd": dados.get("cd"),
+                "bloqueado": bool(dados.get("bloqueado_por_atributo")),
+                "atributo_minimo": int(dados.get("atributo_minimo") or 10),
+                "conhecidas": conh_lista,
+                "preparadas": prep_lista,
+            }
+        )
+
+    return {
+        "conjura": True,
+        "tipo": mag.get("tipo") or "",
+        "estilo": estilo,
+        "atributo_chave": mag.get("atributo_chave") or "",
+        "valor_atributo": int(mag.get("valor_atributo") or 10),
+        "mod_atributo": int(mag.get("mod_atributo") or 0),
+        "falha_arcana_pct": int(mag.get("falha_magia_arcana_pct") or 0),
+        "dominios": mag.get("dominios") or [],
+        "circulos": circulos,
+        "magias_conhecidas_max": mag.get("magias_conhecidas_max"),
+    }

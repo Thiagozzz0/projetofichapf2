@@ -77,6 +77,12 @@ from .equipamentos import (
     obter_armadura,
     obter_escudo,
 )
+from .exportacao import (
+    exportar_ficha_dnd35_docx,
+    exportar_ficha_dnd35_pdf,
+    exportar_ficha_dnd35_txt,
+    nome_arquivo_seguro_dnd35,
+)
 from .magias import (
     calcular_cd_magia,
     calcular_conjuracao_nivel_1,
@@ -99,6 +105,7 @@ from .pericias import (
 from .procedural import (
     gerar_ficha_dnd35_nivel_1,
     gerar_personagem_procedural_dnd35,
+    obter_opcoes_criacao_dnd35,
 )
 from .racas import (
     calcular_tracos_raciais,
@@ -157,6 +164,9 @@ __all__ = [
     "carregar_racas",
     "carregar_talentos",
     "chave_lista_magias",
+    "exportar_ficha_dnd35_docx",
+    "exportar_ficha_dnd35_pdf",
+    "exportar_ficha_dnd35_txt",
     "gerar_ficha_dnd35_nivel_1",
     "gerar_personagem_procedural_dnd35",
     "limites_graduacao",
@@ -183,10 +193,12 @@ __all__ = [
     "modificadores_de_talentos",
     "modificadores_pericia_raciais",
     "modificadores_resistencia_raciais",
+    "nome_arquivo_seguro_dnd35",
     "obter_arma",
     "obter_armadura",
     "obter_classe",
     "obter_escudo",
+    "obter_opcoes_criacao_dnd35",
     "obter_pericia",
     "obter_raca",
     "obter_talento",

@@ -1,8 +1,67 @@
 (() => {
   "use strict";
 
-  const statusEl = document.getElementById("dnd35-status-api");
-  const feedbackEl = document.getElementById("dnd35-feedback-modo");
+  const ORDEM_ATRIBUTOS = [
+    ["forca", "FOR", "Força"],
+    ["destreza", "DES", "Destreza"],
+    ["constituicao", "CON", "Constituição"],
+    ["inteligencia", "INT", "Inteligência"],
+    ["sabedoria", "SAB", "Sabedoria"],
+    ["carisma", "CAR", "Carisma"],
+  ];
+
+  const CUSTOS_POINT_BUY = {
+    8: 0, 9: 1, 10: 2, 11: 3, 12: 4, 13: 5, 14: 6, 15: 8, 16: 10, 17: 13, 18: 16,
+  };
+
+  const state = {
+    opcoes: null,
+    etapaAtual: 1,
+    fichaAtual: null,
+    ultimosValoresRolados: null,
+    manual: {
+      nome: "",
+      jogador: "",
+      raca_id: "humano",
+      classe_id: "guerreiro",
+      tendencia: "LB",
+      deus: "",
+      metodo_atributos: "valores_de_elite",
+      orcamento_pontos: 25,
+      atributos_base: {
+        forca: 15,
+        destreza: 14,
+        constituicao: 13,
+        inteligencia: 12,
+        sabedoria: 10,
+        carisma: 8,
+      },
+      graduacoes_pericias: {},
+      talentos_escolhidos: [],
+      talento_bonus_classe: "",
+      armadura_id: "",
+      escudo_id: "",
+      armas_ids: [],
+      modo_ouro: "media",
+      dominios_ids: ["da_cura", "do_bem"],
+      magias_preview: null,
+    },
+  };
+
+  const els = {
+    statusApi: document.getElementById("dnd35-status-api"),
+    feedback: document.getElementById("dnd35-feedback-modo"),
+    painelProc: document.getElementById("dnd35-painel-procedural"),
+    painelMan: document.getElementById("dnd35-painel-manual"),
+    fichaContainer: document.getElementById("dnd35-ficha-container"),
+  };
+
+  function mostrarFeedback(msg, isErro = false) {
+    if (!els.feedback) return;
+    els.feedback.textContent = msg;
+    els.feedback.style.borderColor = isErro ? "#a52822" : "var(--dnd35-gold)";
+    els.feedback.hidden = false;
+  }
 
   function atualizarStat(chave, valor) {
     const el = document.querySelector(`[data-stat="${chave}"]`);
@@ -11,62 +70,848 @@
     }
   }
 
-  async function carregarStatusCatalogo() {
+  async function postJson(url, body) {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      throw new Error(data.erro || `Erro HTTP ${resp.status}`);
+    }
+    return data;
+  }
+
+  function fmtMod(v) {
+    const n = Number(v || 0);
+    return n > 0 ? `+${n}` : String(n);
+  }
+
+  function modAtr(val) {
+    return Math.floor((Number(val || 10) - 10) / 2);
+  }
+
+  function getRaca(id) {
+    return state.opcoes?.racas.find((r) => r.id === id);
+  }
+
+  function getClasse(id) {
+    return state.opcoes?.classes.find((c) => c.id === id);
+  }
+
+  function atributosFinaisEstimados() {
+    const raca = getRaca(state.manual.raca_id);
+    const ajustes = raca?.ajustes_atributos || {};
+    const out = {};
+    ORDEM_ATRIBUTOS.forEach(([id]) => {
+      let tot = Number(state.manual.atributos_base[id] || 10) + Number(ajustes[id] || 0);
+      if (id === "inteligencia" && Number(ajustes[id] || 0) < 0 && tot < 3) tot = 3;
+      if (tot < 1) tot = 1;
+      out[id] = { total: tot, modificador: modAtr(tot), ajuste: Number(ajustes[id] || 0) };
+    });
+    return out;
+  }
+
+  function pontosPericiaTotaisEstimados() {
+    const cls = getClasse(state.manual.classe_id);
+    const raca = getRaca(state.manual.raca_id);
+    if (!cls) return 4;
+    const est = atributosFinaisEstimados();
+    const porNv = Math.max(1, Number(cls.pericias_por_nivel || 2) + est.inteligencia.modificador);
+    return porNv * 4 + Number(raca?.pontos_pericia_extras_nivel_1 || 0);
+  }
+
+  function aplicarPerfilPadraoClasse(classeId, sobrescreverEquip = true) {
+    const perfil = state.opcoes?.perfis_classe?.[classeId];
+    if (!perfil) return;
+    const cls = getClasse(classeId);
+    const permitidas = cls?.tendencia?.permitidas || [];
+    if (permitidas.length && !permitidas.includes(state.manual.tendencia)) {
+      state.manual.tendencia = perfil.tendencia_padrao || permitidas[0];
+    }
+    if (sobrescreverEquip) {
+      state.manual.armadura_id = perfil.armadura || "";
+      state.manual.escudo_id = perfil.escudo || "";
+      state.manual.armas_ids = Array.isArray(perfil.armas) ? [...perfil.armas] : [];
+    }
+  }
+
+  async function carregarStatusECatalogo() {
     try {
-      const resp = await fetch("/api/dnd35/status", {
-        headers: { Accept: "application/json" },
-      });
-      if (!resp.ok) {
-        throw new Error(`HTTP ${resp.status}`);
+      const [statusResp, opcoesResp] = await Promise.all([
+        fetch("/api/dnd35/status", { headers: { Accept: "application/json" } }),
+        fetch("/api/dnd35/opcoes", { headers: { Accept: "application/json" } }),
+      ]);
+      if (statusResp.ok) {
+        const dados = await statusResp.json();
+        atualizarStat("racas", dados.racas);
+        atualizarStat("classes", dados.classes);
+        atualizarStat("pericias", dados.pericias);
+        atualizarStat("talentos", dados.talentos);
+        atualizarStat("magias", dados.magias);
+        atualizarStat("dominios", dados.dominios);
+        atualizarStat("metodos_atributos", dados.metodos_atributos);
+        atualizarStat(
+          "itens_combate",
+          Number(dados.armas || 0) + Number(dados.armaduras || 0) + Number(dados.escudos || 0)
+        );
+        if (els.statusApi) {
+          els.statusApi.textContent = dados.template_pdf_disponivel
+            ? "API Online • Template PDF OK"
+            : "API Online";
+        }
       }
-      const dados = await resp.json();
-
-      atualizarStat("racas", dados.racas);
-      atualizarStat("classes", dados.classes);
-      atualizarStat("pericias", dados.pericias);
-      atualizarStat("talentos", dados.talentos);
-      atualizarStat("magias", dados.magias);
-      atualizarStat("dominios", dados.dominios);
-      atualizarStat("metodos_atributos", dados.metodos_atributos);
-
-      const totalCombate =
-        Number(dados.armas || 0) +
-        Number(dados.armaduras || 0) +
-        Number(dados.escudos || 0);
-      atualizarStat("itens_combate", totalCombate);
-
-      if (statusEl) {
-        const pdfTexto = dados.template_pdf_disponivel
-          ? "API Online • Template PDF OK"
-          : "API Online";
-        statusEl.textContent = pdfTexto;
+      if (opcoesResp.ok) {
+        state.opcoes = await opcoesResp.json();
+        inicializarSelects();
       }
     } catch {
-      if (statusEl) {
-        statusEl.textContent = "Falha ao consultar API";
+      if (els.statusApi) els.statusApi.textContent = "Falha ao consultar API";
+    }
+  }
+
+  function preencherSelect(id, itens, { vazioLabel = null, valueKey = "id", labelFn = (x) => x.nome } = {}) {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    sel.innerHTML = "";
+    if (vazioLabel !== null) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.textContent = vazioLabel;
+      sel.appendChild(opt);
+    }
+    itens.forEach((item) => {
+      const opt = document.createElement("option");
+      opt.value = String(item[valueKey]);
+      opt.textContent = labelFn(item);
+      sel.appendChild(opt);
+    });
+  }
+
+  function inicializarSelects() {
+    const op = state.opcoes;
+    if (!op) return;
+
+    // Procedural
+    preencherSelect("proc-raca", op.racas, { vazioLabel: "Aleatória" });
+    preencherSelect("proc-classe", op.classes, { vazioLabel: "Aleatória" });
+    preencherSelect("proc-metodo", op.metodos_atributos);
+
+    // Manual
+    preencherSelect("man-raca", op.racas);
+    preencherSelect("man-classe", op.classes);
+    preencherSelect("man-metodo", [
+      { id: "manual", nome: "Manual (Livre)" },
+      ...op.metodos_atributos,
+    ]);
+    preencherSelect("man-deus", op.deuses, {
+      vazioLabel: "Nenhum / Filosofia",
+      valueKey: "nome",
+      labelFn: (d) => `${d.nome} (${d.tendencia_sigla})`,
+    });
+    preencherSelect("man-armadura", op.armaduras, {
+      vazioLabel: "Nenhuma (Sem armadura)",
+      labelFn: (a) => `${a.nome} (CA +${a.bonus_ca}, Pen. ${a.penalidade_armadura}, Falha ${a.falha_magia_arcana_pct}%)`,
+    });
+    preencherSelect("man-escudo", op.escudos, {
+      vazioLabel: "Nenhum (Sem escudo)",
+      labelFn: (e) => `${e.nome} (CA +${e.bonus_ca}, Pen. ${e.penalidade_armadura}, Falha ${e.falha_magia_arcana_pct}%)`,
+    });
+    preencherSelect("man-dominio-1", op.dominios, {
+      labelFn: (d) => `${d.nome} (${d.magia_nivel_1?.nome || "—"})`,
+    });
+    preencherSelect("man-dominio-2", op.dominios, {
+      labelFn: (d) => `${d.nome} (${d.magia_nivel_1?.nome || "—"})`,
+    });
+
+    aplicarPerfilPadraoClasse(state.manual.classe_id, true);
+    sincronizarFormularioManual();
+  }
+
+  function atualizarTendenciasPermitidas() {
+    const op = state.opcoes;
+    const cls = getClasse(state.manual.classe_id);
+    if (!op || !cls) return;
+    const permitidas = new Set(cls.tendencia?.permitidas || []);
+    const lista = op.tendencias.filter((t) => permitidas.size === 0 || permitidas.has(t.sigla));
+    preencherSelect("man-tendencia", lista, {
+      valueKey: "sigla",
+      labelFn: (t) => `${t.sigla} — ${t.nome}`,
+    });
+    if (!lista.some((t) => t.sigla === state.manual.tendencia) && lista.length) {
+      state.manual.tendencia = lista[0].sigla;
+    }
+    const sel = document.getElementById("man-tendencia");
+    if (sel) sel.value = state.manual.tendencia;
+  }
+
+  function atualizarInfoRacaEClasse() {
+    const r = getRaca(state.manual.raca_id);
+    const c = getClasse(state.manual.classe_id);
+    const boxR = document.getElementById("man-info-raca");
+    const boxC = document.getElementById("man-info-classe");
+
+    if (boxR && r) {
+      const aj = Object.entries(r.ajustes_atributos || {})
+        .map(([k, v]) => `${k.slice(0, 3).toUpperCase()} ${fmtMod(v)}`)
+        .join(", ");
+      boxR.innerHTML = `
+        <strong>${r.nome}</strong> (${r.tamanho}, ${r.deslocamento_m} m)<br>
+        Ajustes: ${aj || "Nenhum"} • Visão: ${r.visao || "Normal"}<br>
+        Extras: ${r.talento_adicional_nivel_1 ? "+1 Talento no 1º nv." : "Padrão"}${r.pontos_pericia_extras_nivel_1 ? ` • +${r.pontos_pericia_extras_nivel_1} pts perícia` : ""}
+      `;
+    }
+
+    if (boxC && c) {
+      const bbaTxt = c.bba_tipo === "alto" ? "+1" : "+0";
+      boxC.innerHTML = `
+        <strong>${c.nome}</strong> (DV ${c.dado_vida}, BBA ${bbaTxt})<br>
+        Resistências boas: ${(c.resistencias_boas || []).join(", ") || "—"}<br>
+        Perícias: (${c.pericias_por_nivel} + INT) × 4 • Tendência: ${c.tendencia?.regra || "Qualquer"}
+      `;
+    }
+  }
+
+  function renderEditorAtributos() {
+    const grid = document.getElementById("man-atributos-grid");
+    const statusEl = document.getElementById("man-atr-status");
+    const orcWrap = document.getElementById("man-orcamento-wrap");
+    if (!grid) return;
+
+    const isPb = state.manual.metodo_atributos.includes("compra_por_pontos");
+    if (orcWrap) {
+      orcWrap.hidden = state.manual.metodo_atributos !== "compra_por_pontos_opcional";
+    }
+    const orcamento =
+      state.manual.metodo_atributos === "compra_por_pontos_padrao"
+        ? 25
+        : Number(state.manual.orcamento_pontos || 25);
+
+    const finais = atributosFinaisEstimados();
+    let gastoPb = 0;
+    let invalidoPb = false;
+
+    grid.innerHTML = ORDEM_ATRIBUTOS.map(([id, sigla, nome]) => {
+      const base = Number(state.manual.atributos_base[id] || 10);
+      const fin = finais[id];
+      if (isPb) {
+        if (base < 8 || base > 18 || typeof CUSTOS_POINT_BUY[base] === "undefined") {
+          invalidoPb = true;
+        } else {
+          gastoPb += CUSTOS_POINT_BUY[base];
+        }
+      }
+      const ajTxt = fin.ajuste ? ` (Raça ${fmtMod(fin.ajuste)})` : "";
+      return `
+        <div class="dnd35-atr-card">
+          <div class="dnd35-atr-card-topo">
+            <span class="dnd35-atr-sigla">${sigla} — ${nome}</span>
+            <span class="dnd35-atr-mod">${fmtMod(fin.modificador)}</span>
+          </div>
+          <div class="dnd35-atr-input-row">
+            <input type="number" min="3" max="20" data-atr-input="${id}" value="${base}" aria-label="Base de ${nome}">
+            <span class="dnd35-hint" style="margin:0;">Final: <strong>${fin.total}</strong>${ajTxt}</span>
+          </div>
+        </div>`;
+    }).join("");
+
+    grid.querySelectorAll("[data-atr-input]").forEach((inp) => {
+      inp.addEventListener("change", () => {
+        const key = inp.getAttribute("data-atr-input");
+        const val = Math.max(3, Math.min(20, Number(inp.value || 10)));
+        state.manual.atributos_base[key] = val;
+        renderEditorAtributos();
+        renderEditorPericias();
+      });
+    });
+
+    if (statusEl) {
+      if (isPb) {
+        statusEl.textContent = invalidoPb
+          ? `Compra por Pontos: mantenha os atributos base entre 8 e 18 (Orçamento: ${orcamento} pts).`
+          : `Compra por Pontos: ${gastoPb} / ${orcamento} pontos gastos (restam ${orcamento - gastoPb}).`;
+      } else if (state.ultimosValoresRolados) {
+        statusEl.textContent = `Valores gerados: [${state.ultimosValoresRolados.join(", ")}]. Use "Sugerir p/ Classe" ou ajuste manualmente.`;
+      } else {
+        statusEl.textContent = "Ajuste os valores base ou clique em Rolar / Sugerir para distribuir conforme a classe.";
       }
     }
   }
 
-  function registrarBotoesModo() {
-    const mensagens = {
-      manual:
-        "Modo Manual (Nível 1) selecionado na estrutura inicial. Na próxima etapa implementaremos o motor de regras do 1º nível (resolvedor de bônus tipados, atributos, perícias e talentos) e o passo a passo interativo.",
-      procedural:
-        "Gerador Procedural (Nível 1) selecionado na estrutura inicial. Na próxima etapa o gerador criará fichas prontas do 1º nível reutilizando o mesmo validador do modo Manual.",
-    };
+  function calcularPontosGastosPericias() {
+    const cls = getClasse(state.manual.classe_id);
+    const deClasse = new Set(cls?.pericias_de_classe_ids || []);
+    let gasto = 0;
+    Object.entries(state.manual.graduacoes_pericias).forEach(([pid, grad]) => {
+      const g = Number(grad || 0);
+      if (g <= 0) return;
+      const isCls = deClasse.has(pid) || (pid === "falar_idioma" && state.manual.classe_id === "bardo");
+      gasto += isCls ? g : g * 2;
+    });
+    return gasto;
+  }
 
-    document.querySelectorAll("[data-modo]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const modo = btn.getAttribute("data-modo");
-        if (feedbackEl && modo && mensagens[modo]) {
-          feedbackEl.textContent = mensagens[modo];
-          feedbackEl.hidden = false;
+  function renderEditorPericias() {
+    const tbody = document.getElementById("man-pericias-tbody");
+    const saldoEl = document.getElementById("man-pericias-saldo");
+    if (!tbody || !state.opcoes) return;
+
+    const cls = getClasse(state.manual.classe_id);
+    const deClasse = new Set(cls?.pericias_de_classe_ids || []);
+    const est = atributosFinaisEstimados();
+    const totalPts = pontosPericiaTotaisEstimados();
+    const gastos = calcularPontosGastosPericias();
+
+    if (saldoEl) {
+      saldoEl.textContent = `Pontos: ${gastos} / ${totalPts} (Restam ${totalPts - gastos})`;
+      saldoEl.style.color = gastos > totalPts ? "#a52822" : "var(--dnd35-accent)";
+    }
+
+    const busca = (document.getElementById("man-pericias-busca")?.value || "").trim().toLowerCase();
+    const lista = state.opcoes.pericias.filter((p) => {
+      if (!busca) return true;
+      return p.nome.toLowerCase().includes(busca) || p.atributo_chave.toLowerCase().includes(busca);
+    });
+
+    tbody.innerHTML = lista
+      .map((p) => {
+        const isCls = deClasse.has(p.id);
+        const maxGrad = isCls ? 4 : 2;
+        const step = isCls ? 1 : 0.5;
+        const grad = Number(state.manual.graduacoes_pericias[p.id] || 0);
+        const modA = est[p.atributo_chave]?.modificador || 0;
+        const totEst = p.somente_treinado && grad <= 0 ? "N/T" : fmtMod(Math.trunc(grad) + modA);
+        return `<tr>
+          <td><strong>${p.nome}</strong>${p.somente_treinado ? " <small>(Trein.)</small>" : ""}</td>
+          <td><span class="dnd35-tag-classe ${isCls ? "dnd35-tag-classe--sim" : "dnd35-tag-classe--nao"}">${isCls ? "Classe (1:1)" : "Cruz. (2:1)"}</span></td>
+          <td>${p.atributo_chave.slice(0, 3).toUpperCase()} (${fmtMod(modA)})</td>
+          <td>
+            <input type="number" class="dnd35-grad-input" min="0" max="${maxGrad}" step="${step}" data-per-grad="${p.id}" value="${grad}" aria-label="Graduações em ${p.nome}">
+          </td>
+          <td><strong>${totEst}</strong></td>
+        </tr>`;
+      })
+      .join("");
+
+    tbody.querySelectorAll("[data-per-grad]").forEach((inp) => {
+      inp.addEventListener("change", () => {
+        const pid = inp.getAttribute("data-per-grad");
+        const val = Math.max(0, Math.min(Number(inp.max), Number(inp.value || 0)));
+        if (val > 0) {
+          state.manual.graduacoes_pericias[pid] = val;
+        } else {
+          delete state.manual.graduacoes_pericias[pid];
         }
+        renderEditorPericias();
       });
     });
   }
 
-  registrarBotoesModo();
-  carregarStatusCatalogo();
+  function renderEditorTalentos() {
+    const listaEl = document.getElementById("man-talentos-lista");
+    const slotsEl = document.getElementById("man-talentos-slots");
+    const bonusWrap = document.getElementById("man-talento-bonus-wrap");
+    const bonusSel = document.getElementById("man-talento-bonus");
+    const bonusLbl = document.getElementById("man-talento-bonus-label");
+    if (!listaEl || !state.opcoes) return;
+
+    const raca = getRaca(state.manual.raca_id);
+    const cid = state.manual.classe_id;
+    const maxGerais = 1 + (raca?.talento_adicional_nivel_1 ? 1 : 0);
+
+    if (slotsEl) {
+      const extras = [];
+      if (raca?.talento_adicional_nivel_1) extras.push("+1 Humano");
+      if (cid === "guerreiro") extras.push("+1 Guerreiro");
+      if (cid === "monge") extras.push("+1 Monge + At. Desarmado Aprim.");
+      if (cid === "mago") extras.push("Escrever Pergaminho");
+      if (cid === "ranger") extras.push("Rastrear");
+      slotsEl.textContent = `Gerais: ${state.manual.talentos_escolhidos.length} / ${maxGerais}${extras.length ? ` (${extras.join(", ")})` : ""}`;
+    }
+
+    if (bonusWrap && bonusSel) {
+      if (cid === "guerreiro") {
+        bonusWrap.hidden = false;
+        if (bonusLbl) bonusLbl.textContent = "Talento Adicional de Guerreiro (1º nível)";
+        const opts = state.opcoes.talentos.filter((t) => t.talento_adicional_guerreiro);
+        preencherSelect("man-talento-bonus", opts, { vazioLabel: "Selecione um talento adicional..." });
+        bonusSel.value = state.manual.talento_bonus_classe || "";
+      } else if (cid === "monge") {
+        bonusWrap.hidden = false;
+        if (bonusLbl) bonusLbl.textContent = "Talento Adicional de Monge (1º nível)";
+        const opts = state.opcoes.talentos.filter((t) => ["agarrar_aprimorado", "ataque_atordoante"].includes(t.id));
+        preencherSelect("man-talento-bonus", opts);
+        if (!["agarrar_aprimorado", "ataque_atordoante"].includes(state.manual.talento_bonus_classe)) {
+          state.manual.talento_bonus_classe = "agarrar_aprimorado";
+        }
+        bonusSel.value = state.manual.talento_bonus_classe;
+      } else {
+        bonusWrap.hidden = true;
+        state.manual.talento_bonus_classe = "";
+      }
+    }
+
+    const busca = (document.getElementById("man-talentos-busca")?.value || "").trim().toLowerCase();
+    const filtrados = state.opcoes.talentos.filter((t) => {
+      if (!busca) return true;
+      return t.nome.toLowerCase().includes(busca) || String(t.resumo || "").toLowerCase().includes(busca);
+    });
+
+    const escolhidos = new Set(state.manual.talentos_escolhidos);
+    listaEl.innerHTML = filtrados
+      .map((t) => {
+        const checked = escolhidos.has(t.id);
+        const disabled = !checked && escolhidos.size >= maxGerais;
+        return `
+          <label class="dnd35-check-item ${disabled ? "is-disabled" : ""}">
+            <input type="checkbox" data-tal-id="${t.id}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}>
+            <span>
+              <span class="dnd35-check-nome">${t.nome}</span>
+              <span class="dnd35-check-desc">${t.resumo || ""}</span>
+            </span>
+          </label>`;
+      })
+      .join("");
+
+    listaEl.querySelectorAll("[data-tal-id]").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        const tid = chk.getAttribute("data-tal-id");
+        if (chk.checked) {
+          if (state.manual.talentos_escolhidos.length < maxGerais) {
+            state.manual.talentos_escolhidos.push(tid);
+          }
+        } else {
+          state.manual.talentos_escolhidos = state.manual.talentos_escolhidos.filter((x) => x !== tid);
+        }
+        renderEditorTalentos();
+      });
+    });
+  }
+
+  function renderEditorEquipEMagias() {
+    if (!state.opcoes) return;
+    const armSel = document.getElementById("man-armadura");
+    const escSel = document.getElementById("man-escudo");
+    const ouroSel = document.getElementById("man-modo-ouro");
+    if (armSel) armSel.value = state.manual.armadura_id || "";
+    if (escSel) escSel.value = state.manual.escudo_id || "";
+    if (ouroSel) ouroSel.value = state.manual.modo_ouro || "media";
+
+    const armasEl = document.getElementById("man-armas-lista");
+    const busca = (document.getElementById("man-armas-busca")?.value || "").trim().toLowerCase();
+    const selArmas = new Set(state.manual.armas_ids);
+    if (armasEl) {
+      const filtradas = state.opcoes.armas.filter((a) => !busca || a.nome.toLowerCase().includes(busca));
+      armasEl.innerHTML = filtradas
+        .map((a) => {
+          const checked = selArmas.has(a.id);
+          return `
+            <label class="dnd35-check-item">
+              <input type="checkbox" data-arma-id="${a.id}" ${checked ? "checked" : ""}>
+              <span>
+                <span class="dnd35-check-nome">${a.nome}</span>
+                <span class="dnd35-check-desc">Dano ${a.dano_m} (${a.decisivo}) • ${a.proficiencia}</span>
+              </span>
+            </label>`;
+        })
+        .join("");
+
+      armasEl.querySelectorAll("[data-arma-id]").forEach((chk) => {
+        chk.addEventListener("change", () => {
+          const aid = chk.getAttribute("data-arma-id");
+          if (chk.checked) {
+            if (!state.manual.armas_ids.includes(aid)) state.manual.armas_ids.push(aid);
+          } else {
+            state.manual.armas_ids = state.manual.armas_ids.filter((x) => x !== aid);
+          }
+        });
+      });
+    }
+
+    const cls = getClasse(state.manual.classe_id);
+    const magBox = document.getElementById("man-magias-box");
+    const domWrap = document.getElementById("man-dominios-wrap");
+    if (magBox && cls) {
+      const conj = cls.conjuracao;
+      if (conj && Number(conj.nivel_inicio || 1) <= 1) {
+        magBox.hidden = false;
+        if (domWrap) domWrap.hidden = cls.id !== "clerigo";
+        const d1 = document.getElementById("man-dominio-1");
+        const d2 = document.getElementById("man-dominio-2");
+        if (d1) d1.value = state.manual.dominios_ids[0] || "da_cura";
+        if (d2) d2.value = state.manual.dominios_ids[1] || "do_bem";
+        atualizarPreviewMagias();
+      } else {
+        magBox.hidden = true;
+      }
+    }
+  }
+
+  async function atualizarPreviewMagias() {
+    const prevEl = document.getElementById("man-magias-preview");
+    if (!prevEl) return;
+    try {
+      const sug = await postJson("/api/dnd35/sugerir-etapa", {
+        etapa: "magias",
+        classe_id: state.manual.classe_id,
+        raca_id: state.manual.raca_id,
+        atributos_base: state.manual.atributos_base,
+        dominios_ids: state.manual.classe_id === "clerigo" ? state.manual.dominios_ids : null,
+      });
+      state.manual.magias_preview = sug;
+      if (!sug.conjura) {
+        prevEl.innerHTML = `<p class="dnd35-hint">${sug.motivo}</p>`;
+        return;
+      }
+      const linhas = Object.keys(sug.espacos_por_circulo || {})
+        .sort((a, b) => Number(a) - Number(b))
+        .map((cStr) => {
+          const esp = sug.espacos_por_circulo[cStr];
+          if (esp.bloqueado_por_atributo) {
+            return `<div><strong>${cStr}º Círculo:</strong> Bloqueado (requer atributo ≥ ${esp.atributo_minimo}).</div>`;
+          }
+          const lista = (sug.preparadas_sugeridas?.[cStr]?.length ? sug.preparadas_sugeridas[cStr] : sug.conhecidas_sugeridas?.[cStr]) || [];
+          const nomes = lista.map((m) => m.nome).join(", ") || "Lista completa da classe";
+          return `<div><strong>${cStr}º Círculo (${esp.espacos_total} espaço(s)/dia, CD ${esp.cd}):</strong> ${nomes}</div>`;
+        })
+        .join("");
+      prevEl.innerHTML = `<div class="dnd35-hint" style="display:flex; flex-direction:column; gap:6px;">${linhas}</div>`;
+    } catch (err) {
+      prevEl.innerHTML = `<p class="dnd35-hint">${err.message}</p>`;
+    }
+  }
+
+  function sincronizarFormularioManual() {
+    const setVal = (id, v) => {
+      const el = document.getElementById(id);
+      if (el) el.value = v ?? "";
+    };
+    setVal("man-nome", state.manual.nome);
+    setVal("man-jogador", state.manual.jogador);
+    setVal("man-raca", state.manual.raca_id);
+    setVal("man-classe", state.manual.classe_id);
+    setVal("man-deus", state.manual.deus);
+    setVal("man-metodo", state.manual.metodo_atributos);
+    setVal("man-orcamento", String(state.manual.orcamento_pontos));
+
+    atualizarTendenciasPermitidas();
+    atualizarInfoRacaEClasse();
+    renderEditorAtributos();
+    renderEditorPericias();
+    renderEditorTalentos();
+    renderEditorEquipEMagias();
+  }
+
+  function irParaEtapa(num) {
+    const etapa = Math.max(1, Math.min(5, Number(num)));
+    state.etapaAtual = etapa;
+    document.querySelectorAll("[data-etapa]").forEach((btn) => {
+      btn.classList.toggle("is-active", Number(btn.getAttribute("data-etapa")) === etapa);
+    });
+    document.querySelectorAll("[data-etapa-painel]").forEach((painel) => {
+      painel.hidden = Number(painel.getAttribute("data-etapa-painel")) !== etapa;
+    });
+    const ant = document.getElementById("btn-man-anterior");
+    const prox = document.getElementById("btn-man-proximo");
+    if (ant) ant.disabled = etapa === 1;
+    if (prox) prox.disabled = etapa === 5;
+  }
+
+  function abrirModo(modo) {
+    if (els.painelMan) els.painelMan.hidden = modo !== "manual";
+    if (els.painelProc) els.painelProc.hidden = modo !== "procedural";
+    if (modo === "manual") {
+      irParaEtapa(state.etapaAtual);
+      sincronizarFormularioManual();
+      els.painelMan?.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else if (modo === "procedural") {
+      els.painelProc?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function exibirFicha(ficha) {
+    state.fichaAtual = ficha;
+    window.Dnd35RenderFicha.renderizarFichaDnd35(els.fichaContainer, ficha, state.opcoes, {
+      onStatus: (m) => mostrarFeedback(m, false),
+      onErro: (m) => mostrarFeedback(m, true),
+      onEditar: (f) => {
+        const cab = f.cabecalho;
+        state.manual.nome = cab.nome || "";
+        state.manual.jogador = cab.jogador || "";
+        state.manual.raca_id = cab.raca_id;
+        state.manual.classe_id = cab.classe_id;
+        state.manual.tendencia = cab.tendencia;
+        state.manual.deus = cab.deus || "";
+        state.manual.metodo_atributos = cab.metodo_atributos || "manual";
+        Object.entries(f.atributos.atributos).forEach(([k, v]) => {
+          state.manual.atributos_base[k] = Number(v.base ?? v.total);
+        });
+        state.manual.graduacoes_pericias = {};
+        Object.entries(f.pericias.pericias).forEach(([pid, p]) => {
+          if (Number(p.graduacao || 0) > 0) state.manual.graduacoes_pericias[pid] = Number(p.graduacao);
+        });
+        state.manual.talentos_escolhidos = [...(f.talentos.talentos_escolhidos || [])];
+        state.manual.talento_bonus_classe = f.talentos.talento_bonus_classe || "";
+        const eq = f.combate.equipamento_carga;
+        state.manual.armadura_id = eq.armadura?.id || "";
+        state.manual.escudo_id = eq.escudo?.id || "";
+        state.manual.armas_ids = (eq.armas || []).map((a) => a.id);
+        if (f.magia?.dominios?.length === 2) {
+          state.manual.dominios_ids = f.magia.dominios.map((d) => d.id);
+        }
+        abrirModo("manual");
+        irParaEtapa(1);
+      },
+      onNova: () => {
+        if (els.fichaContainer) els.fichaContainer.hidden = true;
+        mostrarFeedback("Escolha Criar Ficha (Manual) ou Gerar Procedural para começar uma nova ficha.");
+      },
+    });
+  }
+
+  function registrarEventos() {
+    document.getElementById("btn-dnd35-modo-manual")?.addEventListener("click", () => abrirModo("manual"));
+    document.getElementById("btn-dnd35-modo-procedural")?.addEventListener("click", () => abrirModo("procedural"));
+
+    document.querySelectorAll("[data-etapa]").forEach((btn) => {
+      btn.addEventListener("click", () => irParaEtapa(btn.getAttribute("data-etapa")));
+    });
+    document.getElementById("btn-man-anterior")?.addEventListener("click", () => irParaEtapa(state.etapaAtual - 1));
+    document.getElementById("btn-man-proximo")?.addEventListener("click", () => irParaEtapa(state.etapaAtual + 1));
+
+    // Procedural
+    document.getElementById("proc-metodo")?.addEventListener("change", (ev) => {
+      const wrap = document.getElementById("proc-orcamento-wrap");
+      if (wrap) wrap.hidden = ev.target.value !== "compra_por_pontos_opcional";
+    });
+
+    document.getElementById("btn-proc-gerar")?.addEventListener("click", async () => {
+      const btn = document.getElementById("btn-proc-gerar");
+      const metodo = document.getElementById("proc-metodo")?.value || "padrao_4d6_descarta_menor";
+      const payload = {
+        raca_id: document.getElementById("proc-raca")?.value || null,
+        classe_id: document.getElementById("proc-classe")?.value || null,
+        metodo_atributos: metodo,
+        orcamento_pontos:
+          metodo === "compra_por_pontos_opcional"
+            ? Number(document.getElementById("proc-orcamento")?.value || 25)
+            : null,
+        nome: document.getElementById("proc-nome")?.value?.trim() || null,
+        seed: document.getElementById("proc-seed")?.value?.trim() || null,
+      };
+      btn.disabled = true;
+      try {
+        const ficha = await postJson("/api/dnd35/procedural", payload);
+        mostrarFeedback(`Ficha procedural de ${ficha.cabecalho.nome} (${ficha.cabecalho.classe_nome} Nv. 1) gerada!`);
+        exibirFicha(ficha);
+      } catch (err) {
+        mostrarFeedback(err.message, true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Manual Etapa 1
+    document.getElementById("man-nome")?.addEventListener("input", (e) => { state.manual.nome = e.target.value; });
+    document.getElementById("man-jogador")?.addEventListener("input", (e) => { state.manual.jogador = e.target.value; });
+    document.getElementById("man-tendencia")?.addEventListener("change", (e) => { state.manual.tendencia = e.target.value; });
+    document.getElementById("man-deus")?.addEventListener("change", (e) => { state.manual.deus = e.target.value; });
+    document.getElementById("man-raca")?.addEventListener("change", (e) => {
+      state.manual.raca_id = e.target.value;
+      atualizarInfoRacaEClasse();
+      renderEditorAtributos();
+      renderEditorPericias();
+      renderEditorTalentos();
+    });
+    document.getElementById("man-classe")?.addEventListener("change", (e) => {
+      state.manual.classe_id = e.target.value;
+      aplicarPerfilPadraoClasse(state.manual.classe_id, true);
+      atualizarTendenciasPermitidas();
+      atualizarInfoRacaEClasse();
+      renderEditorPericias();
+      renderEditorTalentos();
+      renderEditorEquipEMagias();
+    });
+
+    // Manual Etapa 2
+    document.getElementById("man-metodo")?.addEventListener("change", (e) => {
+      state.manual.metodo_atributos = e.target.value;
+      renderEditorAtributos();
+    });
+    document.getElementById("man-orcamento")?.addEventListener("change", (e) => {
+      state.manual.orcamento_pontos = Number(e.target.value || 25);
+      renderEditorAtributos();
+    });
+
+    document.getElementById("btn-man-rolar-atr")?.addEventListener("click", async () => {
+      const metodo = state.manual.metodo_atributos === "manual" ? "padrao_4d6_descarta_menor" : state.manual.metodo_atributos;
+      try {
+        const res = await postJson("/api/dnd35/rolar-atributos", {
+          metodo,
+          orcamento_pontos: metodo === "compra_por_pontos_opcional" ? state.manual.orcamento_pontos : null,
+        });
+        if (res.atributos_em_ordem) {
+          state.manual.atributos_base = { ...res.atributos_em_ordem };
+          state.ultimosValoresRolados = null;
+        } else if (Array.isArray(res.valores)) {
+          state.ultimosValoresRolados = res.valores;
+          const sug = await postJson("/api/dnd35/sugerir-atributos", {
+            classe_id: state.manual.classe_id,
+            metodo,
+            valores: res.valores,
+          });
+          state.manual.atributos_base = sug.atributos;
+        } else if (res.categoria === "compra_pontos") {
+          const sug = await postJson("/api/dnd35/sugerir-atributos", {
+            classe_id: state.manual.classe_id,
+            metodo,
+            pontos_disponiveis: res.pontos_disponiveis,
+          });
+          state.manual.atributos_base = sug.atributos;
+          state.ultimosValoresRolados = null;
+        }
+        renderEditorAtributos();
+        renderEditorPericias();
+        mostrarFeedback("Atributos gerados e distribuídos com base no método selecionado.");
+      } catch (err) {
+        mostrarFeedback(err.message, true);
+      }
+    });
+
+    document.getElementById("btn-man-sugerir-atr")?.addEventListener("click", async () => {
+      try {
+        const metodo = state.manual.metodo_atributos;
+        const valores = state.ultimosValoresRolados || Object.values(state.manual.atributos_base);
+        const body = metodo.includes("compra_por_pontos")
+          ? {
+              classe_id: state.manual.classe_id,
+              metodo,
+              pontos_disponiveis: metodo === "compra_por_pontos_padrao" ? 25 : state.manual.orcamento_pontos,
+            }
+          : { classe_id: state.manual.classe_id, metodo, valores };
+        const sug = await postJson("/api/dnd35/sugerir-atributos", body);
+        state.manual.atributos_base = sug.atributos;
+        renderEditorAtributos();
+        renderEditorPericias();
+      } catch (err) {
+        mostrarFeedback(err.message, true);
+      }
+    });
+
+    // Manual Etapa 3
+    document.getElementById("man-pericias-busca")?.addEventListener("input", () => renderEditorPericias());
+    document.getElementById("btn-man-sugerir-pericias")?.addEventListener("click", async () => {
+      try {
+        const sug = await postJson("/api/dnd35/sugerir-etapa", {
+          etapa: "pericias",
+          classe_id: state.manual.classe_id,
+          raca_id: state.manual.raca_id,
+          atributos_base: state.manual.atributos_base,
+        });
+        state.manual.graduacoes_pericias = { ...(sug.graduacoes || {}) };
+        renderEditorPericias();
+        mostrarFeedback("Perícias sugeridas automaticamente para a classe.");
+      } catch (err) {
+        mostrarFeedback(err.message, true);
+      }
+    });
+
+    // Manual Etapa 4
+    document.getElementById("man-talentos-busca")?.addEventListener("input", () => renderEditorTalentos());
+    document.getElementById("man-talento-bonus")?.addEventListener("change", (e) => {
+      state.manual.talento_bonus_classe = e.target.value;
+    });
+    document.getElementById("btn-man-sugerir-talentos")?.addEventListener("click", async () => {
+      try {
+        const sug = await postJson("/api/dnd35/sugerir-etapa", {
+          etapa: "talentos",
+          classe_id: state.manual.classe_id,
+          raca_id: state.manual.raca_id,
+          atributos_base: state.manual.atributos_base,
+          graduacoes_pericias: state.manual.graduacoes_pericias,
+        });
+        state.manual.talentos_escolhidos = [...(sug.talentos_escolhidos || [])];
+        state.manual.talento_bonus_classe = sug.talento_bonus_classe || "";
+        renderEditorTalentos();
+        mostrarFeedback("Talentos elegíveis sugeridos para o 1º nível.");
+      } catch (err) {
+        mostrarFeedback(err.message, true);
+      }
+    });
+
+    // Manual Etapa 5
+    document.getElementById("man-armadura")?.addEventListener("change", (e) => { state.manual.armadura_id = e.target.value; });
+    document.getElementById("man-escudo")?.addEventListener("change", (e) => { state.manual.escudo_id = e.target.value; });
+    document.getElementById("man-modo-ouro")?.addEventListener("change", (e) => { state.manual.modo_ouro = e.target.value; });
+    document.getElementById("man-armas-busca")?.addEventListener("input", () => renderEditorEquipEMagias());
+    document.getElementById("man-dominio-1")?.addEventListener("change", (e) => {
+      state.manual.dominios_ids[0] = e.target.value;
+      atualizarPreviewMagias();
+    });
+    document.getElementById("man-dominio-2")?.addEventListener("change", (e) => {
+      state.manual.dominios_ids[1] = e.target.value;
+      atualizarPreviewMagias();
+    });
+    document.getElementById("btn-man-sugerir-equip")?.addEventListener("click", async () => {
+      try {
+        const sug = await postJson("/api/dnd35/sugerir-etapa", {
+          etapa: "equipamentos",
+          classe_id: state.manual.classe_id,
+        });
+        state.manual.armadura_id = sug.armadura_id || "";
+        state.manual.escudo_id = sug.escudo_id || "";
+        state.manual.armas_ids = [...(sug.armas_ids || [])];
+        renderEditorEquipEMagias();
+        mostrarFeedback("Equipamento padrão sugerido para a classe.");
+      } catch (err) {
+        mostrarFeedback(err.message, true);
+      }
+    });
+    document.getElementById("btn-man-sugerir-magias")?.addEventListener("click", () => atualizarPreviewMagias());
+
+    // Montar Ficha Manual
+    const montarManual = async () => {
+      const payload = {
+        nome: state.manual.nome || undefined,
+        jogador: state.manual.jogador || "",
+        raca_id: state.manual.raca_id,
+        classe_id: state.manual.classe_id,
+        tendencia: state.manual.tendencia,
+        deus: state.manual.deus || "",
+        metodo_atributos: state.manual.metodo_atributos,
+        atributos_base: state.manual.atributos_base,
+        graduacoes_pericias: Object.keys(state.manual.graduacoes_pericias).length
+          ? state.manual.graduacoes_pericias
+          : undefined,
+        talentos_escolhidos: state.manual.talentos_escolhidos.length
+          ? state.manual.talentos_escolhidos
+          : undefined,
+        talento_bonus_classe: state.manual.talento_bonus_classe || undefined,
+        armadura_id: state.manual.armadura_id || null,
+        escudo_id: state.manual.escudo_id || null,
+        armas_ids: state.manual.armas_ids,
+        modo_ouro: state.manual.modo_ouro,
+        dominios_ids: state.manual.classe_id === "clerigo" ? state.manual.dominios_ids : undefined,
+      };
+      // Se usuário não escolheu talentos ainda, remove a chave para o motor sugerir no híbrido
+      if (!state.manual.talentos_escolhidos.length && !state.manual.talento_bonus_classe) {
+        delete payload.talentos_escolhidos;
+        delete payload.talento_bonus_classe;
+      }
+      try {
+        const ficha = await postJson("/api/dnd35/gerar", payload);
+        mostrarFeedback(`Ficha de ${ficha.cabecalho.nome} montada e validada com sucesso!`);
+        exibirFicha(ficha);
+      } catch (err) {
+        mostrarFeedback(err.message, true);
+      }
+    };
+
+    document.getElementById("btn-man-finalizar")?.addEventListener("click", montarManual);
+    document.getElementById("btn-man-montar-topo")?.addEventListener("click", montarManual);
+  }
+
+  registrarEventos();
+  carregarStatusECatalogo();
 })();
