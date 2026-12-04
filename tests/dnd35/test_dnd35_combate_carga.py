@@ -1,0 +1,173 @@
+"""Testes unitários de Equipamentos, Carga, Deslocamento e Combate Nível 1 (D&D 3.5)."""
+
+from __future__ import annotations
+
+import unittest
+
+from motor.motor_dnd35 import (
+    avaliar_carga,
+    calcular_agarrar,
+    calcular_ataque_arma,
+    calcular_atributos_finais,
+    calcular_ca,
+    calcular_combate_nivel_1,
+    calcular_deslocamento,
+    calcular_iniciativa,
+    capacidade_carga_forca,
+)
+
+
+class TestCombateECargaDnd35(unittest.TestCase):
+    """Valida capacidade de carga, deslocamento, CA, iniciativa, agarrar e ataques."""
+
+    def setUp(self) -> None:
+        self.atributos_guerreiro = calcular_atributos_finais(
+            {
+                "forca": 16,
+                "destreza": 14,
+                "constituicao": 14,
+                "inteligencia": 10,
+                "sabedoria": 12,
+                "carisma": 8,
+            },
+            raca_id="humano",
+            nivel=1,
+        )
+        self.atributos_ladino_halfling = calcular_atributos_finais(
+            {
+                "forca": 12,
+                "destreza": 16,
+                "constituicao": 12,
+                "inteligencia": 14,
+                "sabedoria": 10,
+                "carisma": 10,
+            },
+            raca_id="halfling",
+            nivel=1,
+        )
+
+    def test_capacidade_carga_e_tamanho(self) -> None:
+        # Força 10 Médio: 16.5 / 33.0 / 50.0
+        medio = capacidade_carga_forca(10, tamanho="Medio")
+        self.assertEqual(medio["leve_max_kg"], 16.5)
+        self.assertEqual(medio["media_max_kg"], 33.0)
+        self.assertEqual(medio["pesada_max_kg"], 50.0)
+
+        # Força 10 Pequeno (0.75x): 12.38 / 24.75 / 37.5
+        pequeno = capacidade_carga_forca(10, tamanho="Pequeno")
+        self.assertEqual(pequeno["pesada_max_kg"], 37.5)
+
+        # Força 20 = Força 10 * 4
+        f20 = capacidade_carga_forca(20, tamanho="Medio")
+        self.assertEqual(f20["pesada_max_kg"], 200.0)
+
+        # Classificação de carga
+        self.assertEqual(avaliar_carga(15.0, 10)["categoria"], "leve")
+        media = avaliar_carga(25.0, 10)
+        self.assertEqual(media["categoria"], "media")
+        self.assertEqual(media["bonus_max_destreza"], 3)
+        self.assertEqual(media["penalidade_carga"], -3)
+
+    def test_deslocamento_anao_e_barbaro(self) -> None:
+        # Bárbaro Humano sem armadura pesada: 9 + 3 = 12 m
+        barb = calcular_deslocamento("humano", armadura_id="couro_batido", classe_id="barbaro")
+        self.assertEqual(barb["deslocamento_efetivo_m"], 12.0)
+
+        # Bárbaro Humano com cota de malha (média): 12 -> 9 m (reduz)
+        barb_media = calcular_deslocamento("humano", armadura_id="cota_de_malha", classe_id="barbaro")
+        self.assertEqual(barb_media["deslocamento_efetivo_m"], 9.0)
+        self.assertTrue(barb_media["reducao_aplicada"])
+
+        # Anão ignora redução de armadura pesada (mantém 6.0 m)
+        anao_pes = calcular_deslocamento("anao", armadura_id="armadura_de_batalha", categoria_carga="pesada")
+        self.assertEqual(anao_pes["deslocamento_efetivo_m"], 6.0)
+        self.assertFalse(anao_pes["reducao_aplicada"])
+
+    def test_ca_normal_toque_surpreso_teto_des_des_negativa_e_monge(self) -> None:
+        # Guerreiro Des +2, Cota de Malha (+5, Des max +2), Escudo Grande Metal (+2)
+        # Normal: 10 + 5 + 2 + 2 = 19 | Toque: 10 + 2 = 12 | Surpreso: 10 + 5 + 2 = 17
+        ca_guerr = calcular_ca(
+            self.atributos_guerreiro,
+            raca_id="humano",
+            armadura_id="cota_de_malha",
+            escudo_id="escudo_grande_de_metal",
+        )
+        self.assertEqual(ca_guerr["normal"], 19)
+        self.assertEqual(ca_guerr["toque"], 12)
+        self.assertEqual(ca_guerr["surpreso"], 17)
+
+        # Des negativa (-2) permanece na CA Surpreso
+        atr_lento = calcular_atributos_finais(
+            {"forca": 14, "destreza": 6, "constituicao": 12, "inteligencia": 10, "sabedoria": 10, "carisma": 10},
+            raca_id="humano",
+            nivel=1,
+        )
+        ca_lento = calcular_ca(atr_lento, raca_id="humano", armadura_id="couro")
+        self.assertEqual(ca_lento["normal"], 10)   # 10 + 2 - 2
+        self.assertEqual(ca_lento["toque"], 8)     # 10 - 2
+        self.assertEqual(ca_lento["surpreso"], 10) # 10 + 2 - 2
+
+        # Monge Humano sem armadura/escudo e carga leve soma Sabedoria (+3) na Normal, Toque e Surpreso
+        atr_monge = calcular_atributos_finais(
+            {"forca": 12, "destreza": 14, "constituicao": 12, "inteligencia": 10, "sabedoria": 16, "carisma": 8},
+            raca_id="humano",
+            nivel=1,
+        )
+        ca_monge = calcular_ca(atr_monge, raca_id="humano", classe_id="monge", categoria_carga="leve")
+        self.assertEqual(ca_monge["normal"], 15)   # 10 + 2 Des + 3 Sab
+        self.assertEqual(ca_monge["toque"], 15)
+        self.assertEqual(ca_monge["surpreso"], 13) # 10 + 3 Sab
+
+    def test_iniciativa_agarrar_e_ataques(self) -> None:
+        ini = calcular_iniciativa(
+            self.atributos_guerreiro,
+            modificadores_extras=[{"valor": 4, "tipo": "sem_tipo", "fonte": "Talento: Iniciativa Aprimorada"}],
+        )
+        self.assertEqual(ini["total"], 6)
+
+        # Halfling (FOR 10 -> +0, tamanho -4 agarrar) com BBA +0 => -4
+        agar_half = calcular_agarrar(0, self.atributos_ladino_halfling, raca_id="halfling")
+        self.assertEqual(agar_half["total"], -4)
+
+        # Guerreiro FOR +3, BBA +1, Espada Larga (2 maos => 1.5 * 3 = +4 dano): +4 ataque, 2d6+4
+        atq_larga = calcular_ataque_arma("espada_larga", bba=1, atributos_finais=self.atributos_guerreiro, raca_id="humano")
+        self.assertEqual(atq_larga["bonus_ataque"], 4)
+        self.assertEqual(atq_larga["dano_texto"], "2d6+4")
+
+        # Halfling Ladino (FOR +0, DES +4, tamanho +1 ataque) com Acuidade com Arma e Adaga: +5 ataque, 1d3
+        atq_adaga = calcular_ataque_arma(
+            "adaga",
+            bba=0,
+            atributos_finais=self.atributos_ladino_halfling,
+            raca_id="halfling",
+            talentos_possuidos=["acuidade_com_arma"],
+        )
+        self.assertEqual(atq_adaga["bonus_ataque"], 5)
+        self.assertEqual(atq_adaga["dano_texto"], "1d3")
+
+        # Arco Curto para Halfling: +5 ataque (DES +4 + Tam +1), dano Pequeno 1d4
+        atq_arco = calcular_ataque_arma(
+            "arco_curto",
+            bba=0,
+            atributos_finais=self.atributos_ladino_halfling,
+            raca_id="halfling",
+        )
+        self.assertEqual(atq_arco["bonus_ataque"], 5)
+        self.assertEqual(atq_arco["dano_texto"], "1d4")
+
+    def test_consolidado_combate_nivel_1(self) -> None:
+        comb = calcular_combate_nivel_1(
+            atributos_finais=self.atributos_guerreiro,
+            bba=1,
+            raca_id="humano",
+            classe_id="guerreiro",
+            armadura_id="cota_de_malha",
+            escudo_id="escudo_grande_de_metal",
+            armas_ids=["espada_longa", "arco_curto"],
+            peso_extra_kg=5.0,
+        )
+        self.assertEqual(comb["ca"]["normal"], 19)
+        self.assertEqual(comb["agarrar"]["total"], 4)
+        self.assertEqual(len(comb["ataques"]), 2)
+        self.assertGreater(comb["equipamento_carga"]["peso_total_kg"], 20.0)
+        self.assertEqual(comb["equipamento_carga"]["falha_magia_arcana_pct"], 45)

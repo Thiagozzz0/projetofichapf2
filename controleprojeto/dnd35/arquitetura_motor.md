@@ -125,9 +125,23 @@ Consome `dados/dnd35/talentos.json`, `classes.py`, `racas.py` e `bonus.py`:
 
 ---
 
-## 7. Integração Futura no Marco Nível 1
+## 7. Módulos de Equipamentos e Combate (`motor/motor_dnd35/equipamentos.py` e `combate.py`)
+
+Consomem `dados/dnd35/equipamentos.json`, `racas.py` e `bonus.py`:
+- **`equipamentos.py`**:
+  - Indexa armas (`76`), armaduras (`12`) e escudos (`6`) com busca segura (`obter_arma`, `obter_armadura`, `obter_escudo`).
+  - Implementa Tabela 9-1 (`capacidade_carga_forca` em kg + multiplicador de tamanho + `×4` acima de Força 29) e `avaliar_carga` (`leve`, `media`, `pesada`, `sobrecarregado`).
+  - `calcular_deslocamento`: trata Movimento Rápido do Bárbaro (`+3m`), redução por armadura/carga (`9->6`, `6->4.5`, `12->9`) e imunidade do Anão (`ignora_penalidade_deslocamento_armadura_carga`).
+  - `calcular_equipamento_e_carga`: consolida peso total, pior penalidade entre equipamento e carga, menor teto de Destreza e falha de magia arcana (%).
+- **`combate.py`**:
+  - `calcular_ca`: calcula **Normal**, **Toque** e **Surpreso** via `AcumuladorBonus(base=10)` respeitando teto de Destreza, penalidade de Destreza negativa na CA Surpreso, tamanho Pequeno (`+1`) e bônus de Sabedoria do Monge (sem armadura/escudo e carga leve).
+  - `calcular_iniciativa`, `calcular_agarrar` e `calcular_ataque_arma` (1 mão vs. 2 mãos `1,5x` Força, Acuidade com Arma, à distância, dano Pequeno vs. Médio e penalidade de Escudo de Corpo).
+  - `calcular_combate_nivel_1`: consolida todo o bloco tático do personagem.
+
+---
+
+## 8. Integração Futura no Marco Nível 1
 
 Todos os próximos módulos de `motor/motor_dnd35/` dependerão diretamente desta base:
-- **`combate.py`**: usa `AcumuladorBonus` para CA (`10 + Des + armadura + escudo + natural + deflexao + esquiva + tamanho`), Iniciativa, Ataques e Agarrar.
 - **`magias.py`**: usa atributo-chave de conjuração para bônus de magias/dia e CD (`10 + circulo + mod`).
 - **`procedural.py`**: reutiliza `rolar_atributos_dnd35`, `sugerir_alocacao_atributos`, `sugerir_point_buy`, `sugerir_distribuicao_pericias`, `sugerir_talentos_nivel_1` e validadores dos demais módulos.
