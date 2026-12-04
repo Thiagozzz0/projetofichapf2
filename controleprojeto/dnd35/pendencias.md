@@ -11,6 +11,7 @@ Lista viva e priorizada com o que falta ser planejado e implementado no módulo 
   - Confirmar escopo inicial: 11 classes básicas e 7 raças do *Livro do Jogador*, deixando Classes de Prestígio para fase posterior.
   - Definir métodos de geração de atributos suportados (ex.: Arranjo Padrão `15/14/13/12/10/8`, *Point Buy*, `4d6` descartando o menor, `3d6`).
   - Definir paleta e identidade visual da ficha `/dnd35` (ex.: pergaminho clássico estilo PHB 3.5, mobile-first).
+  - Fluxo híbrido da ficha: 2 caminhos na entrada (**Criar Ficha Manual** vs. **Gerar Procedural**) + botões de **"Gerar / Sugerir" por etapa** dentro do modo Manual (atributos, perícias, talentos, magias, equipamento), reutilizando o mesmo motor de validação.
 - [ ] **Criar estrutura inicial de pastas e Blueprint**
   - `dados/dnd35/`, `motor/motor_dnd35/`, `scripts/dnd35/`, `static/css/dnd35/`, `static/js/dnd35/`, `tests/dnd35/`, `rotas/dnd35.py`, `templates/dnd35.html` e card no `templates/hub.html`.
 
