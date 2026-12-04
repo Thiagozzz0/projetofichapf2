@@ -115,10 +115,19 @@ Consome `dados/dnd35/pericias.json`, `classes.py`, `racas.py` e `bonus.py`:
 
 ---
 
-## 6. Integração Futura no Marco Nível 1
+## 6. Módulo de Talentos (`motor/motor_dnd35/talentos.py`)
+
+Consome `dados/dnd35/talentos.json`, `classes.py`, `racas.py` e `bonus.py`:
+- `slots_talentos_nivel_1(classe_id, raca_id=None, nivel=1)`: calcula talentos gerais (`1`), racial (Humano `+1`), automáticos de classe (`mago -> escrever_pergaminho`, `ranger -> rastrear`, `monge -> ataque_desarmado_aprimorado`) e bônus selecionável de classe (`guerreiro` com filtro `talento_adicional_guerreiro`; `monge` entre `agarrar_aprimorado` ou `ataque_atordoante` ignorando pré-requisitos).
+- `verificar_pre_requisitos_talento(...)` e `listar_talentos_elegiveis(...)`: validam `atributos_min`, `bba_min`, `nivel_personagem_min`, `nivel_classe_min`, `nivel_conjurador_min`, `pericias_req`, `talentos_req` e `outros_req` (como `expulsar` para Clérigo e `forma_selvagem` para Druida nível 5+).
+- `modificadores_de_talentos(talentos_ids)`: converte bônus passivos em `Modificador` (`bonus_pericias`, `fortitude_maior`, `reflexos_rapidos`, `vontade_de_ferro`, `iniciativa_aprimorada`, `vitalidade` `+3 PV`, `esquiva` `+1 CA` condicional).
+- `validar_selecao_talentos(...)` e `sugerir_talentos_nivel_1(...)`: validam cadeias no mesmo nível (ex.: Humano `ataque_poderoso -> trespassar`), bloqueiam duplicatas salvo `multiplas_escolhas=True` (`vitalidade`), e sugerem combinações válidas por classe.
+
+---
+
+## 7. Integração Futura no Marco Nível 1
 
 Todos os próximos módulos de `motor/motor_dnd35/` dependerão diretamente desta base:
-- **`talentos.py`**: valida pré-requisitos usando atributos finais, BBA, raça, classe e perícias.
 - **`combate.py`**: usa `AcumuladorBonus` para CA (`10 + Des + armadura + escudo + natural + deflexao + esquiva + tamanho`), Iniciativa, Ataques e Agarrar.
 - **`magias.py`**: usa atributo-chave de conjuração para bônus de magias/dia e CD (`10 + circulo + mod`).
-- **`procedural.py`**: reutiliza `rolar_atributos_dnd35`, `sugerir_alocacao_atributos`, `sugerir_point_buy`, `sugerir_distribuicao_pericias` e validadores dos demais módulos.
+- **`procedural.py`**: reutiliza `rolar_atributos_dnd35`, `sugerir_alocacao_atributos`, `sugerir_point_buy`, `sugerir_distribuicao_pericias`, `sugerir_talentos_nivel_1` e validadores dos demais módulos.

@@ -44,7 +44,7 @@ Ordem planejada do menor para o maior volume:
   - [x] **Resolvedor de Bônus Tipados + Atributos e Modificadores** (`motor/motor_dnd35/bonus.py` e `motor/motor_dnd35/atributos.py` — 9 métodos oficiais, Point Buy, sugestões procedurais, bônus raciais, piso de Inteligência 3, aumentos `4/8/12/16/20` e 10 novos testes em `tests/dnd35/`)
   - [x] **Raças e Classe inicial no 1º nível** (`motor/motor_dnd35/racas.py` e `motor/motor_dnd35/classes.py` — traços das 7 raças, DV cheio + `mod_con`, BBA, Fort/Ref/Von via `AcumuladorBonus`, proficiências, habilidades de classe, validação de tendência, ouro inicial nos 3 modos e pontos de perícia `×4` com 6 novos testes em `tests/dnd35/`)
   - [x] **Validador de Perícias (sem sinergias)** (`motor/motor_dnd35/pericias.py` — expansão `conhecimento_todos`, classe vs. cruzada, teto `4` / `2`, meia-graduação, `falar_idioma`, `somente_treinado`, penalidade de armadura `1x`/`2x`, bônus raciais via `AcumuladorBonus` e 5 novos testes em `tests/dnd35/`)
-  - Validador de Talentos (1º nível + bônus raciais/de classe + checagem de pré-requisitos)
+  - [x] **Validador de Talentos** (`motor/motor_dnd35/talentos.py` — slots de 1º nível, bônus Humano/Guerreiro/Monge/Mago/Ranger, checagem completa de pré-requisitos, extração de modificadores tipados, sugestor procedural por classe e 5 novos testes em `tests/dnd35/`)
   - Combate e Carga (CA Normal/Toque/Surpreso, Iniciativa, Agarrar, Tamanho, capacidade de carga)
   - Sistema de Magia nível 0 e 1 (espaços/dia + bônus por atributo alto, CD `10 + nível + mod`, falha de magia arcana)
   - Gerador Procedural de Nível 1 (personagem completo pronto por classe/raça/seed)
