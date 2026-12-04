@@ -121,6 +121,13 @@ from .talentos import (
     validar_selecao_talentos,
     verificar_pre_requisitos_talento,
 )
+from .validacoes import (
+    coletar_avisos_regras_nivel_1,
+    validar_clerigo_divindade,
+    verificar_proficiencia_arma,
+    verificar_proficiencia_armadura,
+    verificar_proficiencia_escudo,
+)
 
 __all__ = [
     "DIR_DADOS_DND35",
@@ -164,6 +171,7 @@ __all__ = [
     "carregar_racas",
     "carregar_talentos",
     "chave_lista_magias",
+    "coletar_avisos_regras_nivel_1",
     "exportar_ficha_dnd35_docx",
     "exportar_ficha_dnd35_pdf",
     "exportar_ficha_dnd35_txt",
@@ -215,7 +223,11 @@ __all__ = [
     "sugerir_point_buy",
     "sugerir_talentos_nivel_1",
     "validar_distribuicao_pericias",
+    "validar_clerigo_divindade",
     "validar_selecao_talentos",
     "validar_tendencia_classe",
     "verificar_pre_requisitos_talento",
+    "verificar_proficiencia_arma",
+    "verificar_proficiencia_armadura",
+    "verificar_proficiencia_escudo",
 ]

@@ -12,6 +12,11 @@ from .equipamentos import (
     obter_escudo,
 )
 from .racas import obter_raca
+from .validacoes import (
+    verificar_proficiencia_arma,
+    verificar_proficiencia_armadura,
+    verificar_proficiencia_escudo,
+)
 
 
 def _extrair_mapa_atributos(atributos_finais: dict[str, Any]) -> dict[str, dict[str, Any]]:
@@ -183,6 +188,9 @@ def calcular_ataque_arma(
     escudo_id: str | None = None,
     modificadores_ataque: list[Modificador | dict[str, Any]] | None = None,
     modificadores_dano: list[Modificador | dict[str, Any]] | None = None,
+    penalidade_armadura_nao_proficiente: int = 0,
+    dominios_ids: list[str] | tuple[str, ...] | set[str] | None = None,
+    deus: str | None = None,
 ) -> dict[str, Any]:
     """Calcula bônus de ataque e fórmula de dano para uma arma de ``equipamentos.json``."""
     arma = obter_arma(arma_id)
@@ -239,6 +247,25 @@ def calcular_ataque_arma(
     if escudo_id and str(escudo_id).strip().lower() == "escudo_de_corpo":
         acum_atq.adicionar(-2, tipo="sem_tipo", fonte="Escudo de corpo")
 
+    prof_arma = verificar_proficiencia_arma(
+        arma["id"],
+        classe_id=classe_id,
+        raca_id=raca_id,
+        talentos_possuidos=talentos_possuidos,
+        dominios_ids=dominios_ids,
+        deus=deus,
+    )
+    if not prof_arma["proficiente"]:
+        acum_atq.adicionar(
+            int(prof_arma["penalidade_ataque"]),
+            tipo="sem_tipo",
+            fonte="Sem proficiência com arma",
+        )
+
+    pen_arm_np = int(penalidade_armadura_nao_proficiente or 0)
+    if pen_arm_np < 0:
+        acum_atq.adicionar(pen_arm_np, tipo="sem_tipo", fonte="Armadura/Escudo sem proficiência")
+
     if eh_distancia:
         if mod_des != 0:
             acum_atq.adicionar(mod_des, tipo="sem_tipo", fonte="Destreza")
@@ -285,6 +312,7 @@ def calcular_ataque_arma(
         "arma_id": arma["id"],
         "nome": arma["nome"],
         "categoria_uso": cat_uso,
+        "proficiente": bool(prof_arma["proficiente"]),
         "bonus_ataque": res_atq["total"],
         "dano_dado": dano_dado,
         "bonus_dano": bonus_dano,
@@ -310,6 +338,8 @@ def calcular_combate_nivel_1(
     modificadores_ca: list[Modificador | dict[str, Any]] | None = None,
     modificadores_iniciativa: list[Modificador | dict[str, Any]] | None = None,
     modificadores_agarrar: list[Modificador | dict[str, Any]] | None = None,
+    dominios_ids: list[str] | tuple[str, ...] | set[str] | None = None,
+    deus: str | None = None,
 ) -> dict[str, Any]:
     """Consolida equipamentos, carga, deslocamento, CA, iniciativa, agarrar e ataques."""
     mapa_atr = _extrair_mapa_atributos(atributos_finais)
@@ -345,6 +375,18 @@ def calcular_combate_nivel_1(
         raca_id=raca_id,
         modificadores_extras=modificadores_agarrar,
     )
+    prof_armadura = verificar_proficiencia_armadura(
+        armadura_id, classe_id=classe_id, talentos_possuidos=talentos_possuidos
+    )
+    prof_escudo = verificar_proficiencia_escudo(
+        escudo_id, classe_id=classe_id, talentos_possuidos=talentos_possuidos
+    )
+    pen_arm_np = int(prof_armadura["penalidade_ataque"]) + int(prof_escudo["penalidade_ataque"])
+    equip_carga["proficiencias"] = {
+        "armadura": prof_armadura,
+        "escudo": prof_escudo,
+    }
+
     ataques = [
         calcular_ataque_arma(
             arma_id=aid,
@@ -354,6 +396,9 @@ def calcular_combate_nivel_1(
             classe_id=classe_id,
             talentos_possuidos=talentos_possuidos,
             escudo_id=escudo_id,
+            penalidade_armadura_nao_proficiente=pen_arm_np,
+            dominios_ids=dominios_ids,
+            deus=deus,
         )
         for aid in (armas_ids or ())
     ]

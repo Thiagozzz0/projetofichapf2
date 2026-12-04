@@ -117,7 +117,7 @@
             ${comb.ataques
               .map(
                 (a) => `<tr>
-                  <td><strong>${esc(a.nome)}</strong></td>
+                  <td><strong>${esc(a.nome)}</strong>${a.proficiente === false ? ` <small>(Sem proficiência)</small>` : ""}</td>
                   <td>${esc(fmtMod(a.bonus_ataque))}</td>
                   <td>${esc(a.dano_texto)}</td>
                   <td>${esc(a.decisivo)}</td>
@@ -184,6 +184,20 @@
         </table></div>`;
     }
 
+    const avisosHtml = (ficha.avisos || []).length
+      ? `<div class="dnd35-avisos-box" role="alert">
+          <strong>Avisos de Regras:</strong>
+          <ul>
+            ${ficha.avisos
+              .map(
+                (av) =>
+                  `<li class="dnd35-aviso-item ${av.nivel === "critico" ? "is-critico" : ""}">${esc(av.mensagem)}</li>`
+              )
+              .join("")}
+          </ul>
+        </div>`
+      : "";
+
     container.innerHTML = `
       <div class="dnd35-ficha-barra">
         <div class="dnd35-ficha-acoes">
@@ -209,6 +223,8 @@
         </div>
         <div class="dnd35-saldo-pill">Ouro Inicial: ${esc(cls.ouro_inicial.total_po)} PO</div>
       </div>
+
+      ${avisosHtml}
 
       <div class="dnd35-ficha-atr-grid">${atrHtml}</div>
 

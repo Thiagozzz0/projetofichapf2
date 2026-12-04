@@ -359,6 +359,14 @@ def exportar_ficha_dnd35_docx(ficha: dict[str, Any]) -> bytes:
                 linhas_mag.append([f"{c['circulo']}º", str(c["espacos_total"]), str(c["cd"]), nomes_m])
         partes.append(_tabela(["Círculo", "Espaços/Dia", "CD", "Magias"], linhas_mag, widths=[1200, 1600, 1200, 5600]))
 
+    avisos = ficha.get("avisos") or []
+    if avisos:
+        partes.append(_titulo_secao("AVISOS DE REGRAS"))
+        for av in avisos:
+            cor_av = "7A1C17" if av.get("nivel") == "critico" else "231912"
+            negrito_av = av.get("nivel") == "critico"
+            partes.append(_p(f"• {av.get('mensagem')}", negrito=negrito_av, cor=cor_av, tam=19))
+
     document_xml = (
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'

@@ -202,5 +202,14 @@ def exportar_ficha_dnd35_txt(ficha: dict[str, Any]) -> str:
                 nomes_conh = ", ".join(m["nome"] for m in c["conhecidas"])
                 linhas.append(f"    Conhecidas: {nomes_conh}")
 
+    avisos = ficha.get("avisos") or []
+    if avisos:
+        linhas.append("")
+        linhas.append("[ AVISOS DE REGRAS ]")
+        linhas.append(subsep)
+        for av in avisos:
+            nivel_tag = "[CRÍTICO]" if av.get("nivel") == "critico" else "[AVISO]"
+            linhas.append(f"  ! {nivel_tag} {av.get('mensagem')}")
+
     linhas.append(sep)
     return "\n".join(linhas) + "\n"

@@ -40,6 +40,7 @@ from .magias import (
 from .pericias import calcular_pericias_personagem, sugerir_distribuicao_pericias
 from .racas import obter_raca
 from .talentos import sugerir_talentos_nivel_1, validar_selecao_talentos
+from .validacoes import coletar_avisos_regras_nivel_1
 
 _PERFIS_CLASSE_NV1: dict[str, dict[str, Any]] = {
     "barbaro": {
@@ -435,6 +436,8 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         modificadores_ca=mods_tal["ca"],
         modificadores_iniciativa=mods_tal["iniciativa"],
         modificadores_agarrar=mods_tal["agarrar"],
+        dominios_ids=payload.get("dominios_ids"),
+        deus=deus,
     )
 
     if payload.get("magias_escolhidas") is not None:
@@ -466,9 +469,23 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         "modificadores": _serializar_modificadores(mods_tal),
     }
 
+    dominios_finais = [d["id"] for d in (magia_res.get("dominios") or [])]
+    avisos = coletar_avisos_regras_nivel_1(
+        classe_id=classe["id"],
+        raca_id=raca["id"],
+        tendencia=tendencia,
+        deus=deus,
+        armadura_id=armadura_id,
+        escudo_id=escudo_id,
+        armas_ids=armas_ids,
+        talentos_possuidos=talentos_res["talentos_finais"],
+        dominios_ids=dominios_finais,
+    )
+
     return {
         "sistema": "D&D 3.5",
         "marco": "nivel_1",
+        "avisos": avisos,
         "cabecalho": {
             "nome": nome,
             "jogador": jogador,

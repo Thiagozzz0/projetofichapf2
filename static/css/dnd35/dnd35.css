@@ -1025,3 +1025,26 @@ body.dnd35-page {
   gap: 10px;
   flex-wrap: wrap;
 }
+
+.dnd35-avisos-box {
+  background: rgba(165, 40, 34, 0.08);
+  border: 1px solid #a52822;
+  border-left: 4px solid #a52822;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  color: var(--dnd35-ink);
+}
+
+.dnd35-avisos-box ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dnd35-aviso-item.is-critico {
+  font-weight: 700;
+  color: var(--dnd35-accent);
+}
