@@ -103,11 +103,22 @@ Consome `dados/dnd35/classes.json`, `dados/dnd35/equipamentos.json`, `racas.py` 
 
 ---
 
-## 5. Integração Futura no Marco Nível 1
+## 5. Módulo de Perícias (`motor/motor_dnd35/pericias.py`)
+
+Consome `dados/dnd35/pericias.json`, `classes.py`, `racas.py` e `bonus.py`:
+- **Decisão de escopo:** no **Marco Nível 1**, **não aplicamos sinergias** (que só ativam a partir de 5 graduações); sinergias ficam reservadas para o **Marco Nível 5**.
+- `obter_pericia(pericia_id)`, `pericias_de_classe(classe_id)` e `limites_graduacao(nivel)` (`classe = nivel + 3`, `cruzada = (nivel + 3) / 2`).
+- `modificadores_pericia_raciais(raca_id)`: converte `bonus_pericias` em `Modificador` (incluindo `esconder_se_tamanho` como `tipo="tamanho"` e bônus condicionais do Anão/Gnomo).
+- `validar_distribuicao_pericias(...)`: valida inteiros em classe (`1 pt = 1 grad`), múltiplos de `0.5` em cruzadas (`2 pts = 1 grad`), `falar_idioma` (`1 pt` Bardo / `2 pts` demais), tetos e orçamento.
+- `calcular_pericias_personagem(...)`: calcula todas as 45 perícias com `AcumuladorBonus`, respeita `somente_treinado` (`pode_testar=False` / `total=None`), meia-graduação truncada no bônus (`int(grad)`), e penalidade de armadura (`normal` `1x` e `dobro` `2x` em Natação).
+- `sugerir_distribuicao_pericias(...)`: aloca pontos automaticamente nas perícias de classe prioritárias (usado pelo Gerador Procedural e pelo botão "Gerar / Sugerir").
+
+---
+
+## 6. Integração Futura no Marco Nível 1
 
 Todos os próximos módulos de `motor/motor_dnd35/` dependerão diretamente desta base:
-- **`pericias.py`**: usa `AcumuladorBonus` para somar graduações + `mod_atributo` + `sinergia` + `racial` + `competencia` + penalidade de armadura.
 - **`talentos.py`**: valida pré-requisitos usando atributos finais, BBA, raça, classe e perícias.
 - **`combate.py`**: usa `AcumuladorBonus` para CA (`10 + Des + armadura + escudo + natural + deflexao + esquiva + tamanho`), Iniciativa, Ataques e Agarrar.
 - **`magias.py`**: usa atributo-chave de conjuração para bônus de magias/dia e CD (`10 + circulo + mod`).
-- **`procedural.py`**: reutiliza `rolar_atributos_dnd35`, `sugerir_alocacao_atributos`, `sugerir_point_buy` e validadores dos demais módulos.
+- **`procedural.py`**: reutiliza `rolar_atributos_dnd35`, `sugerir_alocacao_atributos`, `sugerir_point_buy`, `sugerir_distribuicao_pericias` e validadores dos demais módulos.
