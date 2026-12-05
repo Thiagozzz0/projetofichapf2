@@ -1,12 +1,12 @@
-"""Validação, sugestão procedural e cálculo de perícias de D&D 3.5 (sem sinergias no Nível 1)."""
+"""Validação, sugestão procedural, sinergias (5+ grad.) e cálculo de perícias de D&D 3.5."""
 
 from __future__ import annotations
 
 from typing import Any
 
 from .bonus import AcumuladorBonus, Modificador
-from .classes import calcular_pontos_pericia_nivel_1, obter_classe
-from .dados import listar_pericias, mapa_pericias
+from .classes import calcular_pontos_pericia, obter_classe
+from .dados import carregar_pericias, listar_pericias, mapa_pericias
 from .racas import obter_raca
 
 _MAPA_BONUS_PERICIA_RACIAL = {
@@ -78,6 +78,64 @@ def modificadores_pericia_raciais(raca_id: str) -> dict[str, list[Modificador]]:
             Modificador(valor=val_int, tipo=tipo, fonte=fonte, condicao=condicao)
         )
     return resultado
+
+
+def calcular_sinergias_pericias(
+    graduacoes: dict[str, Any] | None,
+) -> tuple[dict[str, list[Modificador]], list[dict[str, Any]]]:
+    """Calcula bônus de sinergia (+2 com 5+ graduações efetivas) para perícias e habilidades de classe."""
+    grads = {str(k).strip().lower(): float(v or 0) for k, v in (graduacoes or {}).items()}
+    catalogo = mapa_pericias()
+    regras_sin = (carregar_pericias().get("regras_gerais") or {}).get("sinergias") or []
+
+    mods_pericias: dict[str, list[Modificador]] = {}
+    sinergias_habilidades: list[dict[str, Any]] = []
+
+    for regra in regras_sin:
+        origem = str(regra.get("pericia_origem") or "").strip().lower()
+        destino = str(regra.get("pericia_destino") or "").strip().lower()
+        tipo_dest = str(regra.get("tipo_destino") or "pericia").strip().lower()
+        min_grad = int(regra.get("graduacoes_minimas") or 5)
+        bonus = int(regra.get("bonus") or 2)
+        condicao = regra.get("condicao")
+
+        if int(grads.get(origem, 0)) < min_grad:
+            continue
+
+        nome_orig = (catalogo.get(origem) or {}).get("nome") or origem
+        fonte = f"Sinergia: {nome_orig} ({min_grad}+ grad.)"
+        if tipo_dest == "pericia" and destino in catalogo:
+            mods_pericias.setdefault(destino, []).append(
+                Modificador(valor=bonus, tipo="sinergia", fonte=fonte, condicao=condicao)
+            )
+        elif tipo_dest == "habilidade_classe":
+            sinergias_habilidades.append(
+                {
+                    "origem": origem,
+                    "origem_nome": nome_orig,
+                    "destino": destino,
+                    "bonus": bonus,
+                    "condicao": condicao,
+                    "fonte": fonte,
+                }
+            )
+
+    return mods_pericias, sinergias_habilidades
+
+
+def modificadores_pericia_classe(
+    classe_id: str,
+    nivel: int = 1,
+) -> dict[str, list[Modificador]]:
+    """Retorna bônus fixos de perícias concedidos pela classe (ex.: Senso da Natureza do Druida)."""
+    cid = str(classe_id or "").strip().lower()
+    mods: dict[str, list[Modificador]] = {}
+    if cid == "druida" and int(nivel) >= 1:
+        for pid in ("conhecimento_natureza", "sobrevivencia"):
+            mods.setdefault(pid, []).append(
+                Modificador(valor=2, tipo="sem_tipo", fonte="Classe: Senso da Natureza")
+            )
+    return mods
 
 
 def validar_distribuicao_pericias(
@@ -203,10 +261,8 @@ def calcular_pericias_personagem(
     mod_int = int(mapa_atr["inteligencia"]["modificador"])
 
     if pontos_disponiveis is None:
-        if niv != 1:
-            raise ValueError("Para nível > 1, informe explicitamente 'pontos_disponiveis'.")
-        orcamento = calcular_pontos_pericia_nivel_1(
-            classe_id, mod_inteligencia=mod_int, raca_id=raca_id
+        orcamento = calcular_pontos_pericia(
+            classe_id, mod_inteligencia=mod_int, raca_id=raca_id, nivel=niv
         )["total"]
     else:
         orcamento = int(pontos_disponiveis)
@@ -224,6 +280,8 @@ def calcular_pericias_personagem(
     pen_armadura = -abs(int(penalidade_armadura))
     de_classe = pericias_de_classe(classe_id)
     mods_raciais = modificadores_pericia_raciais(raca_id) if raca_id else {}
+    mods_classe = modificadores_pericia_classe(classe_id, nivel=niv)
+    mods_sinergias, sinergias_habilidades = calcular_sinergias_pericias(grads_norm)
     extras = modificadores_extras or {}
 
     pericias_calculadas: dict[str, dict[str, Any]] = {}
@@ -259,6 +317,12 @@ def calcular_pericias_personagem(
             acum.adicionar(mod_atr, tipo="sem_tipo", fonte=f"Atributo ({atr_chave})")
 
         for mod in mods_raciais.get(pid, ()):
+            acum.adicionar_modificador(mod)
+
+        for mod in mods_classe.get(pid, ()):
+            acum.adicionar_modificador(mod)
+
+        for mod in mods_sinergias.get(pid, ()):
             acum.adicionar_modificador(mod)
 
         tipo_pen = str(pericia.get("penalidade_armadura") or "nenhuma").strip().lower()
@@ -312,6 +376,7 @@ def calcular_pericias_personagem(
         "penalidade_armadura_aplicada": pen_armadura,
         "validacao": validacao,
         "pericias": pericias_calculadas,
+        "sinergias_habilidades_classe": sinergias_habilidades,
     }
 
 

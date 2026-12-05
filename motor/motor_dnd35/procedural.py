@@ -6,6 +6,7 @@ import random
 from typing import Any
 
 from .atributos import (
+    aumentos_permitidos_por_nivel,
     calcular_atributos_finais,
     calcular_custo_point_buy,
     rolar_atributos_dnd35,
@@ -14,15 +15,17 @@ from .atributos import (
 )
 from .bonus import Modificador
 from .classes import (
-    calcular_classe_nivel_1,
+    REGRAS_PV_DND35,
+    calcular_classe,
     calcular_nivel_conjurador,
-    calcular_pontos_pericia_nivel_1,
+    calcular_pontos_pericia,
     obter_classe,
 )
-from .combate import calcular_combate_nivel_1
+from .combate import calcular_combate
 from .dados import (
     carregar_descricao,
     carregar_equipamentos,
+    carregar_pericias,
     listar_classes,
     listar_dominios,
     listar_metodos_atributos,
@@ -33,14 +36,14 @@ from .dados import (
 )
 from .equipamentos import calcular_equipamento_e_carga
 from .magias import (
-    calcular_conjuracao_nivel_1,
+    calcular_conjuracao,
     calcular_falha_magia_arcana,
     listar_magias_classe,
-    sugerir_magias_nivel_1,
+    sugerir_magias,
 )
 from .pericias import calcular_pericias_personagem, sugerir_distribuicao_pericias
 from .racas import obter_raca
-from .talentos import sugerir_talentos_nivel_1, validar_selecao_talentos
+from .talentos import sugerir_talentos, validar_selecao_talentos
 from .validacoes import coletar_avisos_regras_nivel_1
 
 _PERFIS_CLASSE_NV1: dict[str, dict[str, Any]] = {
@@ -201,17 +204,18 @@ def _aplicar_magias_escolhidas(
     dominios_ids: list[str] | tuple[str, ...] | None,
     magias_escolhidas: dict[str, Any],
     magias_preparadas: dict[str, Any] | None = None,
+    nivel: int = 1,
 ) -> dict[str, Any]:
-    """Valida e aplica seleção manual de magias de 0º e 1º círculo sobre a conjuração."""
+    """Valida e aplica seleção manual de magias (círculos 0 a 3) sobre a conjuração."""
     if not isinstance(magias_escolhidas, dict):
-        raise TypeError("magias_escolhidas deve ser um dicionário indexado por círculo ('0', '1').")
+        raise TypeError("magias_escolhidas deve ser um dicionário indexado por círculo ('0', '1', ...).")
 
     doms_uso = list(dominios_ids) if dominios_ids else ([] if classe_id != "clerigo" else ["da_cura", "do_bem"])
-    info = calcular_conjuracao_nivel_1(
+    info = calcular_conjuracao(
         classe_id=classe_id,
         atributos_finais=atributos_finais,
         dominios_ids=doms_uso if classe_id == "clerigo" else None,
-        nivel=1,
+        nivel=nivel,
     )
     if not info.get("conjura"):
         return {
@@ -263,7 +267,11 @@ def _aplicar_magias_escolhidas(
             conhecidas_res[circ_str] = lista_classe
 
         if estilo == "preparada_grimorio":
-            qtd_prep = int(dados_esp["espacos_base"]) + int(dados_esp["espacos_bonus"])
+            qtd_prep = (
+                0
+                if dados_esp.get("sem_espacos_bonus")
+                else (int(dados_esp["espacos_base"]) + int(dados_esp["espacos_bonus"]))
+            )
             prep_raw = None
             if isinstance(magias_preparadas, dict):
                 prep_raw = magias_preparadas.get(circ_str) or magias_preparadas.get(circ)  # type: ignore[arg-type]
@@ -281,7 +289,11 @@ def _aplicar_magias_escolhidas(
             else:
                 preparadas_res[circ_str] = itens_escolhidos[:qtd_prep]
         elif estilo.startswith("preparada"):
-            qtd_prep = int(dados_esp["espacos_base"]) + int(dados_esp["espacos_bonus"])
+            qtd_prep = (
+                0
+                if dados_esp.get("sem_espacos_bonus")
+                else (int(dados_esp["espacos_base"]) + int(dados_esp["espacos_bonus"]))
+            )
             if len(itens_escolhidos) > qtd_prep:
                 raise ValueError(
                     f"Excesso de magias preparadas no {circ}º círculo: {len(itens_escolhidos)} > {qtd_prep}."
@@ -295,16 +307,24 @@ def _aplicar_magias_escolhidas(
     }
 
 
-def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
-    """Monta e valida uma ficha completa de D&D 3.5 no 1º nível (manual ou híbrida)."""
+def gerar_ficha_dnd35(payload: dict[str, Any]) -> dict[str, Any]:
+    """Monta e valida uma ficha completa de D&D 3.5 para níveis 1 a 5 (manual ou híbrida)."""
     if not isinstance(payload, dict):
         raise TypeError("payload deve ser um dicionário.")
+
+    niv = int(payload.get("nivel") or 1)
+    if not (1 <= niv <= 5):
+        raise ValueError(f"Nível inválido ({niv}); o marco atual suporta níveis de 1 a 5.")
 
     classe_id = str(payload.get("classe_id") or "guerreiro").strip().lower()
     raca_id = str(payload.get("raca_id") or "humano").strip().lower()
     classe = obter_classe(classe_id)
     raca = obter_raca(raca_id)
     perfil = _PERFIS_CLASSE_NV1[classe["id"]]
+
+    regra_pv = str(payload.get("regra_pv") or "rolar").strip().lower()
+    if regra_pv not in REGRAS_PV_DND35:
+        raise ValueError(f"Regra de PV inválida: {regra_pv!r}. Opções: {sorted(REGRAS_PV_DND35)}.")
 
     nome = str(payload.get("nome") or f"{raca['nome']} {classe['nome']}").strip()
     tendencia = str(payload.get("tendencia") or perfil["tendencia_padrao"]).strip().upper()
@@ -341,16 +361,29 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         if not pb_val["valido"]:
             raise ValueError("; ".join(pb_val["erros"]))
 
+    aumentos_nivel_raw = payload.get("aumentos_nivel")
+    aumento_atr_nv4 = str(payload.get("aumento_atributo_nv4") or "").strip().lower()
+    aumentos_uso: dict[str, int] | None = None
+    max_aumentos = aumentos_permitidos_por_nivel(niv)
+    if isinstance(aumentos_nivel_raw, dict) and sum(int(v or 0) for v in aumentos_nivel_raw.values()) > 0:
+        aumentos_uso = {str(k): int(v) for k, v in aumentos_nivel_raw.items() if int(v or 0) > 0}
+    elif max_aumentos > 0:
+        if aumento_atr_nv4:
+            aumentos_uso = {aumento_atr_nv4: max_aumentos}
+        else:
+            aumentos_uso = {perfil["prioridades_atributos"][0]: max_aumentos}
+
     atributos_finais = calcular_atributos_finais(
         atributos_base=atributos_base,
         raca_id=raca["id"],
-        nivel=1,
+        nivel=niv,
+        aumentos_nivel=aumentos_uso,
     )
 
-    bba = int(classe["progressao"][0]["bba"])
+    bba = int(classe["progressao"][niv - 1]["bba"])
     mod_int = int(atributos_finais["atributos"]["inteligencia"]["modificador"])
-    pontos_pericia_total = calcular_pontos_pericia_nivel_1(
-        classe["id"], mod_inteligencia=mod_int, raca_id=raca["id"]
+    pontos_pericia_total = calcular_pontos_pericia(
+        classe["id"], mod_inteligencia=mod_int, raca_id=raca["id"], nivel=niv
     )["total"]
 
     graduacoes_input = payload.get("graduacoes_pericias")
@@ -359,17 +392,18 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
             classe["id"],
             pontos_disponiveis=pontos_pericia_total,
             prioridades=perfil["prioridades_pericias"],
-            nivel=1,
+            nivel=niv,
         )["graduacoes"]
     else:
         graduacoes_uso = dict(graduacoes_input)
 
     # Talentos: valida seleção manual se informada, caso contrário sugere automaticamente
-    nivel_conjurador = calcular_nivel_conjurador(classe["id"], nivel=1)
+    nivel_conjurador = calcular_nivel_conjurador(classe["id"], nivel=niv)
     talentos_especializacoes = payload.get("talentos_especializacoes")
+    tem_bonus_manual = ("talentos_bonus_classe" in payload) or ("talento_bonus_classe" in payload)
     if (
         "talentos_escolhidos" in payload
-        or "talento_bonus_classe" in payload
+        or tem_bonus_manual
         or talentos_especializacoes is not None
     ):
         talentos_res = validar_selecao_talentos(
@@ -378,18 +412,20 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
             bba=bba,
             talentos_escolhidos=payload.get("talentos_escolhidos") or [],
             raca_id=raca["id"],
-            nivel=1,
+            nivel=niv,
             nivel_conjurador=nivel_conjurador,
             graduacoes_pericias=graduacoes_uso,
             talento_bonus_classe=payload.get("talento_bonus_classe"),
+            talentos_bonus_classe=payload.get("talentos_bonus_classe"),
             talentos_especializacoes=talentos_especializacoes,
         )
     else:
-        talentos_res = sugerir_talentos_nivel_1(
+        talentos_res = sugerir_talentos(
             classe_id=classe["id"],
             atributos_finais=atributos_finais,
             bba=bba,
             raca_id=raca["id"],
+            nivel=niv,
             nivel_conjurador=nivel_conjurador,
             graduacoes_pericias=graduacoes_uso,
         )
@@ -415,13 +451,18 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         escudo_id=escudo_id,
         armas_ids=armas_ids,
         peso_extra_kg=peso_extra_kg,
+        nivel=niv,
     )
 
-    classe_res = calcular_classe_nivel_1(
+    seed_pv = payload.get("seed_pv") if payload.get("seed_pv") is not None else payload.get("seed_ouro")
+    classe_res = calcular_classe(
         classe_id=classe["id"],
         atributos_finais=atributos_finais,
         raca_id=raca["id"],
+        nivel=niv,
         tendencia=tendencia,
+        regra_pv=regra_pv,
+        seed_pv=seed_pv,
         modo_ouro=str(payload.get("modo_ouro") or "media"),
         seed_ouro=payload.get("seed_ouro"),
         modificadores_pv=mods_tal["pv"],
@@ -433,14 +474,14 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         atributos_finais=atributos_finais,
         graduacoes=graduacoes_uso,
         raca_id=raca["id"],
-        nivel=1,
+        nivel=niv,
         penalidade_armadura=equip_previa["penalidade_armadura_efetiva"],
         modificadores_extras=mods_tal["pericias"],
         pontos_disponiveis=classe_res["pontos_pericia"]["total"],
         deslocamento_efetivo_m=equip_previa["deslocamento"]["deslocamento_efetivo_m"],
     )
 
-    combate_res = calcular_combate_nivel_1(
+    combate_res = calcular_combate(
         atributos_finais=atributos_finais,
         bba=bba,
         raca_id=raca["id"],
@@ -456,10 +497,12 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         dominios_ids=dominios_uso,
         deus=deus,
         modificadores_ataque_armas=mods_tal.get("ataque_armas"),
+        modificadores_dano_armas=mods_tal.get("dano_armas"),
         modificadores_ataque_distancia=mods_tal.get("ataque_distancia"),
         modificadores_dano_distancia=mods_tal.get("dano_distancia"),
         talentos_especializacoes=talentos_res.get("talentos_especializacoes"),
         equip_carga_precalculado=equip_previa,
+        nivel=niv,
     )
 
     if payload.get("magias_escolhidas") is not None:
@@ -469,12 +512,16 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
             dominios_ids=dominios_uso,
             magias_escolhidas=payload["magias_escolhidas"],
             magias_preparadas=payload.get("magias_preparadas"),
+            nivel=niv,
         )
     else:
-        magia_res = sugerir_magias_nivel_1(
+        magia_res = sugerir_magias(
             classe_id=classe["id"],
             atributos_finais=atributos_finais,
             dominios_ids=dominios_uso,
+            armadura_id=armadura_id,
+            escudo_id=escudo_id,
+            nivel=niv,
         )
 
     if magia_res.get("conjura"):
@@ -507,7 +554,7 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "sistema": "D&D 3.5",
-        "marco": "nivel_1",
+        "marco": f"nivel_{niv}",
         "avisos": avisos,
         "cabecalho": {
             "nome": nome,
@@ -516,7 +563,10 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
             "raca_nome": raca["nome"],
             "classe_id": classe["id"],
             "classe_nome": classe["nome"],
-            "nivel": 1,
+            "nivel": niv,
+            "regra_pv": classe_res["pv"]["regra_pv"],
+            "rotulo_pv": classe_res["pv"]["rotulo_pv"],
+            "aumentos_atributo_nivel": aumentos_uso or {},
             "tendencia": tendencia,
             "deus": deus,
             "idade": idade,
@@ -538,6 +588,13 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         "combate": combate_res,
         "magia": magia_res,
     }
+
+
+def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
+    """Compatibilidade retroativa para geração de ficha de D&D 3.5 (1º nível)."""
+    if not isinstance(payload, dict):
+        raise TypeError("payload deve ser um dicionário.")
+    return gerar_ficha_dnd35({**payload, "nivel": int(payload.get("nivel") or 1)})
 
 
 def obter_opcoes_criacao_dnd35() -> dict[str, Any]:
@@ -573,6 +630,8 @@ def obter_opcoes_criacao_dnd35() -> dict[str, Any]:
             "bba_tipo": c.get("bba_tipo"),
             "bba_nivel_1": int(c["progressao"][0]["bba"]),
             "nivel_conjurador_nivel_1": calcular_nivel_conjurador(c["id"], nivel=1),
+            "progressao": c["progressao"][:5],
+            "habilidades": [h for h in (c.get("habilidades") or []) if int(h.get("nivel_aquisicao") or 1) <= 5],
             "resistencias_boas": c.get("resistencias_boas") or [],
             "pericias_por_nivel": int(c["pericias_por_nivel"]),
             "pericias_de_classe_ids": c.get("pericias_de_classe_ids") or [],
@@ -642,6 +701,7 @@ def obter_opcoes_criacao_dnd35() -> dict[str, Any]:
             "talento_adicional_guerreiro": bool(t.get("talento_adicional_guerreiro")),
             "talento_adicional_mago": bool(t.get("talento_adicional_mago")),
             "multiplas_escolhas": bool(t.get("multiplas_escolhas")),
+            "requer_escolha_alvo": t.get("requer_escolha_alvo"),
             "pre_requisitos": t.get("pre_requisitos") or {},
             "resumo": t.get("resumo"),
             "paginas_livro": t.get("paginas_livro"),
@@ -655,6 +715,11 @@ def obter_opcoes_criacao_dnd35() -> dict[str, Any]:
             "nome": dom["nome"],
             "poder_concedido": dom.get("poder_concedido"),
             "magia_nivel_1": next((m for m in (dom.get("magias") or []) if int(m.get("circulo") or 0) == 1), None),
+            "magias_por_circulo": {
+                str(int(m["circulo"])): m
+                for m in (dom.get("magias") or [])
+                if m.get("circulo") is not None and int(m["circulo"]) <= 3
+            },
         }
         for dom in listar_dominios()
     ]
@@ -705,7 +770,10 @@ def obter_opcoes_criacao_dnd35() -> dict[str, Any]:
     ]
 
     return {
-        "marco": "nivel_1",
+        "marco": "nivel_5",
+        "nivel_maximo": 5,
+        "regras_pv": [dict(v) for v in REGRAS_PV_DND35.values()],
+        "sinergias_pericias": list((carregar_pericias().get("regras_gerais") or {}).get("sinergias") or []),
         "racas": racas_resumo,
         "classes": classes_resumo,
         "metodos_atributos": metodos_resumo,
@@ -738,8 +806,14 @@ def gerar_personagem_procedural_dnd35(
     orcamento_pontos: int | None = None,
     seed: int | str | None = None,
     nome: str | None = None,
+    nivel: int = 1,
+    regra_pv: str = "rolar",
 ) -> dict[str, Any]:
-    """Gera um personagem completo pronto para jogo no 1º nível de forma reproduzível."""
+    """Gera um personagem completo pronto para jogo (níveis 1 a 5) de forma reproduzível."""
+    niv = int(nivel)
+    if not (1 <= niv <= 5):
+        raise ValueError(f"Nível inválido ({niv}); o marco atual suporta níveis de 1 a 5.")
+
     rng = random.Random(seed)
     classes_disp = [c["id"] for c in listar_classes()]
     racas_disp = [r["id"] for r in listar_racas()]
@@ -774,17 +848,20 @@ def gerar_personagem_procedural_dnd35(
             perfil["prioridades_atributos"],
         )
 
-    ficha = gerar_ficha_dnd35_nivel_1(
+    ficha = gerar_ficha_dnd35(
         {
             "nome": nome_final,
             "classe_id": cid,
             "raca_id": rid,
+            "nivel": niv,
+            "regra_pv": regra_pv,
             "tendencia": perfil["tendencia_padrao"],
             "metodo_atributos": metodo_atributos,
             "orcamento_pontos": int(rolagem["pontos_disponiveis"]) if categoria == "compra_pontos" else None,
             "atributos_base": atributos_base,
             "modo_ouro": "rolar",
             "seed_ouro": seed_sub,
+            "seed_pv": seed_sub,
         }
     )
     ficha["rolagem_atributos"] = rolagem

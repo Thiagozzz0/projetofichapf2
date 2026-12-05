@@ -8,6 +8,7 @@ from motor.motor_dnd35.atributos import ORDEM_ATRIBUTOS
 from motor.motor_dnd35.exportacao.comum import (
     NOMES_ATRIBUTOS_COMPLETOS,
     coletar_condicionais_resistencias,
+    coletar_habilidades_classe,
     coletar_idiomas,
     coletar_talentos_detalhados,
     coletar_tracos_raciais,
@@ -18,6 +19,7 @@ from motor.motor_dnd35.exportacao.comum import (
     fmt_peso,
     formatar_magias_resumo,
     formatar_metodo_atributos,
+    formatar_regra_pv,
     obter_falha_arcana_efetiva,
 )
 
@@ -42,6 +44,9 @@ def exportar_ficha_dnd35_txt(ficha: dict[str, Any]) -> str:
     linhas.append("DUNGEONS & DRAGONS 3.5 (Edição Revisada) — FICHA DE PERSONAGEM")
     linhas.append(sep)
     linhas.append(f"Método de Atributos: {formatar_metodo_atributos(cab)}")
+    regra_pv_txt = formatar_regra_pv(ficha).removeprefix("PV:").strip()
+    if regra_pv_txt:
+        linhas.append(f"Regra de PV: {regra_pv_txt}")
     linhas.append(f"Nome: {cab['nome']} | Jogador: {cab.get('jogador') or '—'}")
     linhas.append(
         f"Raça: {cab['raca_nome']} ({cab['tamanho'].capitalize()}) | Classe: {cab['classe_nome']} Nv. {cab['nivel']} | "
@@ -73,7 +78,13 @@ def exportar_ficha_dnd35_txt(ficha: dict[str, Any]) -> str:
     linhas.append("")
     linhas.append("[ COMBATE & TESTES DE RESISTÊNCIA ]")
     linhas.append(subsep)
-    linhas.append(f"Pontos de Vida (PV): {cls['pv']['total']} (DV d{cls['pv']['dado_vida_lados']} cheio)")
+    pv_bloco = cls["pv"]
+    por_niv = pv_bloco.get("por_nivel") or []
+    if int(cab.get("nivel") or 1) > 1 and por_niv:
+        detalhe_pv = ", ".join(f"Nv{x['nivel']}:{x['pv']}" for x in por_niv)
+        linhas.append(f"Pontos de Vida (PV): {pv_bloco['total']} (DV d{pv_bloco['dado_vida_lados']} | {detalhe_pv})")
+    else:
+        linhas.append(f"Pontos de Vida (PV): {pv_bloco['total']} (DV d{pv_bloco['dado_vida_lados']} cheio)")
     linhas.append(
         f"CA Normal: {ca['normal']}  (= 10 + Arm {ca['armadura']} + Esc {ca['escudo']} + "
         f"Des {ca['destreza']} + Tam {ca['tamanho']} + Nat {ca['armadura_natural']} + Def {ca['deflexao']} + Out {ca['outros']})"
@@ -164,9 +175,11 @@ def exportar_ficha_dnd35_txt(ficha: dict[str, Any]) -> str:
     linhas.append(subsep)
     for tr in coletar_tracos_raciais(ficha):
         linhas.append(f"  * [Raça] {tr['nome']}: {tr['descricao']}")
-    for hab in cls.get("habilidades_nivel_1") or []:
+    for hab in coletar_habilidades_classe(ficha):
         tipo_tag = f" ({hab['tipo']})" if hab.get("tipo") else ""
-        linhas.append(f"  * [Classe] {hab['nome']}{tipo_tag}: {hab['descricao']}")
+        niv_aq = int(hab.get("nivel_aquisicao") or 1)
+        niv_tag = f" (Nv. {niv_aq})" if niv_aq > 1 else ""
+        linhas.append(f"  * [Classe] {hab['nome']}{niv_tag}{tipo_tag}: {hab['descricao']}")
 
     mag = formatar_magias_resumo(ficha)
     linhas.append("")
@@ -182,14 +195,18 @@ def exportar_ficha_dnd35_txt(ficha: dict[str, Any]) -> str:
             f"Falha Arcana: {mag['falha_arcana_pct']}%"
         )
         if mag["dominios"]:
-            dom_str = ", ".join(
-                f"{d['nome']} ({(d.get('magia_nivel_1') or {}).get('nome', '—')})"
-                for d in mag["dominios"]
-            )
+            dom_str = ", ".join(d["nome"] for d in mag["dominios"])
             linhas.append(f"Domínios: {dom_str}")
+        dom_prep = mag.get("magias_dominio_preparadas") or {}
         for c in mag["circulos"]:
             if c["bloqueado"]:
                 linhas.append(f"  Círculo {c['circulo']}: Bloqueado (requer atributo >= {c['atributo_minimo']})")
+                continue
+            if c.get("sem_espacos_bonus"):
+                linhas.append(f"  Círculo {c['circulo']}: 0 espaço(s)/dia (requer bônus de atributo)")
+                if c["conhecidas"]:
+                    nomes_conh = ", ".join(m["nome"] for m in c["conhecidas"])
+                    linhas.append(f"    Conhecidas: {nomes_conh}")
                 continue
             dom_extra = f" + {c['espacos_dominio']} dom." if c["espacos_dominio"] else ""
             linhas.append(
@@ -201,6 +218,9 @@ def exportar_ficha_dnd35_txt(ficha: dict[str, Any]) -> str:
             elif c["conhecidas"] and mag["estilo"] != "preparada_divina":
                 nomes_conh = ", ".join(m["nome"] for m in c["conhecidas"])
                 linhas.append(f"    Conhecidas: {nomes_conh}")
+            mag_dom = dom_prep.get(str(c["circulo"]))
+            if mag_dom:
+                linhas.append(f"    Domínio (preparada): {mag_dom['nome']}")
 
     avisos = ficha.get("avisos") or []
     if avisos:

@@ -9,6 +9,7 @@ import pymupdf
 from motor.motor_dnd35.dados import TEMPLATE_PDF_DND35, carregar_estrutura_ficha
 from motor.motor_dnd35.exportacao.comum import (
     coletar_condicionais_resistencias,
+    coletar_habilidades_classe,
     coletar_idiomas,
     coletar_talentos_detalhados,
     coletar_tracos_raciais,
@@ -19,6 +20,7 @@ from motor.motor_dnd35.exportacao.comum import (
     fmt_peso,
     formatar_magias_resumo,
     formatar_metodo_atributos,
+    formatar_regra_pv,
     salvar_pdf_somente_leitura,
 )
 
@@ -99,11 +101,15 @@ def _preencher_pagina_1(page: pymupdf.Page, bloco_p1: dict[str, Any], ficha: dic
     eq = comb["equipamento_carga"]
     ca = extrair_parcelas_ca(ficha)
 
-    # Estampa discreta do método de atributos no topo da ficha oficial
+    # Estampa discreta do método de atributos (e regra de PV acima do nível 1) no topo da ficha oficial
+    estampa_topo = f"Método de Atributos: {formatar_metodo_atributos(cab)}"
+    regra_pv_txt = formatar_regra_pv(ficha)
+    if int(cab.get("nivel") or 1) > 1 and regra_pv_txt:
+        estampa_topo += f" | {regra_pv_txt}"
     _escrever_caixa(
         page,
-        [41.0, 20.0, 382.0, 31.0],
-        f"Método de Atributos: {formatar_metodo_atributos(cab)}",
+        [41.0, 20.0, 460.0, 31.0],
+        estampa_topo,
         fontsize=7.0,
         fontname="helv",
         color=_COR_SUBTITULO,
@@ -372,8 +378,10 @@ def _preencher_pagina_2(page: pymupdf.Page, bloco_p2: dict[str, Any], ficha: dic
     itens_hab: list[str] = []
     for tr in coletar_tracos_raciais(ficha):
         itens_hab.append(f"[Raça] {tr['nome']}")
-    for h in cls.get("habilidades_nivel_1") or []:
-        itens_hab.append(f"[Classe] {h['nome']}")
+    for h in coletar_habilidades_classe(ficha):
+        niv_aq = int(h.get("nivel_aquisicao") or 1)
+        niv_tag = f" (Nv.{niv_aq})" if niv_aq > 1 else ""
+        itens_hab.append(f"[Classe] {h['nome']}{niv_tag}")
     for idx, txt in enumerate(itens_hab):
         if idx >= len(hab_linhas):
             break
@@ -408,13 +416,17 @@ def _preencher_pagina_2(page: pymupdf.Page, bloco_p2: dict[str, Any], ficha: dic
                 if slot_rects.get("cd_trm") and c["cd"] is not None:
                     _escrever_caixa(page, slot_rects["cd_trm"], str(c["cd"]), fontsize=8.0, align=pymupdf.TEXT_ALIGN_CENTER)
                 if slot_rects.get("magias_por_dia"):
-                    base_bonus = int(c["espacos_base"]) + int(c["espacos_bonus"])
+                    base_bonus = 0 if c.get("sem_espacos_bonus") else (int(c["espacos_base"]) + int(c["espacos_bonus"]))
                     _escrever_caixa(page, slot_rects["magias_por_dia"], str(base_bonus), fontsize=8.0, align=pymupdf.TEXT_ALIGN_CENTER)
                 if slot_rects.get("magias_adicionais") and c["espacos_dominio"]:
                     _escrever_caixa(page, slot_rects["magias_adicionais"], f"+{c['espacos_dominio']}", fontsize=8.0, align=pymupdf.TEXT_ALIGN_CENTER)
 
             rects_linhas = linhas_circ.get(str(circ)) or []
-            lista_exibir = c["preparadas"] or (c["conhecidas"] if mag["estilo"] != "preparada_divina" else [])
+            lista_exibir = (
+                []
+                if c.get("sem_espacos_bonus") and mag["estilo"].startswith("preparada")
+                else (c["preparadas"] or (c["conhecidas"] if mag["estilo"] != "preparada_divina" else []))
+            )
             for idx, m in enumerate(lista_exibir):
                 if idx >= len(rects_linhas):
                     break

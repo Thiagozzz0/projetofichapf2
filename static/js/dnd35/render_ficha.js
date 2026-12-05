@@ -150,8 +150,9 @@
         let alvoNome = "";
         if (alvoId) {
           if (tid === "foco_em_pericia") alvoNome = periciasMap.get(alvoId)?.nome || alvoId;
-          else if (tid === "foco_em_arma") alvoNome = armasMap.get(alvoId)?.nome || alvoId;
-          else alvoNome = alvoId;
+          else if (tid === "foco_em_arma" || tid === "especializacao_em_arma") {
+            alvoNome = alvoId === "ataque_desarmado" ? "Ataque Desarmado" : armasMap.get(alvoId)?.nome || alvoId;
+          } else alvoNome = alvoId;
         }
         const titulo = alvoNome ? `${nome} (${alvoNome})` : nome;
         const res = t?.resumo ? ` — ${t.resumo}` : "";
@@ -159,20 +160,29 @@
       })
       .join("");
 
+    const habsClasse = cls.habilidades_classe || cls.habilidades_nivel_1 || [];
     const tracosHtml = [
       ...tracos.map((tr) => `<li><strong>[Raça] ${esc(tr.nome)}:</strong> ${esc(tr.descricao)}</li>`),
-      ...(cls.habilidades_nivel_1 || []).map(
-        (h) => `<li><strong>[Classe] ${esc(h.nome)}:</strong> ${esc(h.descricao)}</li>`
-      ),
+      ...habsClasse.map((h) => {
+        const nivTag = Number(h.nivel_aquisicao || 1) > 1 ? ` (Nv. ${esc(h.nivel_aquisicao)})` : "";
+        return `<li><strong>[Classe] ${esc(h.nome)}${nivTag}:</strong> ${esc(h.descricao)}</li>`;
+      }),
     ].join("");
 
-    let magiaHtml = `<p class="dnd35-hint">${esc(ficha.magia?.motivo || "Sem conjuração no 1º nível.")}</p>`;
+    let magiaHtml = `<p class="dnd35-hint">${esc(ficha.magia?.motivo || "Sem conjuração neste nível.")}</p>`;
     if (ficha.magia?.conjura) {
       const mag = ficha.magia;
       const domTxt = (mag.dominios || []).length
         ? `<p><strong>Domínios:</strong> ${mag.dominios
-            .map((d) => `${esc(d.nome)} (${esc(d.magia_nivel_1?.nome || "—")})`)
-            .join(", ")}</p>`
+            .map((d) => {
+              const porCirc = d.magias_por_circulo || {};
+              const magsDom = Object.entries(porCirc)
+                .filter(([c]) => mag.espacos_por_circulo?.[c] && !mag.espacos_por_circulo[c].bloqueado_por_atributo)
+                .map(([c, m]) => `${c}º: ${m.nome}`);
+              const suf = magsDom.length ? magsDom.join("; ") : (d.magia_nivel_1?.nome || "—");
+              return `${esc(d.nome)} (${esc(suf)})`;
+            })
+            .join(" | ")}</p>`
         : "";
       const linhasMag = Object.keys(mag.espacos_por_circulo || {})
         .sort((a, b) => Number(a) - Number(b))
@@ -180,6 +190,13 @@
           const esp = mag.espacos_por_circulo[cStr];
           if (esp.bloqueado_por_atributo) {
             return `<tr><td>${esc(cStr)}º</td><td>Bloqueado</td><td>—</td><td>Requer atributo ≥ ${esc(esp.atributo_minimo)}</td></tr>`;
+          }
+          if (esp.sem_espacos_bonus) {
+            const conh = mag.conhecidas_sugeridas?.[cStr] || [];
+            const msg = conh.length
+              ? `Conhecidas: ${conh.map((m) => esc(m.nome)).join(", ")}`
+              : "Requer bônus de atributo";
+            return `<tr><td><strong>${esc(cStr)}º</strong></td><td>0 (bônus)</td><td>CD ${esc(esp.cd)}</td><td>${msg}</td></tr>`;
           }
           const prep = mag.preparadas_sugeridas?.[cStr] || [];
           const conh = mag.conhecidas_sugeridas?.[cStr] || [];
@@ -257,7 +274,7 @@
         <div class="dnd35-kpi">
           <span class="dnd35-kpi-titulo">Pontos de Vida</span>
           <span class="dnd35-kpi-valor">${esc(cls.pv.total)} PV</span>
-          <span class="dnd35-kpi-det">d${esc(cls.pv.dado_vida_lados)} cheio no 1º nível</span>
+          <span class="dnd35-kpi-det">${esc(cls.pv.rotulo_pv || `d${cls.pv.dado_vida_lados} cheio no 1º nível`)}${Number(cab.nivel || 1) > 1 && Array.isArray(cls.pv.por_nivel) ? ` (${cls.pv.por_nivel.map((x) => `Nv${x.nivel}:${x.pv}`).join(", ")})` : ""}</span>
         </div>
         <div class="dnd35-kpi">
           <span class="dnd35-kpi-titulo">Classe de Armadura</span>
@@ -301,6 +318,7 @@
             <tbody id="ficha-pericias-tbody"></tbody>
           </table>
         </div>
+        ${(ficha.pericias.sinergias_habilidades_classe || []).length ? `<p class="dnd35-hint" style="margin-top:8px;"><strong>Sinergias em Habilidades de Classe:</strong> ${ficha.pericias.sinergias_habilidades_classe.map((s) => `+${s.bonus} (${s.fonte} → ${String(s.destino || "").replaceAll("_", " ")})`).join(" • ")}</p>` : ""}
       </div>
 
       <div class="dnd35-info-grid">
@@ -333,11 +351,15 @@
             const qtd = Math.trunc(Number(p.graduacao || 0));
             tot = qtd > 0 ? `${qtd} idioma(s)` : "—";
           }
+          const sinAtivos = (p.calculo?.ativos || []).filter((m) => m.tipo === "sinergia");
+          const sinConds = (p.calculo?.condicionais || []).filter((m) => m.tipo === "sinergia");
+          const sinTags = [...sinAtivos, ...sinConds].map((s) => `${fmtMod(s.valor)}${s.condicao ? ` ${s.condicao}` : ""}`);
+          const sinHtml = sinTags.length ? ` <small class="dnd35-hint">(${esc(sinTags.join("; "))})</small>` : "";
           return `<tr>
             <td>${esc(p.nome)}</td>
             <td><span class="dnd35-tag-classe ${p.de_classe ? "dnd35-tag-classe--sim" : "dnd35-tag-classe--nao"}">${p.de_classe ? "Classe" : "Cruzada"}</span></td>
             <td>${esc(p.graduacao)}</td>
-            <td><strong>${esc(tot)}</strong></td>
+            <td><strong>${esc(tot)}</strong>${sinHtml}</td>
           </tr>`;
         })
         .join("");

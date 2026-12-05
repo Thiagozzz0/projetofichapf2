@@ -26,6 +26,9 @@
       jogador: "",
       raca_id: "humano",
       classe_id: "guerreiro",
+      nivel: 1,
+      regra_pv: "rolar",
+      aumento_atributo_nv4: "forca",
       tendencia: "LB",
       deus: "",
       metodo_atributos: "valores_de_elite",
@@ -41,13 +44,15 @@
       graduacoes_pericias: {},
       talentos_escolhidos: [],
       talento_bonus_classe: "",
+      talentos_bonus_classe: [],
+      talentosBonusTocado: false,
       talentos_especializacoes: {},
       armadura_id: "",
       escudo_id: "",
       armas_ids: [],
       modo_ouro: "media",
       dominios_ids: ["da_cura", "do_bem"],
-      magias_escolhidas: { "0": [], "1": [] },
+      magias_escolhidas: { "0": [], "1": [], "2": [], "3": [] },
       magias_preview: null,
     },
   };
@@ -160,15 +165,125 @@
     return inf;
   }
 
+  function getProgressoClasse(cls, nivel) {
+    const prog = cls?.progressao || [];
+    const idx = Math.max(0, Math.min(Number(nivel || 1), prog.length) - 1);
+    return prog[idx] || {};
+  }
+
+  function calcularNivelConjuradorFront(cls, nivel) {
+    if (!cls?.conjuracao) return 0;
+    const niv = Number(nivel || 1);
+    const nivIni = Number(cls.conjuracao.nivel_inicio || 1);
+    if (niv < nivIni) return 0;
+    const cid = String(cls.id || "").toLowerCase();
+    if (cid === "paladino" || cid === "ranger") return Math.floor(niv / 2);
+    return niv;
+  }
+
+  function calcularSinergiasFront() {
+    const regras = state.opcoes?.sinergias_pericias || [];
+    const grads = state.manual.graduacoes_pericias || {};
+    const porDestino = {};
+    regras.forEach((s) => {
+      if (s.tipo_destino === "habilidade_classe") return;
+      const gOrig = Math.trunc(Number(grads[s.origem] || 0));
+      if (gOrig < Number(s.graduacao_minima || 5)) return;
+      const dest = String(s.destino || "");
+      if (!dest) return;
+      if (!porDestino[dest]) porDestino[dest] = [];
+      porDestino[dest].push({
+        bonus: Number(s.bonus || 2),
+        origem: s.origem,
+        condicao: s.condicao || null,
+      });
+    });
+    return porDestino;
+  }
+
+  function slotsTalentosFront(cid, raca, nivel) {
+    const niv = Number(nivel || 1);
+    const raciais = raca?.talento_adicional_nivel_1 ? 1 : 0;
+    const gerais = 1 + Math.floor(niv / 3);
+    const automaticos = [];
+    if (cid === "mago") automaticos.push("escrever_pergaminho");
+    if (cid === "ranger") {
+      automaticos.push("rastrear");
+      if (niv >= 3) automaticos.push("tolerancia");
+    }
+    if (cid === "monge") automaticos.push("ataque_desarmado_aprimorado");
+
+    const bonusSlots = [];
+    if (cid === "guerreiro") {
+      [1, 2, 4].forEach((nSlot) => {
+        if (niv >= nSlot) {
+          bonusSlots.push({
+            origem: "guerreiro",
+            titulo: `Talento Adicional de Guerreiro (Nível ${nSlot})`,
+            filtro: "talento_adicional_guerreiro",
+            opcoes_permitidas: null,
+            ignora_pre_requisitos: false,
+          });
+        }
+      });
+    } else if (cid === "monge") {
+      if (niv >= 1) {
+        bonusSlots.push({
+          origem: "monge",
+          titulo: "Talento Adicional de Monge (Nível 1)",
+          filtro: null,
+          opcoes_permitidas: ["agarrar_aprimorado", "ataque_atordoante"],
+          ignora_pre_requisitos: true,
+        });
+      }
+      if (niv >= 2) {
+        bonusSlots.push({
+          origem: "monge",
+          titulo: "Talento Adicional de Monge (Nível 2)",
+          filtro: null,
+          opcoes_permitidas: ["reflexos_de_combate", "desviar_objetos"],
+          ignora_pre_requisitos: true,
+        });
+      }
+    } else if (cid === "ranger" && niv >= 2) {
+      bonusSlots.push({
+        origem: "ranger",
+        titulo: "Estilo de Combate de Ranger (Nível 2)",
+        filtro: null,
+        opcoes_permitidas: ["combater_com_duas_armas", "tiro_rapido"],
+        ignora_pre_requisitos: true,
+      });
+    } else if (cid === "mago" && niv >= 5) {
+      bonusSlots.push({
+        origem: "mago",
+        titulo: "Talento Adicional de Mago (Nível 5)",
+        filtro: "talento_adicional_mago",
+        opcoes_permitidas: null,
+        ignora_pre_requisitos: false,
+      });
+    }
+
+    return {
+      gerais,
+      raciais,
+      maxGerais: gerais + raciais,
+      automaticos,
+      bonusSlots,
+    };
+  }
+
   function avaliarPreRequisitosTalentoFront(talento, possuidosSet) {
     const cls = getClasse(state.manual.classe_id);
     const cid = String(cls?.id || "");
+    const nivel = Number(state.manual.nivel || 1);
+    const prog = getProgressoClasse(cls, nivel);
     const est = atributosFinaisEstimados();
-    const bba = Number(cls?.bba_nivel_1 ?? (cls?.bba_tipo === "alto" ? 1 : 0));
-    const nivConj = Number(cls?.nivel_conjurador_nivel_1 ?? 0);
+    const bba = Number(prog.bba ?? cls?.bba_nivel_1 ?? (cls?.bba_tipo === "alto" ? 1 : 0));
+    const nivConj = calcularNivelConjuradorFront(cls, nivel);
     const possuidosPrereq = new Set([...possuidosSet, ...proficienciasTalentosInferidosFront(cls)]);
     const habs = new Set();
-    if (cid === "clerigo") habs.add("expulsar");
+    if (cid === "clerigo" || (cid === "paladino" && nivel >= 4)) habs.add("expulsar");
+    if (cid === "druida" && nivel >= 5) habs.add("forma_selvagem");
 
     const pr = talento?.pre_requisitos || {};
     const motivos = [];
@@ -184,12 +299,12 @@
     if (
       pr.nivel_personagem_min !== null &&
       typeof pr.nivel_personagem_min !== "undefined" &&
-      1 < Number(pr.nivel_personagem_min)
+      nivel < Number(pr.nivel_personagem_min)
     ) {
       motivos.push(`Requer nível ≥ ${pr.nivel_personagem_min}`);
     }
     Object.entries(pr.nivel_classe_min || {}).forEach(([clsReq, nivMin]) => {
-      const nivAtual = cid === String(clsReq).toLowerCase() ? 1 : 0;
+      const nivAtual = cid === String(clsReq).toLowerCase() ? nivel : 0;
       if (nivAtual < Number(nivMin)) motivos.push(`Requer ${clsReq} nv. ≥ ${nivMin}`);
     });
     if (
@@ -209,8 +324,9 @@
     });
     (pr.outros_req || []).forEach((outro) => {
       const txt = String(outro || "").trim();
-      if (txt === "Habilidade Forma Selvagem") motivos.push("Requer Forma Selvagem");
-      else if (txt === "Habilidade de expulsar ou fascinar criaturas" && !habs.has("expulsar")) {
+      if (txt === "Habilidade Forma Selvagem" && !habs.has("forma_selvagem")) {
+        motivos.push("Requer Forma Selvagem");
+      } else if (txt === "Habilidade de expulsar ou fascinar criaturas" && !habs.has("expulsar")) {
         motivos.push("Requer Expulsar/Fascinar");
       } else if (
         (txt === "Foco em Magia (Conjuração)" || txt === "Foco em Magia na escola escolhida") &&
@@ -226,12 +342,20 @@
   function atributosFinaisEstimados() {
     const raca = getRaca(state.manual.raca_id);
     const ajustes = raca?.ajustes_atributos || {};
+    const nivel = Number(state.manual.nivel || 1);
+    const atrNv4 = state.manual.aumento_atributo_nv4 || "";
     const out = {};
     ORDEM_ATRIBUTOS.forEach(([id]) => {
-      let tot = Number(state.manual.atributos_base[id] || 10) + Number(ajustes[id] || 0);
+      const aumNv = nivel >= 4 && atrNv4 === id ? 1 : 0;
+      let tot = Number(state.manual.atributos_base[id] || 10) + Number(ajustes[id] || 0) + aumNv;
       if (id === "inteligencia" && Number(ajustes[id] || 0) < 0 && tot < 3) tot = 3;
       if (tot < 1) tot = 1;
-      out[id] = { total: tot, modificador: modAtr(tot), ajuste: Number(ajustes[id] || 0) };
+      out[id] = {
+        total: tot,
+        modificador: modAtr(tot),
+        ajuste: Number(ajustes[id] || 0),
+        aumentoNivel: aumNv,
+      };
     });
     return out;
   }
@@ -240,9 +364,12 @@
     const cls = getClasse(state.manual.classe_id);
     const raca = getRaca(state.manual.raca_id);
     if (!cls) return 4;
+    const nivel = Number(state.manual.nivel || 1);
     const est = atributosFinaisEstimados();
     const porNv = Math.max(1, Number(cls.pericias_por_nivel || 2) + est.inteligencia.modificador);
-    return porNv * 4 + Number(raca?.pontos_pericia_extras_nivel_1 || 0);
+    const extrasNv1 = Number(raca?.pontos_pericia_extras_nivel_1 || 0);
+    const extrasRaca = extrasNv1 ? Math.trunc((extrasNv1 / 4) * (nivel + 3)) : 0;
+    return porNv * (nivel + 3) + extrasRaca;
   }
 
   function aplicarPerfilPadraoClasse(classeId, sobrescreverEquip = true) {
@@ -372,8 +499,11 @@
   function atualizarInfoRacaEClasse() {
     const r = getRaca(state.manual.raca_id);
     const c = getClasse(state.manual.classe_id);
+    const nivel = Number(state.manual.nivel || 1);
     const boxR = document.getElementById("man-info-raca");
     const boxC = document.getElementById("man-info-classe");
+    const tituloMan = document.getElementById("dnd35-man-titulo");
+    if (tituloMan) tituloMan.textContent = `Montador de Ficha — Nível ${nivel}`;
 
     if (boxR && r) {
       const aj = Object.entries(r.ajustes_atributos || {})
@@ -382,16 +512,21 @@
       boxR.innerHTML = `
         <strong>${esc(r.nome)}</strong> (${esc(r.tamanho)}, ${esc(r.deslocamento_m)} m)<br>
         Ajustes: ${esc(aj || "Nenhum")} • Visão: ${esc(r.visao || "Normal")}<br>
-        Extras: ${r.talento_adicional_nivel_1 ? "+1 Talento no 1º nv." : "Padrão"}${r.pontos_pericia_extras_nivel_1 ? ` • +${esc(r.pontos_pericia_extras_nivel_1)} pts perícia` : ""}
+        Extras: ${r.talento_adicional_nivel_1 ? "+1 Talento no 1º nv." : "Padrão"}${r.pontos_pericia_extras_nivel_1 ? ` • +${esc(r.pontos_pericia_extras_nivel_1)} pts perícia nv.1` : ""}
       `;
     }
 
     if (boxC && c) {
-      const bbaTxt = c.bba_tipo === "alto" ? "+1" : "+0";
+      const prog = getProgressoClasse(c, nivel);
+      const bbaVal = Number(prog.bba ?? c.bba_nivel_1 ?? (c.bba_tipo === "alto" ? 1 : 0));
+      const multPer = nivel + 3;
+      const habsAte = (c.habilidades || [])
+        .filter((h) => Number(h.nivel_aquisicao || 1) <= nivel)
+        .map((h) => h.nome);
       boxC.innerHTML = `
-        <strong>${esc(c.nome)}</strong> (DV ${esc(c.dado_vida)}, BBA ${esc(bbaTxt)})<br>
-        Resistências boas: ${esc((c.resistencias_boas || []).join(", ") || "—")}<br>
-        Perícias: (${esc(c.pericias_por_nivel)} + INT) × 4 • Tendência: ${esc(c.tendencia?.regra || "Qualquer")}
+        <strong>${esc(c.nome)} (Nível ${esc(nivel)})</strong> — DV ${esc(c.dado_vida)}, BBA ${esc(fmtMod(bbaVal))}, F ${esc(fmtMod(prog.fortitude || 0))}/R ${esc(fmtMod(prog.reflexos || 0))}/V ${esc(fmtMod(prog.vontade || 0))}<br>
+        Perícias: (${esc(c.pericias_por_nivel)} + INT) × ${esc(multPer)} • Tendência: ${esc(c.tendencia?.regra || "Qualquer")}<br>
+        Habilidades: ${esc(habsAte.join(", ") || "—")}
       `;
     }
   }
@@ -400,7 +535,13 @@
     const grid = document.getElementById("man-atributos-grid");
     const statusEl = document.getElementById("man-atr-status");
     const orcWrap = document.getElementById("man-orcamento-wrap");
+    const nv4Wrap = document.getElementById("man-aumento-nv4-wrap");
+    const nv4Sel = document.getElementById("man-aumento-nv4");
     if (!grid) return;
+
+    const nivel = Number(state.manual.nivel || 1);
+    if (nv4Wrap) nv4Wrap.hidden = nivel < 4;
+    if (nv4Sel) nv4Sel.value = state.manual.aumento_atributo_nv4 || "forca";
 
     const isPb = state.manual.metodo_atributos.includes("compra_por_pontos");
     if (orcWrap) {
@@ -425,7 +566,10 @@
           gastoPb += CUSTOS_POINT_BUY[base];
         }
       }
-      const ajTxt = fin.ajuste ? ` (Raça ${fmtMod(fin.ajuste)})` : "";
+      const notas = [];
+      if (fin.ajuste) notas.push(`Raça ${fmtMod(fin.ajuste)}`);
+      if (fin.aumentoNivel) notas.push(`+${fin.aumentoNivel} Nv.4`);
+      const ajTxt = notas.length ? ` (${notas.join(", ")})` : "";
       return `
         <div class="dnd35-atr-card">
           <div class="dnd35-atr-card-topo">
@@ -483,11 +627,15 @@
 
     const deClasse = obterPericiasDeClasseSet(state.manual.classe_id);
     const est = atributosFinaisEstimados();
+    const nivel = Number(state.manual.nivel || 1);
     const totalPts = pontosPericiaTotaisEstimados();
     const gastos = calcularPontosGastosPericias();
+    const sinergias = calcularSinergiasFront();
+    const maxClasse = nivel + 3;
+    const maxCruzada = (nivel + 3) / 2;
 
     if (saldoEl) {
-      saldoEl.textContent = `Pontos: ${gastos} / ${totalPts} (Restam ${totalPts - gastos})`;
+      saldoEl.textContent = `Pontos: ${gastos} / ${totalPts} (Restam ${totalPts - gastos}) • Máx. ${maxClasse} / ${maxCruzada}`;
       saldoEl.style.color = gastos > totalPts ? "#a52822" : "var(--dnd35-accent)";
     }
 
@@ -510,20 +658,29 @@
               ? totalPts
               : Math.max(0, Math.floor(totalPts / 2))
             : isCls
-              ? 4
+              ? maxClasse
               : semAtributo
                 ? Math.max(0, Math.floor(totalPts / 2))
-                : 2;
+                : maxCruzada;
         const step = isCls || semAtributo ? 1 : 0.5;
         const grad = Number(state.manual.graduacoes_pericias[p.id] || 0);
+        const sinsDest = sinergias[p.id] || [];
+        const sinIncondicional = sinsDest.filter((s) => !s.condicao).reduce((acc, s) => acc + s.bonus, 0);
+        const sinConds = sinsDest.filter((s) => s.condicao);
 
         let atrCelula = "—";
         let totEst = grad > 0 ? `${Math.trunc(grad)} idioma(s)` : "—";
         if (!semAtributo) {
           const modA = est[p.atributo_chave]?.modificador || 0;
           atrCelula = `${String(p.atributo_chave).slice(0, 3).toUpperCase()} (${fmtMod(modA)})`;
-          totEst = p.somente_treinado && Math.trunc(grad) <= 0 ? "N/T" : fmtMod(Math.trunc(grad) + modA);
+          totEst = p.somente_treinado && Math.trunc(grad) <= 0 ? "N/T" : fmtMod(Math.trunc(grad) + modA + sinIncondicional);
         }
+        const sinBadge =
+          sinIncondicional > 0
+            ? ` <small class="dnd35-hint">(+${sinIncondicional} sin.)</small>`
+            : sinConds.length
+              ? ` <small class="dnd35-hint">(+${sinConds[0].bonus} sin. cond.)</small>`
+              : "";
 
         const tagTexto = isCls ? "Classe (1:1)" : semAtributo ? "Idioma (2:1)" : "Cruz. (2:1)";
         return `<tr>
@@ -533,7 +690,7 @@
           <td>
             <input type="number" class="dnd35-grad-input" min="0" max="${esc(maxGrad)}" step="${esc(step)}" data-per-grad="${esc(p.id)}" value="${esc(grad)}" aria-label="Graduações em ${esc(p.nome)}">
           </td>
-          <td><strong>${esc(totEst)}</strong></td>
+          <td><strong>${esc(totEst)}</strong>${sinBadge}</td>
         </tr>`;
       })
       .join("");
@@ -557,6 +714,7 @@
     const wrap = document.getElementById("man-talentos-esp-wrap");
     if (!wrap || !state.opcoes) return;
 
+    const armasEsp = [...state.opcoes.armas, { id: "ataque_desarmado", nome: "Ataque Desarmado" }];
     const specs = [
       {
         tid: "foco_em_pericia",
@@ -566,7 +724,12 @@
       {
         tid: "foco_em_arma",
         titulo: "Foco em Arma (+1 ataque)",
-        itens: state.opcoes.armas,
+        itens: armasEsp,
+      },
+      {
+        tid: "especializacao_em_arma",
+        titulo: "Especialização em Arma (+2 dano)",
+        itens: armasEsp,
       },
     ];
 
@@ -625,77 +788,101 @@
   function renderEditorTalentos() {
     const listaEl = document.getElementById("man-talentos-lista");
     const slotsEl = document.getElementById("man-talentos-slots");
-    const bonusWrap = document.getElementById("man-talento-bonus-wrap");
-    const bonusSel = document.getElementById("man-talento-bonus");
-    const bonusLbl = document.getElementById("man-talento-bonus-label");
+    const bonusWrap = document.getElementById("man-talentos-bonus-wrap");
+    const bonusListEl = document.getElementById("man-talentos-bonus-list");
     if (!listaEl || !state.opcoes) return;
 
     const raca = getRaca(state.manual.raca_id);
     const cid = state.manual.classe_id;
-    const maxGerais = 1 + (raca?.talento_adicional_nivel_1 ? 1 : 0);
-    const automaticos =
-      cid === "mago"
-        ? ["escrever_pergaminho"]
-        : cid === "ranger"
-          ? ["rastrear"]
-          : cid === "monge"
-            ? ["ataque_desarmado_aprimorado"]
-            : [];
+    const nivel = Number(state.manual.nivel || 1);
+    const slotsInfo = slotsTalentosFront(cid, raca, nivel);
+    const maxGerais = slotsInfo.maxGerais;
+    const automaticos = slotsInfo.automaticos;
+    const bonusSlots = slotsInfo.bonusSlots;
 
     if (slotsEl) {
       const extras = [];
       if (raca?.talento_adicional_nivel_1) extras.push("+1 Humano");
-      if (cid === "guerreiro") extras.push("+1 Guerreiro");
-      if (cid === "monge") extras.push("+1 Monge + At. Desarmado Aprim.");
-      if (cid === "mago") extras.push("Escrever Pergaminho");
-      if (cid === "ranger") extras.push("Rastrear");
-      slotsEl.textContent = `Gerais: ${state.manual.talentos_escolhidos.length} / ${maxGerais}${extras.length ? ` (${extras.join(", ")})` : ""}`;
+      if (bonusSlots.length) extras.push(`+${bonusSlots.length} Bônus de Classe`);
+      if (automaticos.length) extras.push(`Autom.: ${automaticos.join(", ")}`);
+      slotsEl.textContent = `Gerais (Nv. ${nivel}): ${state.manual.talentos_escolhidos.length} / ${maxGerais}${extras.length ? ` (${extras.join(" • ")})` : ""}`;
     }
 
-    if (bonusWrap && bonusSel) {
-      if (cid === "guerreiro") {
-        bonusWrap.hidden = false;
-        if (bonusLbl) bonusLbl.textContent = "Talento Adicional de Guerreiro (1º nível)";
-        const opts = state.opcoes.talentos.filter((t) => t.talento_adicional_guerreiro);
-        const possBonus = new Set([...automaticos, ...state.manual.talentos_escolhidos]);
-        bonusSel.innerHTML = "";
-        const optVazio = document.createElement("option");
-        optVazio.value = "";
-        optVazio.textContent = "Selecione um talento adicional...";
-        bonusSel.appendChild(optVazio);
+    if (!Array.isArray(state.manual.talentos_bonus_classe)) {
+      state.manual.talentos_bonus_classe = [];
+    }
+    state.manual.talentos_bonus_classe = state.manual.talentos_bonus_classe.slice(0, bonusSlots.length);
+    while (state.manual.talentos_bonus_classe.length < bonusSlots.length) {
+      state.manual.talentos_bonus_classe.push("");
+    }
 
-        let bonusAtualElegivel = false;
-        opts.forEach((t) => {
-          const av = avaliarPreRequisitosTalentoFront(t, possBonus);
-          const opt = document.createElement("option");
-          opt.value = t.id;
-          opt.textContent = av.elegivel ? t.nome : `${t.nome} (${av.motivos[0]})`;
-          opt.disabled = !av.elegivel;
-          if (t.id === state.manual.talento_bonus_classe && av.elegivel) bonusAtualElegivel = true;
-          bonusSel.appendChild(opt);
-        });
-        if (state.manual.talento_bonus_classe && !bonusAtualElegivel) {
-          state.manual.talento_bonus_classe = "";
-        }
-        bonusSel.value = state.manual.talento_bonus_classe || "";
-      } else if (cid === "monge") {
-        bonusWrap.hidden = false;
-        if (bonusLbl) bonusLbl.textContent = "Talento Adicional de Monge (1º nível)";
-        const opts = state.opcoes.talentos.filter((t) => ["agarrar_aprimorado", "ataque_atordoante"].includes(t.id));
-        preencherSelect("man-talento-bonus", opts);
-        if (!["agarrar_aprimorado", "ataque_atordoante"].includes(state.manual.talento_bonus_classe)) {
-          state.manual.talento_bonus_classe = "agarrar_aprimorado";
-        }
-        bonusSel.value = state.manual.talento_bonus_classe;
-      } else {
+    if (bonusWrap && bonusListEl) {
+      if (!bonusSlots.length) {
         bonusWrap.hidden = true;
+        bonusListEl.innerHTML = "";
+        state.manual.talentos_bonus_classe = [];
         state.manual.talento_bonus_classe = "";
+      } else {
+        bonusWrap.hidden = false;
+        const possBonusBase = new Set([...automaticos, ...state.manual.talentos_escolhidos]);
+        bonusListEl.innerHTML = bonusSlots
+          .map((regra, idx) => {
+            const outrosBonus = state.manual.talentos_bonus_classe.filter((_, i) => i !== idx).filter(Boolean);
+            const possSlot = new Set([...possBonusBase, ...outrosBonus]);
+            let opts = state.opcoes.talentos;
+            if (Array.isArray(regra.opcoes_permitidas)) {
+              opts = opts.filter((t) => regra.opcoes_permitidas.includes(t.id));
+            } else if (regra.filtro === "talento_adicional_guerreiro") {
+              opts = opts.filter((t) => t.talento_adicional_guerreiro);
+            } else if (regra.filtro === "talento_adicional_mago") {
+              opts = opts.filter((t) => t.talento_adicional_mago);
+            }
+
+            let valAtual = state.manual.talentos_bonus_classe[idx] || "";
+            if (Array.isArray(regra.opcoes_permitidas) && (!valAtual || !regra.opcoes_permitidas.includes(valAtual))) {
+              valAtual = regra.opcoes_permitidas[0] || "";
+              state.manual.talentos_bonus_classe[idx] = valAtual;
+            }
+
+            const optsHtml = [
+              ...(regra.opcoes_permitidas ? [] : [`<option value="">Selecione um talento adicional...</option>`]),
+              ...opts.map((t) => {
+                const repBloqueado = possSlot.has(t.id) && !t.multiplas_escolhas;
+                const av = regra.ignora_pre_requisitos
+                  ? { elegivel: !repBloqueado, motivos: repBloqueado ? ["Já selecionado"] : [] }
+                  : repBloqueado
+                    ? { elegivel: false, motivos: ["Já selecionado"] }
+                    : avaliarPreRequisitosTalentoFront(t, possSlot);
+                if (t.id === valAtual && !av.elegivel) valAtual = "";
+                const lbl = av.elegivel ? t.nome : `${t.nome} (${av.motivos[0]})`;
+                return `<option value="${esc(t.id)}" ${t.id === valAtual ? "selected" : ""} ${av.elegivel ? "" : "disabled"}>${esc(lbl)}</option>`;
+              }),
+            ].join("");
+            state.manual.talentos_bonus_classe[idx] = valAtual;
+
+            return `<label class="dnd35-campo" for="man-talento-bonus-${idx}">
+              <span>${esc(regra.titulo || "Talento Bônus de Classe")}</span>
+              <select id="man-talento-bonus-${idx}" data-tal-bonus-idx="${idx}">${optsHtml}</select>
+            </label>`;
+          })
+          .join("");
+
+        state.manual.talento_bonus_classe = state.manual.talentos_bonus_classe[0] || "";
+        bonusListEl.querySelectorAll("[data-tal-bonus-idx]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            const idx = Number(sel.getAttribute("data-tal-bonus-idx"));
+            state.manual.talentos_bonus_classe[idx] = sel.value;
+            state.manual.talento_bonus_classe = state.manual.talentos_bonus_classe[0] || "";
+            state.manual.talentosBonusTocado = true;
+            renderEditorTalentos();
+          });
+        });
       }
     }
 
     const possuidosBase = new Set([
       ...automaticos,
-      ...(state.manual.talento_bonus_classe ? [state.manual.talento_bonus_classe] : []),
+      ...state.manual.talentos_bonus_classe.filter(Boolean),
     ]);
     const contagemGerais = new Map();
     state.manual.talentos_escolhidos.forEach((tid) => {
@@ -792,10 +979,9 @@
     });
 
     const contagemTotal = new Map(contagemGerais);
-    if (state.manual.talento_bonus_classe) {
-      const tb = state.manual.talento_bonus_classe;
+    state.manual.talentos_bonus_classe.filter(Boolean).forEach((tb) => {
       contagemTotal.set(tb, (contagemTotal.get(tb) || 0) + 1);
-    }
+    });
     renderEspecializacoesTalentos(contagemTotal);
   }
 
@@ -840,12 +1026,15 @@
     }
 
     const cls = getClasse(state.manual.classe_id);
+    const nivel = Number(state.manual.nivel || 1);
     const magBox = document.getElementById("man-magias-box");
     const domWrap = document.getElementById("man-dominios-wrap");
+    const magTitulo = document.getElementById("man-magias-titulo");
     if (magBox && cls) {
       const conj = cls.conjuracao;
-      if (conj && Number(conj.nivel_inicio || 1) <= 1) {
+      if (conj && nivel >= Number(conj.nivel_inicio || 1)) {
         magBox.hidden = false;
+        if (magTitulo) magTitulo.textContent = `Magias (${cls.nome} Nível ${nivel})`;
         if (domWrap) domWrap.hidden = cls.id !== "clerigo";
         const d1 = document.getElementById("man-dominio-1");
         const d2 = document.getElementById("man-dominio-2");
@@ -862,13 +1051,19 @@
     if (state.catalogoMagiasClasse[classeId]) {
       return state.catalogoMagiasClasse[classeId];
     }
-    const [r0, r1] = await Promise.all([
-      fetch(`/api/dnd35/magias?classe=${encodeURIComponent(classeId)}&circulo=0`, { headers: { Accept: "application/json" } }),
-      fetch(`/api/dnd35/magias?classe=${encodeURIComponent(classeId)}&circulo=1`, { headers: { Accept: "application/json" } }),
-    ]);
-    const d0 = r0.ok ? await r0.json() : { magias: [] };
-    const d1 = r1.ok ? await r1.json() : { magias: [] };
-    const mapa = { "0": d0.magias || [], "1": d1.magias || [] };
+    const circulos = ["0", "1", "2", "3"];
+    const resps = await Promise.all(
+      circulos.map((c) =>
+        fetch(`/api/dnd35/magias?classe=${encodeURIComponent(classeId)}&circulo=${c}`, {
+          headers: { Accept: "application/json" },
+        })
+      )
+    );
+    const jsons = await Promise.all(resps.map((r) => (r.ok ? r.json() : { magias: [] })));
+    const mapa = {};
+    circulos.forEach((c, idx) => {
+      mapa[c] = jsons[idx].magias || [];
+    });
     state.catalogoMagiasClasse[classeId] = mapa;
     return mapa;
   }
@@ -904,6 +1099,16 @@
           </div>`;
         }
 
+        if (esp.sem_espacos_bonus && !conhecMax) {
+          state.manual.magias_escolhidas[cStr] = [];
+          return `<div class="dnd35-magia-circulo-box">
+            <div class="dnd35-magia-circulo-cab">
+              <strong>${esc(cStr)}º Círculo</strong>
+              <span class="dnd35-hint" style="margin:0;">0 espaço(s)/dia — requer bônus de atributo ≥ +1 (ou prepare ao subir atributo)</span>
+            </div>
+          </div>`;
+        }
+
         const limite = conhecMax
           ? Number(conhecMax[cStr] || 0)
           : Number(esp.espacos_base || 0) + Number(esp.espacos_bonus || 0);
@@ -917,7 +1122,7 @@
         const permiteRepetir = !conhecMax;
 
         const rotuloModo = estilo === "preparada_grimorio"
-          ? "Grimório inicial"
+          ? "Grimório"
           : conhecMax
             ? "Conhecidas"
             : "Preparadas";
@@ -1031,13 +1236,16 @@
   async function atualizarPreviewMagias(aplicarSugestao = false) {
     const prevEl = document.getElementById("man-magias-preview");
     const cls = getClasse(state.manual.classe_id);
-    if (!prevEl || !cls?.conjuracao || Number(cls.conjuracao.nivel_inicio || 1) > 1) return;
+    const nivel = Number(state.manual.nivel || 1);
+    if (!prevEl || !cls?.conjuracao || nivel < Number(cls.conjuracao.nivel_inicio || 1)) return;
     try {
       const [sug, catalogo] = await Promise.all([
         postJson("/api/dnd35/sugerir-etapa", {
           etapa: "magias",
           classe_id: state.manual.classe_id,
           raca_id: state.manual.raca_id,
+          nivel,
+          aumento_atributo_nv4: nivel >= 4 ? state.manual.aumento_atributo_nv4 : undefined,
           atributos_base: state.manual.atributos_base,
           dominios_ids: state.manual.classe_id === "clerigo" ? state.manual.dominios_ids : null,
           armadura_id: state.manual.armadura_id || null,
@@ -1051,7 +1259,7 @@
         return;
       }
       if (aplicarSugestao) {
-        const novas = { "0": [], "1": [] };
+        const novas = { "0": [], "1": [], "2": [], "3": [] };
         Object.keys(sug.espacos_por_circulo || {}).forEach((cStr) => {
           const esp = sug.espacos_por_circulo[cStr];
           if (esp.bloqueado_por_atributo) return;
@@ -1077,6 +1285,9 @@
     setVal("man-jogador", state.manual.jogador);
     setVal("man-raca", state.manual.raca_id);
     setVal("man-classe", state.manual.classe_id);
+    setVal("man-nivel", String(state.manual.nivel || 1));
+    setVal("man-regra-pv", state.manual.regra_pv || "rolar");
+    setVal("man-aumento-nv4", state.manual.aumento_atributo_nv4 || "forca");
     setVal("man-deus", state.manual.deus);
     setVal("man-metodo", state.manual.metodo_atributos);
     setVal("man-orcamento", String(state.manual.orcamento_pontos));
@@ -1129,6 +1340,12 @@
         state.manual.jogador = cab.jogador || "";
         state.manual.raca_id = cab.raca_id;
         state.manual.classe_id = cab.classe_id;
+        state.manual.nivel = Number(cab.nivel || 1);
+        state.manual.regra_pv = cab.regra_pv || f.classe?.pv?.regra_pv || "rolar";
+        const aums = cab.aumentos_atributo_nivel || {};
+        const primeiroAum = Object.keys(aums)[0];
+        const perfilCls = state.opcoes?.perfis_classe?.[cab.classe_id];
+        state.manual.aumento_atributo_nv4 = primeiroAum || perfilCls?.prioridades_atributos?.[0] || "forca";
         state.manual.tendencia = cab.tendencia;
         state.manual.deus = cab.deus || "";
         state.manual.metodo_atributos = cab.metodo_atributos || "manual";
@@ -1141,7 +1358,13 @@
           if (Number(p.graduacao || 0) > 0) state.manual.graduacoes_pericias[pid] = Number(p.graduacao);
         });
         state.manual.talentos_escolhidos = [...(f.talentos.talentos_escolhidos || [])];
-        state.manual.talento_bonus_classe = f.talentos.talento_bonus_classe || "";
+        const bonusArr = Array.isArray(f.talentos.talentos_bonus_classe)
+          ? [...f.talentos.talentos_bonus_classe]
+          : f.talentos.talento_bonus_classe
+            ? [f.talentos.talento_bonus_classe]
+            : [];
+        state.manual.talentos_bonus_classe = bonusArr;
+        state.manual.talento_bonus_classe = bonusArr[0] || "";
         state.manual.talentos_especializacoes = Object.fromEntries(
           Object.entries(f.talentos.talentos_especializacoes || {}).map(([k, v]) => [
             k,
@@ -1155,9 +1378,9 @@
         if (f.magia?.dominios?.length === 2) {
           state.manual.dominios_ids = f.magia.dominios.map((d) => d.id);
         }
-        state.manual.magias_escolhidas = { "0": [], "1": [] };
+        state.manual.magias_escolhidas = { "0": [], "1": [], "2": [], "3": [] };
         if (f.magia?.conjura) {
-          ["0", "1"].forEach((cStr) => {
+          ["0", "1", "2", "3"].forEach((cStr) => {
             const lista = f.magia.magias_conhecidas_max
               ? f.magia.conhecidas_sugeridas?.[cStr] || []
               : f.magia.preparadas_sugeridas?.[cStr] || [];
@@ -1196,6 +1419,8 @@
       const btn = document.getElementById("btn-proc-gerar");
       const metodo = document.getElementById("proc-metodo")?.value || "padrao_4d6_descarta_menor";
       const payload = {
+        nivel: Number(document.getElementById("proc-nivel")?.value || 1),
+        regra_pv: document.getElementById("proc-regra-pv")?.value || "rolar",
         raca_id: document.getElementById("proc-raca")?.value || null,
         classe_id: document.getElementById("proc-classe")?.value || null,
         metodo_atributos: metodo,
@@ -1209,7 +1434,7 @@
       btn.disabled = true;
       try {
         const ficha = await postJson("/api/dnd35/procedural", payload);
-        mostrarFeedback(`Ficha procedural de ${ficha.cabecalho.nome} (${ficha.cabecalho.classe_nome} Nv. 1) gerada!`);
+        mostrarFeedback(`Ficha procedural de ${ficha.cabecalho.nome} (${ficha.cabecalho.classe_nome} Nv. ${ficha.cabecalho.nivel}) gerada!`);
         exibirFicha(ficha);
       } catch (err) {
         mostrarFeedback(err.message, true);
@@ -1226,7 +1451,7 @@
     document.getElementById("man-raca")?.addEventListener("change", (e) => {
       state.manual.raca_id = e.target.value;
       const novaRaca = getRaca(state.manual.raca_id);
-      const maxGerais = 1 + (novaRaca?.talento_adicional_nivel_1 ? 1 : 0);
+      const maxGerais = slotsTalentosFront(state.manual.classe_id, novaRaca, state.manual.nivel).maxGerais;
       if (state.manual.talentos_escolhidos.length > maxGerais) {
         state.manual.talentos_escolhidos = state.manual.talentos_escolhidos.slice(0, maxGerais);
       }
@@ -1238,18 +1463,47 @@
     });
     document.getElementById("man-classe")?.addEventListener("change", (e) => {
       state.manual.classe_id = e.target.value;
+      const perfilCls = state.opcoes?.perfis_classe?.[state.manual.classe_id];
+      state.manual.aumento_atributo_nv4 = perfilCls?.prioridades_atributos?.[0] || "forca";
       state.manual.graduacoes_pericias = {};
       state.manual.talentos_escolhidos = [];
       state.manual.talento_bonus_classe = "";
+      state.manual.talentos_bonus_classe = [];
+      state.manual.talentosBonusTocado = false;
       state.manual.talentos_especializacoes = {};
-      state.manual.magias_escolhidas = { "0": [], "1": [] };
+      state.manual.magias_escolhidas = { "0": [], "1": [], "2": [], "3": [] };
       state.buscaMagias = "";
       aplicarPerfilPadraoClasse(state.manual.classe_id, true);
       atualizarTendenciasPermitidas();
       atualizarInfoRacaEClasse();
+      renderEditorAtributos();
       renderEditorPericias();
       renderEditorTalentos();
       renderEditorEquipEMagias();
+    });
+    document.getElementById("man-nivel")?.addEventListener("change", (e) => {
+      state.manual.nivel = Number(e.target.value || 1);
+      state.manual.talentosBonusTocado = false;
+      const raca = getRaca(state.manual.raca_id);
+      const maxGerais = slotsTalentosFront(state.manual.classe_id, raca, state.manual.nivel).maxGerais;
+      if (state.manual.talentos_escolhidos.length > maxGerais) {
+        state.manual.talentos_escolhidos = state.manual.talentos_escolhidos.slice(0, maxGerais);
+      }
+      atualizarInfoRacaEClasse();
+      renderEditorAtributos();
+      renderEditorPericias();
+      renderEditorTalentos();
+      renderEditorEquipEMagias();
+    });
+    document.getElementById("man-regra-pv")?.addEventListener("change", (e) => {
+      state.manual.regra_pv = e.target.value || "rolar";
+    });
+    document.getElementById("man-aumento-nv4")?.addEventListener("change", (e) => {
+      state.manual.aumento_atributo_nv4 = e.target.value || "forca";
+      renderEditorAtributos();
+      renderEditorPericias();
+      renderEditorTalentos();
+      atualizarPreviewMagias();
     });
 
     // Manual Etapa 2
@@ -1329,6 +1583,8 @@
           etapa: "pericias",
           classe_id: state.manual.classe_id,
           raca_id: state.manual.raca_id,
+          nivel: state.manual.nivel,
+          aumento_atributo_nv4: state.manual.nivel >= 4 ? state.manual.aumento_atributo_nv4 : undefined,
           atributos_base: state.manual.atributos_base,
         });
         state.manual.graduacoes_pericias = { ...(sug.graduacoes || {}) };
@@ -1342,23 +1598,26 @@
 
     // Manual Etapa 4
     document.getElementById("man-talentos-busca")?.addEventListener("input", () => renderEditorTalentos());
-    document.getElementById("man-talento-bonus")?.addEventListener("change", (e) => {
-      state.manual.talento_bonus_classe = e.target.value;
-      renderEditorTalentos();
-    });
     document.getElementById("btn-man-sugerir-talentos")?.addEventListener("click", async () => {
       try {
         const sug = await postJson("/api/dnd35/sugerir-etapa", {
           etapa: "talentos",
           classe_id: state.manual.classe_id,
           raca_id: state.manual.raca_id,
+          nivel: state.manual.nivel,
+          aumento_atributo_nv4: state.manual.nivel >= 4 ? state.manual.aumento_atributo_nv4 : undefined,
           atributos_base: state.manual.atributos_base,
           graduacoes_pericias: state.manual.graduacoes_pericias,
         });
         state.manual.talentos_escolhidos = [...(sug.talentos_escolhidos || [])];
+        state.manual.talentos_bonus_classe = [...(sug.talentos_bonus_classe || [])];
         state.manual.talento_bonus_classe = sug.talento_bonus_classe || "";
+        state.manual.talentosBonusTocado = true;
+        state.manual.talentos_especializacoes = Object.fromEntries(
+          Object.entries(sug.talentos_especializacoes || {}).map(([k, v]) => [k, Array.isArray(v) ? [...v] : [v]])
+        );
         renderEditorTalentos();
-        mostrarFeedback("Talentos elegíveis sugeridos para o 1º nível.");
+        mostrarFeedback(`Talentos elegíveis sugeridos para o ${state.manual.nivel}º nível.`);
       } catch (err) {
         mostrarFeedback(err.message, true);
       }
@@ -1398,13 +1657,15 @@
 
     // Montar Ficha Manual
     const montarManual = async () => {
-      const magSel = state.manual.magias_escolhidas || { "0": [], "1": [] };
-      const temMagiasManuais = (magSel["0"] && magSel["0"].length > 0) || (magSel["1"] && magSel["1"].length > 0);
+      const magSel = state.manual.magias_escolhidas || { "0": [], "1": [], "2": [], "3": [] };
+      const temMagiasManuais = ["0", "1", "2", "3"].some((c) => magSel[c] && magSel[c].length > 0);
       let magiasPayload = undefined;
       if (temMagiasManuais) {
         magiasPayload = {
           "0": [...(magSel["0"] || [])],
           "1": [...(magSel["1"] || [])],
+          "2": [...(magSel["2"] || [])],
+          "3": [...(magSel["3"] || [])],
         };
         if (state.manual.classe_id === "mago" && magiasPayload["0"].length === 0) {
           const catMago = state.catalogoMagiasClasse["mago"];
@@ -1414,11 +1675,16 @@
         }
       }
 
+      const bonusPreenchidos = (state.manual.talentos_bonus_classe || []).filter(Boolean);
+      const nivel = Number(state.manual.nivel || 1);
       const payload = {
         nome: state.manual.nome || undefined,
         jogador: state.manual.jogador || "",
         raca_id: state.manual.raca_id,
         classe_id: state.manual.classe_id,
+        nivel,
+        regra_pv: state.manual.regra_pv || "rolar",
+        aumento_atributo_nv4: nivel >= 4 ? state.manual.aumento_atributo_nv4 : undefined,
         tendencia: state.manual.tendencia,
         deus: state.manual.deus || "",
         metodo_atributos: state.manual.metodo_atributos,
@@ -1435,7 +1701,7 @@
         talentos_escolhidos: state.manual.talentos_escolhidos.length
           ? state.manual.talentos_escolhidos
           : undefined,
-        talento_bonus_classe: state.manual.talento_bonus_classe || undefined,
+        talentos_bonus_classe: bonusPreenchidos.length ? state.manual.talentos_bonus_classe : undefined,
         talentos_especializacoes: Object.keys(state.manual.talentos_especializacoes || {}).length
           ? state.manual.talentos_especializacoes
           : undefined,
@@ -1447,9 +1713,9 @@
         magias_escolhidas: magiasPayload,
       };
       // Se usuário não escolheu talentos ainda, remove a chave para o motor sugerir no híbrido
-      if (!state.manual.talentos_escolhidos.length && !state.manual.talento_bonus_classe) {
+      if (!state.manual.talentos_escolhidos.length && !state.manual.talentosBonusTocado) {
         delete payload.talentos_escolhidos;
-        delete payload.talento_bonus_classe;
+        delete payload.talentos_bonus_classe;
       }
       try {
         const ficha = await postJson("/api/dnd35/gerar", payload);

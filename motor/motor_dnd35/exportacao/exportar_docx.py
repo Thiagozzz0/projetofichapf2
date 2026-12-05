@@ -15,6 +15,7 @@ from motor.motor_dnd35.atributos import ORDEM_ATRIBUTOS
 from motor.motor_dnd35.exportacao.comum import (
     NOMES_ATRIBUTOS_COMPLETOS,
     coletar_condicionais_resistencias,
+    coletar_habilidades_classe,
     coletar_idiomas,
     coletar_talentos_detalhados,
     coletar_tracos_raciais,
@@ -25,6 +26,7 @@ from motor.motor_dnd35.exportacao.comum import (
     fmt_peso,
     formatar_magias_resumo,
     formatar_metodo_atributos,
+    formatar_regra_pv,
     obter_falha_arcana_efetiva,
 )
 
@@ -180,7 +182,11 @@ def exportar_ficha_dnd35_docx(ficha: dict[str, Any]) -> bytes:
 
     partes: list[str] = []
     partes.append(_p("DUNGEONS & DRAGONS 3.5 — FICHA DE PERSONAGEM", negrito=True, cor="7A1C17", tam=30, space_after=40))
-    partes.append(_p(f"Método de Atributos: {formatar_metodo_atributos(cab)}", negrito=True, cor="A5792E", tam=18, space_after=100))
+    regra_pv_txt = formatar_regra_pv(ficha).removeprefix("PV:").strip()
+    sub_hdr = f"Método de Atributos: {formatar_metodo_atributos(cab)}"
+    if regra_pv_txt:
+        sub_hdr += f" | Regra de PV: {regra_pv_txt}"
+    partes.append(_p(sub_hdr, negrito=True, cor="A5792E", tam=18, space_after=100))
 
     partes.append(
         _tabela(
@@ -216,12 +222,15 @@ def exportar_ficha_dnd35_docx(ficha: dict[str, Any]) -> bytes:
 
     partes.append(_titulo_secao("COMBATE & TESTES DE RESISTÊNCIA"))
     res_map = cls["resistencias"]
+    pv_bloco = cls["pv"]
+    por_niv = pv_bloco.get("por_nivel") or []
+    pv_celula = f"{pv_bloco['total']} (d{pv_bloco['dado_vida_lados']})"
     partes.append(
         _tabela(
             ["PV Total", "CA Normal / Toque / Surpreso", "Iniciativa / BBA / Agarrar", "Deslocamento & Ouro"],
             [
                 [
-                    f"{cls['pv']['total']} (d{cls['pv']['dado_vida_lados']})",
+                    pv_celula,
                     f"{ca['normal']} / {ca['toque']} / {ca['surpreso']}",
                     f"{fmt_mod(comb['iniciativa']['total'])} / {fmt_mod(cls['bba'])} / {fmt_mod(comb['agarrar']['total'])}",
                     f"{fmt_movimento(eq['deslocamento']['deslocamento_efetivo_m'])} | {cls['ouro_inicial']['total_po']:g} PO",
@@ -230,6 +239,9 @@ def exportar_ficha_dnd35_docx(ficha: dict[str, Any]) -> bytes:
             widths=[1900, 2700, 2600, 2400],
         )
     )
+    if int(cab.get("nivel") or 1) > 1 and por_niv:
+        det_pv = ", ".join(f"Nv {x['nivel']}: {x['pv']}" for x in por_niv)
+        partes.append(_p(f"Progressão de PV ({regra_pv_txt or 'Padrão'}): {det_pv}", tam=18, cor="5F4E40", space_after=40))
     partes.append(_p("", space_after=40))
     partes.append(
         _tabela(
@@ -331,9 +343,11 @@ def exportar_ficha_dnd35_docx(ficha: dict[str, Any]) -> bytes:
     partes.append(_p(f"Idiomas: {', '.join(coletar_idiomas(ficha))}", negrito=True, tam=19))
     for tr in coletar_tracos_raciais(ficha):
         partes.append(_p(f"• [Raça] {tr['nome']}: {tr['descricao']}", tam=19))
-    for hab in cls.get("habilidades_nivel_1") or []:
+    for hab in coletar_habilidades_classe(ficha):
         tipo_tag = f" ({hab['tipo']})" if hab.get("tipo") else ""
-        partes.append(_p(f"• [Classe] {hab['nome']}{tipo_tag}: {hab['descricao']}", tam=19))
+        niv_aq = int(hab.get("nivel_aquisicao") or 1)
+        niv_tag = f" (Nv. {niv_aq})" if niv_aq > 1 else ""
+        partes.append(_p(f"• [Classe] {hab['nome']}{niv_tag}{tipo_tag}: {hab['descricao']}", tam=19))
 
     if mag["conjura"]:
         partes.append(_titulo_secao("MAGIAS"))
@@ -344,18 +358,23 @@ def exportar_ficha_dnd35_docx(ficha: dict[str, Any]) -> bytes:
             )
         )
         if mag["dominios"]:
-            dom_str = ", ".join(
-                f"{d['nome']} ({(d.get('magia_nivel_1') or {}).get('nome', '—')})"
-                for d in mag["dominios"]
-            )
+            dom_str = ", ".join(d["nome"] for d in mag["dominios"])
             partes.append(_p(f"Domínios: {dom_str}", negrito=True))
+        dom_prep = mag.get("magias_dominio_preparadas") or {}
         linhas_mag = []
         for c in mag["circulos"]:
             if c["bloqueado"]:
                 linhas_mag.append([f"{c['circulo']}º", "Bloqueado", "—", f"Requer atributo >= {c['atributo_minimo']}"])
+            elif c.get("sem_espacos_bonus"):
+                lista_exibir = c["conhecidas"]
+                nomes_m = ", ".join(m["nome"] for m in lista_exibir) or "Requer bônus de atributo"
+                linhas_mag.append([f"{c['circulo']}º", "0 (bônus)", str(c["cd"]), nomes_m])
             else:
                 lista_exibir = c["preparadas"] or (c["conhecidas"] if mag["estilo"] != "preparada_divina" else [])
                 nomes_m = ", ".join(m["nome"] for m in lista_exibir) or "Lista completa da classe"
+                mag_dom = dom_prep.get(str(c["circulo"]))
+                if mag_dom:
+                    nomes_m = f"{nomes_m} [Domínio: {mag_dom['nome']}]"
                 linhas_mag.append([f"{c['circulo']}º", str(c["espacos_total"]), str(c["cd"]), nomes_m])
         partes.append(_tabela(["Círculo", "Espaços/Dia", "CD", "Magias"], linhas_mag, widths=[1200, 1600, 1200, 5600]))
 

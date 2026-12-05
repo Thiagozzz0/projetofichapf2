@@ -6,7 +6,8 @@ import re
 import unicodedata
 from typing import Any
 
-from motor.motor_dnd35.dados import mapa_talentos
+from motor.motor_dnd35.dados import mapa_pericias, mapa_talentos
+from motor.motor_dnd35.equipamentos import mapa_armas
 
 NOMES_ATRIBUTOS_COMPLETOS = {
     "forca": ("FOR", "Força"),
@@ -132,25 +133,69 @@ def extrair_parcelas_ca(ficha: dict[str, Any]) -> dict[str, int]:
     }
 
 
+def _resolver_alvo_talento(tid: str, alvo_id: str, arm_map: dict[str, Any], per_map: dict[str, Any]) -> str:
+    chave = str(alvo_id or "").strip().lower()
+    if not chave:
+        return ""
+    if tid in {"foco_em_arma", "especializacao_em_arma"}:
+        if chave == "ataque_desarmado":
+            return "Ataque Desarmado"
+        return str((arm_map.get(chave) or {}).get("nome") or chave)
+    if tid == "foco_em_pericia":
+        return str((per_map.get(chave) or {}).get("nome") or chave)
+    return chave
+
+
 def coletar_talentos_detalhados(ficha: dict[str, Any]) -> list[dict[str, Any]]:
-    """Resolve os IDs de talentos da ficha com nome, resumo e página do livro."""
+    """Resolve os IDs de talentos da ficha com nome, especialização, resumo e página do livro."""
     cat = mapa_talentos()
+    tal_bloco = ficha.get("talentos") or {}
+    esp = tal_bloco.get("talentos_especializacoes") or {}
+    arm_map = mapa_armas() if (esp.get("foco_em_arma") or esp.get("especializacao_em_arma")) else {}
+    per_map = mapa_pericias() if esp.get("foco_em_pericia") else {}
+    idx_por_tid: dict[str, int] = {}
+
     saida: list[dict[str, Any]] = []
-    for tid in ficha.get("talentos", {}).get("talentos_finais") or []:
+    for tid in tal_bloco.get("talentos_finais") or []:
         tal = cat.get(tid)
+        nome_base = tal["nome"] if tal else tid
+        lista_alvos = esp.get(tid)
+        alvo_nome = ""
+        if isinstance(lista_alvos, list) and lista_alvos:
+            idx = idx_por_tid.get(tid, 0)
+            idx_por_tid[tid] = idx + 1
+            if idx < len(lista_alvos):
+                alvo_nome = _resolver_alvo_talento(tid, lista_alvos[idx], arm_map, per_map)
+        elif isinstance(lista_alvos, str) and lista_alvos.strip():
+            alvo_nome = _resolver_alvo_talento(tid, lista_alvos, arm_map, per_map)
+
+        nome_exib = f"{nome_base} ({alvo_nome})" if alvo_nome else nome_base
         if tal:
             saida.append(
                 {
                     "id": tal["id"],
-                    "nome": tal["nome"],
+                    "nome": nome_exib,
                     "tipo": tal.get("tipo") or "geral",
                     "resumo": tal.get("resumo") or "",
                     "paginas_livro": tal.get("paginas_livro"),
                 }
             )
         else:
-            saida.append({"id": tid, "nome": tid, "tipo": "geral", "resumo": "", "paginas_livro": None})
+            saida.append({"id": tid, "nome": nome_exib, "tipo": "geral", "resumo": "", "paginas_livro": None})
     return saida
+
+
+def coletar_habilidades_classe(ficha: dict[str, Any]) -> list[dict[str, Any]]:
+    """Extrai as habilidades de classe acumuladas até o nível atual da ficha."""
+    cls = ficha.get("classe") or {}
+    return list(cls.get("habilidades_classe") or cls.get("habilidades_nivel_1") or [])
+
+
+def formatar_regra_pv(ficha: dict[str, Any]) -> str:
+    """Retorna rótulo legível da regra de Pontos de Vida usada na ficha."""
+    pv = (ficha.get("classe") or {}).get("pv") or {}
+    cab = ficha.get("cabecalho") or {}
+    return str(pv.get("rotulo_pv") or cab.get("rotulo_pv") or pv.get("regra_pv") or "").strip()
 
 
 def coletar_tracos_raciais(ficha: dict[str, Any]) -> list[dict[str, Any]]:
@@ -231,7 +276,7 @@ def formatar_magias_resumo(ficha: dict[str, Any]) -> dict[str, Any]:
     """Consolida o bloco de magias da ficha para os exportadores."""
     mag = ficha.get("magia") or {}
     if not mag.get("conjura"):
-        return {"conjura": False, "motivo": mag.get("motivo") or "Sem conjuração no 1º nível."}
+        return {"conjura": False, "motivo": mag.get("motivo") or "Sem conjuração neste nível."}
 
     estilo = str(mag.get("estilo") or "")
     espacos = mag.get("espacos_por_circulo") or {}
@@ -252,6 +297,7 @@ def formatar_magias_resumo(ficha: dict[str, Any]) -> dict[str, Any]:
                 "espacos_dominio": int(dados.get("espacos_dominio") or 0),
                 "cd": dados.get("cd"),
                 "bloqueado": bool(dados.get("bloqueado_por_atributo")),
+                "sem_espacos_bonus": bool(dados.get("sem_espacos_bonus")),
                 "atributo_minimo": int(dados.get("atributo_minimo") or 10),
                 "conhecidas": conh_lista,
                 "preparadas": prep_lista,
@@ -267,6 +313,7 @@ def formatar_magias_resumo(ficha: dict[str, Any]) -> dict[str, Any]:
         "mod_atributo": int(mag.get("mod_atributo") or 0),
         "falha_arcana_pct": int(mag.get("falha_magia_arcana_pct") or 0),
         "dominios": mag.get("dominios") or [],
+        "magias_dominio_preparadas": mag.get("magias_dominio_preparadas") or {},
         "circulos": circulos,
         "magias_conhecidas_max": mag.get("magias_conhecidas_max"),
     }

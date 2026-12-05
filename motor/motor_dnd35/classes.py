@@ -12,6 +12,27 @@ from .racas import calcular_tracos_raciais, modificadores_resistencia_raciais, o
 
 _RE_OURO_INICIAL = re.compile(r"^\s*(\d+)d(\d+)(?:\s*[x×]\s*(\d+))?\s*PO\s*$", re.IGNORECASE)
 
+REGRAS_PV_DND35: dict[str, dict[str, str]] = {
+    "maximo": {
+        "id": "maximo",
+        "nome": "Máximo (DV cheio em todos os níveis)",
+        "rotulo_ficha": "PV: Máximo (DV cheio)",
+        "descricao": "Concede o valor máximo do Dado de Vida + Modificador de Constituição em cada nível.",
+    },
+    "rolar": {
+        "id": "rolar",
+        "nome": "Rolar 1x por nível (cheio no 1º nv.)",
+        "rotulo_ficha": "PV: Rolado (1x/nível)",
+        "descricao": "DV cheio no 1º nível; nos níveis seguintes rola 1x o Dado de Vida + Mod CON (mínimo 1/nível).",
+    },
+    "rolar_2x_maior": {
+        "id": "rolar_2x_maior",
+        "nome": "Rolar 2x e pegar o maior (cheio no 1º nv.)",
+        "rotulo_ficha": "PV: Rolar 2x (maior)",
+        "descricao": "DV cheio no 1º nível; nos níveis seguintes rola 2x o Dado de Vida e fica com o maior + Mod CON (mínimo 1/nível).",
+    },
+}
+
 _MAPA_RESISTENCIAS_ATRIBUTO = (
     ("fortitude", "constituicao"),
     ("reflexos", "destreza"),
@@ -78,20 +99,71 @@ def validar_tendencia_classe(classe_id: str, tendencia: str) -> dict[str, Any]:
     }
 
 
-def calcular_pv_nivel_1(
+def calcular_pv_por_nivel(
     classe_id: str,
     mod_constituicao: int,
+    nivel: int = 1,
+    regra_pv: str = "rolar",
+    seed: int | str | None = None,
+    pv_por_nivel_manual: list[int | None] | tuple[int | None, ...] | None = None,
     modificadores_extras: list[Modificador | dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Calcula os Pontos de Vida iniciais (max(1, DV cheio + mod CON) + extras)."""
+    """Calcula os Pontos de Vida do 1º ao N-ésimo nível segundo a regra escolhida."""
     classe = obter_classe(classe_id)
+    niv = int(nivel)
+    progressao = classe.get("progressao") or []
+    if niv < 1 or niv > len(progressao):
+        raise ValueError(f"Nível {nivel!r} fora da faixa suportada (1–{len(progressao)}).")
+
+    regra_norm = str(regra_pv or "rolar").strip().lower()
+    if regra_norm not in REGRAS_PV_DND35 and regra_norm != "media":
+        raise ValueError(
+            f"Regra de PV inválida: {regra_pv!r}. Use uma de {list(REGRAS_PV_DND35)}."
+        )
+
     lados = int(classe["dado_vida_lados"])
     mod_con = int(mod_constituicao)
+    rng = random.Random(seed)
 
-    total_base_con = lados + mod_con
-    base_pv = max(1, total_base_con)
-    piso_aplicado = total_base_con < 1
+    por_nivel: list[dict[str, Any]] = []
+    piso_aplicado = False
+    for nv in range(1, niv + 1):
+        if pv_por_nivel_manual and nv <= len(pv_por_nivel_manual) and pv_por_nivel_manual[nv - 1] is not None:
+            ganho = max(1, int(pv_por_nivel_manual[nv - 1]))
+            por_nivel.append(
+                {"nivel": nv, "rolagem": None, "mod_con": mod_con, "pv": ganho, "origem": "manual"}
+            )
+            continue
 
+        rolagens_detalhe: list[int] | None = None
+        if nv == 1 or regra_norm == "maximo":
+            rol = lados
+        elif regra_norm == "rolar_2x_maior":
+            r1 = rng.randint(1, lados)
+            r2 = rng.randint(1, lados)
+            rol = max(r1, r2)
+            rolagens_detalhe = [r1, r2]
+        elif regra_norm == "media":
+            rol = (lados // 2) + 1
+        else:
+            rol = rng.randint(1, lados)
+
+        bruto_nv = rol + mod_con
+        if bruto_nv < 1:
+            piso_aplicado = True
+        ganho = max(1, bruto_nv)
+        entrada: dict[str, Any] = {
+            "nivel": nv,
+            "rolagem": rol,
+            "mod_con": mod_con,
+            "pv": ganho,
+            "origem": "nivel_1_cheio" if nv == 1 else regra_norm,
+        }
+        if rolagens_detalhe is not None:
+            entrada["rolagens"] = rolagens_detalhe
+        por_nivel.append(entrada)
+
+    base_pv = sum(x["pv"] for x in por_nivel)
     acum = AcumuladorBonus()
     if modificadores_extras:
         for item in modificadores_extras:
@@ -99,36 +171,67 @@ def calcular_pv_nivel_1(
 
     res = acum.resolver(base=base_pv)
     total = max(1, res["total"])
+    rotulo_pv = (
+        REGRAS_PV_DND35[regra_norm]["rotulo_ficha"]
+        if regra_norm in REGRAS_PV_DND35
+        else "PV: Média fixa"
+    )
     return {
         "dado_vida": classe["dado_vida"],
         "dado_vida_lados": lados,
         "mod_constituicao": mod_con,
+        "regra_pv": regra_norm,
+        "rotulo_pv": rotulo_pv,
+        "por_nivel": por_nivel,
         "total": total,
         "piso_minimo_aplicado": piso_aplicado,
         "calculo": res,
     }
 
 
-def calcular_pontos_pericia_nivel_1(
+def calcular_pv_nivel_1(
+    classe_id: str,
+    mod_constituicao: int,
+    modificadores_extras: list[Modificador | dict[str, Any]] | None = None,
+) -> dict[str, Any]:
+    """Calcula os Pontos de Vida iniciais (max(1, DV cheio + mod CON) + extras)."""
+    return calcular_pv_por_nivel(
+        classe_id=classe_id,
+        mod_constituicao=mod_constituicao,
+        nivel=1,
+        regra_pv="maximo",
+        modificadores_extras=modificadores_extras,
+    )
+
+
+def calcular_pontos_pericia(
     classe_id: str,
     mod_inteligencia: int,
     raca_id: str | None = None,
+    nivel: int = 1,
 ) -> dict[str, Any]:
-    """Calcula pontos de perícia no 1º nível: max(1, base + mod INT) * 4 + extras raciais."""
+    """Calcula pontos de perícia totais do 1º ao N-ésimo nível: max(1, base + mod INT) * (nivel + 3) + extras raciais."""
+    niv = int(nivel)
+    if niv < 1:
+        raise ValueError(f"Nível inválido: {nivel!r}. Deve ser >= 1.")
+
     classe = obter_classe(classe_id)
     base_classe = int(classe["pericias_por_nivel"])
     mult = int(classe.get("pericias_multiplicador_nivel_1") or 4)
     mod_int = int(mod_inteligencia)
 
     por_nivel_efetivo = max(1, base_classe + mod_int)
-    pontos_classe = por_nivel_efetivo * mult
+    pontos_classe = por_nivel_efetivo * (mult + (niv - 1))
 
     pontos_raca = 0
     if raca_id:
         raca = obter_raca(raca_id)
-        pontos_raca = int(raca.get("pontos_pericia_extras_nivel_1") or 0)
+        extras_nv1 = int(raca.get("pontos_pericia_extras_nivel_1") or 0)
+        extras_por_nv = int(raca.get("pontos_pericia_extras_por_nivel") or 0)
+        pontos_raca = extras_nv1 + extras_por_nv * (niv - 1)
 
     return {
+        "nivel": niv,
         "total": pontos_classe + pontos_raca,
         "pontos_classe": pontos_classe,
         "pontos_raca": pontos_raca,
@@ -139,6 +242,74 @@ def calcular_pontos_pericia_nivel_1(
     }
 
 
+def calcular_pontos_pericia_nivel_1(
+    classe_id: str,
+    mod_inteligencia: int,
+    raca_id: str | None = None,
+) -> dict[str, Any]:
+    """Calcula pontos de perícia no 1º nível: max(1, base + mod INT) * 4 + extras raciais."""
+    return calcular_pontos_pericia(
+        classe_id=classe_id,
+        mod_inteligencia=mod_inteligencia,
+        raca_id=raca_id,
+        nivel=1,
+    )
+
+
+def modificadores_resistencia_classe(
+    classe_id: str,
+    nivel: int,
+    mapa_atributos: dict[str, dict[str, Any]],
+) -> dict[str, list[Modificador]]:
+    """Retorna modificadores de classe nos testes de resistência (Níveis 1–5)."""
+    cid = str(classe_id or "").strip().lower()
+    niv = int(nivel)
+    mods: dict[str, list[Modificador]] = {"fortitude": [], "reflexos": [], "vontade": []}
+
+    if cid == "paladino" and niv >= 2:
+        mod_car = _obter_mod_atributo(mapa_atributos, "carisma")
+        if mod_car > 0:
+            for res_nome in ("fortitude", "reflexos", "vontade"):
+                mods[res_nome].append(
+                    Modificador(mod_car, tipo="sem_tipo", fonte="Classe: Graça Divina")
+                )
+
+    if cid in {"barbaro", "ladino"} and niv >= 3:
+        bonus_arm = niv // 3
+        if bonus_arm > 0:
+            mods["reflexos"].append(
+                Modificador(
+                    bonus_arm,
+                    tipo="sem_tipo",
+                    fonte="Classe: Sentir Armadilhas",
+                    condicao="contra armadilhas",
+                )
+            )
+
+    if cid == "monge" and niv >= 3:
+        mods["vontade"].append(
+            Modificador(
+                2,
+                tipo="sem_tipo",
+                fonte="Classe: Mente Tranquila",
+                condicao="contra encantamentos",
+            )
+        )
+
+    if cid == "druida" and niv >= 4:
+        for res_nome in ("fortitude", "reflexos", "vontade"):
+            mods[res_nome].append(
+                Modificador(
+                    4,
+                    tipo="sem_tipo",
+                    fonte="Classe: Resistir à Tentação da Natureza",
+                    condicao="contra habilidades similares a magia de fadas",
+                )
+            )
+
+    return mods
+
+
 def calcular_resistencias_base(
     classe_id: str,
     atributos_finais: dict[str, Any],
@@ -146,7 +317,7 @@ def calcular_resistencias_base(
     nivel: int = 1,
     modificadores_extras: dict[str, list[Modificador | dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
-    """Calcula Fortitude, Reflexos e Vontade combinando classe, atributo, raça e extras tipados."""
+    """Calcula Fortitude, Reflexos e Vontade combinando classe, atributo, raça, habilidades de classe e extras."""
     niv = int(nivel)
     if niv < 1:
         raise ValueError(f"Nível inválido: {nivel!r}. Deve ser >= 1.")
@@ -163,6 +334,7 @@ def calcular_resistencias_base(
         if raca_id
         else {"fortitude": [], "reflexos": [], "vontade": []}
     )
+    mods_classe = modificadores_resistencia_classe(classe["id"], niv, mapa_atr)
     extras = modificadores_extras or {}
 
     resultado: dict[str, Any] = {}
@@ -174,6 +346,8 @@ def calcular_resistencias_base(
         if mod_atr != 0:
             acum.adicionar(mod_atr, tipo="sem_tipo", fonte=f"Atributo ({atr_chave})")
         for mod in mods_raciais.get(res_nome, ()):
+            acum.adicionar_modificador(mod)
+        for mod in mods_classe.get(res_nome, ()):
             acum.adicionar_modificador(mod)
         for mod in extras.get(res_nome, ()):
             acum.adicionar_modificador(mod)
@@ -253,69 +427,97 @@ def rolar_ouro_inicial(
     raise ValueError(f"Modo de ouro inicial inválido: {modo!r}. Use 'rolar', 'media' ou 'maximo'.")
 
 
-def calcular_classe_nivel_1(
+def calcular_classe(
     classe_id: str,
     atributos_finais: dict[str, Any],
     raca_id: str | None = None,
+    nivel: int = 1,
     tendencia: str | None = None,
     modo_ouro: str = "media",
     seed_ouro: int | str | None = None,
+    regra_pv: str = "rolar",
+    seed_pv: int | str | None = None,
+    pv_por_nivel_manual: list[int | None] | tuple[int | None, ...] | None = None,
     modificadores_pv: list[Modificador | dict[str, Any]] | None = None,
     modificadores_resistencias: dict[str, list[Modificador | dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
-    """Consolida toda a base de 1º nível de uma classe combinada com atributos e raça."""
+    """Consolida toda a base da classe no nível informado (1–5+) combinada com atributos e raça."""
     classe = obter_classe(classe_id)
+    niv = int(nivel)
+    progressao = classe.get("progressao") or []
+    if niv < 1 or niv > len(progressao):
+        raise ValueError(f"Nível {nivel!r} fora da faixa suportada (1–{len(progressao)}).")
+
     mapa_atr = _extrair_mapa_atributos(atributos_finais)
     mod_con = _obter_mod_atributo(mapa_atr, "constituicao")
     mod_int = _obter_mod_atributo(mapa_atr, "inteligencia")
 
-    linha_1 = classe["progressao"][0]
-    pv = calcular_pv_nivel_1(classe["id"], mod_con, modificadores_extras=modificadores_pv)
+    linha = progressao[niv - 1]
+    pv = calcular_pv_por_nivel(
+        classe["id"],
+        mod_con,
+        nivel=niv,
+        regra_pv=regra_pv,
+        seed=seed_pv,
+        pv_por_nivel_manual=pv_por_nivel_manual,
+        modificadores_extras=modificadores_pv,
+    )
     resistencias = calcular_resistencias_base(
         classe["id"],
         atributos_finais,
         raca_id=raca_id,
-        nivel=1,
+        nivel=niv,
         modificadores_extras=modificadores_resistencias,
     )
-    pontos_pericia = calcular_pontos_pericia_nivel_1(
-        classe["id"], mod_inteligencia=mod_int, raca_id=raca_id
+    pontos_pericia = calcular_pontos_pericia(
+        classe["id"], mod_inteligencia=mod_int, raca_id=raca_id, nivel=niv
     )
     ouro = rolar_ouro_inicial(classe["id"], modo=modo_ouro, seed=seed_ouro)
 
-    habilidades_nv1 = [
+    habilidades_classe = [
         {
             "id": h.get("id"),
             "nome": h.get("nome"),
             "tipo": h.get("tipo"),
+            "nivel_aquisicao": int(h.get("nivel_aquisicao") or 1),
             "descricao": h.get("descricao"),
         }
         for h in (classe.get("habilidades") or [])
-        if int(h.get("nivel_aquisicao") or 1) == 1
+        if int(h.get("nivel_aquisicao") or 1) <= niv
     ]
+    habilidades_nv1 = [h for h in habilidades_classe if h["nivel_aquisicao"] == 1]
+
+    especiais_acumulados: list[str] = []
+    for idx_l in range(niv):
+        for item_esp in progressao[idx_l].get("especiais") or ():
+            if item_esp not in especiais_acumulados:
+                especiais_acumulados.append(item_esp)
 
     conjuracao = classe.get("conjuracao")
-    conjuracao_nv1: dict[str, Any] | None = None
+    conjuracao_info: dict[str, Any] | None = None
     if isinstance(conjuracao, dict):
         niv_inicio = int(conjuracao.get("nivel_inicio") or 1)
-        mpd_1 = (conjuracao.get("magias_por_dia") or {}).get("1") or {}
-        mc_1 = (conjuracao.get("magias_conhecidas") or {}).get("1")
-        conjuracao_nv1 = {
-            "conjura": 1 >= niv_inicio and bool(mpd_1),
+        mpd_nv = (conjuracao.get("magias_por_dia") or {}).get(str(niv)) or {}
+        mc_nv = (conjuracao.get("magias_conhecidas") or {}).get(str(niv))
+        conjuracao_info = {
+            "conjura": niv >= niv_inicio and bool(mpd_nv),
             "tipo": conjuracao.get("tipo"),
             "estilo": conjuracao.get("estilo"),
             "atributo_chave": conjuracao.get("atributo"),
             "nivel_inicio": niv_inicio,
+            "nivel_conjurador": calcular_nivel_conjurador(classe["id"], nivel=niv),
             "espaco_dominio_extra": bool(conjuracao.get("espaco_dominio_extra")),
-            "magias_por_dia_nivel_1": mpd_1,
-            "magias_conhecidas_nivel_1": mc_1,
+            "magias_por_dia_nivel": mpd_nv,
+            "magias_conhecidas_nivel": mc_nv,
+            "magias_por_dia_nivel_1": (conjuracao.get("magias_por_dia") or {}).get("1") or {},
+            "magias_conhecidas_nivel_1": (conjuracao.get("magias_conhecidas") or {}).get("1"),
         }
 
     tendencia_validacao = (
         validar_tendencia_classe(classe["id"], tendencia) if tendencia is not None else None
     )
     tracos_raciais = (
-        calcular_tracos_raciais(raca_id, mod_inteligencia=mod_int, nivel=1)
+        calcular_tracos_raciais(raca_id, mod_inteligencia=mod_int, nivel=niv)
         if raca_id
         else None
     )
@@ -332,38 +534,67 @@ def calcular_classe_nivel_1(
                 permitidos.append(idioma)
         tracos_raciais["idiomas_adicionais_permitidos"] = permitidos
 
+    chaves_padrao_prog = {
+        "nivel",
+        "bba",
+        "ataques_iterativos",
+        "fortitude",
+        "reflexos",
+        "vontade",
+        "especiais",
+        "magias_por_dia",
+        "magias_conhecidas",
+    }
+    extras_prog = {k: v for k, v in linha.items() if k not in chaves_padrao_prog}
+
     return {
         "classe_id": classe["id"],
         "classe_nome": classe["nome"],
         "abreviacao": classe.get("abreviacao"),
-        "nivel": 1,
-        "bba": int(linha_1["bba"]),
-        "ataques_iterativos": list(linha_1.get("ataques_iterativos") or [int(linha_1["bba"])]),
+        "nivel": niv,
+        "bba": int(linha["bba"]),
+        "ataques_iterativos": list(linha.get("ataques_iterativos") or [int(linha["bba"])]),
         "pv": pv,
         "resistencias": resistencias,
         "pontos_pericia": pontos_pericia,
         "pericias_de_classe_ids": list(classe.get("pericias_de_classe_ids") or []),
         "proficiencias": dict(classe.get("proficiencias") or {}),
-        "especiais_nivel_1": list(linha_1.get("especiais") or []),
+        "especiais_nivel": list(linha.get("especiais") or []),
+        "especiais_acumulados": especiais_acumulados,
+        "especiais_nivel_1": list(progressao[0].get("especiais") or []),
+        "habilidades_classe": habilidades_classe,
         "habilidades_nivel_1": habilidades_nv1,
-        "extras_progressao_nivel_1": {
-            k: v
-            for k, v in linha_1.items()
-            if k
-            not in {
-                "nivel",
-                "bba",
-                "ataques_iterativos",
-                "fortitude",
-                "reflexos",
-                "vontade",
-                "especiais",
-                "magias_por_dia",
-                "magias_conhecidas",
-            }
+        "extras_progressao": extras_prog,
+        "extras_progressao_nivel_1": extras_prog if niv == 1 else {
+            k: v for k, v in progressao[0].items() if k not in chaves_padrao_prog
         },
-        "conjuracao": conjuracao_nv1,
+        "conjuracao": conjuracao_info,
         "ouro_inicial": ouro,
         "tendencia_validacao": tendencia_validacao,
         "tracos_raciais": tracos_raciais,
     }
+
+
+def calcular_classe_nivel_1(
+    classe_id: str,
+    atributos_finais: dict[str, Any],
+    raca_id: str | None = None,
+    tendencia: str | None = None,
+    modo_ouro: str = "media",
+    seed_ouro: int | str | None = None,
+    modificadores_pv: list[Modificador | dict[str, Any]] | None = None,
+    modificadores_resistencias: dict[str, list[Modificador | dict[str, Any]]] | None = None,
+) -> dict[str, Any]:
+    """Consolida toda a base de 1º nível de uma classe combinada com atributos e raça."""
+    return calcular_classe(
+        classe_id=classe_id,
+        atributos_finais=atributos_finais,
+        raca_id=raca_id,
+        nivel=1,
+        tendencia=tendencia,
+        modo_ouro=modo_ouro,
+        seed_ouro=seed_ouro,
+        regra_pv="maximo",
+        modificadores_pv=modificadores_pv,
+        modificadores_resistencias=modificadores_resistencias,
+    )

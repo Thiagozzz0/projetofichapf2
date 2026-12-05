@@ -16,13 +16,15 @@ _CONDICOES_BONUS_PERICIAS_TALENTO: dict[tuple[str, str], str] = {
 }
 
 _PRIORIDADES_TALENTOS_POR_CLASSE: dict[str, tuple[str, ...]] = {
-    "barbaro": ("ataque_poderoso", "trespassar", "vitalidade", "iniciativa_aprimorada", "fortitude_maior"),
+    "barbaro": ("ataque_poderoso", "trespassar", "foco_em_arma", "vitalidade", "iniciativa_aprimorada", "fortitude_maior"),
     "bardo": ("iniciativa_aprimorada", "esquiva", "negociador", "persuasivo", "prontidao", "tiro_certeiro"),
     "clerigo": ("vitalidade", "magias_em_combate", "expulsao_adicional", "fortitude_maior", "iniciativa_aprimorada"),
     "druida": ("foco_em_magia", "magias_em_combate", "vitalidade", "fortitude_maior", "prontidao"),
-    "feiticeiro": ("iniciativa_aprimorada", "magias_em_combate", "vitalidade", "esquiva", "prontidao"),
+    "feiticeiro": ("iniciativa_aprimorada", "magias_em_combate", "estender_magia", "vitalidade", "esquiva", "prontidao"),
     "guerreiro": (
         "ataque_poderoso",
+        "foco_em_arma",
+        "especializacao_em_arma",
         "trespassar",
         "iniciativa_aprimorada",
         "esquiva",
@@ -30,11 +32,36 @@ _PRIORIDADES_TALENTOS_POR_CLASSE: dict[str, tuple[str, ...]] = {
         "tiro_certeiro",
         "vitalidade",
     ),
-    "ladino": ("iniciativa_aprimorada", "esquiva", "dedos_lepidos", "acrobatico", "sorrateiro", "tiro_certeiro"),
-    "mago": ("iniciativa_aprimorada", "magias_em_combate", "foco_em_magia", "vitalidade", "prontidao"),
+    "ladino": ("iniciativa_aprimorada", "esquiva", "acuidade_com_arma", "dedos_lepidos", "acrobatico", "sorrateiro", "tiro_certeiro"),
+    "mago": (
+        "iniciativa_aprimorada",
+        "magias_em_combate",
+        "foco_em_magia",
+        "estender_magia",
+        "potencializar_magia",
+        "preparar_pocao",
+        "criar_item_maravilhoso",
+        "magia_silenciosa",
+        "vitalidade",
+        "prontidao",
+    ),
     "monge": ("esquiva", "iniciativa_aprimorada", "reflexos_rapidos", "vitalidade", "prontidao"),
-    "paladino": ("ataque_poderoso", "trespassar", "vitalidade", "iniciativa_aprimorada", "fortitude_maior"),
+    "paladino": ("ataque_poderoso", "trespassar", "foco_em_arma", "vitalidade", "iniciativa_aprimorada", "fortitude_maior"),
     "ranger": ("tiro_certeiro", "tiro_preciso", "iniciativa_aprimorada", "esquiva", "prontidao", "vitalidade"),
+}
+
+_ARMA_PADRAO_FOCO_POR_CLASSE: dict[str, str] = {
+    "barbaro": "machado_grande",
+    "bardo": "sabre",
+    "clerigo": "maca_pesada",
+    "druida": "cimitarra",
+    "feiticeiro": "besta_leve",
+    "guerreiro": "espada_longa",
+    "ladino": "sabre",
+    "mago": "besta_leve",
+    "monge": "ataque_desarmado",
+    "paladino": "espada_longa",
+    "ranger": "arco_longo",
 }
 
 _FALLBACK_GERAL_NV1 = (
@@ -60,12 +87,12 @@ def obter_talento(talento_id: str) -> dict[str, Any]:
     return talentos[chave]
 
 
-def slots_talentos_nivel_1(
+def slots_talentos(
     classe_id: str,
     raca_id: str | None = None,
     nivel: int = 1,
 ) -> dict[str, Any]:
-    """Retorna os slots de talentos (gerais, raciais, automáticos e bônus de classe)."""
+    """Retorna os slots de talentos (gerais, raciais, automáticos e bônus de classe) até o nível."""
     niv = int(nivel)
     if niv < 1:
         raise ValueError(f"Nível inválido: {nivel!r}. Deve ser >= 1.")
@@ -79,32 +106,77 @@ def slots_talentos_nivel_1(
         raciais = int(raca.get("talento_adicional_nivel_1") or 0)
 
     gerais = 1 + (niv // 3)
-    automaticos_por_classe = {
-        "mago": ["escrever_pergaminho"],
-        "ranger": ["rastrear"],
-        "monge": ["ataque_desarmado_aprimorado"],
-    }
-    bonus_por_classe: dict[str, list[dict[str, Any]]] = {
-        "guerreiro": [
+    automaticos: list[str] = []
+    if cid == "mago":
+        automaticos.append("escrever_pergaminho")
+    elif cid == "ranger":
+        automaticos.append("rastrear")
+        if niv >= 3:
+            automaticos.append("tolerancia")
+    elif cid == "monge":
+        automaticos.append("ataque_desarmado_aprimorado")
+
+    bonus_classe: list[dict[str, Any]] = []
+    if cid == "guerreiro":
+        niveis_guerreiro = (1, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20)
+        for n_slot in niveis_guerreiro:
+            if niv >= n_slot:
+                bonus_classe.append(
+                    {
+                        "origem": "guerreiro",
+                        "nivel_obtencao": n_slot,
+                        "titulo": f"Talento Adicional de Guerreiro (Nível {n_slot})",
+                        "filtro": "talento_adicional_guerreiro",
+                        "opcoes_permitidas": None,
+                        "ignora_pre_requisitos": False,
+                    }
+                )
+    elif cid == "monge":
+        if niv >= 1:
+            bonus_classe.append(
+                {
+                    "origem": "monge",
+                    "nivel_obtencao": 1,
+                    "titulo": "Talento Adicional de Monge (Nível 1)",
+                    "filtro": None,
+                    "opcoes_permitidas": ["agarrar_aprimorado", "ataque_atordoante"],
+                    "ignora_pre_requisitos": True,
+                }
+            )
+        if niv >= 2:
+            bonus_classe.append(
+                {
+                    "origem": "monge",
+                    "nivel_obtencao": 2,
+                    "titulo": "Talento Adicional de Monge (Nível 2)",
+                    "filtro": None,
+                    "opcoes_permitidas": ["reflexos_de_combate", "desviar_objetos"],
+                    "ignora_pre_requisitos": True,
+                }
+            )
+    elif cid == "ranger" and niv >= 2:
+        bonus_classe.append(
             {
-                "origem": "guerreiro",
-                "filtro": "talento_adicional_guerreiro",
+                "origem": "ranger",
+                "nivel_obtencao": 2,
+                "titulo": "Estilo de Combate de Ranger (Nível 2)",
+                "filtro": None,
+                "opcoes_permitidas": ["combater_com_duas_armas", "tiro_rapido"],
+                "ignora_pre_requisitos": True,
+            }
+        )
+    elif cid == "mago" and niv >= 5:
+        bonus_classe.append(
+            {
+                "origem": "mago",
+                "nivel_obtencao": 5,
+                "titulo": "Talento Adicional de Mago (Nível 5)",
+                "filtro": "talento_adicional_mago",
                 "opcoes_permitidas": None,
                 "ignora_pre_requisitos": False,
             }
-        ],
-        "monge": [
-            {
-                "origem": "monge",
-                "filtro": None,
-                "opcoes_permitidas": ["agarrar_aprimorado", "ataque_atordoante"],
-                "ignora_pre_requisitos": True,
-            }
-        ],
-    }
+        )
 
-    automaticos = list(automaticos_por_classe.get(cid, []))
-    bonus_classe = [dict(b) for b in bonus_por_classe.get(cid, [])]
     return {
         "classe_id": cid,
         "raca_id": raca_id,
@@ -115,6 +187,15 @@ def slots_talentos_nivel_1(
         "automaticos_classe": automaticos,
         "bonus_classe": bonus_classe,
     }
+
+
+def slots_talentos_nivel_1(
+    classe_id: str,
+    raca_id: str | None = None,
+    nivel: int = 1,
+) -> dict[str, Any]:
+    """Compatibilidade retroativa para obtenção de slots de talentos."""
+    return slots_talentos(classe_id, raca_id=raca_id, nivel=nivel)
 
 
 def _extrair_valores_atributos(atributos_finais: dict[str, Any]) -> dict[str, int]:
@@ -203,6 +284,8 @@ def _habilidades_inferidas(
     if classe_id:
         cid = str(classe_id).strip().lower()
         if cid == "clerigo":
+            habs.add("expulsar")
+        if cid == "paladino" and nivel_classe >= 4:
             habs.add("expulsar")
         if cid == "druida" and nivel_classe >= 5:
             habs.add("forma_selvagem")
@@ -365,6 +448,7 @@ def modificadores_de_talentos(
     ca: list[Modificador] = []
     agarrar: list[Modificador] = []
     ataque_armas: dict[str, list[Modificador]] = {}
+    dano_armas: dict[str, list[Modificador]] = {}
     ataque_distancia: list[Modificador] = []
     dano_distancia: list[Modificador] = []
 
@@ -391,6 +475,13 @@ def modificadores_de_talentos(
             resistencias["reflexos"].append(Modificador(2, tipo="sem_tipo", fonte=fonte))
         elif tid == "vontade_de_ferro":
             resistencias["vontade"].append(Modificador(2, tipo="sem_tipo", fonte=fonte))
+        elif tid == "tolerancia":
+            pericias.setdefault("natacao", []).append(
+                Modificador(4, tipo="sem_tipo", fonte=fonte, condicao="para resistir à fadiga por natação")
+            )
+            resistencias["fortitude"].append(
+                Modificador(4, tipo="sem_tipo", fonte=fonte, condicao="para resistir a frio/calor severos e asfixia")
+            )
         elif tid == "iniciativa_aprimorada":
             iniciativa.append(Modificador(4, tipo="sem_tipo", fonte=fonte))
         elif tid == "vitalidade":
@@ -424,6 +515,14 @@ def modificadores_de_talentos(
                 Modificador(1, tipo="sem_tipo", fonte=f"Talento: Foco em Arma ({aid})")
             )
 
+    qtd_ea = contagem_esp.get("especializacao_em_arma", 0)
+    if qtd_ea > 0:
+        alvos_ea = list(dict.fromkeys(esp.get("especializacao_em_arma", [])))[:qtd_ea]
+        for aid in alvos_ea:
+            dano_armas.setdefault(aid, []).append(
+                Modificador(2, tipo="sem_tipo", fonte=f"Talento: Especialização em Arma ({aid})")
+            )
+
     return {
         "pericias": pericias,
         "resistencias": resistencias,
@@ -432,6 +531,7 @@ def modificadores_de_talentos(
         "ca": ca,
         "agarrar": agarrar,
         "ataque_armas": ataque_armas,
+        "dano_armas": dano_armas,
         "ataque_distancia": ataque_distancia,
         "dano_distancia": dano_distancia,
     }
@@ -490,10 +590,11 @@ def validar_selecao_talentos(
     nivel_conjurador: int | None = None,
     graduacoes_pericias: dict[str, int | float] | None = None,
     talento_bonus_classe: str | None = None,
+    talentos_bonus_classe: list[str] | tuple[str, ...] | None = None,
     talentos_especializacoes: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Valida todos os slots e pré-requisitos de talentos para o personagem."""
-    slots = slots_talentos_nivel_1(classe_id, raca_id=raca_id, nivel=nivel)
+    slots = slots_talentos(classe_id, raca_id=raca_id, nivel=nivel)
     niv_conj = (
         int(nivel_conjurador)
         if nivel_conjurador is not None
@@ -506,13 +607,29 @@ def validar_selecao_talentos(
     pendentes: list[tuple[str, bool]] = []
     vistos_nao_repetiveis = set(possuidos)
 
+    if talentos_bonus_classe is not None:
+        bonus_entradas = [str(x or "").strip() for x in talentos_bonus_classe]
+    elif talento_bonus_classe:
+        bonus_entradas = [str(talento_bonus_classe).strip()]
+    else:
+        bonus_entradas = []
+
+    bonus_validos: list[str] = []
     if bonus_slots:
-        regra_bonus = bonus_slots[0]
-        if not talento_bonus_classe:
-            erros.append(f"Classe '{slots['classe_id']}' exige seleção do talento bônus de classe.")
-        else:
+        if len(bonus_entradas) != len(bonus_slots):
+            if len(bonus_slots) == 1 and not bonus_entradas:
+                erros.append(f"Classe '{slots['classe_id']}' exige seleção do talento bônus de classe.")
+            else:
+                erros.append(
+                    f"Classe '{slots['classe_id']}' (nível {slots['nivel']}) exige {len(bonus_slots)} "
+                    f"talento(s) bônus de classe (recebido {len(bonus_entradas)})."
+                )
+        for idx, (regra_bonus, raw_bonus) in enumerate(zip(bonus_slots, bonus_entradas), start=1):
+            if not raw_bonus:
+                erros.append(f"Talento bônus de classe #{idx} não selecionado.")
+                continue
             try:
-                tal_bonus = obter_talento(talento_bonus_classe)
+                tal_bonus = obter_talento(raw_bonus)
                 tid_b = str(tal_bonus["id"])
                 opcoes = regra_bonus.get("opcoes_permitidas")
                 filtro = regra_bonus.get("filtro")
@@ -529,10 +646,11 @@ def validar_selecao_talentos(
                 else:
                     if not tal_bonus.get("multiplas_escolhas"):
                         vistos_nao_repetiveis.add(tid_b)
+                    bonus_validos.append(tid_b)
                     pendentes.append((tid_b, bool(regra_bonus.get("ignora_pre_requisitos"))))
             except ValueError as exc:
                 erros.append(str(exc))
-    elif talento_bonus_classe:
+    elif any(bonus_entradas):
         erros.append(f"Classe '{slots['classe_id']}' não possui talento bônus de classe para seleção.")
 
     escolhidos_lista = list(talentos_escolhidos)
@@ -602,11 +720,18 @@ def validar_selecao_talentos(
         for pid in esp["foco_em_pericia"]:
             if pid not in per_map:
                 erros.append(f"Perícia inválida para Foco em Perícia: {pid!r}.")
+    arm_map = mapa_armas() if (esp.get("foco_em_arma") or esp.get("especializacao_em_arma")) else {}
     if esp.get("foco_em_arma"):
-        arm_map = mapa_armas()
         for aid in esp["foco_em_arma"]:
-            if aid not in arm_map:
+            if aid not in arm_map and aid != "ataque_desarmado":
                 erros.append(f"Arma inválida para Foco em Arma: {aid!r}.")
+    if esp.get("especializacao_em_arma"):
+        focos_armas = set(esp.get("foco_em_arma", []))
+        for aid in esp["especializacao_em_arma"]:
+            if aid not in arm_map and aid != "ataque_desarmado":
+                erros.append(f"Arma inválida para Especialização em Arma: {aid!r}.")
+            elif focos_armas and aid not in focos_armas:
+                erros.append(f"Especialização em Arma ({aid}) requer Foco em Arma ({aid}).")
 
     mods = (
         modificadores_de_talentos(possuidos, talentos_especializacoes=esp)
@@ -618,55 +743,60 @@ def validar_selecao_talentos(
         "erros": erros,
         "slots": slots,
         "talentos_finais": possuidos,
+        "talentos_bonus_classe": bonus_validos,
         "talentos_especializacoes": esp,
         "modificadores": mods,
     }
 
 
-def sugerir_talentos_nivel_1(
+def sugerir_talentos(
     classe_id: str,
     atributos_finais: dict[str, Any],
     bba: int,
     raca_id: str | None = None,
+    nivel: int = 1,
     nivel_conjurador: int | None = None,
     graduacoes_pericias: dict[str, int | float] | None = None,
 ) -> dict[str, Any]:
-    """Sugere uma combinação válida de talentos para o 1º nível coerente com a classe."""
-    slots = slots_talentos_nivel_1(classe_id, raca_id=raca_id, nivel=1)
+    """Sugere uma combinação válida de talentos para o nível informado coerente com a classe."""
+    niv = int(nivel)
+    slots = slots_talentos(classe_id, raca_id=raca_id, nivel=niv)
     cid = slots["classe_id"]
     niv_conj = (
         int(nivel_conjurador)
         if nivel_conjurador is not None
-        else calcular_nivel_conjurador(cid, 1)
+        else calcular_nivel_conjurador(cid, niv)
     )
     possuidos = list(slots["automaticos_classe"])
     prioridades = list(_PRIORIDADES_TALENTOS_POR_CLASSE.get(cid, ())) + list(_FALLBACK_GERAL_NV1)
 
-    talento_bonus: str | None = None
-    if slots["bonus_classe"]:
-        regra_bonus = slots["bonus_classe"][0]
+    talentos_bonus: list[str] = []
+    for regra_bonus in slots["bonus_classe"]:
         elegiveis_bonus = listar_talentos_elegiveis(
             atributos_finais=atributos_finais,
             bba=bba,
-            nivel_personagem=1,
+            nivel_personagem=niv,
             classe_id=cid,
-            nivel_classe=1,
+            nivel_classe=niv,
             nivel_conjurador=niv_conj,
             graduacoes_pericias=graduacoes_pericias,
             talentos_possuidos=possuidos,
             apenas_guerreiro=(regra_bonus.get("filtro") == "talento_adicional_guerreiro"),
+            apenas_mago=(regra_bonus.get("filtro") == "talento_adicional_mago"),
             opcoes_permitidas=regra_bonus.get("opcoes_permitidas"),
             ignora_pre_requisitos=bool(regra_bonus.get("ignora_pre_requisitos")),
         )
         elegiveis_ids = {str(t["id"]) for t in elegiveis_bonus}
+        escolhido_b: str | None = None
         for cand in prioridades:
             if cand in elegiveis_ids:
-                talento_bonus = cand
+                escolhido_b = cand
                 break
-        if talento_bonus is None and elegiveis_bonus:
-            talento_bonus = str(elegiveis_bonus[0]["id"])
-        if talento_bonus is not None:
-            possuidos.append(talento_bonus)
+        if escolhido_b is None and elegiveis_bonus:
+            escolhido_b = str(elegiveis_bonus[0]["id"])
+        if escolhido_b is not None:
+            talentos_bonus.append(escolhido_b)
+            possuidos.append(escolhido_b)
 
     escolhidos: list[str] = []
     qtd_necessaria = int(slots["total_gerais_escolhiveis"])
@@ -674,9 +804,9 @@ def sugerir_talentos_nivel_1(
         elegiveis = listar_talentos_elegiveis(
             atributos_finais=atributos_finais,
             bba=bba,
-            nivel_personagem=1,
+            nivel_personagem=niv,
             classe_id=cid,
-            nivel_classe=1,
+            nivel_classe=niv,
             nivel_conjurador=niv_conj,
             graduacoes_pericias=graduacoes_pericias,
             talentos_possuidos=possuidos,
@@ -693,19 +823,52 @@ def sugerir_talentos_nivel_1(
             escolhidos.append(escolhido)
             possuidos.append(escolhido)
 
+    esp_sugeridas: dict[str, list[str]] = {}
+    arma_padrao = _ARMA_PADRAO_FOCO_POR_CLASSE.get(cid, "espada_longa")
+    if "foco_em_arma" in possuidos:
+        esp_sugeridas["foco_em_arma"] = [arma_padrao]
+    if "especializacao_em_arma" in possuidos:
+        alvos_fa = esp_sugeridas.get("foco_em_arma") or [arma_padrao]
+        esp_sugeridas["especializacao_em_arma"] = [alvos_fa[0]]
+    if "foco_em_pericia" in possuidos:
+        pericia_padrao = next(iter((graduacoes_pericias or {}).keys()), "concentracao")
+        esp_sugeridas["foco_em_pericia"] = [str(pericia_padrao)]
+
     validacao = validar_selecao_talentos(
         classe_id=cid,
         atributos_finais=atributos_finais,
         bba=bba,
         talentos_escolhidos=escolhidos,
         raca_id=raca_id,
-        nivel=1,
+        nivel=niv,
         nivel_conjurador=niv_conj,
         graduacoes_pericias=graduacoes_pericias,
-        talento_bonus_classe=talento_bonus,
+        talentos_bonus_classe=talentos_bonus,
+        talentos_especializacoes=esp_sugeridas or None,
     )
     return {
-        "talento_bonus_classe": talento_bonus,
+        "talento_bonus_classe": talentos_bonus[0] if talentos_bonus else None,
+        "talentos_bonus_classe": talentos_bonus,
         "talentos_escolhidos": escolhidos,
         **validacao,
     }
+
+
+def sugerir_talentos_nivel_1(
+    classe_id: str,
+    atributos_finais: dict[str, Any],
+    bba: int,
+    raca_id: str | None = None,
+    nivel_conjurador: int | None = None,
+    graduacoes_pericias: dict[str, int | float] | None = None,
+) -> dict[str, Any]:
+    """Sugere uma combinação válida de talentos para o 1º nível coerente com a classe."""
+    return sugerir_talentos(
+        classe_id=classe_id,
+        atributos_finais=atributos_finais,
+        bba=bba,
+        raca_id=raca_id,
+        nivel=1,
+        nivel_conjurador=nivel_conjurador,
+        graduacoes_pericias=graduacoes_pericias,
+    )

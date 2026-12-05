@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from .bonus import AcumuladorBonus, Modificador, _converter_modificador
+from .classes import obter_classe
 from .equipamentos import (
     calcular_equipamento_e_carga,
     obter_arma,
@@ -43,6 +44,7 @@ def calcular_ca(
     bonus_max_destreza_carga: int | None = None,
     categoria_carga: str = "leve",
     modificadores_extras: list[Modificador | dict[str, Any]] | None = None,
+    nivel: int = 1,
 ) -> dict[str, Any]:
     """Calcula CA Normal, Toque e Surpreso via Resolvedor de Bônus Tipados."""
     mapa_atr = _extrair_mapa_atributos(atributos_finais)
@@ -52,6 +54,7 @@ def calcular_ca(
     armadura = obter_armadura(armadura_id) if armadura_id else None
     escudo = obter_escudo(escudo_id) if escudo_id else None
     raca = obter_raca(raca_id) if raca_id else None
+    niv = max(1, int(nivel))
 
     teto_des = _menor_teto(
         armadura.get("bonus_max_destreza") if armadura else None,
@@ -90,9 +93,28 @@ def calcular_ca(
 
     cid = str(classe_id or "").strip().lower()
     cat_carga = str(categoria_carga or "leve").strip().lower()
-    if cid == "monge" and armadura is None and escudo is None and cat_carga == "leve" and mod_sab > 0:
+    if cid == "monge" and armadura is None and escudo is None and cat_carga == "leve":
+        if mod_sab > 0:
+            mods_base.append(
+                Modificador(mod_sab, tipo="sem_tipo", fonte="Monge (Sabedoria na CA)")
+            )
+        prog_monge = obter_classe("monge")["progressao"]
+        idx_monge = min(niv, len(prog_monge)) - 1
+        bonus_ca_monge = int(prog_monge[idx_monge].get("bonus_ca") or 0)
+        if bonus_ca_monge > 0:
+            mods_base.append(
+                Modificador(bonus_ca_monge, tipo="sem_tipo", fonte=f"Monge (Bônus na CA Nível {niv})")
+            )
+
+    if cid in {"barbaro", "ladino"} and niv >= 3:
+        bonus_armadilhas = niv // 3
         mods_base.append(
-            Modificador(mod_sab, tipo="sem_tipo", fonte="Monge (Sabedoria na CA)")
+            Modificador(
+                bonus_armadilhas,
+                tipo="esquiva",
+                fonte=f"Classe ({cid}): Sentir Armadilhas",
+                condicao="contra armadilhas",
+            )
         )
 
     extras_conv = [_converter_modificador(m) for m in (modificadores_extras or ())]
@@ -193,6 +215,7 @@ def calcular_ataque_arma(
     dominios_ids: list[str] | tuple[str, ...] | set[str] | None = None,
     deus: str | None = None,
     talentos_especializacoes: dict[str, Any] | None = None,
+    nivel: int = 1,
 ) -> dict[str, Any]:
     """Calcula bônus de ataque e fórmula de dano para uma arma de ``equipamentos.json``."""
     arma = obter_arma(arma_id)
@@ -213,7 +236,20 @@ def calcular_ataque_arma(
         and not eh_monge_desarmado
     )
     if eh_monge_desarmado:
-        dano_dado = "1d4" if usa_pequeno else "1d6"
+        prog_monge = obter_classe("monge")["progressao"]
+        idx_monge = min(max(1, int(nivel)), len(prog_monge)) - 1
+        dado_monge_m = str(prog_monge[idx_monge].get("dano_desarmado") or "1d6")
+        if usa_pequeno:
+            dano_dado = {
+                "1d6": "1d4",
+                "1d8": "1d6",
+                "1d10": "1d8",
+                "2d6": "1d10",
+                "2d8": "2d6",
+                "2d10": "2d8",
+            }.get(dado_monge_m, "1d4")
+        else:
+            dano_dado = dado_monge_m
     elif sem_dano:
         dano_dado = "—"
     else:
@@ -392,7 +428,7 @@ def calcular_ataque_arma(
     }
 
 
-def calcular_combate_nivel_1(
+def calcular_combate(
     atributos_finais: dict[str, Any],
     bba: int,
     raca_id: str = "humano",
@@ -408,12 +444,15 @@ def calcular_combate_nivel_1(
     dominios_ids: list[str] | tuple[str, ...] | set[str] | None = None,
     deus: str | None = None,
     modificadores_ataque_armas: dict[str, list[Modificador | dict[str, Any]]] | None = None,
+    modificadores_dano_armas: dict[str, list[Modificador | dict[str, Any]]] | None = None,
     modificadores_ataque_distancia: list[Modificador | dict[str, Any]] | None = None,
     modificadores_dano_distancia: list[Modificador | dict[str, Any]] | None = None,
     talentos_especializacoes: dict[str, Any] | None = None,
     equip_carga_precalculado: dict[str, Any] | None = None,
+    nivel: int = 1,
 ) -> dict[str, Any]:
-    """Consolida equipamentos, carga, deslocamento, CA, iniciativa, agarrar e ataques."""
+    """Consolida equipamentos, carga, deslocamento, CA, iniciativa, agarrar e ataques até o nível."""
+    niv = max(1, int(nivel))
     mapa_atr = _extrair_mapa_atributos(atributos_finais)
     forca_total = int(mapa_atr["forca"]["total"])
 
@@ -428,6 +467,7 @@ def calcular_combate_nivel_1(
             escudo_id=escudo_id,
             armas_ids=armas_ids,
             peso_extra_kg=peso_extra_kg,
+            nivel=niv,
         )
     )
 
@@ -440,6 +480,7 @@ def calcular_combate_nivel_1(
         bonus_max_destreza_carga=equip_carga["carga"]["bonus_max_destreza"],
         categoria_carga=equip_carga["carga"]["categoria"],
         modificadores_extras=modificadores_ca,
+        nivel=niv,
     )
     prof_armadura = verificar_proficiencia_armadura(
         armadura_id, classe_id=classe_id, talentos_possuidos=talentos_possuidos
@@ -476,7 +517,7 @@ def calcular_combate_nivel_1(
         props_arma = set(arma_obj.get("propriedades") or [])
         aceita_distancia = (cat_uso == "ataque_a_distancia") or ("arremesso" in props_arma)
         mods_atq_arma = list((modificadores_ataque_armas or {}).get(arma_obj["id"], ()))
-        mods_dano_arma: list[Modificador | dict[str, Any]] = []
+        mods_dano_arma = list((modificadores_dano_armas or {}).get(arma_obj["id"], ()))
         if aceita_distancia:
             if modificadores_ataque_distancia:
                 mods_atq_arma.extend(modificadores_ataque_distancia)
@@ -498,6 +539,7 @@ def calcular_combate_nivel_1(
                 dominios_ids=dominios_ids,
                 deus=deus,
                 talentos_especializacoes=talentos_especializacoes,
+                nivel=niv,
             )
         )
 
@@ -508,3 +550,49 @@ def calcular_combate_nivel_1(
         "ataques": ataques,
         "equipamento_carga": equip_carga,
     }
+
+
+def calcular_combate_nivel_1(
+    atributos_finais: dict[str, Any],
+    bba: int,
+    raca_id: str = "humano",
+    classe_id: str | None = None,
+    armadura_id: str | None = None,
+    escudo_id: str | None = None,
+    armas_ids: list[str] | tuple[str, ...] | None = None,
+    peso_extra_kg: float = 0.0,
+    talentos_possuidos: list[str] | tuple[str, ...] | set[str] | None = None,
+    modificadores_ca: list[Modificador | dict[str, Any]] | None = None,
+    modificadores_iniciativa: list[Modificador | dict[str, Any]] | None = None,
+    modificadores_agarrar: list[Modificador | dict[str, Any]] | None = None,
+    dominios_ids: list[str] | tuple[str, ...] | set[str] | None = None,
+    deus: str | None = None,
+    modificadores_ataque_armas: dict[str, list[Modificador | dict[str, Any]]] | None = None,
+    modificadores_ataque_distancia: list[Modificador | dict[str, Any]] | None = None,
+    modificadores_dano_distancia: list[Modificador | dict[str, Any]] | None = None,
+    talentos_especializacoes: dict[str, Any] | None = None,
+    equip_carga_precalculado: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Compatibilidade retroativa para cálculo de combate no 1º nível."""
+    return calcular_combate(
+        atributos_finais=atributos_finais,
+        bba=bba,
+        raca_id=raca_id,
+        classe_id=classe_id,
+        armadura_id=armadura_id,
+        escudo_id=escudo_id,
+        armas_ids=armas_ids,
+        peso_extra_kg=peso_extra_kg,
+        talentos_possuidos=talentos_possuidos,
+        modificadores_ca=modificadores_ca,
+        modificadores_iniciativa=modificadores_iniciativa,
+        modificadores_agarrar=modificadores_agarrar,
+        dominios_ids=dominios_ids,
+        deus=deus,
+        modificadores_ataque_armas=modificadores_ataque_armas,
+        modificadores_ataque_distancia=modificadores_ataque_distancia,
+        modificadores_dano_distancia=modificadores_dano_distancia,
+        talentos_especializacoes=talentos_especializacoes,
+        equip_carga_precalculado=equip_carga_precalculado,
+        nivel=1,
+    )

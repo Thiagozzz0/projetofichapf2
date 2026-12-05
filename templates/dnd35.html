@@ -23,7 +23,7 @@
           >
           <div>
             <h1 class="dnd35-marca-titulo">Dungeons &amp; Dragons 3.5</h1>
-            <p class="dnd35-marca-sub">Livro do Jogador — Criador Nível 1 &amp; Exportação Oficial</p>
+            <p class="dnd35-marca-sub">Livro do Jogador — Criador Níveis 1 a 5 &amp; Exportação Oficial</p>
           </div>
         </div>
       </div>
@@ -35,16 +35,16 @@
 
   <main class="dnd35-main">
     <section class="dnd35-hero" aria-labelledby="dnd35-hero-titulo">
-      <span class="dnd35-badge-fase">Marco Nível 1 Completo • Motor + Web + Exportação (TXT, DOCX, PDF)</span>
+      <span class="dnd35-badge-fase">Marco Nível 5 Completo • Motor + Web + Exportação (TXT, DOCX, PDF)</span>
       <h2 id="dnd35-hero-titulo">Forje seu Aventureiro de D&amp;D 3.5</h2>
       <p class="dnd35-hero-desc">
-        Crie sua ficha passo a passo com o assistente híbrido por etapa ou gere um personagem pronto para mesa no 1º nível com regras oficiais do <em>Livro do Jogador</em>.
+        Crie sua ficha passo a passo com o assistente híbrido por etapa ou gere um personagem pronto para mesa do 1º ao 5º nível com regras oficiais do <em>Livro do Jogador</em>.
       </p>
 
       <div class="dnd35-marcos" aria-label="Roteiro incremental por nível">
-        <span class="dnd35-marco dnd35-marco--ativo">Nível 1 (Ativo)</span>
+        <span class="dnd35-marco dnd35-marco--ativo">Nível 1</span>
         <span class="dnd35-marco-seta" aria-hidden="true">→</span>
-        <span class="dnd35-marco">Nível 5</span>
+        <span class="dnd35-marco dnd35-marco--ativo">Nível 5 (Ativo)</span>
         <span class="dnd35-marco-seta" aria-hidden="true">→</span>
         <span class="dnd35-marco">Nível 10</span>
         <span class="dnd35-marco-seta" aria-hidden="true">→</span>
@@ -60,9 +60,9 @@
           <span class="dnd35-modo-etiqueta">Passo a Passo + Assistente</span>
           <h3>Criar Ficha (Manual)</h3>
         </div>
-        <p>Monte raça, classe, atributos, perícias (×4 no 1º nível), talentos, equipamentos e magias manualmente, com botões de <strong>Gerar / Sugerir</strong> em cada etapa.</p>
+        <p>Monte raça, classe (níveis 1 a 5), atributos, perícias com sinergias, talentos, equipamentos e magias manualmente, com botões de <strong>Gerar / Sugerir</strong> em cada etapa.</p>
         <button type="button" id="btn-dnd35-modo-manual" class="dnd35-btn dnd35-btn--primario" data-modo="manual">
-          Abrir Montador Manual (Nível 1)
+          Abrir Montador Manual (Nív. 1–5)
         </button>
       </article>
 
@@ -71,9 +71,9 @@
           <span class="dnd35-modo-etiqueta">Ficha Pronta</span>
           <h3>Gerar Procedural</h3>
         </div>
-        <p>Gere um personagem completo pronto para mesa em segundos escolhendo raça, classe, método de atributos e semente reproduzível.</p>
+        <p>Gere um personagem completo pronto para mesa em segundos escolhendo nível (1 a 5), regra de PV, raça, classe, método de atributos e semente reproduzível.</p>
         <button type="button" id="btn-dnd35-modo-procedural" class="dnd35-btn dnd35-btn--secundario" data-modo="procedural">
-          Abrir Gerador Procedural (Nível 1)
+          Abrir Gerador Procedural (Nív. 1–5)
         </button>
       </article>
     </section>
@@ -84,12 +84,30 @@
     <section id="dnd35-painel-procedural" class="dnd35-painel" aria-labelledby="dnd35-proc-titulo" hidden>
       <div class="dnd35-painel-cab">
         <div>
-          <h3 id="dnd35-proc-titulo">Gerador Procedural — Nível 1</h3>
+          <h3 id="dnd35-proc-titulo">Gerador Procedural — Níveis 1 a 5</h3>
           <p>Deixe Raça ou Classe em <em>Aleatória</em> para sortear automaticamente.</p>
         </div>
       </div>
 
       <div class="dnd35-form-grid">
+        <label class="dnd35-campo">
+          <span>Nível</span>
+          <select id="proc-nivel">
+            <option value="1" selected>1º nível</option>
+            <option value="2">2º nível</option>
+            <option value="3">3º nível</option>
+            <option value="4">4º nível</option>
+            <option value="5">5º nível</option>
+          </select>
+        </label>
+        <label class="dnd35-campo">
+          <span>Regra de PV (Níveis 2+)</span>
+          <select id="proc-regra-pv">
+            <option value="rolar" selected>Rolar 1x DV (Nível 1 cheio)</option>
+            <option value="rolar_2x_maior">Rolar 2x e pegar o maior (Nível 1 cheio)</option>
+            <option value="maximo">Máximo em todos os níveis</option>
+          </select>
+        </label>
         <label class="dnd35-campo">
           <span>Raça</span>
           <select id="proc-raca"></select>
@@ -143,7 +161,7 @@
       <nav class="dnd35-etapas-nav" aria-label="Etapas do montador manual">
         <button type="button" class="dnd35-etapa-tab is-active" data-etapa="1">1. Raça &amp; Classe</button>
         <button type="button" class="dnd35-etapa-tab" data-etapa="2">2. Atributos</button>
-        <button type="button" class="dnd35-etapa-tab" data-etapa="3">3. Perícias (×4)</button>
+        <button type="button" class="dnd35-etapa-tab" data-etapa="3">3. Perícias</button>
         <button type="button" class="dnd35-etapa-tab" data-etapa="4">4. Talentos</button>
         <button type="button" class="dnd35-etapa-tab" data-etapa="5">5. Equip. &amp; Magias</button>
       </nav>
@@ -164,8 +182,26 @@
             <select id="man-raca"></select>
           </label>
           <label class="dnd35-campo">
-            <span>Classe (Nível 1)</span>
+            <span>Classe</span>
             <select id="man-classe"></select>
+          </label>
+          <label class="dnd35-campo">
+            <span>Nível</span>
+            <select id="man-nivel">
+              <option value="1" selected>1º nível</option>
+              <option value="2">2º nível</option>
+              <option value="3">3º nível</option>
+              <option value="4">4º nível</option>
+              <option value="5">5º nível</option>
+            </select>
+          </label>
+          <label class="dnd35-campo">
+            <span>Regra de PV (Níveis 2+)</span>
+            <select id="man-regra-pv">
+              <option value="rolar" selected>Rolar 1x DV (Nível 1 cheio)</option>
+              <option value="rolar_2x_maior">Rolar 2x e pegar o maior (Nível 1 cheio)</option>
+              <option value="maximo">Máximo em todos os níveis</option>
+            </select>
           </label>
           <label class="dnd35-campo">
             <span>Tendência</span>
@@ -197,6 +233,17 @@
               <option value="22">22 pts</option>
               <option value="28" selected>28 pts</option>
               <option value="32">32 pts</option>
+            </select>
+          </label>
+          <label class="dnd35-campo dnd35-campo--inline" id="man-aumento-nv4-wrap" hidden>
+            <span>+1 Atributo (4º Nível)</span>
+            <select id="man-aumento-nv4">
+              <option value="forca">Força (FOR)</option>
+              <option value="destreza">Destreza (DES)</option>
+              <option value="constituicao">Constituição (CON)</option>
+              <option value="inteligencia">Inteligência (INT)</option>
+              <option value="sabedoria">Sabedoria (SAB)</option>
+              <option value="carisma">Carisma (CAR)</option>
             </select>
           </label>
           <div class="dnd35-toolbar-botoes">
@@ -238,7 +285,7 @@
       <!-- Etapa 4: Talentos -->
       <div class="dnd35-etapa-painel" data-etapa-painel="4" hidden>
         <div class="dnd35-etapa-toolbar">
-          <div id="man-talentos-slots" class="dnd35-saldo-pill">Slots de 1º nível</div>
+          <div id="man-talentos-slots" class="dnd35-saldo-pill">Slots de talentos</div>
           <label class="dnd35-campo dnd35-campo--busca">
             <span>Buscar talento</span>
             <input type="search" id="man-talentos-busca" placeholder="Filtrar por nome ou resumo...">
@@ -246,11 +293,8 @@
           <button type="button" id="btn-man-sugerir-talentos" class="dnd35-btn-mini dnd35-btn-mini--ouro">✨ Sugerir Talentos</button>
         </div>
 
-        <div id="man-talento-bonus-wrap" class="dnd35-subpainel" hidden>
-          <label class="dnd35-campo">
-            <span id="man-talento-bonus-label">Talento Bônus de Classe</span>
-            <select id="man-talento-bonus"></select>
-          </label>
+        <div id="man-talentos-bonus-wrap" class="dnd35-subpainel" hidden>
+          <div id="man-talentos-bonus-list" class="dnd35-form-grid"></div>
         </div>
 
         <div id="man-talentos-esp-wrap" class="dnd35-subpainel" hidden></div>
@@ -294,7 +338,7 @@
 
         <div id="man-magias-box" class="dnd35-subpainel" hidden>
           <div class="dnd35-subpainel-cab">
-            <strong id="man-magias-titulo">Magias de 1º Nível</strong>
+            <strong id="man-magias-titulo">Magias</strong>
             <button type="button" id="btn-man-sugerir-magias" class="dnd35-btn-mini dnd35-btn-mini--ouro">✨ Sugerir Magias</button>
           </div>
           <div id="man-dominios-wrap" class="dnd35-form-grid" hidden>

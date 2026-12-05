@@ -48,20 +48,21 @@ Ordem planejada do menor para o maior volume:
   - [x] **Combate e Carga** (`motor/motor_dnd35/equipamentos.py` e `motor/motor_dnd35/combate.py` — Tabela 9-1 de carga em kg com fator de tamanho, deslocamento Anão/Bárbaro, pior penalidade equipamento vs. carga, falha arcana, CA Normal/Toque/Surpreso com Sabedoria do Monge, Iniciativa, Agarrar, Ataques 1M/2M/Acuidade/Distância e 5 novos testes em `tests/dnd35/`)
   - [x] **Sistema de Magia nível 0 e 1** (`motor/motor_dnd35/magias.py` — atributo mínimo `10 + círculo` bloqueando espaços e magias conhecidas, bônus por atributo alto, CD `10 + círculo + mod`, falha de magia arcana com exceção de armadura leve do Bardo, domínios de Clérigo e 4 novos testes em `tests/dnd35/`)
   - [x] **Gerador Procedural de Nível 1** (`motor/motor_dnd35/procedural.py` — orquestrador Manual/Híbrido `gerar_ficha_dnd35_nivel_1` + gerador determinístico `gerar_personagem_procedural_dnd35` para todas as 11 classes e 7 raças com 3 novos testes em `tests/dnd35/`)
-- [ ] **Marco Nível 5** (progressão 2–5, aumento de atributo no 4º nível, talento no 3º, sinergias de perícias `5+ graduações`, magias até 3º círculo, multiclasse básica)
+- [x] **Marco Nível 5 — Progressão Single-Class (Níveis 1 a 5)** (3 regras de PV `maximo`/`rolar`/`rolar_2x_maior`, aumento `+1` no 4º nível, talento geral no 3º + talentos bônus/automáticos até o 5º, 29 sinergias de perícias `5+ graduações`, habilidades acumuladas e bônus de classe, magias até 3º círculo, Web `/dnd35` + Exportadores `.txt`/`.docx`/`.pdf`)
+- [ ] **Multiclasse básica** (composição de classes nível 2–5+, soma de DVs/BBA/TR por classe e controle de perícia de classe cruzada)
 - [ ] **Marco Nível 10** (progressão 6–10, ataques iterativos, aumento no 8º, talentos 6/9, magias até 5º círculo)
 - [ ] **Marco Nível 15** (progressão 11–15, aumento no 12º, talentos 12/15, magias até 8º círculo)
 - [ ] **Marco Nível 20** (progressão 16–20, aumentos 16/20, talento 18, magias até 9º círculo)
 
 ---
 
-## Fase 3 — Interface Web (`/dnd35`) e API (`/api/dnd35/*`) — Marco Nível 1
+## Fase 3 — Interface Web (`/dnd35`) e API (`/api/dnd35/*`) — Níveis 1 a 5
 
 - [x] **Rotas API e página `/dnd35`** (`rotas/dnd35.py` — `/api/dnd35/opcoes`, `/magias`, `/rolar-atributos`, `/sugerir-atributos`, `/sugerir-etapa`, `/gerar`, `/procedural` e `/exportar/{txt,docx,pdf}`)
 - [x] **Montador interativo + Gerador procedural + Ficha pronta mobile-first** (`templates/dnd35.html`, `static/css/dnd35/dnd35.css`, `static/js/dnd35/render_ficha.js`, `static/js/dnd35/dnd35.js`)
 
 ---
 
-## Fase 4 — Exportação de Fichas — Marco Nível 1
+## Fase 4 — Exportação de Fichas — Níveis 1 a 5
 
-- [x] **Exportadores `.txt`, `.docx` e `.pdf`** em `motor/motor_dnd35/exportacao/` (`comum.py`, `exportar_txt.py`, `exportar_docx.py`, `exportar_pdf.py`, validados em `tests/dnd35/test_dnd35_api_exportacao.py`)
+- [x] **Exportadores `.txt`, `.docx` e `.pdf`** em `motor/motor_dnd35/exportacao/` (`comum.py`, `exportar_txt.py`, `exportar_docx.py`, `exportar_pdf.py`, validados em `tests/dnd35/test_dnd35_api_exportacao.py` e `tests/dnd35/test_dnd35_nivel_5.py`)

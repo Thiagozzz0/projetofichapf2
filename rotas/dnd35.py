@@ -7,13 +7,14 @@ from typing import Any
 from flask import Blueprint, Response, jsonify, render_template, request
 
 from motor.motor_dnd35 import (
+    aumentos_permitidos_por_nivel,
     calcular_atributos_finais,
     calcular_nivel_conjurador,
-    calcular_pontos_pericia_nivel_1,
+    calcular_pontos_pericia,
     exportar_ficha_dnd35_docx,
     exportar_ficha_dnd35_pdf,
     exportar_ficha_dnd35_txt,
-    gerar_ficha_dnd35_nivel_1,
+    gerar_ficha_dnd35,
     gerar_personagem_procedural_dnd35,
     listar_magias,
     listar_magias_classe,
@@ -25,9 +26,9 @@ from motor.motor_dnd35 import (
     rolar_atributos_dnd35,
     sugerir_alocacao_atributos,
     sugerir_distribuicao_pericias,
-    sugerir_magias_nivel_1,
+    sugerir_magias,
     sugerir_point_buy,
-    sugerir_talentos_nivel_1,
+    sugerir_talentos,
 )
 from motor.motor_dnd35.procedural import _PERFIS_CLASSE_NV1, _serializar_modificadores
 from .comum import criar_resposta_download, extrair_payload
@@ -64,7 +65,7 @@ def _resolver_ficha_dnd35_para_exportacao(payload: dict[str, Any]) -> dict[str, 
         and isinstance(candidato.get("combate"), dict)
     ):
         return candidato
-    ficha = gerar_ficha_dnd35_nivel_1(payload)
+    ficha = gerar_ficha_dnd35(payload)
     erro = _validar_ficha_gerada_dnd35(ficha)
     if erro is not None:
         raise ValueError(erro[0])
@@ -101,7 +102,7 @@ def api_dnd35_status():
     return jsonify(
         {
             **resumo,
-            "marco_atual": "nivel_1_completo",
+            "marco_atual": "nivel_5_completo",
             "marcos": [1, 5, 10, 15, 20],
         }
     )
@@ -222,6 +223,9 @@ def api_dnd35_sugerir_etapa():
     raca_id = str(payload.get("raca_id") or "humano").strip().lower()
 
     try:
+        niv = int(payload.get("nivel") or 1)
+        if not (1 <= niv <= 5):
+            raise ValueError(f"Nível inválido ({niv}); o marco atual suporta níveis de 1 a 5.")
         classe = obter_classe(classe_id)
         raca = obter_raca(raca_id)
         perfil = _PERFIS_CLASSE_NV1[classe["id"]]
@@ -242,27 +246,43 @@ def api_dnd35_sugerir_etapa():
         atributos_base = payload.get("atributos_base")
         if not isinstance(atributos_base, dict):
             atributos_base = sugerir_point_buy(perfil["prioridades_atributos"], pontos_disponiveis=25)["atributos"]
-        atributos_finais = calcular_atributos_finais(atributos_base=atributos_base, raca_id=raca["id"], nivel=1)
+
+        aumentos_raw = payload.get("aumentos_nivel")
+        aumento_nv4 = str(payload.get("aumento_atributo_nv4") or "").strip().lower()
+        aumentos_uso: dict[str, int] | None = None
+        max_aum = aumentos_permitidos_por_nivel(niv)
+        if isinstance(aumentos_raw, dict) and sum(int(v or 0) for v in aumentos_raw.values()) > 0:
+            aumentos_uso = {str(k): int(v) for k, v in aumentos_raw.items() if int(v or 0) > 0}
+        elif max_aum > 0:
+            aumentos_uso = {aumento_nv4 or perfil["prioridades_atributos"][0]: max_aum}
+
+        atributos_finais = calcular_atributos_finais(
+            atributos_base=atributos_base,
+            raca_id=raca["id"],
+            nivel=niv,
+            aumentos_nivel=aumentos_uso,
+        )
 
         if etapa == "pericias":
             mod_int = int(atributos_finais["atributos"]["inteligencia"]["modificador"])
-            pontos = calcular_pontos_pericia_nivel_1(classe["id"], mod_inteligencia=mod_int, raca_id=raca["id"])
+            pontos = calcular_pontos_pericia(classe["id"], mod_inteligencia=mod_int, raca_id=raca["id"], nivel=niv)
             sug = sugerir_distribuicao_pericias(
                 classe["id"],
                 pontos_disponiveis=pontos["total"],
                 prioridades=perfil["prioridades_pericias"],
-                nivel=1,
+                nivel=niv,
             )
             return jsonify({"etapa": "pericias", "pontos_pericia": pontos, **sug}), 200
 
         if etapa == "talentos":
-            bba = int(classe["progressao"][0]["bba"])
-            niv_conj = calcular_nivel_conjurador(classe["id"], nivel=1)
-            sug = sugerir_talentos_nivel_1(
+            bba = int(classe["progressao"][niv - 1]["bba"])
+            niv_conj = calcular_nivel_conjurador(classe["id"], nivel=niv)
+            sug = sugerir_talentos(
                 classe_id=classe["id"],
                 atributos_finais=atributos_finais,
                 bba=bba,
                 raca_id=raca["id"],
+                nivel=niv,
                 nivel_conjurador=niv_conj,
                 graduacoes_pericias=payload.get("graduacoes_pericias"),
             )
@@ -277,12 +297,13 @@ def api_dnd35_sugerir_etapa():
             )
 
         if etapa == "magias":
-            sug = sugerir_magias_nivel_1(
+            sug = sugerir_magias(
                 classe_id=classe["id"],
                 atributos_finais=atributos_finais,
                 dominios_ids=payload.get("dominios_ids"),
                 armadura_id=payload.get("armadura_id"),
                 escudo_id=payload.get("escudo_id"),
+                nivel=niv,
             )
             return jsonify({"etapa": "magias", **sug}), 200
 
@@ -293,13 +314,13 @@ def api_dnd35_sugerir_etapa():
 
 @bp_dnd35.post("/api/dnd35/gerar")
 def api_dnd35_gerar():
-    """Monta e valida a ficha completa de D&D 3.5 no 1º nível em JSON."""
+    """Monta e valida a ficha completa de D&D 3.5 (níveis 1 a 5) em JSON."""
     payload = extrair_payload()
     if payload is None:
         return jsonify({"erro": "Corpo da requisição inválido; esperado objeto JSON."}), 400
 
     try:
-        ficha = gerar_ficha_dnd35_nivel_1(payload)
+        ficha = gerar_ficha_dnd35(payload)
     except (ValueError, TypeError, KeyError) as exc:
         return jsonify({"erro": str(exc)}), 400
 
@@ -311,7 +332,7 @@ def api_dnd35_gerar():
 
 @bp_dnd35.post("/api/dnd35/procedural")
 def api_dnd35_procedural():
-    """Gera uma ficha procedural completa de D&D 3.5 (1º nível) em JSON."""
+    """Gera uma ficha procedural completa de D&D 3.5 (níveis 1 a 5) em JSON."""
     payload = extrair_payload()
     if payload is None:
         return jsonify({"erro": "Corpo da requisição inválido; esperado objeto JSON."}), 400
@@ -322,8 +343,10 @@ def api_dnd35_procedural():
     orcamento_raw = payload.get("orcamento_pontos")
     seed = payload.get("seed") if payload.get("seed") not in (None, "") else None
     nome = str(payload.get("nome") or "").strip() or None
+    regra_pv = str(payload.get("regra_pv") or "rolar").strip().lower()
 
     try:
+        niv = int(payload.get("nivel") or 1)
         orcamento_pontos = int(orcamento_raw) if orcamento_raw not in (None, "") else None
         ficha = gerar_personagem_procedural_dnd35(
             classe_id=classe_id,
@@ -332,6 +355,8 @@ def api_dnd35_procedural():
             orcamento_pontos=orcamento_pontos,
             seed=seed,
             nome=nome,
+            nivel=niv,
+            regra_pv=regra_pv,
         )
     except (ValueError, TypeError, KeyError) as exc:
         return jsonify({"erro": str(exc)}), 400

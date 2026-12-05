@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Any
 
+from .classes import obter_classe
 from .dados import carregar_equipamentos
 from .racas import obter_raca
 
@@ -195,8 +196,9 @@ def calcular_deslocamento(
     armadura_id: str | None = None,
     categoria_carga: str = "leve",
     classe_id: str | None = None,
+    nivel: int = 1,
 ) -> dict[str, Any]:
-    """Calcula o deslocamento tático em metros (considerando raça, Bárbaro, armadura e carga)."""
+    """Calcula o deslocamento tático em metros (raça, Bárbaro/Monge, armadura e carga)."""
     raca = obter_raca(raca_id)
     base_m = float(raca.get("deslocamento_m") or 9.0)
     ignora_pen = bool(raca.get("ignora_penalidade_deslocamento_armadura_carga"))
@@ -205,12 +207,17 @@ def calcular_deslocamento(
     cat_arm = str(armadura.get("categoria") or "").lower() if armadura else ""
     cat_carga = str(categoria_carga or "leve").strip().lower()
     cid = str(classe_id or "").strip().lower()
+    niv = max(1, int(nivel))
 
-    bonus_barbaro_m = 0.0
+    bonus_classe_m = 0.0
     if cid == "barbaro" and cat_arm != "pesada" and cat_carga not in {"pesada", "sobrecarregado"}:
-        bonus_barbaro_m = 3.0
+        bonus_classe_m = 3.0
+    elif cid == "monge" and armadura is None and cat_carga == "leve":
+        prog_monge = obter_classe("monge")["progressao"]
+        idx = min(niv, len(prog_monge)) - 1
+        bonus_classe_m = float(prog_monge[idx].get("bonus_deslocamento_m") or 0.0)
 
-    desl = base_m + bonus_barbaro_m
+    desl = base_m + bonus_classe_m
     armadura_reduz = cat_arm in {"media", "pesada"}
     carga_reduz = cat_carga in {"media", "pesada", "sobrecarregado"}
     reducao_aplicada = False
@@ -224,7 +231,7 @@ def calcular_deslocamento(
 
     return {
         "base_racial_m": base_m,
-        "bonus_classe_m": bonus_barbaro_m,
+        "bonus_classe_m": bonus_classe_m,
         "deslocamento_efetivo_m": desl,
         "reducao_aplicada": reducao_aplicada,
         "ignora_penalidade_armadura_carga": ignora_pen,
@@ -244,6 +251,7 @@ def calcular_equipamento_e_carga(
     escudo_id: str | None = None,
     armas_ids: list[str] | tuple[str, ...] | None = None,
     peso_extra_kg: float = 0.0,
+    nivel: int = 1,
 ) -> dict[str, Any]:
     """Consolida pesos, carga, penalidade efetiva, teto de Destreza, falha arcana e deslocamento."""
     raca = obter_raca(raca_id)
@@ -293,6 +301,7 @@ def calcular_equipamento_e_carga(
         armadura_id=armadura["id"] if armadura else None,
         categoria_carga=carga["categoria"],
         classe_id=classe_id,
+        nivel=nivel,
     )
 
     return {

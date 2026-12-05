@@ -101,13 +101,19 @@ def _resolver_dominios_clerigo(dominios_ids: list[str] | tuple[str, ...] | None)
             raise ValueError(f"Domínio duplicado não permitido: {did!r}")
         vistos.append(did)
         dom = catalogo[did]
-        mag_nv1 = next((m for m in (dom.get("magias") or []) if int(m.get("circulo") or 0) == 1), None)
+        por_circulo = {
+            str(int(m["circulo"])): m
+            for m in (dom.get("magias") or [])
+            if m.get("circulo") is not None
+        }
+        mag_nv1 = por_circulo.get("1")
         resultado.append(
             {
                 "id": dom["id"],
                 "nome": dom["nome"],
                 "poder_concedido": dom.get("poder_concedido"),
                 "magia_nivel_1": mag_nv1,
+                "magias_por_circulo": por_circulo,
             }
         )
     if len(resultado) != 2:
@@ -115,7 +121,7 @@ def _resolver_dominios_clerigo(dominios_ids: list[str] | tuple[str, ...] | None)
     return resultado
 
 
-def calcular_conjuracao_nivel_1(
+def calcular_conjuracao(
     classe_id: str,
     atributos_finais: dict[str, Any],
     armadura_id: str | None = None,
@@ -123,7 +129,7 @@ def calcular_conjuracao_nivel_1(
     dominios_ids: list[str] | tuple[str, ...] | None = None,
     nivel: int = 1,
 ) -> dict[str, Any]:
-    """Calcula espaços/dia, bônus por atributo, CD, limite conhecido e falha arcana."""
+    """Calcula espaços/dia, bônus por atributo, CD, limite conhecido e falha arcana até o nível."""
     niv = int(nivel)
     if niv < 1:
         raise ValueError(f"Nível inválido: {nivel!r}. Deve ser >= 1.")
@@ -175,19 +181,23 @@ def calcular_conjuracao_nivel_1(
                 "espacos_total": 0,
                 "cd": None,
                 "bloqueado_por_atributo": True,
+                "sem_espacos_bonus": False,
                 "atributo_minimo": 10 + circ,
             }
             continue
 
         bonus = magias_bonus_por_atributo(valor_atr, circ)
-        dom_extra = 1 if (espaco_dom and circ >= 1) else 0
+        sem_espacos_bonus = base == 0 and bonus == 0
+        dom_extra = 1 if (espaco_dom and circ >= 1 and not sem_espacos_bonus) else 0
+        espacos_total = 0 if sem_espacos_bonus else (base + bonus + dom_extra)
         espacos_por_circulo[str(circ)] = {
             "espacos_base": base,
             "espacos_bonus": bonus,
             "espacos_dominio": dom_extra,
-            "espacos_total": base + bonus + dom_extra,
+            "espacos_total": espacos_total,
             "cd": calcular_cd_magia(circ, mod_atr),
             "bloqueado_por_atributo": False,
+            "sem_espacos_bonus": sem_espacos_bonus,
             "atributo_minimo": 10 + circ,
         }
 
@@ -195,7 +205,7 @@ def calcular_conjuracao_nivel_1(
     mc_tabela = conj.get("magias_conhecidas")
     magias_conhecidas_max: dict[str, int] | None = None
 
-    if isinstance(mc_tabela, dict):
+    if isinstance(mc_tabela, dict) and isinstance(mc_tabela.get(str(niv)), dict):
         mc_niv = mc_tabela.get(str(niv)) or {}
         magias_conhecidas_max = {}
         for circ_str, qtd in sorted(mc_niv.items(), key=lambda kv: int(kv[0])):
@@ -205,17 +215,32 @@ def calcular_conjuracao_nivel_1(
             )
     elif estilo == "preparada_grimorio":
         qtd_nv0 = len(listar_magias_classe(cid, circulo=0)) if pode_conjurar_circulo(valor_atr, 0) else 0
-        qtd_nv1 = max(0, 3 + max(0, mod_atr)) if pode_conjurar_circulo(valor_atr, 1) else 0
-        magias_conhecidas_max = {"0": qtd_nv0, "1": qtd_nv1}
+        qtd_nv1_base = max(0, 3 + max(0, mod_atr)) + (2 if niv >= 2 else 0)
+        magias_conhecidas_max = {
+            "0": qtd_nv0,
+            "1": qtd_nv1_base if pode_conjurar_circulo(valor_atr, 1) else 0,
+        }
+        if niv >= 3:
+            magias_conhecidas_max["2"] = (
+                (2 if niv == 3 else 4) if pode_conjurar_circulo(valor_atr, 2) else 0
+            )
+        if niv >= 5:
+            magias_conhecidas_max["3"] = 2 if pode_conjurar_circulo(valor_atr, 3) else 0
 
     dominios = _resolver_dominios_clerigo(dominios_ids) if cid == "clerigo" else []
     falha_arcana = calcular_falha_magia_arcana(cid, armadura_id=armadura_id, escudo_id=escudo_id)
-    esp_circ_1 = espacos_por_circulo.get("1") or {}
-    magia_dom_prep = (
-        dominios[0].get("magia_nivel_1")
-        if cid == "clerigo" and dominios and not esp_circ_1.get("bloqueado_por_atributo", True)
-        else None
-    )
+
+    magias_dom_prep: dict[str, dict[str, Any]] = {}
+    if cid == "clerigo" and dominios:
+        dom_principal = dominios[0]
+        mapa_dom = dom_principal.get("magias_por_circulo") or {}
+        for circ_str, dados_esp in espacos_por_circulo.items():
+            if int(circ_str) >= 1 and dados_esp.get("espacos_dominio", 0) > 0 and not dados_esp.get("bloqueado_por_atributo"):
+                mag_dom = mapa_dom.get(circ_str)
+                if mag_dom:
+                    magias_dom_prep[circ_str] = mag_dom
+
+    magia_dom_prep = magias_dom_prep.get("1")
 
     return {
         "conjura": True,
@@ -232,29 +257,51 @@ def calcular_conjuracao_nivel_1(
         "falha_magia_arcana_pct": falha_arcana,
         "dominios": dominios,
         "magia_dominio_preparada": magia_dom_prep,
+        "magias_dominio_preparadas": magias_dom_prep,
         "observacoes": conj.get("observacoes"),
     }
 
 
-def sugerir_magias_nivel_1(
+def calcular_conjuracao_nivel_1(
+    classe_id: str,
+    atributos_finais: dict[str, Any],
+    armadura_id: str | None = None,
+    escudo_id: str | None = None,
+    dominios_ids: list[str] | tuple[str, ...] | None = None,
+    nivel: int = 1,
+) -> dict[str, Any]:
+    """Compatibilidade retroativa para cálculo de conjuração."""
+    return calcular_conjuracao(
+        classe_id=classe_id,
+        atributos_finais=atributos_finais,
+        armadura_id=armadura_id,
+        escudo_id=escudo_id,
+        dominios_ids=dominios_ids,
+        nivel=nivel,
+    )
+
+
+def sugerir_magias(
     classe_id: str,
     atributos_finais: dict[str, Any],
     dominios_ids: list[str] | tuple[str, ...] | None = None,
     armadura_id: str | None = None,
     escudo_id: str | None = None,
+    nivel: int = 1,
 ) -> dict[str, Any]:
-    """Sugere domínios (Clérigo) e seleção válida de magias de nível 0 e 1."""
+    """Sugere domínios (Clérigo) e seleção válida de magias para o nível informado."""
     classe = obter_classe(classe_id)
     cid = str(classe["id"])
+    niv = max(1, int(nivel))
 
     doms_uso = list(dominios_ids) if dominios_ids else ([] if cid != "clerigo" else ["da_cura", "do_bem"])
-    info = calcular_conjuracao_nivel_1(
+    info = calcular_conjuracao(
         classe_id=cid,
         atributos_finais=atributos_finais,
         dominios_ids=doms_uso if cid == "clerigo" else None,
         armadura_id=armadura_id,
         escudo_id=escudo_id,
-        nivel=1,
+        nivel=niv,
     )
     if not info.get("conjura"):
         return {
@@ -284,12 +331,33 @@ def sugerir_magias_nivel_1(
             selecionadas_conh = lista
 
         if info["estilo"].startswith("preparada"):
-            qtd_prep = int(dados_esp["espacos_base"]) + int(dados_esp["espacos_bonus"])
-            base_lista = selecionadas_conh or lista
-            preparadas_sugeridas[circ_str] = base_lista[:qtd_prep]
+            if dados_esp.get("sem_espacos_bonus") or int(dados_esp["espacos_total"]) <= 0:
+                preparadas_sugeridas[circ_str] = []
+            else:
+                qtd_prep = int(dados_esp["espacos_base"]) + int(dados_esp["espacos_bonus"])
+                base_lista = selecionadas_conh or lista
+                preparadas_sugeridas[circ_str] = base_lista[:qtd_prep]
 
     return {
         **info,
         "conhecidas_sugeridas": conhecidas_sugeridas,
         "preparadas_sugeridas": preparadas_sugeridas,
     }
+
+
+def sugerir_magias_nivel_1(
+    classe_id: str,
+    atributos_finais: dict[str, Any],
+    dominios_ids: list[str] | tuple[str, ...] | None = None,
+    armadura_id: str | None = None,
+    escudo_id: str | None = None,
+) -> dict[str, Any]:
+    """Compatibilidade retroativa para sugestão de magias no 1º nível."""
+    return sugerir_magias(
+        classe_id=classe_id,
+        atributos_finais=atributos_finais,
+        dominios_ids=dominios_ids,
+        armadura_id=armadura_id,
+        escudo_id=escudo_id,
+        nivel=1,
+    )
