@@ -15,6 +15,7 @@ from .atributos import (
 from .bonus import Modificador
 from .classes import (
     calcular_classe_nivel_1,
+    calcular_nivel_conjurador,
     calcular_pontos_pericia_nivel_1,
     obter_classe,
 )
@@ -364,7 +365,13 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         graduacoes_uso = dict(graduacoes_input)
 
     # Talentos: valida seleção manual se informada, caso contrário sugere automaticamente
-    if "talentos_escolhidos" in payload or "talento_bonus_classe" in payload:
+    nivel_conjurador = calcular_nivel_conjurador(classe["id"], nivel=1)
+    talentos_especializacoes = payload.get("talentos_especializacoes")
+    if (
+        "talentos_escolhidos" in payload
+        or "talento_bonus_classe" in payload
+        or talentos_especializacoes is not None
+    ):
         talentos_res = validar_selecao_talentos(
             classe_id=classe["id"],
             atributos_finais=atributos_finais,
@@ -372,8 +379,10 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
             talentos_escolhidos=payload.get("talentos_escolhidos") or [],
             raca_id=raca["id"],
             nivel=1,
+            nivel_conjurador=nivel_conjurador,
             graduacoes_pericias=graduacoes_uso,
             talento_bonus_classe=payload.get("talento_bonus_classe"),
+            talentos_especializacoes=talentos_especializacoes,
         )
     else:
         talentos_res = sugerir_talentos_nivel_1(
@@ -381,10 +390,17 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
             atributos_finais=atributos_finais,
             bba=bba,
             raca_id=raca["id"],
+            nivel_conjurador=nivel_conjurador,
             graduacoes_pericias=graduacoes_uso,
         )
 
     mods_tal = talentos_res["modificadores"]
+
+    dominios_uso = (
+        list(payload.get("dominios_ids"))
+        if payload.get("dominios_ids")
+        else (["da_cura", "do_bem"] if classe["id"] == "clerigo" else [])
+    )
 
     armadura_id = payload.get("armadura_id") if "armadura_id" in payload else perfil["armadura"]
     escudo_id = payload.get("escudo_id") if "escudo_id" in payload else perfil["escudo"]
@@ -436,15 +452,18 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         modificadores_ca=mods_tal["ca"],
         modificadores_iniciativa=mods_tal["iniciativa"],
         modificadores_agarrar=mods_tal["agarrar"],
-        dominios_ids=payload.get("dominios_ids"),
+        dominios_ids=dominios_uso,
         deus=deus,
+        modificadores_ataque_armas=mods_tal.get("ataque_armas"),
+        modificadores_ataque_distancia=mods_tal.get("ataque_distancia"),
+        modificadores_dano_distancia=mods_tal.get("dano_distancia"),
     )
 
     if payload.get("magias_escolhidas") is not None:
         magia_res = _aplicar_magias_escolhidas(
             classe_id=classe["id"],
             atributos_finais=atributos_finais,
-            dominios_ids=payload.get("dominios_ids"),
+            dominios_ids=dominios_uso,
             magias_escolhidas=payload["magias_escolhidas"],
             magias_preparadas=payload.get("magias_preparadas"),
         )
@@ -452,7 +471,7 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         magia_res = sugerir_magias_nivel_1(
             classe_id=classe["id"],
             atributos_finais=atributos_finais,
-            dominios_ids=payload.get("dominios_ids"),
+            dominios_ids=dominios_uso,
         )
 
     if magia_res.get("conjura"):
@@ -548,6 +567,8 @@ def obter_opcoes_criacao_dnd35() -> dict[str, Any]:
             "dado_vida": c["dado_vida"],
             "dado_vida_lados": int(c["dado_vida_lados"]),
             "bba_tipo": c.get("bba_tipo"),
+            "bba_nivel_1": int(c["progressao"][0]["bba"]),
+            "nivel_conjurador_nivel_1": calcular_nivel_conjurador(c["id"], nivel=1),
             "resistencias_boas": c.get("resistencias_boas") or [],
             "pericias_por_nivel": int(c["pericias_por_nivel"]),
             "pericias_de_classe_ids": c.get("pericias_de_classe_ids") or [],

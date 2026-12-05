@@ -247,6 +247,15 @@ def _obter_deus(deus_nome_ou_id: str | None) -> dict[str, Any] | None:
     return None
 
 
+def obter_arma_predileta_deus(deus_nome_ou_id: str | None) -> str | None:
+    """Retorna o ID da arma predileta da divindade oficial, ou None."""
+    info = _obter_deus(deus_nome_ou_id)
+    if not info:
+        return None
+    aid = str(info.get("arma_predileta_id") or "").strip().lower()
+    return aid or None
+
+
 def _nome_dominio_canonico(texto: str) -> str:
     n = _norm(texto)
     for pref in ("dos ", "das ", "do ", "da "):

@@ -13,6 +13,7 @@ from .equipamentos import (
 )
 from .racas import obter_raca
 from .validacoes import (
+    obter_arma_predileta_deus,
     verificar_proficiencia_arma,
     verificar_proficiencia_armadura,
     verificar_proficiencia_escudo,
@@ -215,6 +216,39 @@ def calcular_ataque_arma(
     acum_atq = AcumuladorBonus(modificadores_ataque)
     acum_dano = AcumuladorBonus(modificadores_dano)
 
+    fontes_atq_existentes = [
+        _converter_modificador(m).fonte.lower() for m in (modificadores_ataque or ())
+    ]
+    fontes_dano_existentes = [
+        _converter_modificador(m).fonte.lower() for m in (modificadores_dano or ())
+    ]
+
+    dominios_set = {str(d).strip().lower() for d in (dominios_ids or ())}
+    if (
+        str(classe_id or "").strip().lower() == "clerigo"
+        and "da_guerra" in dominios_set
+        and deus
+        and obter_arma_predileta_deus(deus) == arma["id"]
+        and not any("foco em arma" in f for f in fontes_atq_existentes)
+    ):
+        acum_atq.adicionar(1, tipo="sem_tipo", fonte="Domínio da Guerra (Foco em Arma)")
+
+    if "tiro_certeiro" in talentos_set and (eh_distancia or "arremesso" in props):
+        if not any("tiro certeiro" in f for f in fontes_atq_existentes):
+            acum_atq.adicionar(
+                1,
+                tipo="sem_tipo",
+                fonte="Talento: Tiro Certeiro",
+                condicao="alvos a até 9 m",
+            )
+        if not any("tiro certeiro" in f for f in fontes_dano_existentes):
+            acum_dano.adicionar(
+                1,
+                tipo="sem_tipo",
+                fonte="Talento: Tiro Certeiro",
+                condicao="alvos a até 9 m",
+            )
+
     if mod_tam_atq != 0 and raca:
         acum_atq.adicionar(mod_tam_atq, tipo="tamanho", fonte=f"Tamanho ({tamanho})")
 
@@ -340,6 +374,9 @@ def calcular_combate_nivel_1(
     modificadores_agarrar: list[Modificador | dict[str, Any]] | None = None,
     dominios_ids: list[str] | tuple[str, ...] | set[str] | None = None,
     deus: str | None = None,
+    modificadores_ataque_armas: dict[str, list[Modificador | dict[str, Any]]] | None = None,
+    modificadores_ataque_distancia: list[Modificador | dict[str, Any]] | None = None,
+    modificadores_dano_distancia: list[Modificador | dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Consolida equipamentos, carga, deslocamento, CA, iniciativa, agarrar e ataques."""
     mapa_atr = _extrair_mapa_atributos(atributos_finais)
@@ -387,21 +424,36 @@ def calcular_combate_nivel_1(
         "escudo": prof_escudo,
     }
 
-    ataques = [
-        calcular_ataque_arma(
-            arma_id=aid,
-            bba=bba,
-            atributos_finais=atributos_finais,
-            raca_id=raca_id,
-            classe_id=classe_id,
-            talentos_possuidos=talentos_possuidos,
-            escudo_id=escudo_id,
-            penalidade_armadura_nao_proficiente=pen_arm_np,
-            dominios_ids=dominios_ids,
-            deus=deus,
+    ataques = []
+    for aid in (armas_ids or ()):
+        arma_obj = obter_arma(aid)
+        cat_uso = str(arma_obj.get("categoria_uso") or "")
+        props_arma = set(arma_obj.get("propriedades") or [])
+        aceita_distancia = (cat_uso == "ataque_a_distancia") or ("arremesso" in props_arma)
+        mods_atq_arma = list((modificadores_ataque_armas or {}).get(arma_obj["id"], ()))
+        mods_dano_arma: list[Modificador | dict[str, Any]] = []
+        if aceita_distancia:
+            if modificadores_ataque_distancia:
+                mods_atq_arma.extend(modificadores_ataque_distancia)
+            if modificadores_dano_distancia:
+                mods_dano_arma.extend(modificadores_dano_distancia)
+
+        ataques.append(
+            calcular_ataque_arma(
+                arma_id=aid,
+                bba=bba,
+                atributos_finais=atributos_finais,
+                raca_id=raca_id,
+                classe_id=classe_id,
+                talentos_possuidos=talentos_possuidos,
+                escudo_id=escudo_id,
+                modificadores_ataque=mods_atq_arma or None,
+                modificadores_dano=mods_dano_arma or None,
+                penalidade_armadura_nao_proficiente=pen_arm_np,
+                dominios_ids=dominios_ids,
+                deus=deus,
+            )
         )
-        for aid in (armas_ids or ())
-    ]
 
     return {
         "ca": ca,

@@ -92,6 +92,22 @@ def calcular_tracos_raciais(
     extras_por_nivel = int(raca.get("pontos_pericia_extras_por_nivel") or 0)
     extras_total = extras_nv1 + extras_por_nivel * (niv - 1)
 
+    raw_idiomas_perm = raca.get("idiomas_adicionais_permitidos")
+    if isinstance(raw_idiomas_perm, str):
+        idiomas_perm = [raw_idiomas_perm] if raw_idiomas_perm.strip() else []
+    elif isinstance(raw_idiomas_perm, list):
+        idiomas_perm = [str(x) for x in raw_idiomas_perm if str(x).strip()]
+    else:
+        idiomas_perm = []
+
+    raw_hsm = raca.get("habilidades_similares_magia")
+    if isinstance(raw_hsm, dict):
+        habilidades_similares: dict[str, Any] | list[Any] | None = dict(raw_hsm)
+    elif isinstance(raw_hsm, list):
+        habilidades_similares = list(raw_hsm)
+    else:
+        habilidades_similares = None
+
     mods_res = modificadores_resistencia_raciais(raca_id)
     return {
         "id": raca["id"],
@@ -109,11 +125,11 @@ def calcular_tracos_raciais(
         "pontos_pericia_extras_total": extras_total,
         "idiomas_basicos": list(raca.get("idiomas_basicos") or []),
         "idiomas_adicionais_qtd": max(0, int(mod_inteligencia)),
-        "idiomas_adicionais_permitidos": list(raca.get("idiomas_adicionais_permitidos") or []),
+        "idiomas_adicionais_permitidos": idiomas_perm,
         "proficiencias_armas_raciais": list(raca.get("proficiencias_armas_raciais") or []),
         "familiaridade_armas": list(raca.get("familiaridade_armas") or []),
         "imunidades": list(raca.get("imunidades") or []),
-        "habilidades_similares_magia": list(raca.get("habilidades_similares_magia") or []),
+        "habilidades_similares_magia": habilidades_similares,
         "bonus_pericias": dict(raca.get("bonus_pericias") or {}),
         "bonus_resistencias_modificadores": {
             res_nome: [m.to_dict() for m in lista]

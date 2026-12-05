@@ -28,6 +28,24 @@ def obter_classe(classe_id: str) -> dict[str, Any]:
     return classes[chave]
 
 
+def calcular_nivel_conjurador(classe_id: str, nivel: int = 1) -> int:
+    """Retorna o nível de conjurador oficial da classe no nível informado."""
+    niv = int(nivel)
+    if niv < 1:
+        raise ValueError(f"Nível inválido: {nivel!r}. Deve ser >= 1.")
+    classe = obter_classe(classe_id)
+    conj = classe.get("conjuracao")
+    if not conj:
+        return 0
+    niv_inicio = int(conj.get("nivel_inicio") or 1)
+    if niv < niv_inicio:
+        return 0
+    formula = str(conj.get("nivel_conjurador_formula") or "").lower()
+    if "metade" in formula:
+        return niv // 2
+    return niv
+
+
 def _extrair_mapa_atributos(atributos_finais: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Aceita retorno completo de calcular_atributos_finais ou o dict interno de atributos."""
     if not isinstance(atributos_finais, dict):

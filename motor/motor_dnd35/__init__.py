@@ -22,6 +22,7 @@ from .bonus import (
 )
 from .classes import (
     calcular_classe_nivel_1,
+    calcular_nivel_conjurador,
     calcular_pontos_pericia_nivel_1,
     calcular_pv_nivel_1,
     calcular_resistencias_base,
@@ -155,6 +156,7 @@ __all__ = [
     "calcular_falha_magia_arcana",
     "calcular_iniciativa",
     "calcular_modificador",
+    "calcular_nivel_conjurador",
     "calcular_pericias_personagem",
     "calcular_pontos_pericia_nivel_1",
     "calcular_pv_nivel_1",

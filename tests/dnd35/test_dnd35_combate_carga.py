@@ -242,3 +242,52 @@ class TestCombateECargaDnd35(unittest.TestCase):
         )
         self.assertEqual(len(atq_anao["calculo_ataque"]["condicionais"]), 1)
         self.assertEqual(atq_anao["calculo_ataque"]["condicionais"][0]["valor"], 1)
+
+    def test_dominio_da_guerra_e_tiro_certeiro_em_combate(self) -> None:
+        # Clérigo de Heironeous com Domínio da Guerra recebe +1 no ataque com espada_longa
+        comb_guerra = calcular_combate_nivel_1(
+            atributos_finais=self.atributos_guerreiro,
+            bba=0,
+            raca_id="humano",
+            classe_id="clerigo",
+            armas_ids=["espada_longa"],
+            dominios_ids=["da_guerra", "do_bem"],
+            deus="Heironeous",
+        )
+        atq_esp = comb_guerra["ataques"][0]
+        self.assertTrue(atq_esp["proficiente"])
+        # FOR +3 + Domínio da Guerra (+1) = +4
+        self.assertEqual(atq_esp["bonus_ataque"], 4)
+
+        # Sem duplicar caso Foco em Arma (espada_longa) já venha nos modificadores
+        comb_sem_dup = calcular_combate_nivel_1(
+            atributos_finais=self.atributos_guerreiro,
+            bba=0,
+            raca_id="humano",
+            classe_id="clerigo",
+            armas_ids=["espada_longa"],
+            dominios_ids=["da_guerra", "do_bem"],
+            deus="Heironeous",
+            modificadores_ataque_armas={
+                "espada_longa": [{"valor": 1, "tipo": "sem_tipo", "fonte": "Talento: Foco em Arma (espada_longa)"}]
+            },
+        )
+        self.assertEqual(comb_sem_dup["ataques"][0]["bonus_ataque"], 4)
+
+        # Tiro Certeiro em arco_curto adiciona +1 condicional (ataque e dano até 9m) sem somar no fixo
+        comb_arco = calcular_combate_nivel_1(
+            atributos_finais=self.atributos_ladino_halfling,
+            bba=1,
+            raca_id="halfling",
+            classe_id="guerreiro",
+            armas_ids=["arco_curto"],
+            talentos_possuidos=["tiro_certeiro"],
+        )
+        atq_arco = comb_arco["ataques"][0]
+        self.assertEqual(atq_arco["bonus_ataque"], 6)  # BBA 1 + DES 4 + Tam 1
+        self.assertTrue(
+            any("Tiro Certeiro" in c["fonte"] and c["valor"] == 1 for c in atq_arco["calculo_ataque"]["condicionais"])
+        )
+        self.assertTrue(
+            any("Tiro Certeiro" in c["fonte"] and c["valor"] == 1 for c in atq_arco["calculo_dano"]["condicionais"])
+        )

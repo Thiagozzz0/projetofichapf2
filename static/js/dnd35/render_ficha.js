@@ -71,6 +71,8 @@
     const carga = eq.carga;
     const resMap = cls.resistencias;
     const talentosMap = new Map((opcoes?.talentos || []).map((t) => [t.id, t]));
+    const periciasMap = new Map((opcoes?.pericias || []).map((p) => [p.id, p]));
+    const armasMap = new Map((opcoes?.armas || []).map((a) => [a.id, a]));
     const tracos = cls.tracos_raciais?.tracos_raciais || [];
     const idiomas = [...(cls.tracos_raciais?.idiomas_basicos || ["Comum"])];
     const idiomasEscolhidos = cls.tracos_raciais?.idiomas_escolhidos || [];
@@ -115,26 +117,45 @@
           <thead><tr><th>Arma</th><th>Ataque</th><th>Dano</th><th>Decisivo</th><th>Alcance</th></tr></thead>
           <tbody>
             ${comb.ataques
-              .map(
-                (a) => `<tr>
+              .map((a) => {
+                const condsAtq = (a.calculo_ataque?.condicionais || [])
+                  .map((c) => `${fmtMod(c.valor)} ${c.condicao}`)
+                  .filter(Boolean);
+                const condHtml = condsAtq.length
+                  ? ` <small class="dnd35-hint">(${esc(condsAtq.join("; "))})</small>`
+                  : "";
+                return `<tr>
                   <td><strong>${esc(a.nome)}</strong>${a.proficiente === false ? ` <small>(Sem proficiência)</small>` : ""}</td>
-                  <td>${esc(fmtMod(a.bonus_ataque))}</td>
+                  <td>${esc(fmtMod(a.bonus_ataque))}${condHtml}</td>
                   <td>${esc(a.dano_texto)}</td>
                   <td>${esc(a.decisivo)}</td>
                   <td>${a.incremento_distancia_m ? `${esc(a.incremento_distancia_m)} m` : "Corpo a corpo"}</td>
-                </tr>`
-              )
+                </tr>`;
+              })
               .join("")}
           </tbody>
         </table></div>`
       : `<p class="dnd35-hint">Nenhuma arma equipada.</p>`;
 
+    const espTalentos = ficha.talentos.talentos_especializacoes || {};
+    const idxEspTal = {};
     const talentosHtml = (ficha.talentos.talentos_finais || [])
       .map((tid) => {
         const t = talentosMap.get(tid);
         const nome = t ? t.nome : tid;
+        const idx = idxEspTal[tid] || 0;
+        idxEspTal[tid] = idx + 1;
+        const alvos = Array.isArray(espTalentos[tid]) ? espTalentos[tid] : [];
+        const alvoId = alvos[idx];
+        let alvoNome = "";
+        if (alvoId) {
+          if (tid === "foco_em_pericia") alvoNome = periciasMap.get(alvoId)?.nome || alvoId;
+          else if (tid === "foco_em_arma") alvoNome = armasMap.get(alvoId)?.nome || alvoId;
+          else alvoNome = alvoId;
+        }
+        const titulo = alvoNome ? `${nome} (${alvoNome})` : nome;
         const res = t?.resumo ? ` — ${t.resumo}` : "";
-        return `<li><strong>${esc(nome)}</strong>${esc(res)}</li>`;
+        return `<li><strong>${esc(titulo)}</strong>${esc(res)}</li>`;
       })
       .join("");
 
@@ -162,7 +183,8 @@
           }
           const prep = mag.preparadas_sugeridas?.[cStr] || [];
           const conh = mag.conhecidas_sugeridas?.[cStr] || [];
-          const lista = prep.length ? prep : mag.estilo !== "preparada_divina" ? conh : [];
+          const ehPreparadaDivina = mag.estilo === "preparada" && mag.tipo === "divina";
+          const lista = prep.length ? prep : !ehPreparadaDivina ? conh : [];
           const nomes = lista.length ? lista.map((m) => esc(m.nome)).join(", ") : "Lista completa da classe";
           return `<tr>
             <td><strong>${esc(cStr)}º</strong></td>

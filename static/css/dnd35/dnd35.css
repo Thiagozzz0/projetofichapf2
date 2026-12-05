@@ -1076,3 +1076,48 @@ html[data-tema="escuro"] body.dnd35-page .dnd35-avisos-box {
   font-weight: 700;
   color: var(--dnd35-accent);
 }
+
+.dnd35-check-item.is-ineligible {
+  opacity: 0.64;
+  border-style: dashed;
+}
+
+.dnd35-tal-motivo {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--dnd35-accent);
+  margin-top: 4px;
+  font-weight: 600;
+}
+
+.dnd35-tal-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dnd35-tal-step-btn {
+  min-width: 38px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--dnd35-border);
+  background: var(--dnd35-paper);
+  color: var(--dnd35-ink);
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.dnd35-tal-step-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.dnd35-tal-step-qtd {
+  min-width: 20px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--dnd35-accent);
+}

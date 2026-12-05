@@ -7,6 +7,7 @@ import unittest
 from motor.motor_dnd35 import (
     calcular_atributos_finais,
     calcular_classe_nivel_1,
+    calcular_nivel_conjurador,
     calcular_pontos_pericia_nivel_1,
     calcular_pv_nivel_1,
     calcular_tracos_raciais,
@@ -123,3 +124,23 @@ class TestRacasEClassesDnd35(unittest.TestCase):
             self.assertEqual(res["resistencias"]["vontade"]["total"], base_prog["vontade"] + 0 + 1)
             # Condicional de medo +2 em Vontade permanece separado
             self.assertEqual(len(res["resistencias"]["vontade"]["calculo"]["condicionais"]), 1)
+
+    def test_idiomas_permitidos_habilidades_gnomo_e_nivel_conjurador(self) -> None:
+        humano = calcular_tracos_raciais("humano", mod_inteligencia=1, nivel=1)
+        self.assertEqual(len(humano["idiomas_adicionais_permitidos"]), 1)
+        self.assertIn("Qualquer um", humano["idiomas_adicionais_permitidos"][0])
+
+        meio_elfo = calcular_tracos_raciais("meio_elfo", mod_inteligencia=1, nivel=1)
+        self.assertEqual(len(meio_elfo["idiomas_adicionais_permitidos"]), 1)
+
+        gnomo = calcular_tracos_raciais("gnomo", mod_inteligencia=0, nivel=1)
+        self.assertIsInstance(gnomo["habilidades_similares_magia"], dict)
+        self.assertIn("inatas", gnomo["habilidades_similares_magia"])
+        self.assertIn("condicionais_carisma_10", gnomo["habilidades_similares_magia"])
+
+        for cid in ("bardo", "clerigo", "druida", "feiticeiro", "mago"):
+            self.assertEqual(calcular_nivel_conjurador(cid, nivel=1), 1)
+        for cid in ("barbaro", "guerreiro", "ladino", "monge", "paladino", "ranger"):
+            self.assertEqual(calcular_nivel_conjurador(cid, nivel=1), 0)
+        self.assertEqual(calcular_nivel_conjurador("paladino", nivel=4), 2)
+        self.assertEqual(calcular_nivel_conjurador("ranger", nivel=4), 2)

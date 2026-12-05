@@ -173,3 +173,69 @@ class TestTalentosDnd35(unittest.TestCase):
             )
             self.assertTrue(sug["valido"], f"Sugestão falhou para {cls['id']}: {sug['erros']}")
             self.assertEqual(len(sug["talentos_escolhidos"]), 2)
+
+    def test_nivel_conjurador_proficiencias_nativas_e_especializacoes(self) -> None:
+        # Conjuradores plenos de 1º nível podem pegar Escrever Pergaminho; marciais não
+        for cid in ("clerigo", "bardo", "druida", "feiticeiro"):
+            res_ok = validar_selecao_talentos(
+                cid,
+                self.atributos_marcial,
+                bba=0,
+                talentos_escolhidos=["escrever_pergaminho"],
+                raca_id="elfo",
+            )
+            self.assertTrue(res_ok["valido"], f"{cid} deveria aceitar Escrever Pergaminho: {res_ok['erros']}")
+
+        for cid in ("guerreiro", "paladino", "ranger"):
+            res_fail = validar_selecao_talentos(
+                cid,
+                self.atributos_marcial,
+                bba=1,
+                talentos_escolhidos=["escrever_pergaminho"],
+                raca_id="elfo",
+                talento_bonus_classe="vitalidade" if cid == "guerreiro" else None,
+            )
+            self.assertFalse(res_fail["valido"])
+
+        # Proficiências nativas atendem talentos_req
+        ladino_med = validar_selecao_talentos(
+            "ladino", self.atributos_marcial, bba=0, talentos_escolhidos=["usar_armadura_media"], raca_id="elfo"
+        )
+        self.assertTrue(ladino_med["valido"], ladino_med["erros"])
+
+        barbaro_pes = validar_selecao_talentos(
+            "barbaro",
+            self.atributos_marcial,
+            bba=1,
+            talentos_escolhidos=["usar_armadura_pesada", "ataque_com_escudo_aprimorado"],
+            raca_id="humano",
+        )
+        self.assertTrue(barbaro_pes["valido"], barbaro_pes["erros"])
+
+        clerigo_corpo = validar_selecao_talentos(
+            "clerigo", self.atributos_marcial, bba=0, talentos_escolhidos=["usar_escudo_de_corpo"], raca_id="elfo"
+        )
+        self.assertTrue(clerigo_corpo["valido"], clerigo_corpo["erros"])
+
+        # Magias em Combate é condicional (+4 não soma no total fixo)
+        mods_mc = modificadores_de_talentos(["magias_em_combate"])
+        conc_res = resolver_bonus(mods_mc["pericias"]["concentracao"], base=4)
+        self.assertEqual(conc_res["total"], 4)
+        self.assertEqual(len(conc_res["condicionais"]), 1)
+        self.assertEqual(conc_res["condicionais"][0]["valor"], 4)
+
+        # Foco em Perícia (+3), Foco em Arma (+1) e Tiro Certeiro (+1 condicional <= 9m)
+        mods_esp = modificadores_de_talentos(
+            ["foco_em_pericia", "foco_em_arma", "tiro_certeiro"],
+            talentos_especializacoes={
+                "foco_em_pericia": ["concentracao"],
+                "foco_em_arma": ["espada_longa"],
+            },
+        )
+        self.assertEqual(resolver_bonus(mods_esp["pericias"]["concentracao"])["bonus_total"], 3)
+        self.assertEqual(resolver_bonus(mods_esp["ataque_armas"]["espada_longa"])["bonus_total"], 1)
+        atq_dist_res = resolver_bonus(mods_esp["ataque_distancia"])
+        self.assertEqual(atq_dist_res["total"], 0)
+        self.assertEqual(atq_dist_res["condicionais"][0]["valor"], 1)
+        dano_dist_res = resolver_bonus(mods_esp["dano_distancia"])
+        self.assertEqual(dano_dist_res["condicionais"][0]["valor"], 1)

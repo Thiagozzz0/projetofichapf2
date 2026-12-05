@@ -119,3 +119,71 @@ class TestProceduralDnd35(unittest.TestCase):
         # Agarrar: BBA 0 + FOR +2 + Agarrar Aprimorado +4 = +6
         self.assertEqual(ficha_monge["combate"]["agarrar"]["total"], 6)
         self.assertEqual(ficha_monge["combate"]["ataques"][0]["dano_texto"], "1d6+2")
+
+    def test_orquestrador_propaga_especializacoes_tiro_certeiro_e_magias_em_combate(self) -> None:
+        ficha = gerar_ficha_dnd35_nivel_1(
+            {
+                "nome": "Aramil",
+                "classe_id": "guerreiro",
+                "raca_id": "humano",
+                "tendencia": "NB",
+                "atributos_base": {
+                    "forca": 14,
+                    "destreza": 16,
+                    "constituicao": 12,
+                    "inteligencia": 10,
+                    "sabedoria": 10,
+                    "carisma": 8,
+                },
+                "graduacoes_pericias": {"escalar": 4, "saltar": 4, "intimidacao": 4},
+                "talento_bonus_classe": "foco_em_arma",
+                "talentos_escolhidos": ["foco_em_pericia", "tiro_certeiro"],
+                "talentos_especializacoes": {
+                    "foco_em_arma": ["arco_longo"],
+                    "foco_em_pericia": ["escalar"],
+                },
+                "armadura_id": "couro_batido",
+                "escudo_id": None,
+                "armas_ids": ["arco_longo"],
+            }
+        )
+        # Escalar: 4 grad + FOR 2 + Foco em Perícia +3 - Pen. Armadura 1 = 8
+        self.assertEqual(ficha["pericias"]["pericias"]["escalar"]["total"], 8)
+        # Arco Longo: BBA 1 + DES 3 + Foco em Arma 1 = +5 (e Tiro Certeiro +1 condicional)
+        atq_arco = ficha["combate"]["ataques"][0]
+        self.assertEqual(atq_arco["bonus_ataque"], 5)
+        self.assertTrue(
+            any("Tiro Certeiro" in c["fonte"] for c in atq_arco["calculo_ataque"]["condicionais"])
+        )
+
+        # Conjurador de 1º nível com Escrever Pergaminho + Magias em Combate condicional
+        ficha_clerigo = gerar_ficha_dnd35_nivel_1(
+            {
+                "nome": "Aldric",
+                "classe_id": "clerigo",
+                "raca_id": "humano",
+                "tendencia": "LB",
+                "deus": "Heironeous",
+                "dominios_ids": ["da_guerra", "do_bem"],
+                "atributos_base": {
+                    "forca": 14,
+                    "destreza": 10,
+                    "constituicao": 12,
+                    "inteligencia": 10,
+                    "sabedoria": 15,
+                    "carisma": 12,
+                },
+                "graduacoes_pericias": {"concentracao": 4, "cura": 4, "conhecimento_religiao": 4},
+                "talentos_escolhidos": ["escrever_pergaminho", "magias_em_combate"],
+                "armadura_id": None,
+                "escudo_id": None,
+                "armas_ids": ["espada_longa"],
+            }
+        )
+        self.assertTrue(ficha_clerigo["talentos"]["valido"])
+        conc = ficha_clerigo["pericias"]["pericias"]["concentracao"]
+        # 4 grad + CON 1 = 5 (Magias em Combate +4 fica apenas em condicionais)
+        self.assertEqual(conc["total"], 5)
+        self.assertEqual(len(conc["calculo"]["condicionais"]), 1)
+        # Domínio da Guerra com Heironeous: FOR +2 + Foco em Arma (+1) = +3
+        self.assertEqual(ficha_clerigo["combate"]["ataques"][0]["bonus_ataque"], 3)

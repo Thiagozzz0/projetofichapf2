@@ -2,12 +2,18 @@
 
 from __future__ import annotations
 
+import unicodedata
 from typing import Any
 
 from .bonus import Modificador
-from .classes import obter_classe
-from .dados import listar_talentos, mapa_talentos
+from .classes import calcular_nivel_conjurador, obter_classe
+from .dados import listar_talentos, mapa_pericias, mapa_talentos
+from .equipamentos import mapa_armas
 from .racas import obter_raca
+
+_CONDICOES_BONUS_PERICIAS_TALENTO: dict[tuple[str, str], str] = {
+    ("magias_em_combate", "concentracao"): "ao conjurar na defensiva ou agarrado",
+}
 
 _PRIORIDADES_TALENTOS_POR_CLASSE: dict[str, tuple[str, ...]] = {
     "barbaro": ("ataque_poderoso", "trespassar", "vitalidade", "iniciativa_aprimorada", "fortitude_maior"),
@@ -128,6 +134,66 @@ def _extrair_valores_atributos(atributos_finais: dict[str, Any]) -> dict[str, in
     return valores
 
 
+def _norm_txt(texto: Any) -> str:
+    bruto = unicodedata.normalize("NFKD", str(texto or "")).encode("ascii", "ignore").decode("ascii")
+    return " ".join(bruto.strip().lower().split())
+
+
+def _proficiencias_talentos_inferidos(classe_id: str | None) -> set[str]:
+    """Infere talentos de proficiência equivalentes concedidos nativamente pela classe."""
+    if not classe_id:
+        return set()
+    classe = obter_classe(classe_id)
+    profs = classe.get("proficiencias") or {}
+    inferidos: set[str] = set()
+
+    for item in profs.get("armaduras") or ():
+        txt = _norm_txt(item)
+        if "leve" in txt:
+            inferidos.add("usar_armadura_leve")
+        if "media" in txt:
+            inferidos.update({"usar_armadura_leve", "usar_armadura_media"})
+        if "pesada" in txt:
+            inferidos.add("usar_armadura_pesada")
+
+    escudos = [_norm_txt(x) for x in (profs.get("escudos") or ()) if str(x).strip()]
+    if escudos:
+        inferidos.add("usar_escudo")
+        if any("incluindo escudos de corpo" in x for x in escudos):
+            inferidos.add("usar_escudo_de_corpo")
+
+    for item in profs.get("armas") or ():
+        txt = _norm_txt(item)
+        if "todas as armas simples" in txt:
+            inferidos.add("usar_armas_simples")
+        if "todas as armas comuns" in txt:
+            inferidos.add("usar_arma_comum")
+
+    return inferidos
+
+
+def _normalizar_especializacoes(
+    talentos_especializacoes: dict[str, Any] | None,
+) -> dict[str, list[str]]:
+    if not talentos_especializacoes:
+        return {}
+    if not isinstance(talentos_especializacoes, dict):
+        raise TypeError("talentos_especializacoes deve ser um dicionário.")
+    out: dict[str, list[str]] = {}
+    for k, v in talentos_especializacoes.items():
+        tid = str(k or "").strip().lower()
+        if not tid:
+            continue
+        if isinstance(v, (list, tuple, set)):
+            itens = [str(x).strip().lower() for x in v if str(x or "").strip()]
+        else:
+            val = str(v or "").strip().lower()
+            itens = [val] if val else []
+        if itens:
+            out[tid] = itens
+    return out
+
+
 def _habilidades_inferidas(
     classe_id: str | None,
     nivel_classe: int,
@@ -150,7 +216,7 @@ def verificar_pre_requisitos_talento(
     nivel_personagem: int = 1,
     classe_id: str | None = None,
     nivel_classe: int = 1,
-    nivel_conjurador: int = 0,
+    nivel_conjurador: int | None = None,
     graduacoes_pericias: dict[str, int | float] | None = None,
     talentos_possuidos: list[str] | tuple[str, ...] | set[str] | None = None,
     habilidades_classe: list[str] | tuple[str, ...] | set[str] | None = None,
@@ -168,9 +234,15 @@ def verificar_pre_requisitos_talento(
 
     valores_atr = _extrair_valores_atributos(atributos_finais)
     possuidos = {str(t).strip().lower() for t in (talentos_possuidos or ()) if str(t).strip()}
+    possuidos_prereq = possuidos | _proficiencias_talentos_inferidos(classe_id)
     grads = {str(k).strip().lower(): float(v or 0) for k, v in (graduacoes_pericias or {}).items()}
     habs = _habilidades_inferidas(classe_id, int(nivel_classe), habilidades_classe)
     cid = str(classe_id).strip().lower() if classe_id else None
+    niv_conj = (
+        int(nivel_conjurador)
+        if nivel_conjurador is not None
+        else (calcular_nivel_conjurador(cid, int(nivel_classe)) if cid else 0)
+    )
 
     pr = talento.get("pre_requisitos") or {}
     motivos: list[str] = []
@@ -194,9 +266,9 @@ def verificar_pre_requisitos_talento(
             motivos.append(f"Requer {cls_req} nível >= {int(niv_min)} (atual {niv_atual}).")
 
     niv_conj_min = pr.get("nivel_conjurador_min")
-    if niv_conj_min is not None and int(nivel_conjurador) < int(niv_conj_min):
+    if niv_conj_min is not None and niv_conj < int(niv_conj_min):
         motivos.append(
-            f"Requer nível de conjurador >= {int(niv_conj_min)} (atual {int(nivel_conjurador)})."
+            f"Requer nível de conjurador >= {int(niv_conj_min)} (atual {niv_conj})."
         )
 
     for pid, grad_min in (pr.get("pericias_req") or {}).items():
@@ -206,7 +278,7 @@ def verificar_pre_requisitos_talento(
 
     for tal_req in pr.get("talentos_req") or []:
         tid_req = str(tal_req).strip().lower()
-        if tid_req not in possuidos:
+        if tid_req not in possuidos_prereq:
             motivos.append(f"Requer talento prévio '{tid_req}'.")
 
     for outro in pr.get("outros_req") or []:
@@ -215,9 +287,9 @@ def verificar_pre_requisitos_talento(
             motivos.append("Requer habilidade de classe Forma Selvagem.")
         elif texto == "Habilidade de expulsar ou fascinar criaturas" and "expulsar" not in habs:
             motivos.append("Requer habilidade de expulsar ou fascinar mortos-vivos.")
-        elif texto == "Foco em Magia (Conjuração)" and "foco_em_magia" not in possuidos:
+        elif texto == "Foco em Magia (Conjuração)" and "foco_em_magia" not in possuidos_prereq:
             motivos.append("Requer Foco em Magia (Conjuração).")
-        elif texto == "Foco em Magia na escola escolhida" and "foco_em_magia" not in possuidos:
+        elif texto == "Foco em Magia na escola escolhida" and "foco_em_magia" not in possuidos_prereq:
             motivos.append("Requer Foco em Magia na escola escolhida.")
 
     return {
@@ -234,7 +306,7 @@ def listar_talentos_elegiveis(
     nivel_personagem: int = 1,
     classe_id: str | None = None,
     nivel_classe: int = 1,
-    nivel_conjurador: int = 0,
+    nivel_conjurador: int | None = None,
     graduacoes_pericias: dict[str, int | float] | None = None,
     talentos_possuidos: list[str] | tuple[str, ...] | set[str] | None = None,
     habilidades_classe: list[str] | tuple[str, ...] | set[str] | None = None,
@@ -281,7 +353,10 @@ def listar_talentos_elegiveis(
     return elegiveis
 
 
-def modificadores_de_talentos(talentos_ids: list[str] | tuple[str, ...]) -> dict[str, Any]:
+def modificadores_de_talentos(
+    talentos_ids: list[str] | tuple[str, ...],
+    talentos_especializacoes: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Extrai os modificadores tipados concedidos pelos talentos escolhidos."""
     pericias: dict[str, list[Modificador]] = {}
     resistencias: dict[str, list[Modificador]] = {"fortitude": [], "reflexos": [], "vontade": []}
@@ -289,16 +364,25 @@ def modificadores_de_talentos(talentos_ids: list[str] | tuple[str, ...]) -> dict
     iniciativa: list[Modificador] = []
     ca: list[Modificador] = []
     agarrar: list[Modificador] = []
+    ataque_armas: dict[str, list[Modificador]] = {}
+    ataque_distancia: list[Modificador] = []
+    dano_distancia: list[Modificador] = []
+
+    esp = _normalizar_especializacoes(talentos_especializacoes)
+    contagem_esp: dict[str, int] = {}
 
     for tid_raw in talentos_ids:
         talento = obter_talento(tid_raw)
         tid = str(talento["id"])
         nome = str(talento["nome"])
         fonte = f"Talento: {nome}"
+        contagem_esp[tid] = contagem_esp.get(tid, 0) + 1
 
         for pid, val in (talento.get("bonus_pericias") or {}).items():
-            pericias.setdefault(str(pid), []).append(
-                Modificador(valor=int(val), tipo="sem_tipo", fonte=fonte)
+            pid_str = str(pid)
+            cond = _CONDICOES_BONUS_PERICIAS_TALENTO.get((tid, pid_str))
+            pericias.setdefault(pid_str, []).append(
+                Modificador(valor=int(val), tipo="sem_tipo", fonte=fonte, condicao=cond)
             )
 
         if tid == "fortitude_maior":
@@ -315,6 +399,29 @@ def modificadores_de_talentos(talentos_ids: list[str] | tuple[str, ...]) -> dict
             ca.append(Modificador(1, tipo="esquiva", fonte=fonte, condicao="contra 1 alvo designado"))
         elif tid == "agarrar_aprimorado":
             agarrar.append(Modificador(4, tipo="sem_tipo", fonte=fonte))
+        elif tid == "tiro_certeiro":
+            ataque_distancia.append(
+                Modificador(1, tipo="sem_tipo", fonte=fonte, condicao="alvos a até 9 m")
+            )
+            dano_distancia.append(
+                Modificador(1, tipo="sem_tipo", fonte=fonte, condicao="alvos a até 9 m")
+            )
+
+    qtd_fp = contagem_esp.get("foco_em_pericia", 0)
+    if qtd_fp > 0:
+        alvos_fp = list(dict.fromkeys(esp.get("foco_em_pericia", [])))[:qtd_fp]
+        for pid in alvos_fp:
+            pericias.setdefault(pid, []).append(
+                Modificador(3, tipo="sem_tipo", fonte=f"Talento: Foco em Perícia ({pid})")
+            )
+
+    qtd_fa = contagem_esp.get("foco_em_arma", 0)
+    if qtd_fa > 0:
+        alvos_fa = list(dict.fromkeys(esp.get("foco_em_arma", [])))[:qtd_fa]
+        for aid in alvos_fa:
+            ataque_armas.setdefault(aid, []).append(
+                Modificador(1, tipo="sem_tipo", fonte=f"Talento: Foco em Arma ({aid})")
+            )
 
     return {
         "pericias": pericias,
@@ -323,6 +430,9 @@ def modificadores_de_talentos(talentos_ids: list[str] | tuple[str, ...]) -> dict
         "iniciativa": iniciativa,
         "ca": ca,
         "agarrar": agarrar,
+        "ataque_armas": ataque_armas,
+        "ataque_distancia": ataque_distancia,
+        "dano_distancia": dano_distancia,
     }
 
 
@@ -376,12 +486,18 @@ def validar_selecao_talentos(
     talentos_escolhidos: list[str] | tuple[str, ...],
     raca_id: str | None = None,
     nivel: int = 1,
-    nivel_conjurador: int = 0,
+    nivel_conjurador: int | None = None,
     graduacoes_pericias: dict[str, int | float] | None = None,
     talento_bonus_classe: str | None = None,
+    talentos_especializacoes: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Valida todos os slots e pré-requisitos de talentos para o personagem."""
     slots = slots_talentos_nivel_1(classe_id, raca_id=raca_id, nivel=nivel)
+    niv_conj = (
+        int(nivel_conjurador)
+        if nivel_conjurador is not None
+        else calcular_nivel_conjurador(slots["classe_id"], nivel)
+    )
     erros: list[str] = []
     possuidos = list(slots["automaticos_classe"])
 
@@ -413,7 +529,7 @@ def validar_selecao_talentos(
                         bba=bba,
                         nivel=nivel,
                         classe_id=slots["classe_id"],
-                        nivel_conjurador=nivel_conjurador,
+                        nivel_conjurador=niv_conj,
                         graduacoes_pericias=graduacoes_pericias,
                         ignora_pre_requisitos=bool(regra_bonus.get("ignora_pre_requisitos")),
                     )
@@ -438,17 +554,34 @@ def validar_selecao_talentos(
             bba=bba,
             nivel=nivel,
             classe_id=slots["classe_id"],
-            nivel_conjurador=nivel_conjurador,
+            nivel_conjurador=niv_conj,
             graduacoes_pericias=graduacoes_pericias,
             ignora_pre_requisitos=False,
         )
 
-    mods = modificadores_de_talentos(possuidos) if not erros else modificadores_de_talentos([])
+    esp = _normalizar_especializacoes(talentos_especializacoes)
+    if esp.get("foco_em_pericia"):
+        per_map = mapa_pericias()
+        for pid in esp["foco_em_pericia"]:
+            if pid not in per_map:
+                erros.append(f"Perícia inválida para Foco em Perícia: {pid!r}.")
+    if esp.get("foco_em_arma"):
+        arm_map = mapa_armas()
+        for aid in esp["foco_em_arma"]:
+            if aid not in arm_map:
+                erros.append(f"Arma inválida para Foco em Arma: {aid!r}.")
+
+    mods = (
+        modificadores_de_talentos(possuidos, talentos_especializacoes=esp)
+        if not erros
+        else modificadores_de_talentos([])
+    )
     return {
         "valido": len(erros) == 0,
         "erros": erros,
         "slots": slots,
         "talentos_finais": possuidos,
+        "talentos_especializacoes": esp,
         "modificadores": mods,
     }
 
@@ -458,12 +591,17 @@ def sugerir_talentos_nivel_1(
     atributos_finais: dict[str, Any],
     bba: int,
     raca_id: str | None = None,
-    nivel_conjurador: int = 0,
+    nivel_conjurador: int | None = None,
     graduacoes_pericias: dict[str, int | float] | None = None,
 ) -> dict[str, Any]:
     """Sugere uma combinação válida de talentos para o 1º nível coerente com a classe."""
     slots = slots_talentos_nivel_1(classe_id, raca_id=raca_id, nivel=1)
     cid = slots["classe_id"]
+    niv_conj = (
+        int(nivel_conjurador)
+        if nivel_conjurador is not None
+        else calcular_nivel_conjurador(cid, 1)
+    )
     possuidos = list(slots["automaticos_classe"])
     prioridades = list(_PRIORIDADES_TALENTOS_POR_CLASSE.get(cid, ())) + list(_FALLBACK_GERAL_NV1)
 
@@ -476,7 +614,7 @@ def sugerir_talentos_nivel_1(
             nivel_personagem=1,
             classe_id=cid,
             nivel_classe=1,
-            nivel_conjurador=nivel_conjurador,
+            nivel_conjurador=niv_conj,
             graduacoes_pericias=graduacoes_pericias,
             talentos_possuidos=possuidos,
             apenas_guerreiro=(regra_bonus.get("filtro") == "talento_adicional_guerreiro"),
@@ -502,7 +640,7 @@ def sugerir_talentos_nivel_1(
             nivel_personagem=1,
             classe_id=cid,
             nivel_classe=1,
-            nivel_conjurador=nivel_conjurador,
+            nivel_conjurador=niv_conj,
             graduacoes_pericias=graduacoes_pericias,
             talentos_possuidos=possuidos,
         )
@@ -525,7 +663,7 @@ def sugerir_talentos_nivel_1(
         talentos_escolhidos=escolhidos,
         raca_id=raca_id,
         nivel=1,
-        nivel_conjurador=nivel_conjurador,
+        nivel_conjurador=niv_conj,
         graduacoes_pericias=graduacoes_pericias,
         talento_bonus_classe=talento_bonus,
     )

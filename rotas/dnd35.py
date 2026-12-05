@@ -8,6 +8,7 @@ from flask import Blueprint, Response, jsonify, render_template, request
 
 from motor.motor_dnd35 import (
     calcular_atributos_finais,
+    calcular_nivel_conjurador,
     calcular_pontos_pericia_nivel_1,
     exportar_ficha_dnd35_docx,
     exportar_ficha_dnd35_pdf,
@@ -232,11 +233,13 @@ def api_dnd35_sugerir_etapa():
 
         if etapa == "talentos":
             bba = int(classe["progressao"][0]["bba"])
+            niv_conj = calcular_nivel_conjurador(classe["id"], nivel=1)
             sug = sugerir_talentos_nivel_1(
                 classe_id=classe["id"],
                 atributos_finais=atributos_finais,
                 bba=bba,
                 raca_id=raca["id"],
+                nivel_conjurador=niv_conj,
                 graduacoes_pericias=payload.get("graduacoes_pericias"),
             )
             return (

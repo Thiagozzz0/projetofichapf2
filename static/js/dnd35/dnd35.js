@@ -41,6 +41,7 @@
       graduacoes_pericias: {},
       talentos_escolhidos: [],
       talento_bonus_classe: "",
+      talentos_especializacoes: {},
       armadura_id: "",
       escudo_id: "",
       armas_ids: [],
@@ -110,6 +111,116 @@
 
   function getClasse(id) {
     return state.opcoes?.classes.find((c) => c.id === id);
+  }
+
+  function normTexto(val) {
+    return String(val || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+  }
+
+  function obterPericiasDeClasseSet(classeId) {
+    const cls = getClasse(classeId);
+    const ids = new Set(cls?.pericias_de_classe_ids || []);
+    if (ids.has("conhecimento_todos")) {
+      ids.delete("conhecimento_todos");
+      (state.opcoes?.pericias || []).forEach((p) => {
+        if (String(p.id || "").startsWith("conhecimento_")) ids.add(p.id);
+      });
+    }
+    return ids;
+  }
+
+  function proficienciasTalentosInferidosFront(cls) {
+    const inf = new Set();
+    const profs = cls?.proficiencias || {};
+    (profs.armaduras || []).forEach((item) => {
+      const txt = normTexto(item);
+      if (txt.includes("leve")) inf.add("usar_armadura_leve");
+      if (txt.includes("media")) {
+        inf.add("usar_armadura_leve");
+        inf.add("usar_armadura_media");
+      }
+      if (txt.includes("pesada")) inf.add("usar_armadura_pesada");
+    });
+    const escudos = (profs.escudos || []).map(normTexto).filter(Boolean);
+    if (escudos.length) {
+      inf.add("usar_escudo");
+      if (escudos.some((x) => x.includes("incluindo escudos de corpo"))) {
+        inf.add("usar_escudo_de_corpo");
+      }
+    }
+    (profs.armas || []).forEach((item) => {
+      const txt = normTexto(item);
+      if (txt.includes("todas as armas simples")) inf.add("usar_armas_simples");
+      if (txt.includes("todas as armas comuns")) inf.add("usar_arma_comum");
+    });
+    return inf;
+  }
+
+  function avaliarPreRequisitosTalentoFront(talento, possuidosSet) {
+    const cls = getClasse(state.manual.classe_id);
+    const cid = String(cls?.id || "");
+    const est = atributosFinaisEstimados();
+    const bba = Number(cls?.bba_nivel_1 ?? (cls?.bba_tipo === "alto" ? 1 : 0));
+    const nivConj = Number(cls?.nivel_conjurador_nivel_1 ?? 0);
+    const possuidosPrereq = new Set([...possuidosSet, ...proficienciasTalentosInferidosFront(cls)]);
+    const habs = new Set();
+    if (cid === "clerigo") habs.add("expulsar");
+
+    const pr = talento?.pre_requisitos || {};
+    const motivos = [];
+
+    Object.entries(pr.atributos_min || {}).forEach(([atr, min]) => {
+      const val = Number(est[atr]?.total || 0);
+      if (val < Number(min)) motivos.push(`Requer ${atr.slice(0, 3).toUpperCase()} ≥ ${min} (atual ${val})`);
+    });
+
+    if (pr.bba_min !== null && typeof pr.bba_min !== "undefined" && bba < Number(pr.bba_min)) {
+      motivos.push(`Requer BBA ≥ +${pr.bba_min} (atual +${bba})`);
+    }
+    if (
+      pr.nivel_personagem_min !== null &&
+      typeof pr.nivel_personagem_min !== "undefined" &&
+      1 < Number(pr.nivel_personagem_min)
+    ) {
+      motivos.push(`Requer nível ≥ ${pr.nivel_personagem_min}`);
+    }
+    Object.entries(pr.nivel_classe_min || {}).forEach(([clsReq, nivMin]) => {
+      const nivAtual = cid === String(clsReq).toLowerCase() ? 1 : 0;
+      if (nivAtual < Number(nivMin)) motivos.push(`Requer ${clsReq} nv. ≥ ${nivMin}`);
+    });
+    if (
+      pr.nivel_conjurador_min !== null &&
+      typeof pr.nivel_conjurador_min !== "undefined" &&
+      nivConj < Number(pr.nivel_conjurador_min)
+    ) {
+      motivos.push(`Requer conjurador nv. ≥ ${pr.nivel_conjurador_min} (atual ${nivConj})`);
+    }
+    Object.entries(pr.pericias_req || {}).forEach(([pid, gradMin]) => {
+      const gradAtual = Number(state.manual.graduacoes_pericias[pid] || 0);
+      if (gradAtual < Number(gradMin)) motivos.push(`Requer ${pid} ${gradMin} grad.`);
+    });
+    (pr.talentos_req || []).forEach((tidReq) => {
+      const chave = String(tidReq).toLowerCase();
+      if (!possuidosPrereq.has(chave)) motivos.push(`Requer talento '${chave}'`);
+    });
+    (pr.outros_req || []).forEach((outro) => {
+      const txt = String(outro || "").trim();
+      if (txt === "Habilidade Forma Selvagem") motivos.push("Requer Forma Selvagem");
+      else if (txt === "Habilidade de expulsar ou fascinar criaturas" && !habs.has("expulsar")) {
+        motivos.push("Requer Expulsar/Fascinar");
+      } else if (
+        (txt === "Foco em Magia (Conjuração)" || txt === "Foco em Magia na escola escolhida") &&
+        !possuidosPrereq.has("foco_em_magia")
+      ) {
+        motivos.push("Requer Foco em Magia");
+      }
+    });
+
+    return { elegivel: motivos.length === 0, motivos };
   }
 
   function atributosFinaisEstimados() {
@@ -335,6 +446,8 @@
         state.manual.atributos_base[key] = val;
         renderEditorAtributos();
         renderEditorPericias();
+        renderEditorTalentos();
+        atualizarPreviewMagias();
       });
     });
 
@@ -352,8 +465,7 @@
   }
 
   function calcularPontosGastosPericias() {
-    const cls = getClasse(state.manual.classe_id);
-    const deClasse = new Set(cls?.pericias_de_classe_ids || []);
+    const deClasse = obterPericiasDeClasseSet(state.manual.classe_id);
     let gasto = 0;
     Object.entries(state.manual.graduacoes_pericias).forEach(([pid, grad]) => {
       const g = Number(grad || 0);
@@ -369,8 +481,7 @@
     const saldoEl = document.getElementById("man-pericias-saldo");
     if (!tbody || !state.opcoes) return;
 
-    const cls = getClasse(state.manual.classe_id);
-    const deClasse = new Set(cls?.pericias_de_classe_ids || []);
+    const deClasse = obterPericiasDeClasseSet(state.manual.classe_id);
     const est = atributosFinaisEstimados();
     const totalPts = pontosPericiaTotaisEstimados();
     const gastos = calcularPontosGastosPericias();
@@ -402,7 +513,7 @@
         if (!semAtributo) {
           const modA = est[p.atributo_chave]?.modificador || 0;
           atrCelula = `${String(p.atributo_chave).slice(0, 3).toUpperCase()} (${fmtMod(modA)})`;
-          totEst = p.somente_treinado && grad <= 0 ? "N/T" : fmtMod(Math.trunc(grad) + modA);
+          totEst = p.somente_treinado && Math.trunc(grad) <= 0 ? "N/T" : fmtMod(Math.trunc(grad) + modA);
         }
 
         const tagTexto = isCls ? "Classe (1:1)" : semAtributo ? "Idioma (2:1)" : "Cruz. (2:1)";
@@ -428,6 +539,76 @@
           delete state.manual.graduacoes_pericias[pid];
         }
         renderEditorPericias();
+        renderEditorTalentos();
+      });
+    });
+  }
+
+  function renderEspecializacoesTalentos(contagemTotal) {
+    const wrap = document.getElementById("man-talentos-esp-wrap");
+    if (!wrap || !state.opcoes) return;
+
+    const specs = [
+      {
+        tid: "foco_em_pericia",
+        titulo: "Foco em Perícia (+3)",
+        itens: state.opcoes.pericias.filter((p) => p.id !== "falar_idioma"),
+      },
+      {
+        tid: "foco_em_arma",
+        titulo: "Foco em Arma (+1 ataque)",
+        itens: state.opcoes.armas,
+      },
+    ];
+
+    const blocos = [];
+    specs.forEach(({ tid, titulo, itens }) => {
+      const qtd = contagemTotal.get(tid) || 0;
+      if (qtd <= 0) {
+        delete state.manual.talentos_especializacoes[tid];
+        return;
+      }
+      const atuais = Array.isArray(state.manual.talentos_especializacoes[tid])
+        ? [...state.manual.talentos_especializacoes[tid]]
+        : [];
+      const padrao = itens[0]?.id || "";
+      while (atuais.length < qtd) atuais.push(padrao);
+      state.manual.talentos_especializacoes[tid] = atuais.slice(0, qtd);
+
+      for (let i = 0; i < qtd; i += 1) {
+        const selId = `man-esp-${tid}-${i}`;
+        const label = qtd > 1 ? `${titulo} #${i + 1}` : titulo;
+        const optsHtml = itens
+          .map(
+            (item) =>
+              `<option value="${esc(item.id)}" ${item.id === state.manual.talentos_especializacoes[tid][i] ? "selected" : ""}>${esc(item.nome)}</option>`
+          )
+          .join("");
+        blocos.push(`
+          <label class="dnd35-campo" for="${esc(selId)}">
+            <span>${esc(label)}</span>
+            <select id="${esc(selId)}" data-esp-tid="${esc(tid)}" data-esp-idx="${esc(i)}">${optsHtml}</select>
+          </label>
+        `);
+      }
+    });
+
+    if (!blocos.length) {
+      wrap.hidden = true;
+      wrap.innerHTML = "";
+      return;
+    }
+
+    wrap.hidden = false;
+    wrap.innerHTML = `<div class="dnd35-form-grid">${blocos.join("")}</div>`;
+    wrap.querySelectorAll("[data-esp-tid]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const tid = sel.getAttribute("data-esp-tid");
+        const idx = Number(sel.getAttribute("data-esp-idx"));
+        if (!Array.isArray(state.manual.talentos_especializacoes[tid])) {
+          state.manual.talentos_especializacoes[tid] = [];
+        }
+        state.manual.talentos_especializacoes[tid][idx] = sel.value;
       });
     });
   }
@@ -443,6 +624,14 @@
     const raca = getRaca(state.manual.raca_id);
     const cid = state.manual.classe_id;
     const maxGerais = 1 + (raca?.talento_adicional_nivel_1 ? 1 : 0);
+    const automaticos =
+      cid === "mago"
+        ? ["escrever_pergaminho"]
+        : cid === "ranger"
+          ? ["rastrear"]
+          : cid === "monge"
+            ? ["ataque_desarmado_aprimorado"]
+            : [];
 
     if (slotsEl) {
       const extras = [];
@@ -459,7 +648,26 @@
         bonusWrap.hidden = false;
         if (bonusLbl) bonusLbl.textContent = "Talento Adicional de Guerreiro (1º nível)";
         const opts = state.opcoes.talentos.filter((t) => t.talento_adicional_guerreiro);
-        preencherSelect("man-talento-bonus", opts, { vazioLabel: "Selecione um talento adicional..." });
+        const possBonus = new Set([...automaticos, ...state.manual.talentos_escolhidos]);
+        bonusSel.innerHTML = "";
+        const optVazio = document.createElement("option");
+        optVazio.value = "";
+        optVazio.textContent = "Selecione um talento adicional...";
+        bonusSel.appendChild(optVazio);
+
+        let bonusAtualElegivel = false;
+        opts.forEach((t) => {
+          const av = avaliarPreRequisitosTalentoFront(t, possBonus);
+          const opt = document.createElement("option");
+          opt.value = t.id;
+          opt.textContent = av.elegivel ? t.nome : `${t.nome} (${av.motivos[0]})`;
+          opt.disabled = !av.elegivel;
+          if (t.id === state.manual.talento_bonus_classe && av.elegivel) bonusAtualElegivel = true;
+          bonusSel.appendChild(opt);
+        });
+        if (state.manual.talento_bonus_classe && !bonusAtualElegivel) {
+          state.manual.talento_bonus_classe = "";
+        }
         bonusSel.value = state.manual.talento_bonus_classe || "";
       } else if (cid === "monge") {
         bonusWrap.hidden = false;
@@ -476,29 +684,75 @@
       }
     }
 
-    const busca = (document.getElementById("man-talentos-busca")?.value || "").trim().toLowerCase();
-    const filtrados = state.opcoes.talentos.filter((t) => {
-      if (!busca) return true;
-      return t.nome.toLowerCase().includes(busca) || String(t.resumo || "").toLowerCase().includes(busca);
+    const possuidosBase = new Set([
+      ...automaticos,
+      ...(state.manual.talento_bonus_classe ? [state.manual.talento_bonus_classe] : []),
+    ]);
+    const contagemGerais = new Map();
+    state.manual.talentos_escolhidos.forEach((tid) => {
+      contagemGerais.set(tid, (contagemGerais.get(tid) || 0) + 1);
     });
 
-    const escolhidos = new Set(state.manual.talentos_escolhidos);
-    listaEl.innerHTML = filtrados
+    const busca = (document.getElementById("man-talentos-busca")?.value || "").trim().toLowerCase();
+    const avaliados = state.opcoes.talentos
+      .filter((t) => {
+        if (!busca) return true;
+        return t.nome.toLowerCase().includes(busca) || String(t.resumo || "").toLowerCase().includes(busca);
+      })
       .map((t) => {
-        const checked = escolhidos.has(t.id);
-        const disabled = !checked && escolhidos.size >= maxGerais;
+        const qtdAtual = contagemGerais.get(t.id) || 0;
+        const jaTemFixo = possuidosBase.has(t.id);
+        const possuidosParaTalento = new Set([
+          ...possuidosBase,
+          ...state.manual.talentos_escolhidos.filter((x) => x !== t.id),
+        ]);
+        const av = avaliarPreRequisitosTalentoFront(t, possuidosParaTalento);
+        const selecionado = qtdAtual > 0;
+        return { t, qtdAtual, jaTemFixo, av, selecionado };
+      })
+      .sort((a, b) => {
+        const scoreA = (a.selecionado ? 2 : 0) + (a.av.elegivel ? 1 : 0);
+        const scoreB = (b.selecionado ? 2 : 0) + (b.av.elegivel ? 1 : 0);
+        if (scoreB !== scoreA) return scoreB - scoreA;
+        return a.t.nome.localeCompare(b.t.nome, "pt-BR");
+      });
+
+    listaEl.innerHTML = avaliados
+      .map(({ t, qtdAtual, jaTemFixo, av, selecionado }) => {
+        const semSlot = state.manual.talentos_escolhidos.length >= maxGerais;
+        const motivoTxt = av.elegivel ? "" : `<span class="dnd35-tal-motivo">${esc(av.motivos.join(" • "))}</span>`;
+        if (t.multiplas_escolhas) {
+          const podeMais = !semSlot && av.elegivel;
+          const podeMenos = qtdAtual > 0;
+          return `
+            <div class="dnd35-check-item ${!av.elegivel ? "is-ineligible" : ""}">
+              <div class="dnd35-tal-stepper">
+                <button type="button" class="dnd35-tal-step-btn" data-tal-step="-1" data-tal-id="${esc(t.id)}" ${podeMenos ? "" : "disabled"} aria-label="Remover ${esc(t.nome)}">−</button>
+                <span class="dnd35-tal-step-qtd">${esc(qtdAtual)}</span>
+                <button type="button" class="dnd35-tal-step-btn" data-tal-step="1" data-tal-id="${esc(t.id)}" ${podeMais ? "" : "disabled"} aria-label="Adicionar ${esc(t.nome)}">+</button>
+              </div>
+              <span>
+                <span class="dnd35-check-nome">${esc(t.nome)} <small>(repetível)</small></span>
+                <span class="dnd35-check-desc">${esc(t.resumo || "")}</span>
+                ${motivoTxt}
+              </span>
+            </div>`;
+        }
+        const bloqueadoRepetido = jaTemFixo && !selecionado;
+        const disabled = !selecionado && (semSlot || !av.elegivel || bloqueadoRepetido);
         return `
-          <label class="dnd35-check-item ${disabled ? "is-disabled" : ""}">
-            <input type="checkbox" data-tal-id="${esc(t.id)}" ${checked ? "checked" : ""} ${disabled ? "disabled" : ""}>
+          <label class="dnd35-check-item ${disabled ? "is-disabled" : ""} ${!av.elegivel ? "is-ineligible" : ""}">
+            <input type="checkbox" data-tal-id="${esc(t.id)}" ${selecionado ? "checked" : ""} ${disabled ? "disabled" : ""}>
             <span>
-              <span class="dnd35-check-nome">${esc(t.nome)}</span>
+              <span class="dnd35-check-nome">${esc(t.nome)}${jaTemFixo ? " <small>(Já concedido)</small>" : ""}</span>
               <span class="dnd35-check-desc">${esc(t.resumo || "")}</span>
+              ${motivoTxt}
             </span>
           </label>`;
       })
       .join("");
 
-    listaEl.querySelectorAll("[data-tal-id]").forEach((chk) => {
+    listaEl.querySelectorAll('input[type="checkbox"][data-tal-id]').forEach((chk) => {
       chk.addEventListener("change", () => {
         const tid = chk.getAttribute("data-tal-id");
         if (chk.checked) {
@@ -511,6 +765,29 @@
         renderEditorTalentos();
       });
     });
+
+    listaEl.querySelectorAll("[data-tal-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tid = btn.getAttribute("data-tal-id");
+        const delta = Number(btn.getAttribute("data-tal-step"));
+        if (delta > 0) {
+          if (state.manual.talentos_escolhidos.length < maxGerais) {
+            state.manual.talentos_escolhidos.push(tid);
+          }
+        } else {
+          const idx = state.manual.talentos_escolhidos.lastIndexOf(tid);
+          if (idx >= 0) state.manual.talentos_escolhidos.splice(idx, 1);
+        }
+        renderEditorTalentos();
+      });
+    });
+
+    const contagemTotal = new Map(contagemGerais);
+    if (state.manual.talento_bonus_classe) {
+      const tb = state.manual.talento_bonus_classe;
+      contagemTotal.set(tb, (contagemTotal.get(tb) || 0) + 1);
+    }
+    renderEspecializacoesTalentos(contagemTotal);
   }
 
   function renderEditorEquipEMagias() {
@@ -705,7 +982,8 @@
 
   async function atualizarPreviewMagias(aplicarSugestao = false) {
     const prevEl = document.getElementById("man-magias-preview");
-    if (!prevEl) return;
+    const cls = getClasse(state.manual.classe_id);
+    if (!prevEl || !cls?.conjuracao || Number(cls.conjuracao.nivel_inicio || 1) > 1) return;
     try {
       const [sug, catalogo] = await Promise.all([
         postJson("/api/dnd35/sugerir-etapa", {
@@ -774,6 +1052,8 @@
     const prox = document.getElementById("btn-man-proximo");
     if (ant) ant.disabled = etapa === 1;
     if (prox) prox.disabled = etapa === 5;
+    if (etapa === 4) renderEditorTalentos();
+    if (etapa === 5) atualizarPreviewMagias();
   }
 
   function abrirModo(modo) {
@@ -812,6 +1092,12 @@
         });
         state.manual.talentos_escolhidos = [...(f.talentos.talentos_escolhidos || [])];
         state.manual.talento_bonus_classe = f.talentos.talento_bonus_classe || "";
+        state.manual.talentos_especializacoes = Object.fromEntries(
+          Object.entries(f.talentos.talentos_especializacoes || {}).map(([k, v]) => [
+            k,
+            Array.isArray(v) ? [...v] : [v],
+          ])
+        );
         const eq = f.combate.equipamento_carga;
         state.manual.armadura_id = eq.armadura?.id || "";
         state.manual.escudo_id = eq.escudo?.id || "";
@@ -898,12 +1184,14 @@
       renderEditorAtributos();
       renderEditorPericias();
       renderEditorTalentos();
+      atualizarPreviewMagias();
     });
     document.getElementById("man-classe")?.addEventListener("change", (e) => {
       state.manual.classe_id = e.target.value;
       state.manual.graduacoes_pericias = {};
       state.manual.talentos_escolhidos = [];
       state.manual.talento_bonus_classe = "";
+      state.manual.talentos_especializacoes = {};
       state.manual.magias_escolhidas = { "0": [], "1": [] };
       state.buscaMagias = "";
       aplicarPerfilPadraoClasse(state.manual.classe_id, true);
@@ -953,6 +1241,8 @@
         }
         renderEditorAtributos();
         renderEditorPericias();
+        renderEditorTalentos();
+        atualizarPreviewMagias();
         mostrarFeedback("Atributos gerados e distribuídos com base no método selecionado.");
       } catch (err) {
         mostrarFeedback(err.message, true);
@@ -974,6 +1264,8 @@
         state.manual.atributos_base = sug.atributos;
         renderEditorAtributos();
         renderEditorPericias();
+        renderEditorTalentos();
+        atualizarPreviewMagias();
       } catch (err) {
         mostrarFeedback(err.message, true);
       }
@@ -991,6 +1283,7 @@
         });
         state.manual.graduacoes_pericias = { ...(sug.graduacoes || {}) };
         renderEditorPericias();
+        renderEditorTalentos();
         mostrarFeedback("Perícias sugeridas automaticamente para a classe.");
       } catch (err) {
         mostrarFeedback(err.message, true);
@@ -1001,6 +1294,7 @@
     document.getElementById("man-talentos-busca")?.addEventListener("input", () => renderEditorTalentos());
     document.getElementById("man-talento-bonus")?.addEventListener("change", (e) => {
       state.manual.talento_bonus_classe = e.target.value;
+      renderEditorTalentos();
     });
     document.getElementById("btn-man-sugerir-talentos")?.addEventListener("click", async () => {
       try {
@@ -1092,6 +1386,9 @@
           ? state.manual.talentos_escolhidos
           : undefined,
         talento_bonus_classe: state.manual.talento_bonus_classe || undefined,
+        talentos_especializacoes: Object.keys(state.manual.talentos_especializacoes || {}).length
+          ? state.manual.talentos_especializacoes
+          : undefined,
         armadura_id: state.manual.armadura_id || null,
         escudo_id: state.manual.escudo_id || null,
         armas_ids: state.manual.armas_ids,
