@@ -210,6 +210,12 @@ def calcular_conjuracao_nivel_1(
 
     dominios = _resolver_dominios_clerigo(dominios_ids) if cid == "clerigo" else []
     falha_arcana = calcular_falha_magia_arcana(cid, armadura_id=armadura_id, escudo_id=escudo_id)
+    esp_circ_1 = espacos_por_circulo.get("1") or {}
+    magia_dom_prep = (
+        dominios[0].get("magia_nivel_1")
+        if cid == "clerigo" and dominios and not esp_circ_1.get("bloqueado_por_atributo", True)
+        else None
+    )
 
     return {
         "conjura": True,
@@ -225,6 +231,7 @@ def calcular_conjuracao_nivel_1(
         "magias_conhecidas_max": magias_conhecidas_max,
         "falha_magia_arcana_pct": falha_arcana,
         "dominios": dominios,
+        "magia_dominio_preparada": magia_dom_prep,
         "observacoes": conj.get("observacoes"),
     }
 
@@ -233,6 +240,8 @@ def sugerir_magias_nivel_1(
     classe_id: str,
     atributos_finais: dict[str, Any],
     dominios_ids: list[str] | tuple[str, ...] | None = None,
+    armadura_id: str | None = None,
+    escudo_id: str | None = None,
 ) -> dict[str, Any]:
     """Sugere domínios (Clérigo) e seleção válida de magias de nível 0 e 1."""
     classe = obter_classe(classe_id)
@@ -243,6 +252,8 @@ def sugerir_magias_nivel_1(
         classe_id=cid,
         atributos_finais=atributos_finais,
         dominios_ids=doms_uso if cid == "clerigo" else None,
+        armadura_id=armadura_id,
+        escudo_id=escudo_id,
         nivel=1,
     )
     if not info.get("conjura"):

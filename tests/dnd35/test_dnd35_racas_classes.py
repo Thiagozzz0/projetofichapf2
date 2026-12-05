@@ -150,3 +150,19 @@ class TestRacasEClassesDnd35(unittest.TestCase):
         druida = calcular_classe_nivel_1("druida", atributos, raca_id="humano", tendencia="N")
         self.assertIn("Druídico", druida["tracos_raciais"]["idiomas_basicos"])
         self.assertIn("Silvestre", druida["tracos_raciais"]["idiomas_adicionais_permitidos"])
+
+        # Piso mínimo de 1 PV aplica apenas antes de Vitalidade: max(1, 4 - 4) + 3 = 4
+        pv_vit = calcular_pv_nivel_1(
+            "mago",
+            mod_constituicao=-4,
+            modificadores_extras=[{"valor": 3, "tipo": "sem_tipo", "fonte": "Talento: Vitalidade"}],
+        )
+        self.assertEqual(pv_vit["total"], 4)
+        self.assertTrue(pv_vit["piso_minimo_aplicado"])
+
+        # Clérigo expõe espaco_dominio_extra=True e Gnomo tem condicional contra ilusões nas 3 resistências
+        clerigo = calcular_classe_nivel_1("clerigo", atributos, raca_id="gnomo", tendencia="NB")
+        self.assertTrue(clerigo["conjuracao"]["espaco_dominio_extra"])
+        for res_nome in ("fortitude", "reflexos", "vontade"):
+            conds = clerigo["resistencias"][res_nome]["calculo"]["condicionais"]
+            self.assertTrue(any("ilusões" in (c.get("condicao") or "") for c in conds))

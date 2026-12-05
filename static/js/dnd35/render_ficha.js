@@ -186,9 +186,12 @@
           const ehPreparadaDivina = mag.estilo === "preparada" && mag.tipo === "divina";
           const lista = prep.length ? prep : !ehPreparadaDivina ? conh : [];
           const nomes = lista.length ? lista.map((m) => esc(m.nome)).join(", ") : "Lista completa da classe";
+          const espTexto = esp.espacos_dominio
+            ? `${Number(esp.espacos_base || 0) + Number(esp.espacos_bonus || 0)} + ${esp.espacos_dominio} dom.`
+            : String(esp.espacos_total);
           return `<tr>
             <td><strong>${esc(cStr)}º</strong></td>
-            <td>${esc(esp.espacos_total)}${esp.espacos_dominio ? ` (+${esc(esp.espacos_dominio)} dom.)` : ""}</td>
+            <td>${esc(espTexto)}</td>
             <td>CD ${esc(esp.cd)}</td>
             <td>${nomes}</td>
           </tr>`;

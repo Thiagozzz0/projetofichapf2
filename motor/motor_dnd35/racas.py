@@ -34,7 +34,7 @@ _MAPA_BONUS_RESISTENCIA = {
         "contra encantamentos",
     ),
     "ilusoes": (
-        ("vontade",),
+        ("fortitude", "reflexos", "vontade"),
         "racial",
         "contra ilusões",
     ),

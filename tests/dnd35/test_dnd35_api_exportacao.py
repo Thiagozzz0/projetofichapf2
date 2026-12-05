@@ -495,3 +495,15 @@ class TestApiExportacaoDnd35(unittest.TestCase):
             },
         )
         self.assertEqual(resp_exp_inv.status_code, 400)
+
+        # 5. /api/dnd35/procedural com orcamento_pontos não numérico retorna HTTP 400
+        resp_proc_inv = self.client.post(
+            "/api/dnd35/procedural",
+            json={
+                "classe_id": "guerreiro",
+                "raca_id": "humano",
+                "metodo_atributos": "compra_por_pontos_opcional",
+                "orcamento_pontos": "abc",
+            },
+        )
+        self.assertEqual(resp_proc_inv.status_code, 400)

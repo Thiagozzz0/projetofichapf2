@@ -105,3 +105,10 @@ class TestMagiasDnd35(unittest.TestCase):
                 self.assertEqual(len(sug["conhecidas_sugeridas"]["1"]), 2)
             elif cid == "bardo":
                 self.assertEqual(len(sug["conhecidas_sugeridas"]["0"]), 4)
+
+        # sugerir_magias_nivel_1 considera armadura/escudo na falha arcana e expõe magia de domínio do Clérigo
+        sug_mago = sugerir_magias_nivel_1("mago", atrs, armadura_id="couro_batido")
+        self.assertEqual(sug_mago["falha_magia_arcana_pct"], 15)
+
+        sug_clerigo = sugerir_magias_nivel_1("clerigo", atrs, dominios_ids=["da_cura", "do_bem"])
+        self.assertIsNotNone(sug_clerigo.get("magia_dominio_preparada"))

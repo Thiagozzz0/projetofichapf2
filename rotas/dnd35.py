@@ -281,6 +281,8 @@ def api_dnd35_sugerir_etapa():
                 classe_id=classe["id"],
                 atributos_finais=atributos_finais,
                 dominios_ids=payload.get("dominios_ids"),
+                armadura_id=payload.get("armadura_id"),
+                escudo_id=payload.get("escudo_id"),
             )
             return jsonify({"etapa": "magias", **sug}), 200
 
@@ -318,11 +320,11 @@ def api_dnd35_procedural():
     raca_id = payload.get("raca_id") or None
     metodo_atributos = str(payload.get("metodo_atributos") or "padrao_4d6_descarta_menor").strip()
     orcamento_raw = payload.get("orcamento_pontos")
-    orcamento_pontos = int(orcamento_raw) if orcamento_raw not in (None, "") else None
     seed = payload.get("seed") if payload.get("seed") not in (None, "") else None
     nome = str(payload.get("nome") or "").strip() or None
 
     try:
+        orcamento_pontos = int(orcamento_raw) if orcamento_raw not in (None, "") else None
         ficha = gerar_personagem_procedural_dnd35(
             classe_id=classe_id,
             raca_id=raca_id,

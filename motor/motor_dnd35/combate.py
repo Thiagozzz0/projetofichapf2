@@ -289,8 +289,17 @@ def calcular_ataque_arma(
                     condicao=f"contra {alvo_txt}",
                 )
 
-    if escudo_id and str(escudo_id).strip().lower() == "escudo_de_corpo":
+    esc_str = str(escudo_id or "").strip().lower()
+    if esc_str == "escudo_de_corpo":
         acum_atq.adicionar(-2, tipo="sem_tipo", fonte="Escudo de corpo")
+    elif esc_str == "broquel":
+        usa_duas_maos_ou_dist = eh_distancia or (
+            (duas_maos or cat_uso == "duas_maos_corpo_a_corpo")
+            and cat_uso != "leve_corpo_a_corpo"
+            and "sempre_arma_leve" not in props
+        )
+        if usa_duas_maos_ou_dist:
+            acum_atq.adicionar(-1, tipo="sem_tipo", fonte="Broquel (arma 2M / distância)")
 
     prof_arma = verificar_proficiencia_arma(
         arma["id"],
@@ -402,19 +411,24 @@ def calcular_combate_nivel_1(
     modificadores_ataque_distancia: list[Modificador | dict[str, Any]] | None = None,
     modificadores_dano_distancia: list[Modificador | dict[str, Any]] | None = None,
     talentos_especializacoes: dict[str, Any] | None = None,
+    equip_carga_precalculado: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Consolida equipamentos, carga, deslocamento, CA, iniciativa, agarrar e ataques."""
     mapa_atr = _extrair_mapa_atributos(atributos_finais)
     forca_total = int(mapa_atr["forca"]["total"])
 
-    equip_carga = calcular_equipamento_e_carga(
-        forca=forca_total,
-        raca_id=raca_id,
-        classe_id=classe_id,
-        armadura_id=armadura_id,
-        escudo_id=escudo_id,
-        armas_ids=armas_ids,
-        peso_extra_kg=peso_extra_kg,
+    equip_carga = (
+        dict(equip_carga_precalculado)
+        if equip_carga_precalculado is not None
+        else calcular_equipamento_e_carga(
+            forca=forca_total,
+            raca_id=raca_id,
+            classe_id=classe_id,
+            armadura_id=armadura_id,
+            escudo_id=escudo_id,
+            armas_ids=armas_ids,
+            peso_extra_kg=peso_extra_kg,
+        )
     )
 
     ca = calcular_ca(
@@ -427,16 +441,6 @@ def calcular_combate_nivel_1(
         categoria_carga=equip_carga["carga"]["categoria"],
         modificadores_extras=modificadores_ca,
     )
-    iniciativa = calcular_iniciativa(
-        atributos_finais=atributos_finais,
-        modificadores_extras=modificadores_iniciativa,
-    )
-    agarrar = calcular_agarrar(
-        bba=bba,
-        atributos_finais=atributos_finais,
-        raca_id=raca_id,
-        modificadores_extras=modificadores_agarrar,
-    )
     prof_armadura = verificar_proficiencia_armadura(
         armadura_id, classe_id=classe_id, talentos_possuidos=talentos_possuidos
     )
@@ -444,6 +448,22 @@ def calcular_combate_nivel_1(
         escudo_id, classe_id=classe_id, talentos_possuidos=talentos_possuidos
     )
     pen_arm_np = int(prof_armadura["penalidade_ataque"]) + int(prof_escudo["penalidade_ataque"])
+    mods_ini = list(modificadores_iniciativa or ())
+    if pen_arm_np < 0:
+        mods_ini.append(
+            Modificador(pen_arm_np, tipo="sem_tipo", fonte="Armadura/Escudo sem proficiência")
+        )
+
+    iniciativa = calcular_iniciativa(
+        atributos_finais=atributos_finais,
+        modificadores_extras=mods_ini,
+    )
+    agarrar = calcular_agarrar(
+        bba=bba,
+        atributos_finais=atributos_finais,
+        raca_id=raca_id,
+        modificadores_extras=modificadores_agarrar,
+    )
     equip_carga["proficiencias"] = {
         "armadura": prof_armadura,
         "escudo": prof_escudo,

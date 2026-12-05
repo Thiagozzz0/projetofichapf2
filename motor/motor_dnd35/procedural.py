@@ -459,6 +459,7 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         modificadores_ataque_distancia=mods_tal.get("ataque_distancia"),
         modificadores_dano_distancia=mods_tal.get("dano_distancia"),
         talentos_especializacoes=talentos_res.get("talentos_especializacoes"),
+        equip_carga_precalculado=equip_previa,
     )
 
     if payload.get("magias_escolhidas") is not None:

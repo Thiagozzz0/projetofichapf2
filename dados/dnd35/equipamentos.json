@@ -2243,7 +2243,8 @@
         "provoca_ado",
         "imobilizacao",
         "desarme_bonus_2",
-        "acuidade_permitida"
+        "acuidade_permitida",
+        "sem_1_5x_forca_duas_maos"
       ],
       "quantidade_por_compra": null,
       "compativel_com": [],

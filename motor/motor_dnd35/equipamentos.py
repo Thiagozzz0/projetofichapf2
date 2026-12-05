@@ -275,10 +275,18 @@ def calcular_equipamento_e_carga(
         carga["bonus_max_destreza"],
     )
 
-    falha_arcana = (
-        (int(armadura["falha_magia_arcana_pct"]) if armadura else 0)
-        + (int(escudo["falha_magia_arcana_pct"]) if escudo else 0)
-    )
+    falha_arm = int(armadura["falha_magia_arcana_pct"]) if armadura else 0
+    falha_esc = int(escudo["falha_magia_arcana_pct"]) if escudo else 0
+    falha_arcana = falha_arm + falha_esc
+
+    cid_norm = str(classe_id or "").strip().lower()
+    cat_arm = str(armadura.get("categoria") or "").strip().lower() if armadura else ""
+    if cid_norm in {"clerigo", "druida", "paladino", "ranger"}:
+        falha_arcana_efetiva = 0
+    elif cid_norm == "bardo" and cat_arm == "leve":
+        falha_arcana_efetiva = falha_esc
+    else:
+        falha_arcana_efetiva = falha_arcana
 
     deslocamento = calcular_deslocamento(
         raca_id=raca["id"],
@@ -298,5 +306,6 @@ def calcular_equipamento_e_carga(
         "penalidade_armadura_efetiva": pen_efetiva,
         "bonus_max_destreza_efetivo": des_max_efetivo,
         "falha_magia_arcana_pct": falha_arcana,
+        "falha_magia_arcana_efetiva_pct": falha_arcana_efetiva,
         "deslocamento": deslocamento,
     }

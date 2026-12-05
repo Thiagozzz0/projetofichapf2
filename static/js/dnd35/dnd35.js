@@ -910,6 +910,11 @@
         const selecionadas = (state.manual.magias_escolhidas[cStr] || []).slice(0, limite);
         state.manual.magias_escolhidas[cStr] = selecionadas;
         const setSel = new Set(selecionadas);
+        const contagemMag = new Map();
+        selecionadas.forEach((idMag) => {
+          contagemMag.set(idMag, (contagemMag.get(idMag) || 0) + 1);
+        });
+        const permiteRepetir = !conhecMax;
 
         const rotuloModo = estilo === "preparada_grimorio"
           ? "Grimório inicial"
@@ -928,6 +933,23 @@
         const checksHtml = lista
           .map((m) => {
             const mid = String(m.magia_id || m.id || "");
+            if (permiteRepetir) {
+              const qtdMag = contagemMag.get(mid) || 0;
+              const podeMais = selecionadas.length < limite;
+              const podeMenos = qtdMag > 0;
+              return `
+                <div class="dnd35-check-item">
+                  <div class="dnd35-tal-stepper">
+                    <button type="button" class="dnd35-tal-step-btn" data-magia-step="-1" data-magia-circ="${esc(cStr)}" data-magia-id="${esc(mid)}" ${podeMenos ? "" : "disabled"} aria-label="Remover ${esc(m.nome)}">−</button>
+                    <span class="dnd35-tal-step-qtd">${esc(qtdMag)}</span>
+                    <button type="button" class="dnd35-tal-step-btn" data-magia-step="1" data-magia-circ="${esc(cStr)}" data-magia-id="${esc(mid)}" ${podeMais ? "" : "disabled"} aria-label="Preparar ${esc(m.nome)}">+</button>
+                  </div>
+                  <span>
+                    <span class="dnd35-check-nome">${esc(m.nome)}</span>
+                    <span class="dnd35-check-desc">${esc(m.resumo || "")}</span>
+                  </span>
+                </div>`;
+            }
             const checked = setSel.has(mid);
             const disabled = !checked && selecionadas.length >= limite;
             return `
@@ -973,7 +995,7 @@
       });
     }
 
-    prevEl.querySelectorAll("[data-magia-id]").forEach((chk) => {
+    prevEl.querySelectorAll('input[type="checkbox"][data-magia-id]').forEach((chk) => {
       chk.addEventListener("change", () => {
         const cStr = chk.getAttribute("data-magia-circ");
         const mid = chk.getAttribute("data-magia-id");
@@ -984,6 +1006,23 @@
         } else {
           state.manual.magias_escolhidas[cStr] = listaSel.filter((x) => x !== mid);
         }
+        renderSelecaoMagias(prevEl, sug, catalogo);
+      });
+    });
+
+    prevEl.querySelectorAll("[data-magia-step]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const cStr = btn.getAttribute("data-magia-circ");
+        const mid = btn.getAttribute("data-magia-id");
+        const delta = Number(btn.getAttribute("data-magia-step"));
+        const listaSel = state.manual.magias_escolhidas[cStr] || [];
+        if (delta > 0) {
+          listaSel.push(mid);
+        } else {
+          const idx = listaSel.lastIndexOf(mid);
+          if (idx >= 0) listaSel.splice(idx, 1);
+        }
+        state.manual.magias_escolhidas[cStr] = listaSel;
         renderSelecaoMagias(prevEl, sug, catalogo);
       });
     });
@@ -1001,6 +1040,8 @@
           raca_id: state.manual.raca_id,
           atributos_base: state.manual.atributos_base,
           dominios_ids: state.manual.classe_id === "clerigo" ? state.manual.dominios_ids : null,
+          armadura_id: state.manual.armadura_id || null,
+          escudo_id: state.manual.escudo_id || null,
         }),
         carregarCatalogoMagiasClasse(state.manual.classe_id),
       ]);

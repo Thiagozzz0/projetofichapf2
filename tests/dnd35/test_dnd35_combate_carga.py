@@ -12,6 +12,7 @@ from motor.motor_dnd35 import (
     calcular_ca,
     calcular_combate_nivel_1,
     calcular_deslocamento,
+    calcular_equipamento_e_carga,
     calcular_iniciativa,
     capacidade_carga_forca,
     verificar_proficiencia_arma,
@@ -348,3 +349,46 @@ class TestCombateECargaDnd35(unittest.TestCase):
         self.assertTrue(
             verificar_proficiencia_arma("espada_bastarda", classe_id="guerreiro", duas_maos=True)["proficiente"]
         )
+
+    def test_broquel_iniciativa_armadura_chicote_e_falha_efetiva_bardo(self) -> None:
+        # Broquel aplica -1 em ataques com arma de 2 mãos ou à distância
+        atq_2m_broquel = calcular_ataque_arma(
+            "espada_larga",
+            bba=1,
+            atributos_finais=self.atributos_guerreiro,
+            raca_id="humano",
+            classe_id="guerreiro",
+            escudo_id="broquel",
+        )
+        # BBA 1 + FOR 3 - 1 broquel = +3
+        self.assertEqual(atq_2m_broquel["bonus_ataque"], 3)
+
+        # Armadura sem proficiência penaliza Iniciativa
+        comb_np = calcular_combate_nivel_1(
+            atributos_finais=self.atributos_ladino_halfling,
+            bba=0,
+            raca_id="halfling",
+            classe_id="feiticeiro",
+            armadura_id="cota_de_malha",
+        )
+        # DES +4 - Pen. Cota de Malha 5 = -1
+        self.assertEqual(comb_np["iniciativa"]["total"], -1)
+
+        # Chicote com duas_maos=True não aplica 1,5x Força
+        atq_chicote = calcular_ataque_arma(
+            "chicote",
+            bba=1,
+            atributos_finais=self.atributos_guerreiro,
+            raca_id="humano",
+            classe_id="guerreiro",
+            talentos_possuidos=["usar_armas_exoticas"],
+            duas_maos=True,
+        )
+        self.assertEqual(atq_chicote["dano_texto"], "1d3+3")
+
+        # Bardo em armadura leve tem falha_magia_arcana_efetiva_pct == 0
+        eq_bardo = calcular_equipamento_e_carga(
+            forca=10, raca_id="humano", classe_id="bardo", armadura_id="couro_batido"
+        )
+        self.assertEqual(eq_bardo["falha_magia_arcana_pct"], 15)
+        self.assertEqual(eq_bardo["falha_magia_arcana_efetiva_pct"], 0)

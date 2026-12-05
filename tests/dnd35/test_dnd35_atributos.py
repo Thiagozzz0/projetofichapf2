@@ -193,3 +193,18 @@ class TestAtributosDnd35(unittest.TestCase):
         )
         # Base 4 + ajuste racial limitado a -1 (piso racial 3) - 2 dano externo = 1
         self.assertEqual(meio_orc_maldicao["atributos"]["inteligencia"]["total"], 1)
+
+        # Booleano em Point Buy deve ser rejeitado explicitamente
+        pb_bool = calcular_custo_point_buy(
+            {
+                "forca": True,
+                "destreza": 10,
+                "constituicao": 10,
+                "inteligencia": 10,
+                "sabedoria": 10,
+                "carisma": False,
+            },
+            pontos_disponiveis=25,
+        )
+        self.assertFalse(pb_bool["valido"])
+        self.assertGreaterEqual(len(pb_bool["erros"]), 2)

@@ -83,27 +83,28 @@ def calcular_pv_nivel_1(
     mod_constituicao: int,
     modificadores_extras: list[Modificador | dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Calcula os Pontos de Vida iniciais (DV cheio + mod CON + extras, mínimo 1)."""
+    """Calcula os Pontos de Vida iniciais (max(1, DV cheio + mod CON) + extras)."""
     classe = obter_classe(classe_id)
     lados = int(classe["dado_vida_lados"])
+    mod_con = int(mod_constituicao)
+
+    total_base_con = lados + mod_con
+    base_pv = max(1, total_base_con)
+    piso_aplicado = total_base_con < 1
 
     acum = AcumuladorBonus()
-    mod_con = int(mod_constituicao)
-    if mod_con != 0:
-        acum.adicionar(mod_con, tipo="sem_tipo", fonte="Constituição")
     if modificadores_extras:
         for item in modificadores_extras:
             acum.adicionar_modificador(item)
 
-    res = acum.resolver(base=lados)
-    total_bruto = res["total"]
-    total = max(1, total_bruto)
+    res = acum.resolver(base=base_pv)
+    total = max(1, res["total"])
     return {
         "dado_vida": classe["dado_vida"],
         "dado_vida_lados": lados,
         "mod_constituicao": mod_con,
         "total": total,
-        "piso_minimo_aplicado": total != total_bruto,
+        "piso_minimo_aplicado": piso_aplicado,
         "calculo": res,
     }
 
@@ -305,6 +306,7 @@ def calcular_classe_nivel_1(
             "estilo": conjuracao.get("estilo"),
             "atributo_chave": conjuracao.get("atributo"),
             "nivel_inicio": niv_inicio,
+            "espaco_dominio_extra": bool(conjuracao.get("espaco_dominio_extra")),
             "magias_por_dia_nivel_1": mpd_1,
             "magias_conhecidas_nivel_1": mc_1,
         }

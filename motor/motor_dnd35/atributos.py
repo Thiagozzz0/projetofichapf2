@@ -70,7 +70,10 @@ def calcular_custo_point_buy(
             erros.append(f"Atributo ausente: {atr}.")
             continue
         bruto = valores[atr]
-        if isinstance(bruto, bool) or not isinstance(bruto, int):
+        if isinstance(bruto, bool):
+            erros.append(f"Valor inválido para {atr}: {bruto!r}.")
+            continue
+        if not isinstance(bruto, int):
             try:
                 val = int(bruto)
             except (TypeError, ValueError):
