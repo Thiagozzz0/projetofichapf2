@@ -246,19 +246,11 @@ body.hub-page {
 .hub-card-emblema--dnd35 {
   background: radial-gradient(circle at center, #fbf3e1 0%, #ead8b8 100%);
   border-color: rgba(155, 116, 52, 0.5);
-  padding: 12px;
+  padding: 14px;
 }
 
-.hub-card-svg-dnd35 {
-  width: 100%;
-  height: 100%;
-  max-width: 190px;
+.hub-card-emblema--dnd35 .hub-card-icone {
   filter: drop-shadow(0 6px 12px rgba(60, 11, 9, 0.22));
-  transition: transform 0.28s ease;
-}
-
-.hub-card:hover .hub-card-svg-dnd35 {
-  transform: scale(1.04);
 }
 
 .hub-card:hover .hub-card-emblema {
