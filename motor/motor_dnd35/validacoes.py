@@ -51,6 +51,23 @@ def _ids_armas_lista_texto(itens: list[str]) -> set[str]:
     return ids
 
 
+def _armas_especializadas_talento(
+    talentos_especializacoes: dict[str, Any] | None,
+    talento_id: str,
+) -> set[str] | None:
+    if not isinstance(talentos_especializacoes, dict):
+        return None
+    bruto = talentos_especializacoes.get(talento_id)
+    if not bruto:
+        return None
+    if isinstance(bruto, (list, tuple, set)):
+        itens = {str(x).strip().lower() for x in bruto if str(x or "").strip()}
+    else:
+        val = str(bruto or "").strip().lower()
+        itens = {val} if val else set()
+    return itens or None
+
+
 def verificar_proficiencia_arma(
     arma_id: str,
     classe_id: str | None = None,
@@ -58,6 +75,8 @@ def verificar_proficiencia_arma(
     talentos_possuidos: list[str] | tuple[str, ...] | set[str] | None = None,
     dominios_ids: list[str] | tuple[str, ...] | set[str] | None = None,
     deus: str | None = None,
+    duas_maos: bool = False,
+    talentos_especializacoes: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Verifica se o personagem possui proficiência com a arma (senão aplica -4 no ataque)."""
     arma = obter_arma(arma_id)
@@ -73,13 +92,19 @@ def verificar_proficiencia_arma(
     dominios = {str(d).strip().lower() for d in (dominios_ids or ())}
 
     cat_prof = str(arma.get("proficiencia") or "simples").strip().lower()
+    props_arma = set(arma.get("propriedades") or ())
     if raca and cat_prof == "exotica":
         fam_ids = _ids_armas_lista_texto(list(raca.get("familiaridade_armas") or []))
         if aid in fam_ids:
             cat_prof = "comum"
+    if duas_maos and cat_prof == "exotica" and "duas_maos_comum" in props_arma:
+        cat_prof = "comum"
 
     prof_armas = [str(x) for x in (classe.get("proficiencias", {}).get("armas") or [])]
     prof_norm = {_norm(x) for x in prof_armas}
+
+    esp_comum = _armas_especializadas_talento(talentos_especializacoes, "usar_arma_comum")
+    esp_exotica = _armas_especializadas_talento(talentos_especializacoes, "usar_armas_exoticas")
 
     proficiente = False
     if cat_prof == "simples" and (
@@ -87,10 +112,13 @@ def verificar_proficiencia_arma(
     ):
         proficiente = True
     elif cat_prof == "comum" and (
-        "todas as armas comuns" in prof_norm or "usar_arma_comum" in talentos
+        "todas as armas comuns" in prof_norm
+        or ("usar_arma_comum" in talentos and (esp_comum is None or aid in esp_comum))
     ):
         proficiente = True
-    elif cat_prof == "exotica" and "usar_armas_exoticas" in talentos:
+    elif cat_prof == "exotica" and (
+        "usar_armas_exoticas" in talentos and (esp_exotica is None or aid in esp_exotica)
+    ):
         proficiente = True
 
     if not proficiente and aid in _ids_armas_lista_texto(prof_armas):
@@ -265,18 +293,60 @@ def _nome_dominio_canonico(texto: str) -> str:
     return n
 
 
+_DOMINIOS_TENDENCIA_REGRAS: dict[str, tuple[str, str]] = {
+    "do_bem": ("B", "Bom"),
+    "do_mal": ("M", "Mau"),
+    "da_ordem": ("L", "Leal"),
+    "do_caos": ("C", "Caótico"),
+}
+
+
 def validar_clerigo_divindade(
     deus_nome_ou_id: str | None,
     tendencia: str,
     dominios_ids: list[str] | tuple[str, ...] | None = None,
+    raca_id: str | None = None,
 ) -> list[dict[str, str]]:
-    """Valida tendência (1 passo) e domínios do Clérigo perante sua divindade oficial."""
-    deus = _obter_deus(deus_nome_ou_id)
-    if not deus:
-        return []
-
+    """Valida tendência (1 passo), domínios de tendência, raça patrona e domínios do Clérigo."""
     avisos: list[dict[str, str]] = []
     tend_pj = str(tendencia or "").strip().upper()
+    cat_dom = mapa_dominios()
+
+    for did in dominios_ids or ():
+        chave_dom = str(did).strip().lower()
+        regra_tend = _DOMINIOS_TENDENCIA_REGRAS.get(chave_dom)
+        if regra_tend and tend_pj in _GRID_TENDENCIAS:
+            letra_req, rotulo = regra_tend
+            if letra_req not in tend_pj:
+                dom_nome = (cat_dom.get(chave_dom) or {}).get("nome") or chave_dom
+                avisos.append(
+                    {
+                        "tipo": "clerigo_dominio_tendencia",
+                        "nivel": "aviso",
+                        "mensagem": (
+                            f"Domínio '{dom_nome}' incompatível com tendência {tend_pj}: "
+                            f"Clérigo precisa ter componente {rotulo} para escolhê-lo."
+                        ),
+                    }
+                )
+
+    deus = _obter_deus(deus_nome_ou_id)
+    if not deus:
+        return avisos
+
+    raca_patrona = str(deus.get("raca_patrona_id") or "").strip().lower()
+    if raca_patrona and raca_id and str(raca_id).strip().lower() != raca_patrona:
+        avisos.append(
+            {
+                "tipo": "clerigo_divindade",
+                "nivel": "aviso",
+                "mensagem": (
+                    f"{deus['nome']} é uma divindade racial ({raca_patrona}); "
+                    f"raça atual do personagem é '{str(raca_id).strip().lower()}'."
+                ),
+            }
+        )
+
     tend_deus = str(deus.get("tendencia_sigla") or "").strip().upper()
 
     if tend_pj in _GRID_TENDENCIAS and tend_deus in _GRID_TENDENCIAS:
@@ -308,7 +378,6 @@ def validar_clerigo_divindade(
                 )
 
     doms_deus = {_nome_dominio_canonico(d) for d in (deus.get("dominios") or [])}
-    cat_dom = mapa_dominios()
     for did in dominios_ids or ():
         dom_obj = cat_dom.get(str(did).strip().lower())
         if not dom_obj:
@@ -338,6 +407,7 @@ def coletar_avisos_regras_nivel_1(
     armas_ids: list[str] | tuple[str, ...] | None = None,
     talentos_possuidos: list[str] | tuple[str, ...] | set[str] | None = None,
     dominios_ids: list[str] | tuple[str, ...] | None = None,
+    talentos_especializacoes: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
     """Consolida avisos de proficiência, juramento druídico e divindade de Clérigo."""
     avisos: list[dict[str, str]] = []
@@ -374,6 +444,7 @@ def coletar_avisos_regras_nivel_1(
             talentos_possuidos=talentos_possuidos,
             dominios_ids=dominios_ids,
             deus=deus,
+            talentos_especializacoes=talentos_especializacoes,
         )
         if not chk_arma["proficiente"] and chk_arma["motivo"]:
             avisos.append(
@@ -384,7 +455,11 @@ def coletar_avisos_regras_nivel_1(
                 }
             )
 
-    if str(classe_id).strip().lower() == "clerigo" and deus:
-        avisos.extend(validar_clerigo_divindade(deus, tendencia, dominios_ids=dominios_ids))
+    if str(classe_id).strip().lower() == "clerigo":
+        avisos.extend(
+            validar_clerigo_divindade(
+                deus, tendencia, dominios_ids=dominios_ids, raca_id=raca_id
+            )
+        )
 
     return avisos

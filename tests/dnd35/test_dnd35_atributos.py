@@ -162,3 +162,34 @@ class TestAtributosDnd35(unittest.TestCase):
         self.assertEqual(nv8["atributos"]["forca"]["total"], 21)
         self.assertEqual(nv8["atributos"]["forca"]["modificador"], 5)
         self.assertEqual(len(nv8["atributos"]["forca"]["calculo"]["sobrepostos"]), 1)
+
+    def test_rerolagem_4d6_padrao_orcamento_fixo_e_piso_int_racial_apenas(self) -> None:
+        # Método padrão 4d6 descarta menor agora aplica regra oficial de rerolagem (mods > 0 e maior >= 14)
+        for seed in range(1, 25):
+            r = rolar_atributos_dnd35("padrao_4d6_descarta_menor", seed=seed)
+            soma_m = sum(calcular_modificador(v) for v in r["valores"])
+            self.assertGreater(soma_m, 0)
+            self.assertGreaterEqual(max(r["valores"]), 14)
+
+        # compra_por_pontos_padrao deve rejeitar orçamento diferente de 25
+        with self.assertRaises(ValueError):
+            rolar_atributos_dnd35("compra_por_pontos_padrao", orcamento_pontos=28)
+
+        # Piso >= 3 aplica apenas sobre a penalidade racial de Meio-Orc; penalidade externa pode reduzir abaixo de 3
+        meio_orc_maldicao = calcular_atributos_finais(
+            {
+                "forca": 10,
+                "destreza": 10,
+                "constituicao": 10,
+                "inteligencia": 4,
+                "sabedoria": 10,
+                "carisma": 10,
+            },
+            raca_id="meio_orc",
+            nivel=1,
+            modificadores_extras={
+                "inteligencia": [{"valor": -2, "tipo": "sem_tipo", "fonte": "Dano de Inteligência"}]
+            },
+        )
+        # Base 4 + ajuste racial limitado a -1 (piso racial 3) - 2 dano externo = 1
+        self.assertEqual(meio_orc_maldicao["atributos"]["inteligencia"]["total"], 1)

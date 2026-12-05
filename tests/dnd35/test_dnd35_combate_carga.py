@@ -14,6 +14,7 @@ from motor.motor_dnd35 import (
     calcular_deslocamento,
     calcular_iniciativa,
     capacidade_carga_forca,
+    verificar_proficiencia_arma,
 )
 
 
@@ -290,4 +291,60 @@ class TestCombateECargaDnd35(unittest.TestCase):
         )
         self.assertTrue(
             any("Tiro Certeiro" in c["fonte"] and c["valor"] == 1 for c in atq_arco["calculo_dano"]["condicionais"])
+        )
+
+    def test_acuidade_escudo_rede_arco_composto_sobrecarregado_e_bastarda_2m(self) -> None:
+        # Acuidade com Arma aplica penalidade do escudo (mesmo sendo proficiente com escudo)
+        atq_acuidade_esc = calcular_ataque_arma(
+            "sabre",
+            bba=1,
+            atributos_finais=self.atributos_ladino_halfling,
+            raca_id="halfling",
+            classe_id="guerreiro",
+            talentos_possuidos=["acuidade_com_arma"],
+            escudo_id="escudo_grande_de_metal",
+        )
+        # BBA 1 + DES 4 + Tam 1 - Pen Escudo 2 = +4
+        self.assertEqual(atq_acuidade_esc["bonus_ataque"], 4)
+
+        # Rede não causa dano letal nem soma Força
+        atq_rede = calcular_ataque_arma(
+            "rede",
+            bba=1,
+            atributos_finais=self.atributos_guerreiro,
+            raca_id="humano",
+            classe_id="guerreiro",
+            talentos_possuidos=["usar_armas_exoticas"],
+        )
+        self.assertEqual(atq_rede["dano_dado"], "—")
+        self.assertEqual(atq_rede["dano_texto"], "—")
+
+        # Arco longo composto aplica penalidade de Força negativa no dano
+        atr_fraco = calcular_atributos_finais(
+            {"forca": 6, "destreza": 14, "constituicao": 10, "inteligencia": 10, "sabedoria": 10, "carisma": 10},
+            raca_id="humano",
+            nivel=1,
+        )
+        atq_comp = calcular_ataque_arma(
+            "arco_longo_composto",
+            bba=1,
+            atributos_finais=atr_fraco,
+            raca_id="humano",
+            classe_id="guerreiro",
+        )
+        self.assertEqual(atq_comp["dano_texto"], "1d8-2")
+
+        # Sobrecarregado: bonus_max_destreza == 0 e deslocamento == 1.5m (inclusive para Anão)
+        carga_sobre = avaliar_carga(peso_total_kg=200.0, forca=10, tamanho="Medio", raca_id="anao")
+        self.assertEqual(carga_sobre["categoria"], "sobrecarregado")
+        self.assertEqual(carga_sobre["bonus_max_destreza"], 0)
+        desl_anao_sobre = calcular_deslocamento("anao", categoria_carga="sobrecarregado")
+        self.assertEqual(desl_anao_sobre["deslocamento_efetivo_m"], 1.5)
+
+        # Espada bastarda com 2 mãos é tratada como arma comum
+        self.assertFalse(
+            verificar_proficiencia_arma("espada_bastarda", classe_id="guerreiro", duas_maos=False)["proficiente"]
+        )
+        self.assertTrue(
+            verificar_proficiencia_arma("espada_bastarda", classe_id="guerreiro", duas_maos=True)["proficiente"]
         )

@@ -484,3 +484,14 @@ class TestApiExportacaoDnd35(unittest.TestCase):
             self.assertIn("+3 adicional(is) por INT", doc_m[1].get_text())
         finally:
             doc_m.close()
+
+        # 4. Exportação com payload bruto inválido deve rejeitar com HTTP 400
+        resp_exp_inv = self.client.post(
+            "/api/dnd35/exportar/txt",
+            json={
+                "classe_id": "paladino",
+                "raca_id": "humano",
+                "tendencia": "CM",
+            },
+        )
+        self.assertEqual(resp_exp_inv.status_code, 400)

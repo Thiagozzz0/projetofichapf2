@@ -137,3 +137,33 @@ class TestPericiasDnd35(unittest.TestCase):
             sug = sugerir_distribuicao_pericias(cls["id"], orcamento, nivel=1)
             self.assertTrue(sug["validacao"]["valido"], f"Falha na sugestão de {cls['id']}")
             self.assertEqual(sug["validacao"]["pontos_restantes"], 0)
+
+    def test_falar_idioma_sem_teto_bardo_e_saltar_por_velocidade(self) -> None:
+        # Bardo pode comprar > 4 idiomas no 1º nível (custo 1 pt/idioma, sem teto)
+        val_bardo = validar_distribuicao_pericias(
+            "bardo", {"falar_idioma": 6}, pontos_disponiveis=6, nivel=1
+        )
+        self.assertTrue(val_bardo["valido"], val_bardo["erros"])
+        self.assertEqual(val_bardo["pontos_gastos"], 6)
+
+        # Velocidade em Saltar: 12m => +4; 6m => -6
+        atributos_hum = calcular_atributos_finais(self.base, raca_id="humano", nivel=1)
+        saltar_12 = calcular_pericias_personagem(
+            "barbaro",
+            atributos_hum,
+            graduacoes={"saltar": 4},
+            raca_id="humano",
+            deslocamento_efetivo_m=12.0,
+        )["pericias"]["saltar"]
+        # 4 grad + 2 FOR + 4 velocidade = 10
+        self.assertEqual(saltar_12["total"], 10)
+
+        saltar_6 = calcular_pericias_personagem(
+            "guerreiro",
+            atributos_hum,
+            graduacoes={"saltar": 4},
+            raca_id="humano",
+            deslocamento_efetivo_m=6.0,
+        )["pericias"]["saltar"]
+        # 4 grad + 2 FOR - 6 velocidade = 0
+        self.assertEqual(saltar_6["total"], 0)

@@ -116,3 +116,47 @@ class TestValidacoesDnd35(unittest.TestCase):
             }
         )
         self.assertEqual([av for av in clerigo_ok["avisos"] if av["tipo"] == "clerigo_divindade"], [])
+
+    def test_clerigo_dominio_tendencia_divindade_racial_e_exotica_especializada(self) -> None:
+        # Clérigo CM sem deus não pode escolher domínio do_bem
+        clerigo_sem_deus = gerar_ficha_dnd35_nivel_1(
+            {
+                "classe_id": "clerigo",
+                "raca_id": "humano",
+                "tendencia": "CM",
+                "dominios_ids": ["do_bem", "da_morte"],
+            }
+        )
+        self.assertTrue(
+            any(av["tipo"] == "clerigo_dominio_tendencia" for av in clerigo_sem_deus["avisos"])
+        )
+
+        # Humano adorando divindade racial anã (Moradin) gera aviso de divindade racial
+        hum_moradin = gerar_ficha_dnd35_nivel_1(
+            {
+                "classe_id": "clerigo",
+                "raca_id": "humano",
+                "tendencia": "LB",
+                "deus": "Moradin",
+                "dominios_ids": ["do_bem", "da_protecao"],
+            }
+        )
+        self.assertTrue(
+            any("divindade racial" in av["mensagem"] for av in hum_moradin["avisos"])
+        )
+
+        # usar_armas_exoticas com especialização libera apenas a arma escolhida
+        chk_ok = verificar_proficiencia_arma(
+            "espada_bastarda",
+            classe_id="guerreiro",
+            talentos_possuidos=["usar_armas_exoticas"],
+            talentos_especializacoes={"usar_armas_exoticas": ["espada_bastarda"]},
+        )
+        self.assertTrue(chk_ok["proficiente"])
+        chk_outro = verificar_proficiencia_arma(
+            "chicote",
+            classe_id="guerreiro",
+            talentos_possuidos=["usar_armas_exoticas"],
+            talentos_especializacoes={"usar_armas_exoticas": ["espada_bastarda"]},
+        )
+        self.assertFalse(chk_outro["proficiente"])

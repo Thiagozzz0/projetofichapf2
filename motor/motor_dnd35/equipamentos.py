@@ -170,7 +170,7 @@ def avaliar_carga(
         reduz_deslocamento = not ignora_desl
     else:
         categoria = "sobrecarregado"
-        des_max = 1
+        des_max = 0
         penalidade = -6
         reduz_deslocamento = True
 
@@ -215,7 +215,10 @@ def calcular_deslocamento(
     carga_reduz = cat_carga in {"media", "pesada", "sobrecarregado"}
     reducao_aplicada = False
 
-    if (armadura_reduz or carga_reduz) and not ignora_pen:
+    if cat_carga == "sobrecarregado":
+        desl = 1.5
+        reducao_aplicada = True
+    elif (armadura_reduz or carga_reduz) and not ignora_pen:
         desl = _reduzir_velocidade(desl)
         reducao_aplicada = True
 

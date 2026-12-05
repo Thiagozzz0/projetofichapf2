@@ -172,7 +172,12 @@ def rolar_atributos_dnd35(
                     f"Orçamento {orcamento} inválido para {metodo!r}; permitidos: {permitidos}."
                 )
         else:
-            orcamento = int(orcamento_pontos) if orcamento_pontos is not None else int(pontos_cfg)
+            orcamento_fixo = int(pontos_cfg)
+            if orcamento_pontos is not None and int(orcamento_pontos) != orcamento_fixo:
+                raise ValueError(
+                    f"Orçamento {orcamento_pontos} inválido para {metodo!r}; valor fixo oficial: {orcamento_fixo}."
+                )
+            orcamento = orcamento_fixo
 
         valor_inicial = int(params["valor_inicial"])
         return {
@@ -392,8 +397,19 @@ def calcular_atributos_finais(
         acum = AcumuladorBonus()
 
         ajuste_raca = ajustes_raciais.get(atr, 0)
-        if ajuste_raca != 0:
-            acum.adicionar(ajuste_raca, tipo="racial", fonte=f"Raça: {raca_nome}")
+        ajuste_raca_efetivo = ajuste_raca
+        piso_racial_aplicado = False
+        # Regra oficial do Livro do Jogador: penalidade racial em Inteligência não reduz abaixo de 3
+        if atr == "inteligencia" and ajuste_raca < 0:
+            if base_val >= 3 and (base_val + ajuste_raca) < 3:
+                ajuste_raca_efetivo = 3 - base_val
+                piso_racial_aplicado = True
+            elif base_val < 3:
+                ajuste_raca_efetivo = 0
+                piso_racial_aplicado = True
+
+        if ajuste_raca_efetivo != 0:
+            acum.adicionar(ajuste_raca_efetivo, tipo="racial", fonte=f"Raça: {raca_nome}")
 
         aumento = aumentos_norm.get(atr, 0)
         if aumento > 0:
@@ -405,10 +421,8 @@ def calcular_atributos_finais(
         res = acum.resolver(base=base_val)
         total_bruto = res["total"]
 
-        # Regra oficial do Livro do Jogador: penalidade racial em Inteligência não reduz abaixo de 3
-        piso = 3 if (atr == "inteligencia" and ajuste_raca < 0) else 1
-        total_final = max(piso, total_bruto)
-        piso_aplicado = total_final != total_bruto
+        total_final = max(1, total_bruto)
+        piso_aplicado = piso_racial_aplicado or (total_final != total_bruto)
         modificador = calcular_modificador(total_final)
         soma_modificadores += modificador
 

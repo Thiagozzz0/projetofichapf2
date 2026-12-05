@@ -122,7 +122,12 @@ def validar_distribuicao_pericias(
             continue
 
         eh_classe = pid in de_classe
-        if eh_classe:
+        if pid == "falar_idioma":
+            if grad != int(grad):
+                erros.append(f"Perícia falar_idioma exige quantidade inteira (recebido {grad}).")
+                continue
+            custo = int(grad) if eh_classe else int(grad) * 2
+        elif eh_classe:
             if grad != int(grad):
                 erros.append(f"Perícia de classe {pid} exige graduação inteira (recebido {grad}).")
                 continue
@@ -132,11 +137,6 @@ def validar_distribuicao_pericias(
                 )
                 continue
             custo = int(grad)
-        elif pid == "falar_idioma":
-            if grad != int(grad):
-                erros.append(f"Perícia falar_idioma exige quantidade inteira (recebido {grad}).")
-                continue
-            custo = int(grad) * 2
         else:
             dobro = grad * 2.0
             if dobro != int(dobro):
@@ -192,6 +192,7 @@ def calcular_pericias_personagem(
     penalidade_armadura: int = 0,
     modificadores_extras: dict[str, list[Modificador | dict[str, Any]]] | None = None,
     pontos_disponiveis: int | None = None,
+    deslocamento_efetivo_m: float | None = None,
 ) -> dict[str, Any]:
     """Calcula todas as 45 perícias do personagem no nível informado (sem sinergias)."""
     niv = int(nivel)
@@ -277,6 +278,17 @@ def calcular_pericias_personagem(
 
         for mod in extras.get(pid, ()):
             acum.adicionar_modificador(mod)
+
+        if pid == "saltar" and deslocamento_efetivo_m is not None:
+            desl = float(deslocamento_efetivo_m)
+            if desl > 9.0:
+                mod_vel = int((desl - 9.0) // 3.0) * 4
+            elif desl < 9.0:
+                mod_vel = -int((9.0 - desl) // 3.0) * 6
+            else:
+                mod_vel = 0
+            if mod_vel != 0:
+                acum.adicionar(mod_vel, tipo="sem_tipo", fonte=f"Deslocamento ({desl:g} m)")
 
         calculo = acum.resolver(base=grad_efetiva)
         pericias_calculadas[pid] = {

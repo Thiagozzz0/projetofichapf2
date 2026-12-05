@@ -134,6 +134,7 @@ class AcumuladorBonus:
 
         # Agrupamentos auxiliares para aplicar empilhamento fora da ordem de inserção
         penalidades_por_chave: dict[tuple[str, str], list[Modificador]] = {}
+        sem_tipo_por_fonte: dict[str, list[Modificador]] = {}
         circunstancia_por_fonte: dict[str, list[Modificador]] = {}
         nao_acumulaveis_por_tipo: dict[str, list[Modificador]] = {}
 
@@ -151,7 +152,12 @@ class AcumuladorBonus:
                     ativos.append(mod)
                 continue
 
-            if mod.tipo in TIPOS_ACUMULAVEIS:
+            if mod.tipo == "sem_tipo":
+                if mod.fonte:
+                    sem_tipo_por_fonte.setdefault(mod.fonte.lower(), []).append(mod)
+                else:
+                    ativos.append(mod)
+            elif mod.tipo in TIPOS_ACUMULAVEIS:
                 ativos.append(mod)
             elif mod.tipo == "circunstancia":
                 if mod.fonte:
@@ -163,6 +169,11 @@ class AcumuladorBonus:
 
         for grupo in penalidades_por_chave.values():
             vencedor, perdidos = _registrar_maior_ou_sobreposto(grupo, escolher_min=True)
+            ativos.append(vencedor)
+            sobrepostos.extend(perdidos)
+
+        for grupo in sem_tipo_por_fonte.values():
+            vencedor, perdidos = _registrar_maior_ou_sobreposto(grupo, escolher_min=False)
             ativos.append(vencedor)
             sobrepostos.extend(perdidos)
 

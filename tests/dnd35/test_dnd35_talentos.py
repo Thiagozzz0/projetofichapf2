@@ -239,3 +239,25 @@ class TestTalentosDnd35(unittest.TestCase):
         self.assertEqual(atq_dist_res["condicionais"][0]["valor"], 1)
         dano_dist_res = resolver_bonus(mods_esp["dano_distancia"])
         self.assertEqual(dano_dist_res["condicionais"][0]["valor"], 1)
+
+    def test_validacao_talentos_independente_de_ordem(self) -> None:
+        # Trespassar informado antes de Ataque Poderoso (entre gerais e entre bônus x gerais)
+        res1 = validar_selecao_talentos(
+            "guerreiro",
+            self.atributos_marcial,
+            bba=1,
+            talentos_escolhidos=["trespassar", "ataque_poderoso"],
+            raca_id="humano",
+            talento_bonus_classe="foco_em_arma",
+        )
+        self.assertTrue(res1["valido"], res1["erros"])
+
+        res2 = validar_selecao_talentos(
+            "guerreiro",
+            self.atributos_marcial,
+            bba=1,
+            talentos_escolhidos=["ataque_poderoso"],
+            raca_id="elfo",
+            talento_bonus_classe="trespassar",
+        )
+        self.assertTrue(res2["valido"], res2["erros"])

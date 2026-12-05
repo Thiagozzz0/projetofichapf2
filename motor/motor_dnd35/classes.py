@@ -317,6 +317,18 @@ def calcular_classe_nivel_1(
         if raca_id
         else None
     )
+    if tracos_raciais is not None:
+        basicos = list(tracos_raciais.get("idiomas_basicos") or [])
+        for idioma in classe.get("idiomas_gratuitos") or ():
+            if idioma and idioma not in basicos:
+                basicos.append(idioma)
+        tracos_raciais["idiomas_basicos"] = basicos
+
+        permitidos = list(tracos_raciais.get("idiomas_adicionais_permitidos") or [])
+        for idioma in classe.get("idiomas_adicionais") or ():
+            if idioma and idioma not in permitidos:
+                permitidos.append(idioma)
+        tracos_raciais["idiomas_adicionais_permitidos"] = permitidos
 
     return {
         "classe_id": classe["id"],

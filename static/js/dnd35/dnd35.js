@@ -504,7 +504,16 @@
       .map((p) => {
         const isCls = deClasse.has(p.id);
         const semAtributo = p.id === "falar_idioma" || !p.atributo_chave;
-        const maxGrad = isCls ? 4 : semAtributo ? Math.max(0, Math.floor(totalPts / 2)) : 2;
+        const maxGrad =
+          p.id === "falar_idioma"
+            ? isCls
+              ? totalPts
+              : Math.max(0, Math.floor(totalPts / 2))
+            : isCls
+              ? 4
+              : semAtributo
+                ? Math.max(0, Math.floor(totalPts / 2))
+                : 2;
         const step = isCls || semAtributo ? 1 : 0.5;
         const grad = Number(state.manual.graduacoes_pericias[p.id] || 0);
 

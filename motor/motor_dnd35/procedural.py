@@ -96,7 +96,7 @@ _PERFIS_CLASSE_NV1: dict[str, dict[str, Any]] = {
         "prioridades_atributos": ("destreza", "inteligencia", "constituicao", "carisma", "sabedoria", "forca"),
         "prioridades_pericias": (
             "abrir_fechaduras",
-            "desarmar_dispositivos",
+            "operar_mecanismo",
             "esconder_se",
             "furtividade",
             "procurar",
@@ -437,6 +437,7 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         penalidade_armadura=equip_previa["penalidade_armadura_efetiva"],
         modificadores_extras=mods_tal["pericias"],
         pontos_disponiveis=classe_res["pontos_pericia"]["total"],
+        deslocamento_efetivo_m=equip_previa["deslocamento"]["deslocamento_efetivo_m"],
     )
 
     combate_res = calcular_combate_nivel_1(
@@ -457,6 +458,7 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         modificadores_ataque_armas=mods_tal.get("ataque_armas"),
         modificadores_ataque_distancia=mods_tal.get("ataque_distancia"),
         modificadores_dano_distancia=mods_tal.get("dano_distancia"),
+        talentos_especializacoes=talentos_res.get("talentos_especializacoes"),
     )
 
     if payload.get("magias_escolhidas") is not None:
@@ -499,6 +501,7 @@ def gerar_ficha_dnd35_nivel_1(payload: dict[str, Any]) -> dict[str, Any]:
         armas_ids=armas_ids,
         talentos_possuidos=talentos_res["talentos_finais"],
         dominios_ids=dominios_finais,
+        talentos_especializacoes=talentos_res.get("talentos_especializacoes"),
     )
 
     return {

@@ -192,6 +192,7 @@ def calcular_ataque_arma(
     penalidade_armadura_nao_proficiente: int = 0,
     dominios_ids: list[str] | tuple[str, ...] | set[str] | None = None,
     deus: str | None = None,
+    talentos_especializacoes: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Calcula bônus de ataque e fórmula de dano para uma arma de ``equipamentos.json``."""
     arma = obter_arma(arma_id)
@@ -203,8 +204,18 @@ def calcular_ataque_arma(
     tamanho = str(raca.get("tamanho") or "Medio") if raca else "Medio"
     mod_tam_atq = int((raca.get("modificadores_tamanho") or {}).get("ataque") or 0) if raca else 0
     usa_pequeno = tamanho.strip().lower() == "pequeno"
-    if arma["id"] == "ataque_desarmado" and str(classe_id or "").strip().lower() == "monge":
+    eh_monge_desarmado = (
+        arma["id"] == "ataque_desarmado" and str(classe_id or "").strip().lower() == "monge"
+    )
+    sem_dano = (
+        arma.get("dano_p") is None
+        and arma.get("dano_m") is None
+        and not eh_monge_desarmado
+    )
+    if eh_monge_desarmado:
         dano_dado = "1d4" if usa_pequeno else "1d6"
+    elif sem_dano:
+        dano_dado = "—"
     else:
         dano_dado = str(arma.get("dano_p") or arma.get("dano_m") or "1d3") if usa_pequeno else str(arma.get("dano_m") or "1d4")
 
@@ -288,6 +299,8 @@ def calcular_ataque_arma(
         talentos_possuidos=talentos_possuidos,
         dominios_ids=dominios_ids,
         deus=deus,
+        duas_maos=duas_maos,
+        talentos_especializacoes=talentos_especializacoes,
     )
     if not prof_arma["proficiente"]:
         acum_atq.adicionar(
@@ -303,10 +316,11 @@ def calcular_ataque_arma(
     if eh_distancia:
         if mod_des != 0:
             acum_atq.adicionar(mod_des, tipo="sem_tipo", fonte="Destreza")
-        if ("arremesso" in props or "usa_forca_no_dano" in props) and mod_for != 0:
-            acum_dano.adicionar(mod_for, tipo="sem_tipo", fonte="Força")
-        elif "penalidade_forca_aplica" in props and mod_for < 0:
-            acum_dano.adicionar(mod_for, tipo="sem_tipo", fonte="Força (penalidade)")
+        if not sem_dano:
+            if ("arremesso" in props or "usa_forca_no_dano" in props) and mod_for != 0:
+                acum_dano.adicionar(mod_for, tipo="sem_tipo", fonte="Força")
+            elif "penalidade_forca_aplica" in props and mod_for < 0:
+                acum_dano.adicionar(mod_for, tipo="sem_tipo", fonte="Força (penalidade)")
     else:
         pode_acuidade = (
             "acuidade_com_arma" in talentos_set
@@ -315,27 +329,37 @@ def calcular_ataque_arma(
         )
         if pode_acuidade:
             acum_atq.adicionar(mod_des, tipo="sem_tipo", fonte="Destreza (Acuidade com Arma)")
+            if escudo_id:
+                esc_obj = obter_escudo(escudo_id)
+                pen_esc = int(esc_obj.get("penalidade_armadura") or 0)
+                if pen_esc < 0 and verificar_proficiencia_escudo(
+                    escudo_id, classe_id=classe_id, talentos_possuidos=talentos_possuidos
+                )["proficiente"]:
+                    acum_atq.adicionar(pen_esc, tipo="sem_tipo", fonte="Escudo (Acuidade com Arma)")
         elif mod_for != 0:
             acum_atq.adicionar(mod_for, tipo="sem_tipo", fonte="Força")
 
-        empunha_duas_maos = (duas_maos or cat_uso == "duas_maos_corpo_a_corpo") and (
-            cat_uso != "leve_corpo_a_corpo" and "sempre_arma_leve" not in props
-        )
-        if empunha_duas_maos and mod_for > 0 and "sem_1_5x_forca_duas_maos" not in props:
-            bonus_for_dano = int(mod_for * 1.5)
-            fonte_dano = "Força (1,5x duas mãos)"
-        else:
-            bonus_for_dano = mod_for
-            fonte_dano = "Força"
+        if not sem_dano:
+            empunha_duas_maos = (duas_maos or cat_uso == "duas_maos_corpo_a_corpo") and (
+                cat_uso != "leve_corpo_a_corpo" and "sempre_arma_leve" not in props
+            )
+            if empunha_duas_maos and mod_for > 0 and "sem_1_5x_forca_duas_maos" not in props:
+                bonus_for_dano = int(mod_for * 1.5)
+                fonte_dano = "Força (1,5x duas mãos)"
+            else:
+                bonus_for_dano = mod_for
+                fonte_dano = "Força"
 
-        if bonus_for_dano != 0:
-            acum_dano.adicionar(bonus_for_dano, tipo="sem_tipo", fonte=fonte_dano)
+            if bonus_for_dano != 0:
+                acum_dano.adicionar(bonus_for_dano, tipo="sem_tipo", fonte=fonte_dano)
 
     res_atq = acum_atq.resolver(base=int(bba))
     res_dano = acum_dano.resolver(base=0)
-    bonus_dano = res_dano["total"]
+    bonus_dano = 0 if sem_dano else res_dano["total"]
 
-    if bonus_dano > 0:
+    if sem_dano:
+        dano_texto = "—"
+    elif bonus_dano > 0:
         dano_texto = f"{dano_dado}+{bonus_dano}"
     elif bonus_dano < 0:
         dano_texto = f"{dano_dado}{bonus_dano}"
@@ -377,6 +401,7 @@ def calcular_combate_nivel_1(
     modificadores_ataque_armas: dict[str, list[Modificador | dict[str, Any]]] | None = None,
     modificadores_ataque_distancia: list[Modificador | dict[str, Any]] | None = None,
     modificadores_dano_distancia: list[Modificador | dict[str, Any]] | None = None,
+    talentos_especializacoes: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Consolida equipamentos, carga, deslocamento, CA, iniciativa, agarrar e ataques."""
     mapa_atr = _extrair_mapa_atributos(atributos_finais)
@@ -452,6 +477,7 @@ def calcular_combate_nivel_1(
                 penalidade_armadura_nao_proficiente=pen_arm_np,
                 dominios_ids=dominios_ids,
                 deus=deus,
+                talentos_especializacoes=talentos_especializacoes,
             )
         )
 

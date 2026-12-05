@@ -83,3 +83,17 @@ class TestBonusTipadosDnd35(unittest.TestCase):
         self.assertEqual(res["total"], 4)
         self.assertEqual(len(res["condicionais"]), 1)
         self.assertEqual(res["condicionais"][0]["condicao"], "contra venenos")
+
+    def test_sem_tipo_mesma_fonte_nao_acumula(self) -> None:
+        res = resolver_bonus(
+            [
+                {"valor": 2, "tipo": "sem_tipo", "fonte": "Aura de Coragem"},
+                {"valor": 4, "tipo": "sem_tipo", "fonte": "Aura de Coragem"},
+                {"valor": 1, "tipo": "sem_tipo", "fonte": "Flanqueando"},
+            ],
+            base=0,
+        )
+        # Mesma fonte ("Aura de Coragem") mantém apenas +4; "Flanqueando" (+1) acumula => +5
+        self.assertEqual(res["bonus_total"], 5)
+        self.assertEqual(len(res["ativos"]), 2)
+        self.assertEqual(len(res["sobrepostos"]), 1)

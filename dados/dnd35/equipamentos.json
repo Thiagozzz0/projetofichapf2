@@ -1984,7 +1984,8 @@
       "propriedades": [
         "disparo",
         "uso_montado_permitido",
-        "forca_composta_75_po_por_ponto"
+        "forca_composta_75_po_por_ponto",
+        "penalidade_forca_aplica"
       ],
       "quantidade_por_compra": null,
       "compativel_com": [],
@@ -2048,7 +2049,8 @@
       "propriedades": [
         "disparo",
         "uso_montado_permitido",
-        "forca_composta_100_po_por_ponto"
+        "forca_composta_100_po_por_ponto",
+        "penalidade_forca_aplica"
       ],
       "quantidade_por_compra": null,
       "compativel_com": [],

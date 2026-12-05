@@ -35,6 +35,26 @@ from .comum import criar_resposta_download, extrair_payload
 bp_dnd35 = Blueprint("dnd35", __name__)
 
 
+def _validar_ficha_gerada_dnd35(ficha: dict[str, Any]) -> tuple[str, Any] | None:
+    tend_val = ficha["classe"].get("tendencia_validacao") or {}
+    if not tend_val.get("valido", True):
+        return (
+            f"Tendência '{tend_val.get('tendencia')}' inválida para a classe. Regra: {tend_val.get('regra')}",
+            tend_val,
+        )
+    if not ficha["talentos"]["valido"]:
+        return (
+            "; ".join(ficha["talentos"]["erros"]) or "Seleção de talentos inválida.",
+            ficha["talentos"]["erros"],
+        )
+    if not ficha["pericias"]["validacao"]["valido"]:
+        return (
+            "; ".join(ficha["pericias"]["validacao"]["erros"]) or "Distribuição de perícias inválida.",
+            ficha["pericias"]["validacao"]["erros"],
+        )
+    return None
+
+
 def _resolver_ficha_dnd35_para_exportacao(payload: dict[str, Any]) -> dict[str, Any]:
     candidato = payload.get("ficha") if isinstance(payload.get("ficha"), dict) else payload
     if (
@@ -44,7 +64,11 @@ def _resolver_ficha_dnd35_para_exportacao(payload: dict[str, Any]) -> dict[str, 
         and isinstance(candidato.get("combate"), dict)
     ):
         return candidato
-    return gerar_ficha_dnd35_nivel_1(payload)
+    ficha = gerar_ficha_dnd35_nivel_1(payload)
+    erro = _validar_ficha_gerada_dnd35(ficha)
+    if erro is not None:
+        raise ValueError(erro[0])
+    return ficha
 
 
 def _resposta_download_dnd35(
@@ -277,37 +301,9 @@ def api_dnd35_gerar():
     except (ValueError, TypeError, KeyError) as exc:
         return jsonify({"erro": str(exc)}), 400
 
-    tend_val = ficha["classe"].get("tendencia_validacao") or {}
-    if not tend_val.get("valido", True):
-        return (
-            jsonify(
-                {
-                    "erro": f"Tendência '{tend_val.get('tendencia')}' inválida para a classe. Regra: {tend_val.get('regra')}",
-                    "detalhes": tend_val,
-                }
-            ),
-            400,
-        )
-    if not ficha["talentos"]["valido"]:
-        return (
-            jsonify(
-                {
-                    "erro": "; ".join(ficha["talentos"]["erros"]) or "Seleção de talentos inválida.",
-                    "detalhes": ficha["talentos"]["erros"],
-                }
-            ),
-            400,
-        )
-    if not ficha["pericias"]["validacao"]["valido"]:
-        return (
-            jsonify(
-                {
-                    "erro": "; ".join(ficha["pericias"]["validacao"]["erros"]) or "Distribuição de perícias inválida.",
-                    "detalhes": ficha["pericias"]["validacao"]["erros"],
-                }
-            ),
-            400,
-        )
+    erro = _validar_ficha_gerada_dnd35(ficha)
+    if erro is not None:
+        return jsonify({"erro": erro[0], "detalhes": erro[1]}), 400
     return jsonify(ficha), 200
 
 

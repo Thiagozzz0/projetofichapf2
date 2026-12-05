@@ -86,7 +86,10 @@
         "rolagem_extra_menor_dado_uma_vez": false,
         "rerolar_uma_habilidade_mantendo_maior": false,
         "trocar_duas_habilidades": false,
-        "regra_rerolagem_completa": null
+        "regra_rerolagem_completa": {
+          "soma_modificadores_min_exclusiva": 0,
+          "maior_atributo_min": 14
+        }
       },
       "descricao": "Jogar 4d6 seis vezes, descartar o menor resultado de cada jogada e distribuir os seis totais entre as habilidades conforme desejar (Livro do Jogador)."
     },
@@ -171,7 +174,10 @@
         "rolagem_extra_menor_dado_uma_vez": true,
         "rerolar_uma_habilidade_mantendo_maior": false,
         "trocar_duas_habilidades": false,
-        "regra_rerolagem_completa": null
+        "regra_rerolagem_completa": {
+          "soma_modificadores_min_exclusiva": 0,
+          "maior_atributo_min": 14
+        }
       },
       "descricao": "Jogue 4d6 seis vezes descartando o menor resultado. Uma única vez durante todo o processo, pode-se jogar novamente o dado que obtiver o menor resultado. Distribuição livre."
     },

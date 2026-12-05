@@ -18,9 +18,9 @@ _CONDICOES_BONUS_PERICIAS_TALENTO: dict[tuple[str, str], str] = {
 _PRIORIDADES_TALENTOS_POR_CLASSE: dict[str, tuple[str, ...]] = {
     "barbaro": ("ataque_poderoso", "trespassar", "vitalidade", "iniciativa_aprimorada", "fortitude_maior"),
     "bardo": ("iniciativa_aprimorada", "esquiva", "negociador", "persuasivo", "prontidao", "tiro_certeiro"),
-    "clerigo": ("vitalidade", "magia_em_combate", "expulsao_adicional", "fortitude_maior", "iniciativa_aprimorada"),
-    "druida": ("foco_em_magia", "magia_em_combate", "vitalidade", "fortitude_maior", "prontidao"),
-    "feiticeiro": ("iniciativa_aprimorada", "magia_em_combate", "vitalidade", "esquiva", "prontidao"),
+    "clerigo": ("vitalidade", "magias_em_combate", "expulsao_adicional", "fortitude_maior", "iniciativa_aprimorada"),
+    "druida": ("foco_em_magia", "magias_em_combate", "vitalidade", "fortitude_maior", "prontidao"),
+    "feiticeiro": ("iniciativa_aprimorada", "magias_em_combate", "vitalidade", "esquiva", "prontidao"),
     "guerreiro": (
         "ataque_poderoso",
         "trespassar",
@@ -30,8 +30,8 @@ _PRIORIDADES_TALENTOS_POR_CLASSE: dict[str, tuple[str, ...]] = {
         "tiro_certeiro",
         "vitalidade",
     ),
-    "ladino": ("iniciativa_aprimorada", "esquiva", "dedos_lepidos", "acrobatico", "furtivo", "tiro_certeiro"),
-    "mago": ("iniciativa_aprimorada", "magia_em_combate", "foco_em_magia", "vitalidade", "prontidao"),
+    "ladino": ("iniciativa_aprimorada", "esquiva", "dedos_lepidos", "acrobatico", "sorrateiro", "tiro_certeiro"),
+    "mago": ("iniciativa_aprimorada", "magias_em_combate", "foco_em_magia", "vitalidade", "prontidao"),
     "monge": ("esquiva", "iniciativa_aprimorada", "reflexos_rapidos", "vitalidade", "prontidao"),
     "paladino": ("ataque_poderoso", "trespassar", "vitalidade", "iniciativa_aprimorada", "fortitude_maior"),
     "ranger": ("tiro_certeiro", "tiro_preciso", "iniciativa_aprimorada", "esquiva", "prontidao", "vitalidade"),
@@ -394,7 +394,8 @@ def modificadores_de_talentos(
         elif tid == "iniciativa_aprimorada":
             iniciativa.append(Modificador(4, tipo="sem_tipo", fonte=fonte))
         elif tid == "vitalidade":
-            pv.append(Modificador(3, tipo="sem_tipo", fonte=fonte))
+            fonte_vit = fonte if contagem_esp[tid] == 1 else f"{fonte} #{contagem_esp[tid]}"
+            pv.append(Modificador(3, tipo="sem_tipo", fonte=fonte_vit))
         elif tid == "esquiva":
             ca.append(Modificador(1, tipo="esquiva", fonte=fonte, condicao="contra 1 alvo designado"))
         elif tid == "agarrar_aprimorado":
@@ -502,6 +503,9 @@ def validar_selecao_talentos(
     possuidos = list(slots["automaticos_classe"])
 
     bonus_slots = slots["bonus_classe"]
+    pendentes: list[tuple[str, bool]] = []
+    vistos_nao_repetiveis = set(possuidos)
+
     if bonus_slots:
         regra_bonus = bonus_slots[0]
         if not talento_bonus_classe:
@@ -520,19 +524,12 @@ def validar_selecao_talentos(
                     erros.append(
                         f"Talento '{tid_b}' não pertence à lista de talentos adicionais de {slots['classe_id']}."
                     )
+                elif tid_b in vistos_nao_repetiveis and not tal_bonus.get("multiplas_escolhas"):
+                    erros.append(f"Talento '{tid_b}' não pode ser escolhido mais de uma vez.")
                 else:
-                    _validar_um_talento(
-                        tid_b,
-                        possuidos=possuidos,
-                        erros=erros,
-                        atributos_finais=atributos_finais,
-                        bba=bba,
-                        nivel=nivel,
-                        classe_id=slots["classe_id"],
-                        nivel_conjurador=niv_conj,
-                        graduacoes_pericias=graduacoes_pericias,
-                        ignora_pre_requisitos=bool(regra_bonus.get("ignora_pre_requisitos")),
-                    )
+                    if not tal_bonus.get("multiplas_escolhas"):
+                        vistos_nao_repetiveis.add(tid_b)
+                    pendentes.append((tid_b, bool(regra_bonus.get("ignora_pre_requisitos"))))
             except ValueError as exc:
                 erros.append(str(exc))
     elif talento_bonus_classe:
@@ -546,18 +543,58 @@ def validar_selecao_talentos(
         )
 
     for tid_raw in escolhidos_lista:
-        _validar_um_talento(
-            tid_raw,
-            possuidos=possuidos,
-            erros=erros,
+        try:
+            talento_obj = obter_talento(tid_raw)
+        except ValueError as exc:
+            erros.append(str(exc))
+            continue
+        tid = str(talento_obj["id"])
+        if tid in vistos_nao_repetiveis and not talento_obj.get("multiplas_escolhas"):
+            erros.append(f"Talento '{tid}' não pode ser escolhido mais de uma vez.")
+            continue
+        if not talento_obj.get("multiplas_escolhas"):
+            vistos_nao_repetiveis.add(tid)
+        pendentes.append((tid, False))
+
+    while pendentes:
+        restantes: list[tuple[str, bool]] = []
+        progresso = False
+        for tid, ignora_pr in pendentes:
+            checagem = verificar_pre_requisitos_talento(
+                tid,
+                atributos_finais=atributos_finais,
+                bba=bba,
+                nivel_personagem=nivel,
+                classe_id=slots["classe_id"],
+                nivel_classe=nivel,
+                nivel_conjurador=niv_conj,
+                graduacoes_pericias=graduacoes_pericias,
+                talentos_possuidos=possuidos,
+                ignora_pre_requisitos=ignora_pr,
+            )
+            if checagem["elegivel"]:
+                possuidos.append(tid)
+                progresso = True
+            else:
+                restantes.append((tid, ignora_pr))
+        pendentes = restantes
+        if not progresso:
+            break
+
+    for tid, ignora_pr in pendentes:
+        checagem = verificar_pre_requisitos_talento(
+            tid,
             atributos_finais=atributos_finais,
             bba=bba,
-            nivel=nivel,
+            nivel_personagem=nivel,
             classe_id=slots["classe_id"],
+            nivel_classe=nivel,
             nivel_conjurador=niv_conj,
             graduacoes_pericias=graduacoes_pericias,
-            ignora_pre_requisitos=False,
+            talentos_possuidos=possuidos,
+            ignora_pre_requisitos=ignora_pr,
         )
+        erros.append(f"Pré-requisitos não atendidos para '{tid}': {'; '.join(checagem['motivos'])}")
 
     esp = _normalizar_especializacoes(talentos_especializacoes)
     if esp.get("foco_em_pericia"):

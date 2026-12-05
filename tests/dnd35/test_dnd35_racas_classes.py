@@ -144,3 +144,9 @@ class TestRacasEClassesDnd35(unittest.TestCase):
             self.assertEqual(calcular_nivel_conjurador(cid, nivel=1), 0)
         self.assertEqual(calcular_nivel_conjurador("paladino", nivel=4), 2)
         self.assertEqual(calcular_nivel_conjurador("ranger", nivel=4), 2)
+
+        # Druida recebe Druídico gratuito e Silvestre como adicional permitido
+        atributos = calcular_atributos_finais(self.base_padrao, raca_id="humano", nivel=1)
+        druida = calcular_classe_nivel_1("druida", atributos, raca_id="humano", tendencia="N")
+        self.assertIn("Druídico", druida["tracos_raciais"]["idiomas_basicos"])
+        self.assertIn("Silvestre", druida["tracos_raciais"]["idiomas_adicionais_permitidos"])
