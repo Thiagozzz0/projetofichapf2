@@ -341,11 +341,12 @@ class TestApiExportacaoDnd35(unittest.TestCase):
 
         resp_html = self.client.get("/dnd35")
         self.assertEqual(resp_html.status_code, 200)
-        self.assertIn("icone-dnd35.svg", resp_html.get_data(as_text=True))
+        self.assertIn("icone-dnd35.png", resp_html.get_data(as_text=True))
 
-        resp_svg = self.client.get("/static/img/icone-dnd35.svg")
-        self.assertEqual(resp_svg.status_code, 200)
-        self.assertIn("image/svg+xml", resp_svg.content_type)
+        resp_png = self.client.get("/static/img/icone-dnd35.png")
+        self.assertEqual(resp_png.status_code, 200)
+        self.assertIn("image/png", resp_png.content_type)
+        resp_png.close()
 
         truques = [m["magia_id"] for m in listar_magias_classe("feiticeiro", 0)]
         circ1 = [m["magia_id"] for m in listar_magias_classe("feiticeiro", 1)]

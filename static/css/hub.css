@@ -244,8 +244,8 @@ body.hub-page {
 }
 
 .hub-card-emblema--dnd35 {
-  background: radial-gradient(circle at center, #fbf3e1 0%, #ead8b8 100%);
-  border-color: rgba(155, 116, 52, 0.5);
+  background: radial-gradient(circle at center, #f6f1e1 0%, #dfd5b6 100%);
+  border-color: rgba(154, 130, 48, 0.5);
   padding: 14px;
 }
 
@@ -442,8 +442,8 @@ html[data-tema="escuro"] body.hub-page .hub-card-emblema--pf2 {
 }
 
 html[data-tema="escuro"] body.hub-page .hub-card-emblema--dnd35 {
-  background: radial-gradient(circle at center, #2d211b 0%, #1b1310 100%);
-  border-color: rgba(201, 162, 89, 0.4);
+  background: radial-gradient(circle at center, #29251b 0%, #171510 100%);
+  border-color: rgba(196, 171, 82, 0.42);
 }
 
 html[data-tema="escuro"] body.hub-page .hub-card-nome,

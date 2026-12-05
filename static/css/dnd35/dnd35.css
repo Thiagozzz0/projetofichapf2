@@ -1,35 +1,41 @@
-/* D&D 3.5 — Identidade Visual PHB 3.5 (Pergaminho Clássico + Carmesim + Ouro Antigo) */
+/* D&D 3.5 — Identidade Visual PHB 3.5 (Pergaminho Antigo + Latão Envelhecido + Carmesim Rubi + Ferro Forjado) */
 
 :root {
-  --dnd35-bg: #efe4cf;
-  --dnd35-bg-soft: #e3d2b3;
-  --dnd35-paper: #fcf7eb;
-  --dnd35-tint: #f4ead6;
-  --dnd35-border: #c5ae86;
-  --dnd35-border-soft: #dfd0b2;
-  --dnd35-accent: #7a1c17;
-  --dnd35-accent-dark: #4b0f0c;
-  --dnd35-gold: #a5792e;
-  --dnd35-gold-soft: #dfc07b;
-  --dnd35-ink: #231912;
-  --dnd35-muted: #5f4e40;
-  --dnd35-shadow: 0 10px 26px rgba(49, 25, 13, 0.09);
+  --dnd35-bg: #eee8d8;
+  --dnd35-bg-soft: #e0d6be;
+  --dnd35-paper: #faf7ef;
+  --dnd35-tint: #f2ecdc;
+  --dnd35-border: #c2b285;
+  --dnd35-border-soft: #dcd2b4;
+  --dnd35-accent: #9b1f1c;
+  --dnd35-accent-dark: #681311;
+  --dnd35-accent-fill: #8f1d1a;
+  --dnd35-gold: #9a8230;
+  --dnd35-gold-soft: #d5bf6a;
+  --dnd35-iron: #1b1812;
+  --dnd35-iron-mid: #2d271a;
+  --dnd35-ink: #1f1c16;
+  --dnd35-muted: #5b5342;
+  --dnd35-shadow: 0 10px 28px rgba(31, 26, 16, 0.1);
 }
 
 html[data-tema="escuro"] body.dnd35-page {
-  --dnd35-bg: #171310;
-  --dnd35-bg-soft: #100d0b;
-  --dnd35-paper: #221b16;
-  --dnd35-tint: #2b221c;
-  --dnd35-border: #4d3e30;
-  --dnd35-border-soft: #3a2e24;
-  --dnd35-accent: #cf5d52;
-  --dnd35-accent-dark: #5a1815;
-  --dnd35-gold: #c9a155;
-  --dnd35-gold-soft: #e5c686;
-  --dnd35-ink: #efe5d5;
-  --dnd35-muted: #bfb09a;
-  --dnd35-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
+  --dnd35-bg: #141310;
+  --dnd35-bg-soft: #0e0d0b;
+  --dnd35-paper: #1e1c17;
+  --dnd35-tint: #27241d;
+  --dnd35-border: #4d4530;
+  --dnd35-border-soft: #363124;
+  --dnd35-accent: #de5a50;
+  --dnd35-accent-dark: #6f1715;
+  --dnd35-accent-fill: #99221e;
+  --dnd35-gold: #c4ab52;
+  --dnd35-gold-soft: #e0cb7c;
+  --dnd35-iron: #11100d;
+  --dnd35-iron-mid: #231f16;
+  --dnd35-ink: #f0eadc;
+  --dnd35-muted: #b8af99;
+  --dnd35-shadow: 0 14px 34px rgba(0, 0, 0, 0.52);
 }
 
 * {
@@ -47,18 +53,24 @@ body.dnd35-page {
   font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--dnd35-ink);
   background:
-    radial-gradient(ellipse at top center, rgba(165, 121, 46, 0.14) 0%, transparent 62%),
+    radial-gradient(ellipse at top center, rgba(154, 130, 48, 0.14) 0%, transparent 62%),
     linear-gradient(180deg, var(--dnd35-bg) 0%, var(--dnd35-bg-soft) 100%);
   display: flex;
   flex-direction: column;
   min-height: 100vh;
 }
 
+html[data-tema="escuro"] body.dnd35-page {
+  background:
+    radial-gradient(ellipse at top center, rgba(196, 171, 82, 0.08) 0%, transparent 62%),
+    linear-gradient(180deg, var(--dnd35-bg) 0%, var(--dnd35-bg-soft) 100%);
+}
+
 .dnd35-topbar {
-  background: linear-gradient(135deg, var(--dnd35-accent-dark) 0%, var(--dnd35-accent) 100%);
-  color: #fdf7eb;
+  background: linear-gradient(135deg, var(--dnd35-iron) 0%, var(--dnd35-iron-mid) 52%, var(--dnd35-iron) 100%);
+  color: #faf7ef;
   border-bottom: 3px solid var(--dnd35-gold);
-  box-shadow: 0 4px 16px rgba(34, 15, 10, 0.18);
+  box-shadow: 0 4px 18px rgba(17, 16, 13, 0.28);
 }
 
 .dnd35-topbar-inner {
@@ -85,19 +97,13 @@ body.dnd35-page {
   gap: 12px;
 }
 
-.dnd35-marca-selo {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: rgba(253, 247, 235, 0.14);
-  border: 1px solid rgba(223, 192, 123, 0.65);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.92rem;
-  font-weight: 800;
-  color: #f4d692;
+.dnd35-marca-logo {
+  height: 44px;
+  width: auto;
+  max-width: 155px;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.5));
 }
 
 .dnd35-marca-titulo {
@@ -106,13 +112,13 @@ body.dnd35-page {
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: 0.03em;
-  color: #fdf7eb;
+  color: #faf7ef;
 }
 
 .dnd35-marca-sub {
   margin: 2px 0 0;
   font-size: 0.78rem;
-  color: rgba(253, 247, 235, 0.8);
+  color: rgba(240, 234, 220, 0.8);
 }
 
 .dnd35-btn-voltar,
@@ -120,9 +126,9 @@ body.dnd35-page {
   min-height: 44px;
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(223, 192, 123, 0.55);
-  background: rgba(253, 247, 235, 0.14);
-  color: #fdf7eb;
+  border: 1px solid rgba(213, 191, 106, 0.55);
+  background: rgba(250, 247, 239, 0.09);
+  color: #faf7ef;
   font-size: 0.86rem;
   font-weight: 600;
   text-decoration: none;
@@ -137,8 +143,8 @@ body.dnd35-page {
 
 .dnd35-btn-voltar:hover,
 .dnd35-btn-tema:hover {
-  background: rgba(253, 247, 235, 0.24);
-  border-color: #f2d48f;
+  background: rgba(213, 191, 106, 0.22);
+  border-color: #e0cb7c;
 }
 
 .dnd35-main {
@@ -155,7 +161,7 @@ body.dnd35-page {
 .dnd35-hero {
   background: var(--dnd35-paper);
   border: 1px solid var(--dnd35-border);
-  border-top: 4px solid var(--dnd35-accent);
+  border-top: 4px solid var(--dnd35-gold);
   border-radius: 14px;
   padding: 24px;
   box-shadow: var(--dnd35-shadow);
@@ -211,9 +217,9 @@ body.dnd35-page {
 }
 
 .dnd35-marco--ativo {
-  color: #fdf7eb;
-  background: var(--dnd35-accent);
-  border-color: var(--dnd35-gold);
+  color: #faf7ef;
+  background: var(--dnd35-accent-fill);
+  border-color: var(--dnd35-gold-soft);
 }
 
 .dnd35-marco-seta {
@@ -281,8 +287,8 @@ body.dnd35-page {
 }
 
 .dnd35-btn--primario {
-  background: linear-gradient(135deg, var(--dnd35-accent-dark), var(--dnd35-accent));
-  color: #fdf7eb;
+  background: linear-gradient(135deg, var(--dnd35-accent-dark) 0%, var(--dnd35-accent-fill) 100%);
+  color: #faf7ef;
 }
 
 .dnd35-btn--secundario {
@@ -388,6 +394,11 @@ body.dnd35-page {
 }
 
 @media (max-width: 480px) {
+  .dnd35-marca-logo {
+    height: 36px;
+    max-width: 126px;
+  }
+
   .dnd35-main {
     padding: 18px 14px 32px;
   }
@@ -511,15 +522,19 @@ body.dnd35-page {
 }
 
 .dnd35-btn-mini--destaque {
-  background: linear-gradient(135deg, var(--dnd35-accent-dark), var(--dnd35-accent));
-  color: #fdf7eb;
+  background: linear-gradient(135deg, var(--dnd35-accent-dark) 0%, var(--dnd35-accent-fill) 100%);
+  color: #faf7ef;
   border-color: var(--dnd35-gold);
 }
 
 .dnd35-btn-mini--ouro {
-  background: rgba(165, 121, 46, 0.16);
+  background: rgba(154, 130, 48, 0.16);
   border-color: var(--dnd35-gold);
   color: var(--dnd35-ink);
+}
+
+html[data-tema="escuro"] body.dnd35-page .dnd35-btn-mini--ouro {
+  background: rgba(196, 171, 82, 0.16);
 }
 
 .dnd35-btn--compacto {
@@ -548,9 +563,9 @@ body.dnd35-page {
 }
 
 .dnd35-etapa-tab.is-active {
-  background: var(--dnd35-accent);
-  color: #fdf7eb;
-  border-color: var(--dnd35-gold);
+  background: var(--dnd35-accent-fill);
+  color: #faf7ef;
+  border-color: var(--dnd35-gold-soft);
 }
 
 .dnd35-etapa-toolbar {
@@ -674,8 +689,9 @@ body.dnd35-page {
 }
 
 .dnd35-table th {
-  background: var(--dnd35-accent);
-  color: #fdf7eb;
+  background: linear-gradient(180deg, var(--dnd35-iron-mid) 0%, var(--dnd35-iron) 100%);
+  color: #f3e4b2;
+  border-bottom: 2px solid var(--dnd35-gold);
   text-align: left;
   padding: 10px 12px;
   font-family: "Cinzel", Georgia, serif;
@@ -691,7 +707,11 @@ body.dnd35-page {
 }
 
 .dnd35-table tbody tr:nth-child(even) {
-  background: rgba(165, 121, 46, 0.06);
+  background: rgba(154, 130, 48, 0.06);
+}
+
+html[data-tema="escuro"] body.dnd35-page .dnd35-table tbody tr:nth-child(even) {
+  background: rgba(196, 171, 82, 0.05);
 }
 
 .dnd35-grad-input {
@@ -715,8 +735,12 @@ body.dnd35-page {
 }
 
 .dnd35-tag-classe--sim {
-  background: rgba(122, 28, 23, 0.14);
+  background: rgba(155, 31, 28, 0.13);
   color: var(--dnd35-accent);
+}
+
+html[data-tema="escuro"] body.dnd35-page .dnd35-tag-classe--sim {
+  background: rgba(222, 90, 80, 0.18);
 }
 
 .dnd35-tag-classe--nao {
@@ -1027,13 +1051,17 @@ body.dnd35-page {
 }
 
 .dnd35-avisos-box {
-  background: rgba(165, 40, 34, 0.08);
-  border: 1px solid #a52822;
-  border-left: 4px solid #a52822;
+  background: rgba(155, 31, 28, 0.08);
+  border: 1px solid var(--dnd35-accent);
+  border-left: 4px solid var(--dnd35-accent);
   border-radius: 10px;
   padding: 12px 14px;
   font-size: 0.88rem;
   color: var(--dnd35-ink);
+}
+
+html[data-tema="escuro"] body.dnd35-page .dnd35-avisos-box {
+  background: rgba(222, 90, 80, 0.12);
 }
 
 .dnd35-avisos-box ul {
