@@ -343,7 +343,11 @@
       if (!tbody) return;
       const filtradas = mostrarTodas
         ? todasPericias
-        : todasPericias.filter((p) => Number(p.graduacao || 0) > 0 || p.de_classe);
+        : todasPericias.filter((p) => Number(p.graduacao || 0) > 0);
+      if (!filtradas.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="dnd35-hint">Nenhuma perícia com graduação alocada.</td></tr>`;
+        return;
+      }
       tbody.innerHTML = filtradas
         .map((p) => {
           let tot = p.total !== null && typeof p.total !== "undefined" ? fmtMod(p.total) : "N/T";
