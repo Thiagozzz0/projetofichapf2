@@ -112,6 +112,99 @@ class TestCCGrimorioInterativo(unittest.TestCase):
         self.assertEqual(f_legado["avisos"], [])
         self.assertEqual([f["id"] for f in f_legado["magias"]["feiticos_por_circulo"]["1"]], ["abencoar_a_agua"])
 
+    def test_grimorio_modo_ficha_sincroniza_exportacao_e_level_up(self) -> None:
+        """Grimório em modo ficha mantém feiticos_por_circulo, conjuracoes_por_classe e referencia_completa sincronizados."""
+        import io
+        import zipfile
+        import pymupdf
+        from motor.motor_cc import (
+            exportar_ficha_cc_docx,
+            exportar_ficha_cc_pdf,
+            exportar_ficha_cc_txt,
+            exportar_ficha_cc_txt_pdf,
+            gerar_ficha_cc,
+            subir_nivel_ficha_cc,
+        )
+        from motor.motor_cc.dados import mapa_magias
+        from motor.motor_cc.exportacao.comum import coletar_referencia_completa_cc
+
+        # 1. JS do Grimório contém todos os helpers de sincronização no modo ficha
+        with self.client.get("/static/js/cc/grimorio.js") as r_js:
+            self.assertEqual(r_js.status_code, 200)
+            js_txt = r_js.get_data(as_text=True)
+            for simbolo in (
+                "_removerFeiticoDaFicha",
+                "_adicionarFeiticoNaFicha",
+                "_limparFeiticosDaFicha",
+                "_sincronizarReferenciaMagiasFicha",
+                "conjuracoes_por_classe",
+                "referencia_completa",
+            ):
+                self.assertIn(simbolo, js_txt)
+
+        # 2. Simula exatamente a troca de magia preparada no modo ficha (remove 'misseis_arcanos', prepara 'armadura_arcana')
+        ficha = gerar_ficha_cc(
+            {
+                "nome": "Kael",
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "nivel": 1,
+                "modo_feiticos": "manual",
+                "feiticos_escolhidos": {
+                    "0": ["luz", "consertar", "alcance_arcano", "prestidigitacao"],
+                    "1": ["misseis_arcanos", "sono"],
+                },
+                "seed": 33,
+            }
+        )
+        mag_sub = mapa_magias()["armadura_arcana"]
+        ficha["magias"]["preparadas_por_circulo"] = {
+            "0": ["luz", "consertar", "alcance_arcano", "prestidigitacao"],
+            "1": ["armadura_arcana", "sono"],
+        }
+        ficha["magias"]["feiticos_por_circulo"]["1"] = [
+            f for f in ficha["magias"]["feiticos_por_circulo"]["1"] if f["id"] != "misseis_arcanos"
+        ]
+        ficha["magias"]["feiticos_por_circulo"]["1"].append(
+            {
+                "id": mag_sub["id"],
+                "nome": mag_sub["nome"],
+                "reversivel": bool(mag_sub.get("reversivel")),
+                "resumo": "Concede proteção mágica (+4 CA).",
+                "descricao": mag_sub.get("descricao", ""),
+                "reverso": mag_sub.get("reverso"),
+                "pagina_livro": mag_sub.get("pagina_livro"),
+                "componentes": mag_sub.get("componentes", ""),
+            }
+        )
+        ficha["referencia_completa"] = coletar_referencia_completa_cc(ficha)
+
+        txt = exportar_ficha_cc_txt(ficha)
+        self.assertIn("Armadura Arcana", txt)
+        self.assertNotIn("Mísseis Arcanos", txt)
+
+        docx_bytes = exportar_ficha_cc_docx(ficha)
+        with zipfile.ZipFile(io.BytesIO(docx_bytes), "r") as zf:
+            xml_txt = zf.read("word/document.xml").decode("utf-8")
+            self.assertIn("Armadura Arcana", xml_txt)
+            self.assertNotIn("Mísseis Arcanos", xml_txt)
+
+        for pdf_bytes in (exportar_ficha_cc_txt_pdf(ficha), exportar_ficha_cc_pdf(ficha)):
+            doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+            try:
+                texto_pdf = "\n".join(pg.get_text("text") for pg in doc)
+                self.assertIn("Armadura Arcana", texto_pdf)
+                self.assertNotIn("Mísseis Arcanos", texto_pdf)
+            finally:
+                doc.close()
+
+        ficha_nv2 = subir_nivel_ficha_cc(ficha, seed=34)
+        ids_nv2_c1 = [f["id"] for f in ficha_nv2["magias"]["feiticos_por_circulo"]["1"]]
+        self.assertIn("armadura_arcana", ids_nv2_c1)
+        self.assertNotIn("misseis_arcanos", ids_nv2_c1)
+        avisos_excesso = [a for a in ficha_nv2.get("avisos", []) if "limite diário" in a]
+        self.assertEqual(avisos_excesso, [])
+
 
 if __name__ == "__main__":
     unittest.main()

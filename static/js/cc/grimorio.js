@@ -112,6 +112,181 @@
     }
   }
 
+  function _resumoCurtoMagia(mag) {
+    const r = String(mag?.resumo || "").trim();
+    if (r) return r;
+    const desc = String(mag?.descricao || "").trim();
+    if (!desc) return "";
+    return desc.length > 140 ? `${desc.slice(0, 137).trimEnd()}...` : desc;
+  }
+
+  function _formatarReversoTexto(reverso) {
+    if (reverso && typeof reverso === "object") {
+      const nomeRev = String(reverso.nome || "Reverso").trim();
+      const descRev = String(reverso.descricao || "").trim();
+      return `Reverso (${nomeRev}): ${descRev}`.trim();
+    }
+    if (typeof reverso === "string" && reverso.trim()) {
+      return `Reverso: ${reverso.trim()}`;
+    }
+    return "";
+  }
+
+  function _removerFeiticoDaFicha(ficha, circStr, magId) {
+    const magias = ficha?.magias;
+    if (!magias) return;
+    if (magias.feiticos_por_circulo && Array.isArray(magias.feiticos_por_circulo[circStr])) {
+      magias.feiticos_por_circulo[circStr] = magias.feiticos_por_circulo[circStr].filter(
+        (f) => f && f.id !== magId
+      );
+    }
+    if (Array.isArray(magias.conjuracoes_por_classe)) {
+      magias.conjuracoes_por_classe.forEach((sub) => {
+        if (sub?.feiticos_por_circulo && Array.isArray(sub.feiticos_por_circulo[circStr])) {
+          sub.feiticos_por_circulo[circStr] = sub.feiticos_por_circulo[circStr].filter(
+            (f) => f && f.id !== magId
+          );
+        }
+      });
+    }
+  }
+
+  function _adicionarFeiticoNaFicha(ficha, circStr, mag) {
+    const magias = ficha?.magias;
+    if (!magias) return;
+    if (!magias.feiticos_por_circulo) {
+      magias.feiticos_por_circulo = {};
+    }
+    const listaFicha = Array.isArray(magias.feiticos_por_circulo[circStr])
+      ? magias.feiticos_por_circulo[circStr]
+      : [];
+    const entrada = {
+      id: mag.id,
+      nome: mag.nome,
+      reversivel: Boolean(mag.reversivel),
+      resumo: _resumoCurtoMagia(mag),
+      descricao: mag.descricao || "",
+      reverso: mag.reverso || null,
+      pagina_livro: mag.pagina_livro || null,
+      componentes: mag.componentes || "",
+    };
+
+    if (Array.isArray(magias.conjuracoes_por_classe) && magias.conjuracoes_por_classe.length) {
+      const cNum = Number(circStr);
+      const compativeis = magias.conjuracoes_por_classe.filter(
+        (sub) => mag?.classes_niveis?.[sub.classe_conjuradora_id] === cNum
+      );
+      const alvoSub =
+        compativeis.find((sub) => {
+          const lim = Number(sub?.espacos_por_circulo?.[circStr]?.total || 0);
+          const atuais = sub?.feiticos_por_circulo?.[circStr] || [];
+          return atuais.length < lim && !atuais.some((f) => f && f.id === mag.id);
+        }) ||
+        compativeis.find((sub) => {
+          const atuais = sub?.feiticos_por_circulo?.[circStr] || [];
+          return !atuais.some((f) => f && f.id === mag.id);
+        }) ||
+        compativeis[0];
+
+      if (alvoSub) {
+        if (!alvoSub.feiticos_por_circulo) alvoSub.feiticos_por_circulo = {};
+        if (!Array.isArray(alvoSub.feiticos_por_circulo[circStr])) {
+          alvoSub.feiticos_por_circulo[circStr] = [];
+        }
+        entrada.classe_origem = alvoSub.classe_conjuradora_nome;
+        entrada.classe_origem_id = alvoSub.classe_conjuradora_id;
+        if (!alvoSub.feiticos_por_circulo[circStr].some((f) => f && f.id === mag.id)) {
+          alvoSub.feiticos_por_circulo[circStr].push({ ...entrada });
+        }
+      }
+    }
+
+    if (!listaFicha.some((f) => f && f.id === mag.id)) {
+      listaFicha.push(entrada);
+    }
+    magias.feiticos_por_circulo[circStr] = listaFicha;
+  }
+
+  function _limparFeiticosDaFicha(ficha) {
+    const magias = ficha?.magias;
+    if (!magias) return;
+    Object.keys(magias.feiticos_por_circulo || {}).forEach((c) => {
+      magias.feiticos_por_circulo[c] = [];
+    });
+    if (Array.isArray(magias.conjuracoes_por_classe)) {
+      magias.conjuracoes_por_classe.forEach((sub) => {
+        Object.keys(sub?.feiticos_por_circulo || {}).forEach((c) => {
+          sub.feiticos_por_circulo[c] = [];
+        });
+      });
+    }
+  }
+
+  function _sincronizarReferenciaMagiasFicha(ficha) {
+    if (!ficha || !Array.isArray(ficha.referencia_completa)) return;
+    const secMag = ficha.referencia_completa.find((s) => s && s.id === "magias");
+    if (!secMag) return;
+    const magias = ficha.magias || {};
+    const espacos = magias.espacos_por_circulo || {};
+    const porCirc = magias.feiticos_por_circulo || {};
+
+    const itemRegras = Array.isArray(secMag.itens) && secMag.itens.length
+      ? secMag.itens[0]
+      : {
+          titulo: "Regras de Conjuração da Classe",
+          descricao: `${secMag.resumo_conjuracao || ""}`.trim(),
+        };
+
+    const itensMagias = [itemRegras];
+    const gruposGrimorio = [];
+
+    Object.keys(porCirc)
+      .sort((a, b) => Number(a) - Number(b))
+      .forEach((circ) => {
+        const listaCirc = porCirc[circ] || [];
+        if (!listaCirc.length) return;
+        const infoEsp = espacos[circ];
+        let espTag = "";
+        if (infoEsp) {
+          const bonusTag = infoEsp.bonus_atributo ? ` (+${infoEsp.bonus_atributo} bônus)` : "";
+          espTag = ` — ${infoEsp.total} espaços/dia${bonusTag}`;
+        }
+        const tituloGrupo = circ === "0" ? `Truques (Nível 0)${espTag}` : `${circ}º Círculo${espTag}`;
+        const itensGrupo = [];
+
+        listaCirc.forEach((f) => {
+          const revMark = f.reversivel ? "*" : "";
+          const pgM = f.pagina_livro ? ` [p. ${f.pagina_livro}]` : "";
+          const comp = String(f.componentes || "").trim();
+          const compTxt = comp ? `Componentes: ${comp} ` : "";
+          const corpo = String(f.descricao || f.resumo || "").trim();
+          const revTxt = _formatarReversoTexto(f.reverso);
+          const descSemComp = [corpo, revTxt].filter(Boolean).join(" ");
+          const descCompleta = `${compTxt}${descSemComp}`.trim();
+          const nomeF = String(f.nome || "").trim();
+
+          itensGrupo.push({
+            titulo: `${nomeF}${revMark}${pgM}`,
+            componentes: comp,
+            descricao: descSemComp,
+          });
+          itensMagias.push({
+            titulo: `${nomeF}${revMark} (${circ === "0" ? "Truque" : `${circ}º Círculo`})${pgM}`,
+            descricao: descCompleta,
+          });
+        });
+
+        gruposGrimorio.push({
+          circulo: String(circ),
+          titulo: tituloGrupo,
+          itens: itensGrupo,
+        });
+      });
+
+    secMag.grupos = gruposGrimorio;
+    secMag.itens = itensMagias;
+  }
+
   function _alternarPreparacaoMagia(mag) {
     const ctx = obterContextoConjuracao();
     avisoLimiteTexto = "";
@@ -121,6 +296,10 @@
     if (circPreparado !== null) {
       const lista = ctx.mapaPreparadas[circPreparado] || [];
       ctx.mapaPreparadas[circPreparado] = lista.filter((id) => id !== mag.id);
+      if (ctx.modo === "ficha" && estado.fichaAtual) {
+        _removerFeiticoDaFicha(estado.fichaAtual, circPreparado, mag.id);
+        _sincronizarReferenciaMagiasFicha(estado.fichaAtual);
+      }
       _aplicarSyncAposAlteracao(ctx);
       renderizarGrimorio();
       return;
@@ -153,21 +332,9 @@
       ctx.mapaPreparadas[circAlvo] = [];
     }
     ctx.mapaPreparadas[circAlvo].push(mag.id);
-    if (ctx.modo === "ficha" && estado.fichaAtual?.magias?.feiticos_por_circulo) {
-      const listaFicha = estado.fichaAtual.magias.feiticos_por_circulo[circAlvo] || [];
-      if (!listaFicha.some((f) => f.id === mag.id)) {
-        listaFicha.push({
-          id: mag.id,
-          nome: mag.nome,
-          reversivel: Boolean(mag.reversivel),
-          resumo: "",
-          descricao: mag.descricao || "",
-          reverso: mag.reverso || null,
-          pagina_livro: mag.pagina_livro || null,
-          componentes: mag.componentes || "",
-        });
-        estado.fichaAtual.magias.feiticos_por_circulo[circAlvo] = listaFicha;
-      }
+    if (ctx.modo === "ficha" && estado.fichaAtual) {
+      _adicionarFeiticoNaFicha(estado.fichaAtual, circAlvo, mag);
+      _sincronizarReferenciaMagiasFicha(estado.fichaAtual);
     }
     _aplicarSyncAposAlteracao(ctx);
     renderizarGrimorio();
@@ -207,6 +374,10 @@
       Object.keys(ctx.mapaPreparadas).forEach((k) => {
         ctx.mapaPreparadas[k] = [];
       });
+      if (ctx.modo === "ficha" && estado.fichaAtual) {
+        _limparFeiticosDaFicha(estado.fichaAtual);
+        _sincronizarReferenciaMagiasFicha(estado.fichaAtual);
+      }
       avisoLimiteTexto = "";
       _aplicarSyncAposAlteracao(ctx);
       renderizarGrimorio();
