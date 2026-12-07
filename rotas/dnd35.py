@@ -343,7 +343,7 @@ def api_dnd35_procedural():
     orcamento_raw = payload.get("orcamento_pontos")
     seed = payload.get("seed") if payload.get("seed") not in (None, "") else None
     nome = str(payload.get("nome") or "").strip() or None
-    regra_pv = str(payload.get("regra_pv") or "rolar").strip().lower()
+    regra_pv = str(payload.get("regra_pv") or "dado_cheio").strip().lower()
 
     try:
         niv = int(payload.get("nivel") or 1)

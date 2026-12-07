@@ -48,14 +48,21 @@ class TestDnd35Nivel5Motor(unittest.TestCase):
     """Testa matemática e regras do motor de D&D 3.5 do 1º ao 5º nível."""
 
     def test_tres_regras_pv_e_piso_minimo(self) -> None:
-        self.assertEqual(set(REGRAS_PV_DND35.keys()), {"maximo", "rolar", "rolar_2x_maior"})
+        self.assertEqual(set(REGRAS_PV_DND35.keys()), {"dado_cheio", "rolar", "rolar_2x_maior"})
+        with self.assertRaises(ValueError):
+            calcular_pv_por_nivel("guerreiro", nivel=5, mod_constituicao=2, regra_pv="maximo")
 
-        pv_max = calcular_pv_por_nivel(
-            "guerreiro", nivel=5, mod_constituicao=2, regra_pv="maximo"
+        pv_cheio = calcular_pv_por_nivel(
+            "guerreiro", nivel=5, mod_constituicao=2, regra_pv="dado_cheio", seed=42
         )
-        # d10 + 2 = 12 por nível -> 60 no nível 5
-        self.assertEqual(pv_max["total"], 60)
-        self.assertEqual(len(pv_max["por_nivel"]), 5)
+        # Dado Cheio: 1º nível máximo (10 + 2 = 12), níveis 2-5 rolados 1x
+        self.assertEqual(len(pv_cheio["por_nivel"]), 5)
+        self.assertEqual(pv_cheio["por_nivel"][0]["rolagem"], 10)
+        self.assertEqual(pv_cheio["por_nivel"][0]["pv"], 12)
+        for item in pv_cheio["por_nivel"][1:]:
+            self.assertEqual(item["origem"], "rolar")
+            self.assertNotIn("rolagens", item)
+            self.assertEqual(item["pv"], max(1, item["rolagem"] + 2))
 
         pv_r1 = calcular_pv_por_nivel(
             "guerreiro", nivel=5, mod_constituicao=2, regra_pv="rolar", seed=42
@@ -64,14 +71,20 @@ class TestDnd35Nivel5Motor(unittest.TestCase):
             "guerreiro", nivel=5, mod_constituicao=2, regra_pv="rolar", seed=42
         )
         self.assertEqual(pv_r1["total"], pv_r1_repeat["total"])
-        self.assertEqual(pv_r1["por_nivel"][0]["rolagem"], 10)  # 1º nível sempre cheio
+        for item in pv_r1["por_nivel"]:
+            self.assertGreaterEqual(item["rolagem"], 1)
+            self.assertLessEqual(item["rolagem"], 10)
+            self.assertEqual(item["pv"], item["rolagem"] + 2)
 
         pv_r2 = calcular_pv_por_nivel(
             "guerreiro", nivel=5, mod_constituicao=2, regra_pv="rolar_2x_maior", seed=42
         )
+        # Rolar 2x vale somente no 1º nível; níveis 2-5 rolam 1x
+        self.assertEqual(len(pv_r2["por_nivel"][0]["rolagens"]), 2)
+        self.assertEqual(pv_r2["por_nivel"][0]["rolagem"], max(pv_r2["por_nivel"][0]["rolagens"]))
         for item in pv_r2["por_nivel"][1:]:
-            self.assertEqual(len(item["rolagens"]), 2)
-            self.assertEqual(item["rolagem"], max(item["rolagens"]))
+            self.assertEqual(item["origem"], "rolar")
+            self.assertNotIn("rolagens", item)
 
         # Piso mínimo: pelo menos 1 PV ganho por nível mesmo com CON muito negativa
         pv_piso = calcular_pv_por_nivel(
@@ -99,7 +112,7 @@ class TestDnd35Nivel5Motor(unittest.TestCase):
                 "classe_id": "guerreiro",
                 "raca_id": "humano",
                 "nivel": 4,
-                "regra_pv": "maximo",
+                "regra_pv": "dado_cheio",
                 "atributos_base": base,
             }
         )
@@ -409,14 +422,14 @@ class TestDnd35Nivel5ApiEExportacao(unittest.TestCase):
                     metodo_atributos="valores_de_elite",
                     seed=77,
                     nivel=5,
-                    regra_pv="maximo",
+                    regra_pv="dado_cheio",
                 )
                 self.assertEqual(ficha["cabecalho"]["nivel"], 5)
-                self.assertEqual(ficha["classe"]["pv"]["regra_pv"], "maximo")
+                self.assertEqual(ficha["classe"]["pv"]["regra_pv"], "dado_cheio")
 
                 txt = exportar_ficha_dnd35_txt(ficha)
                 self.assertIn("Nv. 5", txt)
-                self.assertIn("Regra de PV: Máximo (DV cheio)", txt)
+                self.assertIn("Regra de PV: Dado Cheio (1º Nv.)", txt)
 
                 docx_bytes = exportar_ficha_dnd35_docx(ficha)
                 with zipfile.ZipFile(io.BytesIO(docx_bytes)) as zf:
@@ -431,7 +444,7 @@ class TestDnd35Nivel5ApiEExportacao(unittest.TestCase):
                     self.assertEqual(len(doc), 2)
                     p1_txt = doc[0].get_text()
                     self.assertIn("5", p1_txt)
-                    self.assertIn("PV: Máximo (DV cheio)", p1_txt)
+                    self.assertIn("PV: Dado Cheio (1º Nv.)", p1_txt)
                     if cid in {"clerigo", "druida", "mago"}:
                         p2_txt = doc[1].get_text()
                         # Deve conter magias até 3º círculo preenchidas

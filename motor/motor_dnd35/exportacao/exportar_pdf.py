@@ -104,7 +104,7 @@ def _preencher_pagina_1(page: pymupdf.Page, bloco_p1: dict[str, Any], ficha: dic
     # Estampa discreta do método de atributos (e regra de PV acima do nível 1) no topo da ficha oficial
     estampa_topo = f"Método de Atributos: {formatar_metodo_atributos(cab)}"
     regra_pv_txt = formatar_regra_pv(ficha)
-    if int(cab.get("nivel") or 1) > 1 and regra_pv_txt:
+    if (int(cab.get("nivel") or 1) > 1 or cab.get("regra_pv") != "dado_cheio") and regra_pv_txt:
         estampa_topo += f" | {regra_pv_txt}"
     _escrever_caixa(
         page,

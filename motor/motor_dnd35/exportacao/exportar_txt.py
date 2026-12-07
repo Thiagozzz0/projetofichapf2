@@ -84,7 +84,8 @@ def exportar_ficha_dnd35_txt(ficha: dict[str, Any]) -> str:
         detalhe_pv = ", ".join(f"Nv{x['nivel']}:{x['pv']}" for x in por_niv)
         linhas.append(f"Pontos de Vida (PV): {pv_bloco['total']} (DV d{pv_bloco['dado_vida_lados']} | {detalhe_pv})")
     else:
-        linhas.append(f"Pontos de Vida (PV): {pv_bloco['total']} (DV d{pv_bloco['dado_vida_lados']} cheio)")
+        sufixo_pv = f" | {regra_pv_txt}" if regra_pv_txt else " cheio"
+        linhas.append(f"Pontos de Vida (PV): {pv_bloco['total']} (DV d{pv_bloco['dado_vida_lados']}{sufixo_pv})")
     linhas.append(
         f"CA Normal: {ca['normal']}  (= 10 + Arm {ca['armadura']} + Esc {ca['escudo']} + "
         f"Des {ca['destreza']} + Tam {ca['tamanho']} + Nat {ca['armadura_natural']} + Def {ca['deflexao']} + Out {ca['outros']})"

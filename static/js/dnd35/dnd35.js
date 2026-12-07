@@ -27,7 +27,7 @@
       raca_id: "humano",
       classe_id: "guerreiro",
       nivel: 1,
-      regra_pv: "rolar",
+      regra_pv: "dado_cheio",
       aumento_atributo_nv4: "forca",
       tendencia: "LB",
       deus: "",
@@ -1286,7 +1286,7 @@
     setVal("man-raca", state.manual.raca_id);
     setVal("man-classe", state.manual.classe_id);
     setVal("man-nivel", String(state.manual.nivel || 1));
-    setVal("man-regra-pv", state.manual.regra_pv || "rolar");
+    setVal("man-regra-pv", state.manual.regra_pv || "dado_cheio");
     setVal("man-aumento-nv4", state.manual.aumento_atributo_nv4 || "forca");
     setVal("man-deus", state.manual.deus);
     setVal("man-metodo", state.manual.metodo_atributos);
@@ -1341,7 +1341,7 @@
         state.manual.raca_id = cab.raca_id;
         state.manual.classe_id = cab.classe_id;
         state.manual.nivel = Number(cab.nivel || 1);
-        state.manual.regra_pv = cab.regra_pv || f.classe?.pv?.regra_pv || "rolar";
+        state.manual.regra_pv = cab.regra_pv || f.classe?.pv?.regra_pv || "dado_cheio";
         const aums = cab.aumentos_atributo_nivel || {};
         const primeiroAum = Object.keys(aums)[0];
         const perfilCls = state.opcoes?.perfis_classe?.[cab.classe_id];
@@ -1420,7 +1420,7 @@
       const metodo = document.getElementById("proc-metodo")?.value || "padrao_4d6_descarta_menor";
       const payload = {
         nivel: Number(document.getElementById("proc-nivel")?.value || 1),
-        regra_pv: document.getElementById("proc-regra-pv")?.value || "rolar",
+        regra_pv: document.getElementById("proc-regra-pv")?.value || "dado_cheio",
         raca_id: document.getElementById("proc-raca")?.value || null,
         classe_id: document.getElementById("proc-classe")?.value || null,
         metodo_atributos: metodo,
@@ -1496,7 +1496,7 @@
       renderEditorEquipEMagias();
     });
     document.getElementById("man-regra-pv")?.addEventListener("change", (e) => {
-      state.manual.regra_pv = e.target.value || "rolar";
+      state.manual.regra_pv = e.target.value || "dado_cheio";
     });
     document.getElementById("man-aumento-nv4")?.addEventListener("change", (e) => {
       state.manual.aumento_atributo_nv4 = e.target.value || "forca";
@@ -1683,7 +1683,7 @@
         raca_id: state.manual.raca_id,
         classe_id: state.manual.classe_id,
         nivel,
-        regra_pv: state.manual.regra_pv || "rolar",
+        regra_pv: state.manual.regra_pv || "dado_cheio",
         aumento_atributo_nv4: nivel >= 4 ? state.manual.aumento_atributo_nv4 : undefined,
         tendencia: state.manual.tendencia,
         deus: state.manual.deus || "",

@@ -322,7 +322,7 @@ def gerar_ficha_dnd35(payload: dict[str, Any]) -> dict[str, Any]:
     raca = obter_raca(raca_id)
     perfil = _PERFIS_CLASSE_NV1[classe["id"]]
 
-    regra_pv = str(payload.get("regra_pv") or "rolar").strip().lower()
+    regra_pv = str(payload.get("regra_pv") or "dado_cheio").strip().lower()
     if regra_pv not in REGRAS_PV_DND35:
         raise ValueError(f"Regra de PV inválida: {regra_pv!r}. Opções: {sorted(REGRAS_PV_DND35)}.")
 
@@ -807,7 +807,7 @@ def gerar_personagem_procedural_dnd35(
     seed: int | str | None = None,
     nome: str | None = None,
     nivel: int = 1,
-    regra_pv: str = "rolar",
+    regra_pv: str = "dado_cheio",
 ) -> dict[str, Any]:
     """Gera um personagem completo pronto para jogo (níveis 1 a 5) de forma reproduzível."""
     niv = int(nivel)

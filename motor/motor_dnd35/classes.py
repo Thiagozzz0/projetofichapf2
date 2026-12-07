@@ -13,23 +13,23 @@ from .racas import calcular_tracos_raciais, modificadores_resistencia_raciais, o
 _RE_OURO_INICIAL = re.compile(r"^\s*(\d+)d(\d+)(?:\s*[x×]\s*(\d+))?\s*PO\s*$", re.IGNORECASE)
 
 REGRAS_PV_DND35: dict[str, dict[str, str]] = {
-    "maximo": {
-        "id": "maximo",
-        "nome": "Máximo (DV cheio em todos os níveis)",
-        "rotulo_ficha": "PV: Máximo (DV cheio)",
-        "descricao": "Concede o valor máximo do Dado de Vida + Modificador de Constituição em cada nível.",
+    "dado_cheio": {
+        "id": "dado_cheio",
+        "nome": "Dado Cheio (1º Nv. máximo; 2+ rola 1x)",
+        "rotulo_ficha": "PV: Dado Cheio (1º Nv.)",
+        "descricao": "No 1º nível usa o valor máximo do Dado de Vida + Mod CON; a partir do 2º nível rola 1x o Dado de Vida + Mod CON por nível (mínimo 1/nível).",
     },
     "rolar": {
         "id": "rolar",
-        "nome": "Rolar 1x por nível (cheio no 1º nv.)",
-        "rotulo_ficha": "PV: Rolado (1x/nível)",
-        "descricao": "DV cheio no 1º nível; nos níveis seguintes rola 1x o Dado de Vida + Mod CON (mínimo 1/nível).",
+        "nome": "Rolar 1x (1º Nv. e 2+ rolam 1x)",
+        "rotulo_ficha": "PV: Rolar 1x",
+        "descricao": "Rola aleatoriamente 1x o Dado de Vida + Mod CON no 1º nível e nos níveis seguintes (mínimo 1/nível).",
     },
     "rolar_2x_maior": {
         "id": "rolar_2x_maior",
-        "nome": "Rolar 2x e pegar o maior (cheio no 1º nv.)",
-        "rotulo_ficha": "PV: Rolar 2x (maior)",
-        "descricao": "DV cheio no 1º nível; nos níveis seguintes rola 2x o Dado de Vida e fica com o maior + Mod CON (mínimo 1/nível).",
+        "nome": "Rolar 2x (1º Nv. 2x maior; 2+ rola 1x)",
+        "rotulo_ficha": "PV: Rolar 2x (1º Nv.)",
+        "descricao": "No 1º nível rola 2x o Dado de Vida e fica com o maior + Mod CON; a partir do 2º nível rola 1x o Dado de Vida + Mod CON por nível (mínimo 1/nível).",
     },
 }
 
@@ -103,7 +103,7 @@ def calcular_pv_por_nivel(
     classe_id: str,
     mod_constituicao: int,
     nivel: int = 1,
-    regra_pv: str = "rolar",
+    regra_pv: str = "dado_cheio",
     seed: int | str | None = None,
     pv_por_nivel_manual: list[int | None] | tuple[int | None, ...] | None = None,
     modificadores_extras: list[Modificador | dict[str, Any]] | None = None,
@@ -115,8 +115,8 @@ def calcular_pv_por_nivel(
     if niv < 1 or niv > len(progressao):
         raise ValueError(f"Nível {nivel!r} fora da faixa suportada (1–{len(progressao)}).")
 
-    regra_norm = str(regra_pv or "rolar").strip().lower()
-    if regra_norm not in REGRAS_PV_DND35 and regra_norm != "media":
+    regra_norm = str(regra_pv or "dado_cheio").strip().lower()
+    if regra_norm not in REGRAS_PV_DND35:
         raise ValueError(
             f"Regra de PV inválida: {regra_pv!r}. Use uma de {list(REGRAS_PV_DND35)}."
         )
@@ -136,15 +136,16 @@ def calcular_pv_por_nivel(
             continue
 
         rolagens_detalhe: list[int] | None = None
-        if nv == 1 or regra_norm == "maximo":
-            rol = lados
-        elif regra_norm == "rolar_2x_maior":
-            r1 = rng.randint(1, lados)
-            r2 = rng.randint(1, lados)
-            rol = max(r1, r2)
-            rolagens_detalhe = [r1, r2]
-        elif regra_norm == "media":
-            rol = (lados // 2) + 1
+        if nv == 1:
+            if regra_norm == "dado_cheio":
+                rol = lados
+            elif regra_norm == "rolar_2x_maior":
+                r1 = rng.randint(1, lados)
+                r2 = rng.randint(1, lados)
+                rol = max(r1, r2)
+                rolagens_detalhe = [r1, r2]
+            else:
+                rol = rng.randint(1, lados)
         else:
             rol = rng.randint(1, lados)
 
@@ -157,7 +158,7 @@ def calcular_pv_por_nivel(
             "rolagem": rol,
             "mod_con": mod_con,
             "pv": ganho,
-            "origem": "nivel_1_cheio" if nv == 1 else regra_norm,
+            "origem": regra_norm if nv == 1 else "rolar",
         }
         if rolagens_detalhe is not None:
             entrada["rolagens"] = rolagens_detalhe
@@ -199,7 +200,7 @@ def calcular_pv_nivel_1(
         classe_id=classe_id,
         mod_constituicao=mod_constituicao,
         nivel=1,
-        regra_pv="maximo",
+        regra_pv="dado_cheio",
         modificadores_extras=modificadores_extras,
     )
 
@@ -435,7 +436,7 @@ def calcular_classe(
     tendencia: str | None = None,
     modo_ouro: str = "media",
     seed_ouro: int | str | None = None,
-    regra_pv: str = "rolar",
+    regra_pv: str = "dado_cheio",
     seed_pv: int | str | None = None,
     pv_por_nivel_manual: list[int | None] | tuple[int | None, ...] | None = None,
     modificadores_pv: list[Modificador | dict[str, Any]] | None = None,
@@ -594,7 +595,7 @@ def calcular_classe_nivel_1(
         tendencia=tendencia,
         modo_ouro=modo_ouro,
         seed_ouro=seed_ouro,
-        regra_pv="maximo",
+        regra_pv="dado_cheio",
         modificadores_pv=modificadores_pv,
         modificadores_resistencias=modificadores_resistencias,
     )
