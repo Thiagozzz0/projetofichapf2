@@ -756,6 +756,28 @@ h1, h2, h3, .cc-titulo-serif {
   padding: 0 4px;
 }
 
+.cc-chip button.cc-chip-qtd-btn {
+  color: var(--cc-text);
+  border: 1px solid var(--cc-border);
+  background: var(--cc-bg-card);
+  min-width: 24px;
+  min-height: 24px;
+  line-height: 1;
+  font-size: 0.9rem;
+  padding: 0 6px;
+}
+
+.cc-chip button.cc-chip-qtd-btn:hover {
+  border-color: var(--cc-border-strong);
+  background: var(--cc-bg-soft);
+}
+
+.cc-input-qtd-mini {
+  width: 68px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
 .cc-catalogo-lista {
   max-height: 220px;
   overflow-y: auto;
@@ -767,12 +789,74 @@ h1, h2, h3, .cc-titulo-serif {
 
 .cc-catalogo-item {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  align-items: stretch;
   gap: 8px;
   padding: 8px 10px;
   border-bottom: 1px solid var(--cc-border);
   font-size: 0.9rem;
+}
+
+.cc-catalogo-item-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cc-catalogo-item-aberto {
+  background: var(--cc-bg-soft);
+}
+
+.cc-loja-qtd-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-bg-card);
+}
+
+.cc-loja-qtd-controles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cc-loja-qtd-input {
+  width: 64px;
+  text-align: center;
+  padding: 4px 6px;
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-bg-input);
+  color: var(--cc-text);
+  font-family: inherit;
+  font-size: 0.92rem;
+}
+
+.cc-loja-qtd-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.cc-loja-qtd-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.cc-loja-qtd-resumo {
+  font-size: 0.85rem;
+}
+
+.cc-loja-qtd-acoes {
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
 
 .cc-catalogo-item:last-child {
@@ -1571,6 +1655,18 @@ h1, h2, h3, .cc-titulo-serif {
   .cc-loja-vitrine .cc-catalogo-item .cc-btn {
     min-height: 44px;
     flex-shrink: 0;
+  }
+
+  .cc-loja-qtd-input,
+  .cc-input-qtd-mini {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .cc-chip button.cc-chip-qtd-btn {
+    min-width: 36px;
+    min-height: 36px;
+    font-size: 1rem;
   }
 
   /* Sticky Action Bar no Montador Mobile */

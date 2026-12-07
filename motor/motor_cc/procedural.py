@@ -445,29 +445,49 @@ def montar_kit_equipamentos(
             if classe_id == "bardo":
                 break
 
-    if ("arco_longo" in armas_ids or "arco_curto" in armas_ids) and _cabe_no_orcamento_e_carga(
-        "flechas_20", 0, itens_equipados_objs, outros_objs, eh_outro=True
-    ):
-        armas_ids.append("flechas_20")
-        itens_equipados_objs.append(catalogo["flechas_20"])
-        restante -= _custo("flechas_20")
-    elif "besta_leve" in armas_ids and _cabe_no_orcamento_e_carga(
-        "virotes_12", 0, itens_equipados_objs, outros_objs, eh_outro=True
-    ):
-        armas_ids.append("virotes_12")
-        itens_equipados_objs.append(catalogo["virotes_12"])
-        restante -= _custo("virotes_12")
+    def _adicionar_unidades(
+        iid: str,
+        qtd_desejada: int,
+        destino_lista: list[str],
+        eh_outro: bool = True,
+    ) -> int:
+        nonlocal restante
+        adicionados = 0
+        for _ in range(max(0, qtd_desejada)):
+            if not _cabe_no_orcamento_e_carga(
+                iid, 0, itens_equipados_objs, outros_objs, eh_outro=eh_outro
+            ):
+                break
+            destino_lista.append(iid)
+            if eh_outro:
+                outros_objs.append(catalogo[iid])
+            else:
+                itens_equipados_objs.append(catalogo[iid])
+            restante -= _custo(iid)
+            adicionados += 1
+        return adicionados
 
-    basicos = ["cantil", "racoes_1_semana", "pederneira_e_isqueiro", "corda_de_canhamo_15_metros", "tocha"]
+    if "arco_longo" in armas_ids or "arco_curto" in armas_ids:
+        qtd_flechas = rng.randint(12, 20) if aleatorio else 20
+        _adicionar_unidades("flecha", qtd_flechas, armas_ids, eh_outro=False)
+    elif "besta_leve" in armas_ids:
+        qtd_virotes = rng.randint(8, 12) if aleatorio else 12
+        _adicionar_unidades("virote", qtd_virotes, armas_ids, eh_outro=False)
+
+    basicos_qtd: list[tuple[str, int]] = [
+        ("cantil", 1),
+        ("racoes_1_dia", rng.randint(3, 7) if aleatorio else 5),
+        ("pederneira_e_isqueiro", 1),
+        ("corda_de_canhamo_15_metros", 1),
+        ("tocha", rng.randint(2, 5) if aleatorio else 3),
+    ]
     if "mochila" not in itens_ids:
-        basicos.insert(0, "mochila")
+        basicos_qtd.insert(0, ("mochila", 1))
     if aleatorio:
-        rng.shuffle(basicos)
-    for bid in basicos:
-        if bid not in itens_ids and _cabe_no_orcamento_e_carga(bid, 0, itens_equipados_objs, outros_objs, eh_outro=True):
-            itens_ids.append(bid)
-            outros_objs.append(catalogo[bid])
-            restante -= _custo(bid)
+        rng.shuffle(basicos_qtd)
+    for bid, qtd_alvo in basicos_qtd:
+        if bid not in itens_ids:
+            _adicionar_unidades(bid, qtd_alvo, itens_ids, eh_outro=True)
 
     return {
         "armadura_id": armadura_id,

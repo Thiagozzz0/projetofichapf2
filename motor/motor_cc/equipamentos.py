@@ -9,6 +9,56 @@ from typing import Any
 from motor.motor_cc.dados import carregar_equipamentos, mapa_todos_equipamentos
 
 
+_ALIASES_PACOTES_LEGADOS: dict[str, tuple[str, int]] = {
+    "racoes_1_semana": ("racoes_1_dia", 7),
+    "vela_5_unidades": ("vela", 5),
+    "papel_10_folhas": ("papel_folha", 10),
+    "pergaminho_10_folhas": ("pergaminho_folha", 10),
+    "velino_10_folhas": ("velino_folha", 10),
+    "bandagens_2_ferimentos": ("bandagem", 2),
+    "flechas_20": ("flecha", 20),
+    "flechas_12": ("flecha", 12),
+    "flechas_prata_2": ("flecha_prata", 2),
+    "virotes_12": ("virote", 12),
+}
+
+
+def _expandir_entradas_itens(entradas: list[Any] | None) -> list[str]:
+    """Normaliza listas de IDs (strings ou `{id, quantidade}`) e expande pacotes legados em unidades."""
+    resultado: list[str] = []
+    for ent in (entradas or []):
+        if isinstance(ent, dict):
+            iid = str(ent.get("id") or "").strip()
+            qtd = max(1, int(ent.get("quantidade") or 1))
+        else:
+            iid = str(ent or "").strip()
+            qtd = 1
+        if not iid:
+            continue
+        if iid in _ALIASES_PACOTES_LEGADOS:
+            alvo_id, mult = _ALIASES_PACOTES_LEGADOS[iid]
+            resultado.extend([alvo_id] * (qtd * mult))
+        else:
+            resultado.extend([iid] * qtd)
+    return resultado
+
+
+def formatar_custo_pc(total_pc: int) -> str:
+    """Formata um valor em peças de cobre (pc) no padrão legível 'X po Y pp Z pc'."""
+    val = max(0, int(total_pc))
+    if val == 0:
+        return "0 pc"
+    moedas = converter_pc_em_moedas(val)
+    partes: list[str] = []
+    if moedas["ouro"] > 0:
+        partes.append(f"{moedas['ouro']} po")
+    if moedas["prata"] > 0:
+        partes.append(f"{moedas['prata']} pp")
+    if moedas["cobre"] > 0:
+        partes.append(f"{moedas['cobre']} pc")
+    return " ".join(partes) if partes else "0 pc"
+
+
 def _rolar_expressao_ouro(expr: str, modo: str = "media", seed: int | None = None) -> int:
     """Avalia expressões como '3d8x10' nos modos 'rolar', 'media' ou 'maximo'."""
     m = re.match(r"^(\d+)d(\d+)(?:x(\d+))?$", expr.strip(), re.IGNORECASE)
@@ -249,8 +299,8 @@ def analisar_capacidade_e_recipientes(
             f"2 bolsas grandes e 1 bolsa pequena (atual: {qtd_bg} grande(s), {qtd_bp} pequena(s))."
         )
 
-    sb_efetiva = sb_equipados + sb_recipientes + sb_avulsos_fora + sb_itens_miudos
-    sb_mitigada = max(0.0, sb_bruta - (sb_equipados + sb_recipientes + sb_avulsos_fora))
+    sb_efetiva = round(sb_equipados + sb_recipientes + sb_avulsos_fora + sb_itens_miudos, 1)
+    sb_mitigada = round(max(0.0, sb_bruta - (sb_equipados + sb_recipientes + sb_avulsos_fora)), 1)
 
     recipientes_saida = [
         {
@@ -384,13 +434,13 @@ def processar_equipamentos(
     elmo = _buscar(elmo_id, "elmos")
 
     armas: list[dict[str, Any]] = []
-    for aid in (armas_ids or []):
+    for aid in _expandir_entradas_itens(armas_ids):
         arma = _buscar(aid, ("armas_corpo_a_corpo", "armas_projeteis"))
         if arma:
             armas.append(arma)
 
     outros_itens: list[dict[str, Any]] = []
-    for iid in (itens_ids or []):
+    for iid in _expandir_entradas_itens(itens_ids):
         it = _buscar(iid)
         if it:
             outros_itens.append(it)
@@ -426,17 +476,52 @@ def processar_equipamentos(
     avisos.extend(analise_cap["gestao_recipientes"]["alertas"])
 
     offset_outros = len(itens_equipados)
-    todos_itens_resumo = []
+    grupos_itens: dict[str, dict[str, Any]] = {}
     for idx, x in enumerate(todos_itens):
         rec_nome = mapa_guardados.get(idx - offset_outros) if idx >= offset_outros else None
+        iid = x["id"]
+        if iid not in grupos_itens:
+            grupos_itens[iid] = {"item": x, "qtd": 0, "recs": []}
+        grupos_itens[iid]["qtd"] += 1
+        grupos_itens[iid]["recs"].append(rec_nome)
+
+    todos_itens_resumo = []
+    for grp in grupos_itens.values():
+        x = grp["item"]
+        qtd = grp["qtd"]
+        recs_validos = [r for r in grp["recs"] if r]
+        if not recs_validos:
+            rec_resumo = None
+        else:
+            unicos = list(dict.fromkeys(recs_validos))
+            if len(recs_validos) == qtd and len(unicos) == 1:
+                rec_resumo = unicos[0]
+            elif len(recs_validos) == qtd:
+                rec_resumo = ", ".join(unicos)
+            else:
+                rec_resumo = f"{', '.join(unicos)} ({len(recs_validos)}/{qtd})"
+
+        sb_unit = float(x.get("sb") or 0)
+        sb_total_grp = round(sb_unit * qtd, 1)
+        sb_resumo: int | float = int(sb_total_grp) if sb_total_grp == int(sb_total_grp) else sb_total_grp
+
+        custo_unit_pc = int(x.get("custo_pc") or 0)
+        custo_total_grp_pc = custo_unit_pc * qtd
+        custo_resumo = x.get("custo", "") if qtd == 1 else formatar_custo_pc(custo_total_grp_pc)
+
         todos_itens_resumo.append(
             {
                 "id": x["id"],
-                "nome": x["nome"],
+                "nome": f"{x['nome']}: {qtd}" if qtd > 1 else x["nome"],
+                "nome_base": x["nome"],
+                "quantidade": qtd,
                 "categoria": x["categoria"],
-                "sb": x.get("sb", 0),
-                "custo": x.get("custo", ""),
-                "guardado_em": rec_nome,
+                "sb_unitario": x.get("sb", 0),
+                "sb": sb_resumo,
+                "custo_unitario": x.get("custo", ""),
+                "custo_total_pc": custo_total_grp_pc,
+                "custo": custo_resumo,
+                "guardado_em": rec_resumo,
             }
         )
 

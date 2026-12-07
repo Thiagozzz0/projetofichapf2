@@ -245,6 +245,40 @@ class TestCCProcedural(unittest.TestCase):
         self.assertEqual(resp_inv.status_code, 400)
         self.assertIn("erro", resp_inv.get_json())
 
+    def test_procedural_gera_equipamentos_em_unidades_sem_pacotes(self) -> None:
+        ids_proibidos = {
+            "racoes_1_semana",
+            "flechas_20",
+            "flechas_12",
+            "flechas_prata_2",
+            "virotes_12",
+            "vela_5_unidades",
+            "papel_10_folhas",
+            "pergaminho_10_folhas",
+            "velino_10_folhas",
+            "bandagens_2_ferimentos",
+        }
+        # Explorador com arco longo (seed determinística com ouro bom para comprar kit completo)
+        ficha = gerar_personagem_procedural_cc(
+            {
+                "classe_id": "explorador",
+                "raca_id": "humano",
+                "metodo_geracao": "heroico_4d6",
+                "seed": 77,
+            }
+        )
+        resumo = {it["id"]: it for it in ficha["equipamentos"]["todos_itens_resumo"]}
+        self.assertFalse(ids_proibidos.intersection(resumo.keys()))
+        if "racoes_1_dia" in resumo:
+            self.assertGreaterEqual(resumo["racoes_1_dia"]["quantidade"], 2)
+            self.assertIn(":", resumo["racoes_1_dia"]["nome"])
+        if "tocha" in resumo:
+            self.assertGreaterEqual(resumo["tocha"]["quantidade"], 2)
+            self.assertIn(":", resumo["tocha"]["nome"])
+        if "flecha" in resumo:
+            self.assertGreaterEqual(resumo["flecha"]["quantidade"], 12)
+            self.assertIn("Flecha:", resumo["flecha"]["nome"])
+
 
 if __name__ == "__main__":
     unittest.main()

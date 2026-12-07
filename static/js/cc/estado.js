@@ -90,6 +90,8 @@
     ouro_rolagem_detalhe: "",
     loja_categoria: "todos",
     loja_apenas_saldo: false,
+    loja_item_aberto_id: null,
+    loja_qtd_aberta: 1,
     modo_equipamentos: "procedural",
     modo_feiticos: "procedural",
     auto_completar_feiticos: true,

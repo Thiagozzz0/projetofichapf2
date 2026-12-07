@@ -295,11 +295,29 @@
           ? `Movimento: ${fmtMov(movBaseM)} → <strong>${fmtMov(movAjustadoM)}</strong>`
           : `Movimento: <strong>${fmtMov(movBaseM)}</strong>`;
 
+      const formatarListaAgrupada = (lista) => {
+        const grupos = [];
+        const porId = {};
+        (lista || []).forEach((g) => {
+          const chave = g.id || g.nome;
+          if (!porId[chave]) {
+            porId[chave] = { nome: g.nome, qtd: 0, sbTotal: 0, motivo: g.motivo };
+            grupos.push(porId[chave]);
+          }
+          porId[chave].qtd += 1;
+          porId[chave].sbTotal = Math.round((porId[chave].sbTotal + Number(g.sb || 0)) * 10) / 10;
+        });
+        return grupos;
+      };
+
       const recsHtml = recs.length
         ? `<div class="cc-recipientes-grid">${recs
             .map((r) => {
-              const dentro = r.itensGuardados.length
-                ? r.itensGuardados.map((g) => `${escapeHtml(g.nome)} (SB ${g.sb})`).join(", ")
+              const dentroGrupos = formatarListaAgrupada(r.itensGuardados);
+              const dentro = dentroGrupos.length
+                ? dentroGrupos
+                    .map((g) => `${escapeHtml(g.nome)}${g.qtd > 1 ? `: ${g.qtd}` : ""} (SB ${g.sbTotal})`)
+                    .join(", ")
                 : `Vazio — acomoda itens com SB &lt; ${r.capacidade}`;
               return `
                 <div class="cc-recipiente-card">
@@ -316,9 +334,13 @@
             .join("")}</div>`
         : `<p class="cc-nota" style="margin: 6px 0 0">Nenhum recipiente adquirido. Itens avulsos somam sua SB integralmente até você comprar uma Mochila, Saco ou Bolsa de Cinto.</p>`;
 
-      const foraHtml = gestao.avulsosFora.length
-        ? `<p class="cc-nota" style="margin: 6px 0 0"><strong>Fora de recipientes:</strong> ${gestao.avulsosFora
-            .map((f) => `${escapeHtml(f.nome)} (SB ${f.sb} — ${escapeHtml(f.motivo)})`)
+      const foraGrupos = formatarListaAgrupada(gestao.avulsosFora);
+      const foraHtml = foraGrupos.length
+        ? `<p class="cc-nota" style="margin: 6px 0 0"><strong>Fora de recipientes:</strong> ${foraGrupos
+            .map(
+              (f) =>
+                `${escapeHtml(f.nome)}${f.qtd > 1 ? `: ${f.qtd}` : ""} (SB ${f.sbTotal} — ${escapeHtml(f.motivo)})`
+            )
             .join(" • ")}</p>`
         : "";
 
@@ -546,30 +568,84 @@
       const mapa = {};
       Object.values(eq).forEach((l) => (l || []).forEach((it) => (mapa[it.id] = it)));
       let outrosIdx = 0;
-      el.innerHTML = ids
-        .map((id, idx) => {
-          const it = mapa[id];
-          if (!it) return "";
+      const grupos = [];
+      const gruposPorId = {};
+      ids.forEach((id) => {
+        const it = mapa[id];
+        if (!it) return;
+        if (!gruposPorId[id]) {
+          gruposPorId[id] = { id, it, qtd: 0, recs: [], guardados: [] };
+          grupos.push(gruposPorId[id]);
+        }
+        const grp = gruposPorId[id];
+        grp.qtd += 1;
+        if (ehOutros && gestao) {
+          const rec = gestao.recipientesPorIdx?.[outrosIdx];
+          const guardadoEm = gestao.mapaGuardados?.[outrosIdx];
+          if (rec) grp.recs.push(rec);
+          else if (guardadoEm) grp.guardados.push(guardadoEm);
+          outrosIdx += 1;
+        }
+      });
+
+      el.innerHTML = grupos
+        .map((grp) => {
+          const { id, it, qtd, recs: grpRecs, guardados } = grp;
           let badgeExtra = "";
           if (ehOutros && gestao) {
-            const rec = gestao.recipientesPorIdx?.[outrosIdx];
-            const guardadoEm = gestao.mapaGuardados?.[outrosIdx];
-            if (rec) {
+            if (grpRecs.length === 1) {
+              const rec = grpRecs[0];
               badgeExtra = ` <span class="cc-chip-badge">Cap. ${rec.usados}/${rec.capacidade}</span>`;
-            } else if (guardadoEm) {
-              badgeExtra = ` <span class="cc-chip-badge">[em ${escapeHtml(guardadoEm)}]</span>`;
+            } else if (grpRecs.length > 1) {
+              const usadosTot = grpRecs.reduce((acc, r) => acc + r.usados, 0);
+              const capTot = grpRecs.reduce((acc, r) => acc + r.capacidade, 0);
+              badgeExtra = ` <span class="cc-chip-badge">Cap. ${usadosTot}/${capTot}</span>`;
+            } else if (guardados.length) {
+              const unicos = [...new Set(guardados)];
+              const locStr =
+                guardados.length === qtd
+                  ? unicos.join(", ")
+                  : `${unicos.join(", ")} (${guardados.length}/${qtd})`;
+              badgeExtra = ` <span class="cc-chip-badge">[em ${escapeHtml(locStr)}]</span>`;
             } else if (Number(it.sb || 0) > 0) {
-              badgeExtra = ` <span class="cc-chip-badge">SB ${it.sb}</span>`;
+              const sbTot = Math.round(Number(it.sb || 0) * qtd * 10) / 10;
+              badgeExtra = ` <span class="cc-chip-badge">SB ${sbTot}</span>`;
             }
-            outrosIdx += 1;
           }
-          return `<span class="cc-chip">${escapeHtml(it.nome)} (${escapeHtml(it.custo)})${badgeExtra} <button type="button" data-rem-idx="${idx}" aria-label="Remover">×</button></span>`;
+          const custoTotPc = Number(it.custo_pc || 0) * qtd;
+          const custoTxt = qtd > 1 ? fmtMoedasCliente(custoTotPc) : it.custo;
+          const nomeQtd = qtd > 1 ? `${escapeHtml(it.nome)}: <strong>${qtd}</strong>` : escapeHtml(it.nome);
+          return `<span class="cc-chip">
+            <span>${nomeQtd} (${escapeHtml(custoTxt)})${badgeExtra}</span>
+            <button type="button" class="cc-chip-qtd-btn" data-qtd-delta="-1" data-item-id="${escapeHtml(id)}" title="Remover 1 unidade" aria-label="Remover 1 ${escapeHtml(it.nome)}">−</button>
+            <button type="button" class="cc-chip-qtd-btn" data-qtd-delta="1" data-item-id="${escapeHtml(id)}" title="Adicionar 1 unidade" aria-label="Adicionar 1 ${escapeHtml(it.nome)}">+</button>
+            <button type="button" data-rem-id="${escapeHtml(id)}" title="Remover tudo" aria-label="Remover ${escapeHtml(it.nome)}">×</button>
+          </span>`;
         })
         .join("");
-      el.querySelectorAll("[data-rem-idx]").forEach((btn) => {
+
+      el.querySelectorAll("[data-qtd-delta]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const idx = parseInt(btn.getAttribute("data-rem-idx"), 10);
-          arrTarget.splice(idx, 1);
+          const iid = btn.getAttribute("data-item-id");
+          const delta = parseInt(btn.getAttribute("data-qtd-delta") || "0", 10);
+          if (!iid || !delta) return;
+          if (delta > 0) {
+            arrTarget.push(iid);
+          } else {
+            const pos = arrTarget.lastIndexOf(iid);
+            if (pos >= 0) arrTarget.splice(pos, 1);
+          }
+          renderizarEquipamentosUI();
+        });
+      });
+
+      el.querySelectorAll("[data-rem-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const iid = btn.getAttribute("data-rem-id");
+          if (!iid) return;
+          for (let i = arrTarget.length - 1; i >= 0; i -= 1) {
+            if (arrTarget[i] === iid) arrTarget.splice(i, 1);
+          }
           renderizarEquipamentosUI();
         });
       });
@@ -620,24 +696,63 @@
         ? filtrados
             .map((it) => {
               const custoPc = Number(it.custo_pc || 0);
+              const sbUnit = Number(it.sb || 0);
               const acimaSaldo = custoPc > saldoPc;
               const capNum = _parseCapacidadeNumericaCliente(it.capacidade);
               const capTxt = capNum !== null ? `Cap. ${capNum} • ` : it.capacidade ? `Cap. ${escapeHtml(String(it.capacidade))} • ` : "";
               const detalheExtra = it.dano ? `${escapeHtml(it.dano)} • ` : it.ca ? `CA ${it.ca} • ` : capTxt;
-              const lblAcao =
-                it._slotTipo === "armadura" || it._slotTipo === "escudo" || it._slotTipo === "elmo"
-                  ? "Equipar"
-                  : "Comprar";
+              const ehEquipavelUnico =
+                it._slotTipo === "armadura" || it._slotTipo === "escudo" || it._slotTipo === "elmo";
+              const lblAcao = ehEquipavelUnico ? "Equipar" : "Comprar";
               const tagSaldo = acimaSaldo ? ` <span class="cc-loja-acima-saldo">(acima do saldo)</span>` : "";
+              const aberto = !ehEquipavelUnico && estado.loja_item_aberto_id === it.id;
+              const qtdAtual = Math.max(1, Math.min(99, parseInt(estado.loja_qtd_aberta || 1, 10) || 1));
+              const totalPcQtd = custoPc * qtdAtual;
+              const totalSbQtd = Math.round(sbUnit * qtdAtual * 10) / 10;
+              const excedeQtd = totalPcQtd > saldoPc;
+              const presets = ["flecha", "flecha_prata", "virote"].includes(it.id)
+                ? [1, 3, 5, 10, 20]
+                : [1, 3, 5, 10];
+              const barraQtdHtml = aberto
+                ? `
+                  <div class="cc-loja-qtd-bar" data-qtd-bar="${escapeHtml(it.id)}" data-custo-pc="${custoPc}" data-sb-unit="${sbUnit}">
+                    <div class="cc-loja-qtd-controles">
+                      <span class="cc-nota" style="margin:0">Qtd:</span>
+                      <button type="button" class="cc-btn cc-btn-secundario cc-btn-mini" data-qtd-step="-1" aria-label="Diminuir quantidade">−</button>
+                      <input type="number" class="cc-loja-qtd-input" min="1" max="99" value="${qtdAtual}" aria-label="Quantidade de ${escapeHtml(it.nome)}">
+                      <button type="button" class="cc-btn cc-btn-secundario cc-btn-mini" data-qtd-step="1" aria-label="Aumentar quantidade">+</button>
+                      <div class="cc-loja-qtd-presets">
+                        ${presets
+                          .map(
+                            (p) =>
+                              `<button type="button" class="cc-btn cc-btn-secundario cc-btn-mini" data-qtd-preset="${p}">×${p}</button>`
+                          )
+                          .join("")}
+                      </div>
+                    </div>
+                    <div class="cc-loja-qtd-rodape">
+                      <span class="cc-loja-qtd-resumo">Total: <strong>${escapeHtml(fmtMoedasCliente(totalPcQtd))}</strong> • SB ${totalSbQtd}${excedeQtd ? ` <span class="cc-loja-acima-saldo">(acima do saldo)</span>` : ""}</span>
+                      <div class="cc-loja-qtd-acoes">
+                        <button type="button" class="cc-btn cc-btn-primario cc-btn-mini" data-confirm-item="${escapeHtml(it.id)}" data-slot-tipo="${escapeHtml(it._slotTipo)}">✓ Comprar</button>
+                        <button type="button" class="cc-btn cc-btn-secundario cc-btn-mini" data-cancel-qtd="1" aria-label="Cancelar compra">✕</button>
+                      </div>
+                    </div>
+                  </div>
+                `
+                : "";
               return `
-                <div class="cc-catalogo-item">
-                  <span><strong>${escapeHtml(it.nome)}</strong> — ${detalheExtra}${escapeHtml(it.custo)} (SB ${it.sb_texto || it.sb || 0})${tagSaldo}</span>
-                  <button
-                    type="button"
-                    class="cc-btn cc-btn-secundario cc-btn-mini"
-                    data-add-item="${escapeHtml(it.id)}"
-                    data-slot-tipo="${escapeHtml(it._slotTipo)}"
-                  >+ ${lblAcao}</button>
+                <div class="cc-catalogo-item${aberto ? " cc-catalogo-item-aberto" : ""}">
+                  <div class="cc-catalogo-item-linha">
+                    <span><strong>${escapeHtml(it.nome)}</strong> — ${detalheExtra}${escapeHtml(it.custo)} (SB ${it.sb_texto || it.sb || 0})${tagSaldo}</span>
+                    <button
+                      type="button"
+                      class="cc-btn cc-btn-secundario cc-btn-mini"
+                      data-add-item="${escapeHtml(it.id)}"
+                      data-slot-tipo="${escapeHtml(it._slotTipo)}"
+                      aria-expanded="${aberto ? "true" : "false"}"
+                    >+ ${lblAcao}</button>
+                  </div>
+                  ${barraQtdHtml}
                 </div>
               `;
             })
@@ -649,11 +764,82 @@
           const iid = btn.getAttribute("data-add-item");
           const slotTipo = btn.getAttribute("data-slot-tipo");
           if (!iid) return;
-          if (slotTipo === "armadura") estado.armadura_id = iid;
-          else if (slotTipo === "escudo") estado.escudo_id = iid;
-          else if (slotTipo === "elmo") estado.elmo_id = iid;
-          else if (slotTipo === "arma") estado.armas_ids.push(iid);
-          else estado.itens_ids.push(iid);
+          if (slotTipo === "armadura") {
+            estado.armadura_id = iid;
+            estado.loja_item_aberto_id = null;
+          } else if (slotTipo === "escudo") {
+            estado.escudo_id = iid;
+            estado.loja_item_aberto_id = null;
+          } else if (slotTipo === "elmo") {
+            estado.elmo_id = iid;
+            estado.loja_item_aberto_id = null;
+          } else {
+            if (estado.loja_item_aberto_id === iid) {
+              estado.loja_item_aberto_id = null;
+            } else {
+              estado.loja_item_aberto_id = iid;
+              estado.loja_qtd_aberta = 1;
+            }
+          }
+          renderizarEquipamentosUI();
+          if (estado.loja_item_aberto_id === iid) {
+            const inp = catalogoEl.querySelector(`.cc-loja-qtd-bar[data-qtd-bar="${iid}"] .cc-loja-qtd-input`);
+            inp?.focus();
+            inp?.select?.();
+          }
+        });
+      });
+
+      const atualizarBarraQtd = (bar, novaQtd) => {
+        const qtd = Math.max(1, Math.min(99, parseInt(novaQtd, 10) || 1));
+        estado.loja_qtd_aberta = qtd;
+        const inp = bar.querySelector(".cc-loja-qtd-input");
+        if (inp && Number(inp.value) !== qtd) inp.value = String(qtd);
+        const custoPc = Number(bar.getAttribute("data-custo-pc") || 0);
+        const sbUnit = Number(bar.getAttribute("data-sb-unit") || 0);
+        const totalPc = custoPc * qtd;
+        const totalSb = Math.round(sbUnit * qtd * 10) / 10;
+        const excede = totalPc > saldoPc;
+        const resEl = bar.querySelector(".cc-loja-qtd-resumo");
+        if (resEl) {
+          resEl.innerHTML = `Total: <strong>${escapeHtml(fmtMoedasCliente(totalPc))}</strong> • SB ${totalSb}${excede ? ` <span class="cc-loja-acima-saldo">(acima do saldo)</span>` : ""}`;
+        }
+      };
+
+      catalogoEl.querySelectorAll(".cc-loja-qtd-bar").forEach((bar) => {
+        const inp = bar.querySelector(".cc-loja-qtd-input");
+        inp?.addEventListener("input", () => {
+          atualizarBarraQtd(bar, inp.value);
+        });
+        bar.querySelectorAll("[data-qtd-step]").forEach((stBtn) => {
+          stBtn.addEventListener("click", () => {
+            const delta = parseInt(stBtn.getAttribute("data-qtd-step") || "0", 10);
+            const atual = parseInt(inp?.value || "1", 10) || 1;
+            atualizarBarraQtd(bar, atual + delta);
+          });
+        });
+        bar.querySelectorAll("[data-qtd-preset]").forEach((prBtn) => {
+          prBtn.addEventListener("click", () => {
+            const val = parseInt(prBtn.getAttribute("data-qtd-preset") || "1", 10) || 1;
+            atualizarBarraQtd(bar, val);
+          });
+        });
+        bar.querySelector("[data-cancel-qtd]")?.addEventListener("click", () => {
+          estado.loja_item_aberto_id = null;
+          renderizarEquipamentosUI();
+        });
+        bar.querySelector("[data-confirm-item]")?.addEventListener("click", (ev) => {
+          const btnConf = ev.currentTarget;
+          const iid = btnConf.getAttribute("data-confirm-item");
+          const slotTipo = btnConf.getAttribute("data-slot-tipo");
+          const qtd = Math.max(1, Math.min(99, parseInt(inp?.value || "1", 10) || 1));
+          if (!iid) return;
+          const destino = slotTipo === "arma" ? estado.armas_ids : estado.itens_ids;
+          for (let i = 0; i < qtd; i += 1) {
+            destino.push(iid);
+          }
+          estado.loja_item_aberto_id = null;
+          estado.loja_qtd_aberta = 1;
           renderizarEquipamentosUI();
         });
       });

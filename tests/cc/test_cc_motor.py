@@ -20,7 +20,7 @@ class TestMotorCC(unittest.TestCase):
         self.assertEqual(len(listar_racas()), 7)
         self.assertEqual(len(listar_classes()), 13)
         self.assertEqual(len(listar_disposicoes()), 9)
-        self.assertEqual(len(mapa_todos_equipamentos()), 328)
+        self.assertEqual(len(mapa_todos_equipamentos()), 326)
         self.assertEqual(len(listar_magias()), 378)
 
         opcoes = obter_opcoes_criacao()
@@ -357,7 +357,10 @@ class TestMotorCC(unittest.TestCase):
                 "itens_ids": [
                     "mochila",          # SB 2, cap 8
                     "cantil",           # SB 1 -> cabe na mochila
-                    "racoes_1_semana",  # SB 4 -> cabe na mochila
+                    "racoes_1_dia",     # SB 1 x 4 -> cabe na mochila (4 slots)
+                    "racoes_1_dia",
+                    "racoes_1_dia",
+                    "racoes_1_dia",
                     "corda_de_canhamo_15_metros",  # SB 3 -> cabe na mochila
                     "cinto_para_componentes",      # SB 2 -> cabe na mochila
                 ],
@@ -369,8 +372,10 @@ class TestMotorCC(unittest.TestCase):
         # SB efetiva = adaga (1) + mochila (2) = 3 <= CS 7 -> Descarregado, Movimento 9 m!
         self.assertEqual(sc["sb_total"], 3.0)
         self.assertEqual(sc["sb_bruta"], 13.0)
-        self.assertEqual(sc["itens_em_recipientes"], 4)
+        self.assertEqual(sc["itens_em_recipientes"], 7)
         self.assertEqual(ficha["cabecalho"]["movimento_m"], 9.0)
+        nomes_resumo = [it["nome"] for it in ficha["equipamentos"]["todos_itens_resumo"]]
+        self.assertIn("Ração de Viagem: 4", nomes_resumo)
 
         # Referência Completa na ordem Raça -> Classe -> Grimório (Magias) -> Outras Particularidades
         refs = ficha["referencia_completa"]
@@ -458,6 +463,85 @@ class TestMotorCC(unittest.TestCase):
             f_neg_sobre["combate"]["ca"]["total"],
             10 + f_neg_sobre["combate"]["ca"]["armadura"] + f_neg_sobre["combate"]["ca"]["escudo"] - 2,
         )
+
+    def test_compra_por_unidades_agrupamento_moedas_e_legado(self) -> None:
+        from motor.motor_cc.exportacao import (
+            exportar_ficha_cc_docx,
+            exportar_ficha_cc_pdf,
+            exportar_ficha_cc_txt,
+            exportar_ficha_cc_txt_pdf,
+        )
+
+        # 1. Compra de 5 Ração de Viagem (50 pc cada = 250 pc) + 3 Tochas (1 pc cada = 3 pc) + 20 Flechas (10 pc cada = 200 pc)
+        ficha = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "ouro_manual_po": 10,  # 1000 pc
+                "armas_ids": ["arco_curto"] + ["flecha"] * 20,
+                "itens_ids": ["racoes_1_dia"] * 5 + ["tocha"] * 3,
+            }
+        )
+        eq = ficha["equipamentos"]
+        # Arco Curto (30 po = 3000 pc) + 20 Flechas (200 pc) + 5 Rações (250 pc) + 3 Tochas (3 pc) = 3453 pc
+        self.assertEqual(eq["custo_total_pc"], 3453)
+        self.assertEqual(eq["moedas_restantes"]["total_pc"], 1000 - 3453)
+
+        # Apenas 5 rações + 3 tochas sem arco para validar saldo positivo exato
+        ficha_saldo = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "ouro_manual_po": 10,  # 1000 pc
+                "armas_ids": [{"id": "flecha", "quantidade": 20}],
+                "itens_ids": [{"id": "racoes_1_dia", "quantidade": 5}, {"id": "tocha", "quantidade": 3}],
+            }
+        )
+        eq_s = ficha_saldo["equipamentos"]
+        # 200 + 250 + 3 = 453 pc -> restante 547 pc = 5 po, 4 pp, 7 pc
+        self.assertEqual(eq_s["custo_total_pc"], 453)
+        self.assertEqual(eq_s["moedas_restantes"], {"ouro": 5, "prata": 4, "cobre": 7, "total_pc": 547})
+        # SB = 20*0.1 (2.0) + 5*1 (5.0) + 3*1 (3.0) = 10.0
+        self.assertEqual(eq_s["sobrecarga"]["sb_total"], 10.0)
+
+        resumo_por_id = {it["id"]: it for it in eq_s["todos_itens_resumo"]}
+        self.assertEqual(resumo_por_id["racoes_1_dia"]["nome"], "Ração de Viagem: 5")
+        self.assertEqual(resumo_por_id["racoes_1_dia"]["quantidade"], 5)
+        self.assertEqual(resumo_por_id["tocha"]["nome"], "Tocha: 3")
+        self.assertEqual(resumo_por_id["tocha"]["quantidade"], 3)
+        self.assertEqual(resumo_por_id["flecha"]["nome"], "Flecha: 20")
+        self.assertEqual(resumo_por_id["flecha"]["quantidade"], 20)
+
+        # Ataques agrupam flechas em uma única entrada
+        atqs = ficha_saldo["combate"]["ataques"]
+        self.assertEqual(len(atqs), 1)
+        self.assertEqual(atqs[0]["nome"], "Flecha: 20")
+        self.assertEqual(atqs[0]["quantidade"], 20)
+
+        # Exportadores exibem o formato agrupado "Ração de Viagem: 5" e "Tocha: 3"
+        txt = exportar_ficha_cc_txt(ficha_saldo)
+        self.assertIn("Ração de Viagem: 5", txt)
+        self.assertIn("Tocha: 3", txt)
+        self.assertTrue(len(exportar_ficha_cc_docx(ficha_saldo)) > 1000)
+        self.assertTrue(len(exportar_ficha_cc_pdf(ficha_saldo)) > 1000)
+        self.assertTrue(len(exportar_ficha_cc_txt_pdf(ficha_saldo)) > 1000)
+
+        # 2. Compatibilidade com IDs legados de pacotes
+        ficha_leg = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "ouro_manual_po": 10,
+                "armas_ids": ["flechas_20"],
+                "itens_ids": ["racoes_1_semana", "vela_5_unidades"],
+            }
+        )
+        res_leg = {it["id"]: it for it in ficha_leg["equipamentos"]["todos_itens_resumo"]}
+        self.assertEqual(res_leg["racoes_1_dia"]["quantidade"], 7)
+        self.assertEqual(res_leg["racoes_1_dia"]["nome"], "Ração de Viagem: 7")
+        self.assertEqual(res_leg["vela"]["quantidade"], 5)
+        self.assertEqual(res_leg["vela"]["nome"], "Vela: 5")
+        self.assertEqual(res_leg["flecha"]["quantidade"], 20)
 
 
 if __name__ == "__main__":

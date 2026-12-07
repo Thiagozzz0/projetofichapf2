@@ -153,9 +153,18 @@ def calcular_ataques(
     bonus_magia: int = 0,
     bonus_var: int = 0,
 ) -> list[dict[str, Any]]:
-    """Monta os blocos de ataque e dano para cada arma equipada."""
-    resultado: list[dict[str, Any]] = []
+    """Monta os blocos de ataque e dano para cada arma equipada, agrupando unidades repetidas."""
+    grupos: dict[str, dict[str, Any]] = {}
     for arma in armas:
+        aid = arma["id"]
+        if aid not in grupos:
+            grupos[aid] = {"arma": arma, "qtd": 0}
+        grupos[aid]["qtd"] += 1
+
+    resultado: list[dict[str, Any]] = []
+    for grp in grupos.values():
+        arma = grp["arma"]
+        qtd = grp["qtd"]
         cat = arma.get("categoria", "")
         is_projetil = cat == "armas_projeteis"
         mod_atq = mod_des if is_projetil else mod_for
@@ -172,10 +181,13 @@ def calcular_ataques(
         else:
             total_dano = dano_base
 
+        nome_exibicao = f"{arma['nome']}: {qtd}" if qtd > 1 else arma["nome"]
+
         resultado.append(
             {
                 "id": arma["id"],
-                "nome": arma["nome"],
+                "nome": nome_exibicao,
+                "quantidade": qtd,
                 "tipo": "distancia" if is_projetil else "corpo_a_corpo",
                 "bpa": int(bpa),
                 "mod_ataque": mod_atq,

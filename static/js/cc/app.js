@@ -1003,8 +1003,13 @@
 
     document.getElementById("btn-cc-add-arma")?.addEventListener("click", () => {
       const sel = document.getElementById("cc-select-arma");
+      const qtdInput = document.getElementById("cc-qtd-arma");
+      const qtd = Math.max(1, Math.min(99, parseInt(qtdInput?.value || "1", 10) || 1));
       if (sel && sel.value) {
-        estado.armas_ids.push(sel.value);
+        for (let i = 0; i < qtd; i += 1) {
+          estado.armas_ids.push(sel.value);
+        }
+        if (qtdInput) qtdInput.value = "1";
         renderizarEquipamentosUI();
       }
     });

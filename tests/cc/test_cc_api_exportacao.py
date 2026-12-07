@@ -423,6 +423,22 @@ class TestCCApiExportacao(unittest.TestCase):
             html = r_html.get_data(as_text=True)
         self.assertIn(f"cc.css?v={ASSET_VERSION}", html)
         self.assertIn(f"ficha.css?v={ASSET_VERSION}", html)
+        self.assertIn('id="cc-qtd-arma"', html)
+
+        with self.client.get("/api/cc/opcoes") as r_op:
+            self.assertEqual(r_op.status_code, 200)
+            eq_op = r_op.get_json()["equipamentos"]
+        ids_op = {
+            it["id"]
+            for lista in eq_op.values()
+            if isinstance(lista, list)
+            for it in lista
+            if isinstance(it, dict) and "id" in it
+        }
+        for unit_id in ("racoes_1_dia", "vela", "flecha", "virote", "bandagem"):
+            self.assertIn(unit_id, ids_op)
+        for pkg_id in ("racoes_1_semana", "vela_5_unidades", "flechas_20", "virotes_12"):
+            self.assertNotIn(pkg_id, ids_op)
 
         with self.client.get("/static/css/cc/cc.css") as r_cc:
             cc_css = r_cc.get_data(as_text=True)
