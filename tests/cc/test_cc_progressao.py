@@ -207,6 +207,126 @@ class TestCCProgressaoNivel(unittest.TestCase):
             self.assertEqual(r_app.status_code, 200)
             self.assertIn("/api/cc/subir-nivel", r_app.get_data(as_text=True))
 
+    def test_multiclasse_duas_conjuradoras_nao_duplica_feiticos_ao_subir_nivel(self) -> None:
+        """Multiclasse Clérigo + Mago subindo do Nv. 1 até o Nv. 12 mantém contagem exata de espaços sem duplicação."""
+        ficha = gerar_ficha_cc(
+            {
+                "nome": "Theron",
+                "raca_id": "humano",
+                "classe_id": "clerigo",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["mago"],
+                "nivel": 1,
+                "atributos_base": {
+                    "forca": 10,
+                    "destreza": 12,
+                    "constituicao": 12,
+                    "inteligencia": 15,
+                    "sabedoria": 15,
+                    "carisma": 10,
+                },
+                "auto_completar_feiticos": True,
+                "seed": 123,
+            }
+        )
+        for nv in range(2, 13):
+            ficha = subir_nivel_ficha_cc(ficha, novo_nivel=nv, seed=100 + nv)
+            self.assertEqual(ficha["cabecalho"]["nivel"], nv)
+            mag = ficha["magias"]
+            for circ, esp in mag["espacos_por_circulo"].items():
+                self.assertEqual(
+                    len(mag["feiticos_por_circulo"].get(circ, [])),
+                    esp["total"],
+                    f"Contagem divergente no nível {nv}, círculo {circ}",
+                )
+            avisos_excesso = [a for a in ficha.get("avisos", []) if "limite diário" in a]
+            self.assertEqual(avisos_excesso, [])
+
+    def test_classe_e_meia_duas_conjuradoras_nao_duplica_ao_subir_nivel(self) -> None:
+        """Classe-e-Meia (Clérigo/Mago e Mago/Ilusionista) Nv. 1 -> Nv. 8 sem duplicação exponencial."""
+        combinacoes = [
+            ("clerigo", "mago"),
+            ("mago", "ilusionista"),
+        ]
+        for principal, apoio in combinacoes:
+            with self.subTest(principal=principal, apoio=apoio):
+                ficha = gerar_ficha_cc(
+                    {
+                        "nome": "Elara",
+                        "raca_id": "humano",
+                        "classe_id": principal,
+                        "modo_classe": "classe_e_meia",
+                        "classe_apoio_id": apoio,
+                        "nivel": 1,
+                        "atributos_base": {
+                            "forca": 9,
+                            "destreza": 12,
+                            "constituicao": 12,
+                            "inteligencia": 15,
+                            "sabedoria": 15,
+                            "carisma": 11,
+                        },
+                        "auto_completar_feiticos": True,
+                        "seed": 200,
+                    }
+                )
+                for nv in range(2, 9):
+                    ficha = subir_nivel_ficha_cc(ficha, novo_nivel=nv, seed=200 + nv)
+                    mag = ficha["magias"]
+                    for circ, esp in mag["espacos_por_circulo"].items():
+                        self.assertEqual(
+                            len(mag["feiticos_por_circulo"].get(circ, [])),
+                            esp["total"],
+                            f"{principal}/{apoio} nível {nv}, círculo {circ}",
+                        )
+                    avisos_excesso = [a for a in ficha.get("avisos", []) if "limite diário" in a]
+                    self.assertEqual(avisos_excesso, [])
+
+    def test_selecao_manual_duas_conjuradoras_com_feitico_compartilhado(self) -> None:
+        """Seleção manual com feitiço compartilhado ('luz') para Clérigo + Mago Nv. 1 não duplica."""
+        ficha = gerar_ficha_cc(
+            {
+                "nome": "Aldric",
+                "raca_id": "humano",
+                "classe_id": "clerigo",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["mago"],
+                "nivel": 1,
+                "atributos_base": {
+                    "forca": 10,
+                    "destreza": 12,
+                    "constituicao": 12,
+                    "inteligencia": 12,
+                    "sabedoria": 12,
+                    "carisma": 10,
+                },
+                "modo_feiticos": "manual",
+                "feiticos_escolhidos": {
+                    "0": [
+                        "criar_agua",
+                        "discernir_disposicao",
+                        "luz",
+                        "abrir_fechar",
+                        "alcance_arcano",
+                        "consertar",
+                        "mensagem",
+                    ],
+                },
+                "seed": 77,
+            }
+        )
+        circ0 = ficha["magias"]["feiticos_por_circulo"]["0"]
+        self.assertEqual(len(circ0), 7)
+        self.assertEqual(sum(1 for f in circ0 if f["id"] == "luz"), 1)
+        por_classe = {
+            gr["classe_conjuradora_id"]: gr["feiticos_por_circulo"].get("0", [])
+            for gr in ficha["magias"]["conjuracoes_por_classe"]
+        }
+        self.assertEqual(len(por_classe["clerigo"]), 3)
+        self.assertEqual(len(por_classe["mago"]), 4)
+        avisos_excesso = [a for a in ficha.get("avisos", []) if "limite diário" in a]
+        self.assertEqual(avisos_excesso, [])
+
 
 if __name__ == "__main__":
     unittest.main()

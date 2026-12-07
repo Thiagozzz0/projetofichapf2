@@ -8,43 +8,30 @@ from typing import Any
 from motor.motor_cc.dados import carregar_listas_magias, mapa_magias
 
 
-def calcular_conjuracao(
+def _calcular_espacos_classe(
     classe: dict[str, Any],
-    nivel: int,
+    nivel_efetivo: int,
     atributos_detalhes: dict[str, dict[str, Any]],
-    feiticos_escolhidos: dict[str, list[str]] | None = None,
-    auto_completar: bool = False,
-    modo_feiticos: str | None = None,
-    seed: int | None = None,
-) -> dict[str, Any]:
-    """Calcula espaços diários (incluindo feitiços bônus por INT/SAB) e resolve os feitiços escolhidos."""
-    if not classe.get("conjurador"):
-        return {
-            "conjurador": False,
-            "tradicao": None,
-            "atributo_conjuracao": None,
-            "espacos_por_circulo": {},
-            "feiticos_por_circulo": {},
-        }
+) -> dict[str, dict[str, int]]:
+    """Calcula a capacidade diária por círculo para uma classe conjuradora e nível efetivo."""
+    if int(nivel_efetivo) <= 0:
+        return {"0": {"base": 2, "bonus_atributo": 0, "total": 2}}
 
     conj = classe.get("conjuracao", {})
-    tradicao = conj.get("tradicao")
     attr_conj = conj.get("atributo_conjuracao", classe["atributo_principal"])
     valor_attr = int(atributos_detalhes[attr_conj]["valor"])
 
-    # Tabela de espaços base por nível da classe
     tabela_diarios: dict[str, dict[str, int]] = conj.get("feiticos_diarios", {})
-    chave_nv = str(nivel)
+    chave_nv = str(nivel_efetivo)
     if chave_nv not in tabela_diarios and tabela_diarios:
-        # Usa o maior nível <= nivel presente na tabela (para níveis 13-24 caso a tabela pare em 12 ou 20)
-        niveis_disp = sorted(int(k) for k in tabela_diarios.keys() if int(k) <= nivel)
+        # Usa o maior nível <= nivel_efetivo presente na tabela (para níveis 13-24 caso a tabela pare em 12 ou 20)
+        niveis_disp = sorted(int(k) for k in tabela_diarios.keys() if int(k) <= nivel_efetivo)
         chave_nv = str(niveis_disp[-1]) if niveis_disp else str(min(int(k) for k in tabela_diarios.keys()))
 
     espacos_base: dict[str, int] = {
         str(circ): int(qtd) for circ, qtd in tabela_diarios.get(chave_nv, {}).items() if int(qtd) > 0
     }
 
-    # Feitiços bônus cumulativos por atributo (13-15: +1 de 1º; 16-17: +1 de 2º; 18-19: +1 de 3º)
     regras_bonus = conj.get("feiticos_bonus_por_atributo", [])
     cumulativo = bool(conj.get("feiticos_bonus_cumulativos", True))
     requer_acesso = bool(conj.get("feiticos_bonus_requer_acesso_circulo", True))
@@ -72,6 +59,34 @@ def calcular_conjuracao(
             "bonus_atributo": bonus_q,
             "total": base_q + bonus_q,
         }
+    return espacos_totais
+
+
+def calcular_conjuracao(
+    classe: dict[str, Any],
+    nivel: int,
+    atributos_detalhes: dict[str, dict[str, Any]],
+    feiticos_escolhidos: dict[str, list[str]] | None = None,
+    auto_completar: bool = False,
+    modo_feiticos: str | None = None,
+    seed: int | None = None,
+) -> dict[str, Any]:
+    """Calcula espaços diários (incluindo feitiços bônus por INT/SAB) e resolve os feitiços escolhidos."""
+    if not classe.get("conjurador"):
+        return {
+            "conjurador": False,
+            "tradicao": None,
+            "atributo_conjuracao": None,
+            "espacos_por_circulo": {},
+            "feiticos_por_circulo": {},
+        }
+
+    conj = classe.get("conjuracao", {})
+    tradicao = conj.get("tradicao")
+    attr_conj = conj.get("atributo_conjuracao", classe["atributo_principal"])
+    valor_attr = int(atributos_detalhes[attr_conj]["valor"])
+
+    espacos_totais = _calcular_espacos_classe(classe, nivel, atributos_detalhes)
 
     # Resolver feitiços escolhidos na lista da classe
     listas = carregar_listas_magias()
@@ -212,6 +227,72 @@ def _calcular_conjuracao_apoio_nivel_0(
     }
 
 
+def _distribuir_feiticos_planos_por_classe(
+    conjuradoras: list[tuple[int, dict[str, Any], int]],
+    atributos_detalhes: dict[str, dict[str, Any]],
+    feiticos_escolhidos: dict[str, list[str]],
+    listas: dict[str, Any],
+) -> dict[str, dict[str, list[str]]]:
+    """Distribui feitiços planos entre 2+ conjuradoras sem duplicar feitiços compartilhados."""
+    cids_ordem = [cls["id"] for _, cls, _ in conjuradoras]
+    capacidades: dict[str, dict[str, int]] = {
+        cls["id"]: {
+            c: int(esp.get("total", 0))
+            for c, esp in _calcular_espacos_classe(cls, nv_ef, atributos_detalhes).items()
+        }
+        for _, cls, nv_ef in conjuradoras
+    }
+    ids_por_classe: dict[str, dict[str, set[str]]] = {
+        cid: {
+            str(circ): {str(f["id"]) for f in lst if f.get("id")}
+            for circ, lst in (listas.get(cid) or {}).items()
+        }
+        for cid in cids_ordem
+    }
+    alocados: dict[str, dict[str, list[str]]] = {cid: {} for cid in cids_ordem}
+
+    for circ, fids in feiticos_escolhidos.items():
+        circ_str = str(circ)
+        exclusivos: list[tuple[str, str]] = []
+        compartilhados: list[tuple[str, list[str]]] = []
+        desconhecidos: list[str] = []
+
+        for fid in (fids or []):
+            fid_str = str(fid)
+            elegiveis = [cid for cid in cids_ordem if fid_str in ids_por_classe[cid].get(circ_str, set())]
+            if len(elegiveis) == 1:
+                exclusivos.append((fid_str, elegiveis[0]))
+            elif len(elegiveis) > 1:
+                compartilhados.append((fid_str, elegiveis))
+            else:
+                desconhecidos.append(fid_str)
+
+        for fid_str, cid in exclusivos:
+            alocados[cid].setdefault(circ_str, []).append(fid_str)
+
+        for fid_str, elegiveis in compartilhados:
+            escolhido: str | None = None
+            for cid in elegiveis:
+                atual = alocados[cid].get(circ_str, [])
+                if len(atual) < capacidades[cid].get(circ_str, 0) and fid_str not in atual:
+                    escolhido = cid
+                    break
+            if escolhido is None:
+                for cid in elegiveis:
+                    atual = alocados[cid].get(circ_str, [])
+                    if len(atual) < capacidades[cid].get(circ_str, 0):
+                        escolhido = cid
+                        break
+            if escolhido is None:
+                escolhido = elegiveis[0]
+            alocados[escolhido].setdefault(circ_str, []).append(fid_str)
+
+        for fid_str in desconhecidos:
+            alocados[cids_ordem[0]].setdefault(circ_str, []).append(fid_str)
+
+    return alocados
+
+
 def calcular_conjuracao_combinada(
     modo_classe: str,
     classes_objs: list[dict[str, Any]],
@@ -221,6 +302,7 @@ def calcular_conjuracao_combinada(
     auto_completar: bool = False,
     modo_feiticos: str | None = None,
     seed: int | None = None,
+    feiticos_por_classe: dict[str, dict[str, list[str]]] | None = None,
 ) -> dict[str, Any]:
     """Consolida conjuração para Classe Única, Multiclasse e Classe-e-Meia."""
     conjuradoras: list[tuple[int, dict[str, Any], int]] = []
@@ -241,23 +323,20 @@ def calcular_conjuracao_combinada(
         }
 
     listas = carregar_listas_magias()
+    distribuicao: dict[str, dict[str, list[str]]] | None = None
+    if feiticos_por_classe is not None:
+        distribuicao = feiticos_por_classe
+    elif len(conjuradoras) > 1 and isinstance(feiticos_escolhidos, dict):
+        distribuicao = _distribuir_feiticos_planos_por_classe(
+            conjuradoras=conjuradoras,
+            atributos_detalhes=atributos_detalhes,
+            feiticos_escolhidos=feiticos_escolhidos,
+            listas=listas,
+        )
+
     resultados_parciais: list[dict[str, Any]] = []
     for pos, (_idx, cls, nv_ef) in enumerate(conjuradoras):
-        # Se houver 2+ conjuradoras, repassa a cada classe apenas os feitiços que pertencem à sua lista
-        feit_cls = feiticos_escolhidos
-        if len(conjuradoras) > 1 and isinstance(feiticos_escolhidos, dict):
-            lista_cls = listas.get(cls["id"], {})
-            outras_listas = [listas.get(oc["id"], {}) for _, oc, _ in conjuradoras if oc["id"] != cls["id"]]
-            feit_cls = {}
-            for circ, fids in feiticos_escolhidos.items():
-                ids_desta = {f["id"] for f in lista_cls.get(str(circ), [])}
-                ids_outras = {f["id"] for ol in outras_listas for f in ol.get(str(circ), [])}
-                filtrados = [
-                    fid for fid in (fids or [])
-                    if fid in ids_desta or (pos == 0 and fid not in ids_outras)
-                ]
-                if filtrados:
-                    feit_cls[str(circ)] = filtrados
+        feit_cls = distribuicao.get(cls["id"], {}) if distribuicao is not None else feiticos_escolhidos
 
         seed_cls = (seed + pos * 17) if seed is not None else None
         if nv_ef == 0:

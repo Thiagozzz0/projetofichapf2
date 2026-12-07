@@ -17,15 +17,64 @@ from motor.motor_cc.multiclasse import (
 )
 
 
+def _extrair_feiticos_anteriores_por_classe(
+    mag_ant: dict[str, Any],
+    classes_objs: list[dict[str, Any]],
+) -> tuple[dict[str, dict[str, list[str]]] | None, dict[str, list[str]]]:
+    """Reconstrói os feitiços anteriores preservando a classe de origem quando disponível."""
+    feiticos_planos: dict[str, list[str]] = {
+        str(c): [str(f["id"]) for f in (lst or []) if isinstance(f, dict) and f.get("id")]
+        for c, lst in (mag_ant.get("feiticos_por_circulo") or {}).items()
+    }
+
+    sub_conjs = mag_ant.get("conjuracoes_por_classe")
+    if isinstance(sub_conjs, list) and sub_conjs:
+        por_classe: dict[str, dict[str, list[str]]] = {}
+        for gr in sub_conjs:
+            cid = str(gr.get("classe_conjuradora_id") or "").strip()
+            if not cid:
+                continue
+            por_classe[cid] = {
+                str(c): [str(f["id"]) for f in (lst or []) if isinstance(f, dict) and f.get("id")]
+                for c, lst in (gr.get("feiticos_por_circulo") or {}).items()
+            }
+        if por_classe:
+            return por_classe, feiticos_planos
+
+    por_origem: dict[str, dict[str, list[str]]] = {}
+    tem_origem = False
+    for circ, lst in (mag_ant.get("feiticos_por_circulo") or {}).items():
+        circ_str = str(circ)
+        for f in (lst or []):
+            if not isinstance(f, dict) or not f.get("id"):
+                continue
+            orig_id = str(f.get("classe_origem_id") or "").strip()
+            if orig_id:
+                tem_origem = True
+                por_origem.setdefault(orig_id, {}).setdefault(circ_str, []).append(str(f["id"]))
+    if tem_origem:
+        return por_origem, feiticos_planos
+
+    conjuradoras = [c for c in classes_objs if c.get("conjurador")]
+    if len(conjuradoras) == 1:
+        cid_unica = str(mag_ant.get("classe_conjuradora_id") or conjuradoras[0]["id"])
+        return {cid_unica: feiticos_planos}, feiticos_planos
+
+    return None, feiticos_planos
+
+
 def _completar_novos_espacos_feiticos(
     bloco_mag: dict[str, Any],
-    feiticos_atuais: dict[str, list[str]],
+    feiticos_atuais_por_classe: dict[str, dict[str, list[str]]],
     fallback_classe_id: str,
     seed: int | None = None,
-) -> dict[str, list[str]]:
-    """Adiciona feitiços apenas nos novos espaços desbloqueados, preservando os já existentes."""
+) -> dict[str, dict[str, list[str]]]:
+    """Adiciona feitiços apenas nos novos espaços desbloqueados por classe, preservando os existentes."""
     listas = carregar_listas_magias()
-    resultado = {str(c): list(ids) for c, ids in feiticos_atuais.items()}
+    resultado: dict[str, dict[str, list[str]]] = {
+        str(cid): {str(c): list(ids) for c, ids in (circs or {}).items()}
+        for cid, circs in feiticos_atuais_por_classe.items()
+    }
     rng = random.Random(seed) if seed is not None else random.SystemRandom()
 
     sub_conjs = bloco_mag.get("conjuracoes_por_classe")
@@ -43,20 +92,41 @@ def _completar_novos_espacos_feiticos(
     for gr in grupos:
         cid = str(gr.get("classe_conjuradora_id") or fallback_classe_id)
         lista_cls = listas.get(cid, {})
+        res_cls = resultado.setdefault(cid, {})
         for circ, info in (gr.get("espacos_por_circulo") or {}).items():
             circ_str = str(circ)
+            existentes_cls = res_cls.setdefault(circ_str, [])
             faltantes = int(info.get("total", 0)) - len(gr.get("feiticos_por_circulo", {}).get(circ_str, []))
             if faltantes <= 0:
                 continue
-            ja_escolhidos = set(resultado.get(circ_str, []))
-            candidatos = [f["id"] for f in lista_cls.get(circ_str, []) if f["id"] not in ja_escolhidos]
-            if not candidatos:
-                continue
-            if len(candidatos) > faltantes:
-                novos = rng.sample(candidatos, faltantes)
+            ja_na_classe = set(existentes_cls)
+            ja_em_outras = {
+                fid
+                for ocid, ocircs in resultado.items()
+                if ocid != cid
+                for fid in ocircs.get(circ_str, [])
+            }
+            candidatos_unicos = [
+                f["id"]
+                for f in lista_cls.get(circ_str, [])
+                if f["id"] not in ja_na_classe and f["id"] not in ja_em_outras
+            ]
+            candidatos_fallback = [
+                f["id"]
+                for f in lista_cls.get(circ_str, [])
+                if f["id"] not in ja_na_classe and f["id"] in ja_em_outras
+            ]
+            if len(candidatos_unicos) >= faltantes:
+                novos = rng.sample(candidatos_unicos, faltantes)
             else:
-                novos = candidatos[:faltantes]
-            resultado.setdefault(circ_str, []).extend(novos)
+                novos = list(candidatos_unicos)
+                restante = faltantes - len(novos)
+                if restante > 0 and candidatos_fallback:
+                    if len(candidatos_fallback) > restante:
+                        novos.extend(rng.sample(candidatos_fallback, restante))
+                    else:
+                        novos.extend(candidatos_fallback[:restante])
+            existentes_cls.extend(novos)
 
     return resultado
 
@@ -193,36 +263,37 @@ def subir_nivel_ficha_cc(
             habilidades_novas_lista.append(f"{h['nome']} (Nv. {h['nivel']}){orig_tag}")
     nova["habilidades"] = habs_novas
 
-    # 4. Conjuração / Magias (preserva existentes e completa novos espaços se solicitado)
+    # 4. Conjuração / Magias (preserva existentes por classe e completa novos espaços se solicitado)
     espacos_ant = mag_ant.get("espacos_por_circulo") or {}
-    feiticos_anteriores: dict[str, list[str]] = {
-        str(c): [str(f["id"]) for f in lst if f.get("id")]
-        for c, lst in (mag_ant.get("feiticos_por_circulo") or {}).items()
-    }
+    feiticos_por_classe_ant, feiticos_planos_ant = _extrair_feiticos_anteriores_por_classe(mag_ant, classes_objs)
     bloco_mag = calcular_conjuracao_combinada(
         modo_classe=modo_classe,
         classes_objs=classes_objs,
         nivel=alvo,
         atributos_detalhes=attrs,
-        feiticos_escolhidos=feiticos_anteriores,
+        feiticos_escolhidos=None if feiticos_por_classe_ant is not None else feiticos_planos_ant,
+        feiticos_por_classe=feiticos_por_classe_ant,
         auto_completar=False,
         modo_feiticos="manual",
         seed=seed,
     )
     if auto_completar_novos_feiticos and bloco_mag.get("conjurador"):
+        feiticos_atuais_por_classe, _ = _extrair_feiticos_anteriores_por_classe(bloco_mag, classes_objs)
+        if feiticos_atuais_por_classe is None:
+            feiticos_atuais_por_classe = {}
         feiticos_completados = _completar_novos_espacos_feiticos(
             bloco_mag=bloco_mag,
-            feiticos_atuais=feiticos_anteriores,
+            feiticos_atuais_por_classe=feiticos_atuais_por_classe,
             fallback_classe_id=classes_ids[0],
             seed=seed,
         )
-        if feiticos_completados != feiticos_anteriores:
+        if feiticos_completados != feiticos_atuais_por_classe:
             bloco_mag = calcular_conjuracao_combinada(
                 modo_classe=modo_classe,
                 classes_objs=classes_objs,
                 nivel=alvo,
                 atributos_detalhes=attrs,
-                feiticos_escolhidos=feiticos_completados,
+                feiticos_por_classe=feiticos_completados,
                 auto_completar=False,
                 modo_feiticos="manual",
                 seed=seed,
