@@ -555,6 +555,9 @@
           el.setAttribute("aria-selected", String(sel));
         });
         renderizarDetalheGrimorio();
+        if (window.innerWidth <= 640) {
+          document.getElementById("cc-grimorio-detalhe")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
       });
     });
 

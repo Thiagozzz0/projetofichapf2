@@ -415,6 +415,31 @@ class TestCCApiExportacao(unittest.TestCase):
         r1, r2 = ficha_2x["combate"]["pv"]["por_nivel"][0]["rolagens"]
         self.assertIn(f"[{r1},{r2}]->", exportar_ficha_cc_txt(ficha_2x))
 
+    def test_ergonomia_mobile_first_css_e_asset_version(self) -> None:
+        """Verifica ASSET_VERSION e regras mobile-first críticas em /cc (cc.css e ficha.css)."""
+        from app import ASSET_VERSION
+
+        with self.client.get("/cc") as r_html:
+            html = r_html.get_data(as_text=True)
+        self.assertIn(f"cc.css?v={ASSET_VERSION}", html)
+        self.assertIn(f"ficha.css?v={ASSET_VERSION}", html)
+
+        with self.client.get("/static/css/cc/cc.css") as r_cc:
+            cc_css = r_cc.get_data(as_text=True)
+        for regra in (
+            "overflow-x: clip;",
+            "100dvh",
+            "position: sticky;",
+            "max-height: 52dvh;",
+            "overflow-x: auto;",
+        ):
+            self.assertIn(regra, cc_css)
+
+        with self.client.get("/static/css/cc/ficha.css") as r_ficha:
+            ficha_css = r_ficha.get_data(as_text=True)
+        self.assertIn("overflow-wrap: anywhere;", ficha_css)
+        self.assertIn("min-height: 46px;", ficha_css)
+
 
 if __name__ == "__main__":
     unittest.main()

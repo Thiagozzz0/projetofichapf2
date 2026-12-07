@@ -53,6 +53,7 @@ body.cc-page {
   font-family: "EB Garamond", Georgia, "Times New Roman", serif;
   font-size: 17px;
   line-height: 1.48;
+  overflow-x: clip;
 }
 
 h1, h2, h3, .cc-titulo-serif {
@@ -1382,12 +1383,16 @@ h1, h2, h3, .cc-titulo-serif {
 
   .cc-topbar-acoes {
     width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .cc-topbar-acoes .btn-tema {
-    flex: 1;
-    font-size: 0.78rem;
-    padding: 7px 10px;
+    min-height: 44px;
+    font-size: 0.7rem;
+    padding: 6px;
+    text-align: center;
   }
 
   .cc-main {
@@ -1404,33 +1409,90 @@ h1, h2, h3, .cc-titulo-serif {
 
   .cc-etapa-header {
     padding: 10px 12px;
+    gap: 8px;
   }
 
   .cc-etapa-sub {
     display: none;
   }
 
+  .cc-resumo-pill {
+    max-width: 125px;
+    font-size: 0.66rem;
+    padding: 2px 7px;
+  }
+
   .cc-etapa-corpo {
     padding: 12px;
   }
 
-  /* Evita auto-zoom no iOS/Android */
+  /* Evita auto-zoom no iOS/Android e garante alvos de toque >= 44px */
   .cc-campo input[type="text"],
   .cc-campo input[type="number"],
   .cc-campo select,
   .cc-campo textarea,
   .cc-attr-controles input {
     font-size: 16px;
+    min-height: 44px;
+  }
+
+  .cc-btn,
+  .cc-btn-mini,
+  .cc-stepper-btn,
+  .cc-loja-tab,
+  .cc-attr-valor-travado,
+  .cc-loja-filtro-saldo {
+    min-height: 44px;
+  }
+
+  .cc-stepper-btn {
+    min-width: 44px;
+  }
+
+  .cc-loja-filtro-saldo input[type="checkbox"],
+  .cc-check-pill input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .cc-chip {
+    min-height: 40px;
+    padding: 4px 6px 4px 10px;
+  }
+
+  .cc-chip button {
+    min-width: 36px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cc-magia-link {
+    min-height: 36px;
+    padding: 6px 4px;
+    display: inline-flex;
+    align-items: center;
   }
 
   .cc-grid-2,
   .cc-grid-3,
-  .cc-modo-tabs {
+  .cc-modo-tabs,
+  .cc-metodos-grid,
+  .cc-recipientes-grid {
     grid-template-columns: 1fr;
   }
 
-  .cc-metodos-grid {
-    grid-template-columns: 1fr;
+  .cc-attr-barra {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cc-attr-barra > div {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
   }
 
   .cc-atributos-grid {
@@ -1446,41 +1508,146 @@ h1, h2, h3, .cc-titulo-serif {
     flex-wrap: wrap;
   }
 
+  .cc-stepper {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .cc-attr-controles input {
     width: 46px;
-    min-height: 40px;
+    min-height: 44px;
     padding: 3px;
   }
 
+  .cc-loja-carteira {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cc-loja-ouro-barra {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #cc-box-ouro-manual {
+    max-width: 100% !important;
+  }
+
+  .cc-loja-ouro-acoes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .cc-loja-tabs,
+  .cc-grimorio-circulos {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+  }
+
+  .cc-loja-tabs::-webkit-scrollbar,
+  .cc-grimorio-circulos::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cc-loja-tabs .cc-loja-tab,
+  .cc-grimorio-circulos .cc-loja-tab {
+    flex-shrink: 0;
+    padding: 8px 12px;
+  }
+
+  .cc-loja-vitrine {
+    grid-template-columns: 1fr;
+    max-height: 52dvh;
+  }
+
+  .cc-loja-vitrine .cc-catalogo-item {
+    border-right: none;
+    padding: 10px;
+  }
+
+  .cc-loja-vitrine .cc-catalogo-item .cc-btn {
+    min-height: 44px;
+    flex-shrink: 0;
+  }
+
+  /* Sticky Action Bar no Montador Mobile */
   .cc-acoes-gerar {
-    justify-content: stretch;
+    position: sticky;
+    bottom: 0;
+    z-index: 40;
+    background: var(--cc-bg-card);
+    border-top: 2px solid var(--cc-border-strong);
+    margin: 14px -12px -14px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -4px 12px rgba(42, 39, 35, 0.14);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
   }
 
   #btn-cc-gerar {
     width: 100%;
     min-height: 48px;
+    order: -1;
   }
 
+  #btn-cc-gerar-aleatorio {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  /* Modal do Grimório em Tela Cheia Fluida */
   .cc-modal-backdrop {
-    padding: 8px;
+    padding: 0;
   }
 
   .cc-modal-card {
-    padding: 12px;
-    max-height: 94vh;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  #cc-grimorio-subtitulo {
+    display: none;
+  }
+
+  .cc-grimorio-filtros {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .cc-grimorio-filtros .cc-loja-filtro-saldo {
+    margin-top: 0 !important;
   }
 
   .cc-grimorio-layout {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
+    gap: 10px;
   }
 
   .cc-grimorio-lista {
-    max-height: 28vh;
+    max-height: 32dvh;
+    min-height: 140px;
+    flex-shrink: 0;
   }
 
   .cc-grimorio-detalhe {
-    max-height: 36vh;
+    max-height: none;
+    overflow: visible;
+    flex-shrink: 0;
   }
 
 }
