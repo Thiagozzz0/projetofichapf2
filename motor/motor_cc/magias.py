@@ -5,7 +5,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from motor.motor_cc.dados import carregar_listas_magias, mapa_magias
+from motor.motor_cc.dados import carregar_listas_magias, mapa_magias, normalizar_id_magia
 
 
 def _calcular_espacos_classe(
@@ -114,11 +114,12 @@ def calcular_conjuracao(
 
         resolvidos_circ: list[dict[str, Any]] = []
         for fid in ids_sel:
-            ent = por_id.get(fid)
+            fid_norm = normalizar_id_magia(fid)
+            ent = por_id.get(fid_norm)
             if not ent:
                 avisos.append(f"Feitiço {fid!r} não encontrado na lista de {classe['nome']} (círculo {circ}).")
                 continue
-            desc_obj = descricoes_mapa.get(fid)
+            desc_obj = descricoes_mapa.get(fid_norm)
             descricao_completa = ""
             if desc_obj and desc_obj.get("descricao"):
                 descricao_completa = str(desc_obj["descricao"]).strip()
@@ -189,11 +190,12 @@ def _calcular_conjuracao_apoio_nivel_0(
     resolvidos: list[dict[str, Any]] = []
     avisos: list[str] = []
     for fid in ids_sel:
-        ent = por_id.get(fid)
+        fid_norm = normalizar_id_magia(fid)
+        ent = por_id.get(fid_norm)
         if not ent:
             avisos.append(f"Feitiço {fid!r} não encontrado na lista de {classe['nome']} (círculo 0).")
             continue
-        desc_obj = descricoes_mapa.get(fid)
+        desc_obj = descricoes_mapa.get(fid_norm)
         descricao_completa = (
             str(desc_obj["descricao"]).strip()
             if desc_obj and desc_obj.get("descricao")
@@ -258,7 +260,7 @@ def _distribuir_feiticos_planos_por_classe(
         desconhecidos: list[str] = []
 
         for fid in (fids or []):
-            fid_str = str(fid)
+            fid_str = normalizar_id_magia(fid)
             elegiveis = [cid for cid in cids_ordem if fid_str in ids_por_classe[cid].get(circ_str, set())]
             if len(elegiveis) == 1:
                 exclusivos.append((fid_str, elegiveis[0]))

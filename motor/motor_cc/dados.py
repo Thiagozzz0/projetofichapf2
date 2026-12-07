@@ -94,18 +94,6 @@ def carregar_regras_magia() -> dict[str, Any]:
     return _ler_json("magias01.json").get("regras_gerais_magia", {})
 
 
-def carregar_listas_magias() -> dict[str, dict[str, list[dict[str, Any]]]]:
-    return _ler_json("magias01.json").get("listas_por_classe", {})
-
-
-@lru_cache(maxsize=1)
-def listar_magias() -> tuple[dict[str, Any], ...]:
-    magias: list[dict[str, Any]] = []
-    for arq in ("magias01.json", "magias02.json", "magias03.json"):
-        magias.extend(_ler_json(arq).get("magias", []))
-    return tuple(magias)
-
-
 _ALIASES_MAGIAS: dict[str, str] = {
     "abencoar_agua": "abencoar_a_agua",
     "circulo_magico_contra_bem_mal_caos_ou_lei": "circulo_magico",
@@ -119,6 +107,37 @@ _ALIASES_MAGIAS: dict[str, str] = {
     "armadura_do_dragao": "armadura_de_dragao",
     "sombra_do_dragao": "sombra_de_dragao",
 }
+
+
+def normalizar_id_magia(fid: str) -> str:
+    """Converte slugs legados de listas_por_classe para o ID canônico de listar_magias()."""
+    chave = str(fid or "").strip()
+    return _ALIASES_MAGIAS.get(chave, chave)
+
+
+@lru_cache(maxsize=1)
+def carregar_listas_magias() -> dict[str, dict[str, list[dict[str, Any]]]]:
+    brutas = _ler_json("magias01.json").get("listas_por_classe", {})
+    normalizadas: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    for cid, circs in brutas.items():
+        circs_norm: dict[str, list[dict[str, Any]]] = {}
+        for circ, lst in (circs or {}).items():
+            itens_norm: list[dict[str, Any]] = []
+            for ent in (lst or []):
+                copia = dict(ent)
+                copia["id"] = normalizar_id_magia(ent.get("id", ""))
+                itens_norm.append(copia)
+            circs_norm[str(circ)] = itens_norm
+        normalizadas[str(cid)] = circs_norm
+    return normalizadas
+
+
+@lru_cache(maxsize=1)
+def listar_magias() -> tuple[dict[str, Any], ...]:
+    magias: list[dict[str, Any]] = []
+    for arq in ("magias01.json", "magias02.json", "magias03.json"):
+        magias.extend(_ler_json(arq).get("magias", []))
+    return tuple(magias)
 
 
 @lru_cache(maxsize=1)
@@ -150,6 +169,7 @@ def limpar_cache() -> None:
     mapa_racas.cache_clear()
     listar_disposicoes.cache_clear()
     mapa_disposicoes.cache_clear()
+    carregar_listas_magias.cache_clear()
     listar_magias.cache_clear()
     mapa_magias.cache_clear()
     mapa_todos_equipamentos.cache_clear()
