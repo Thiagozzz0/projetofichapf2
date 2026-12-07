@@ -27,27 +27,48 @@ from motor.motor_dnd35.exportacao.comum import (
 _COR_TINTA = (0.08, 0.11, 0.17)
 _COR_SUBTITULO = (0.35, 0.14, 0.12)
 
+_ABREV_TIPOS_DANO = {
+    "perfurante": "Perf.",
+    "cortante": "Cort.",
+    "concussao": "Conc.",
+    "concussão": "Conc.",
+    "contusao": "Conc.",
+    "contusão": "Conc.",
+}
+
+
+def _formatar_tipos_dano_pdf(tipos: list[str] | tuple[str, ...] | None) -> str:
+    """Formata tipos de dano de arma sem truncamento abrupto na caixa estreita do PDF."""
+    lista = [str(t).strip() for t in (tipos or ()) if str(t).strip()]
+    if not lista:
+        return ""
+    if len(lista) == 1:
+        return lista[0]
+    return "/".join(_ABREV_TIPOS_DANO.get(t.lower(), t[:4].capitalize() + ".") for t in lista)
+
 
 def _escrever_caixa(
     page: pymupdf.Page,
     rect_coords: list[float],
     texto: str,
     fontsize: float = 8.5,
-    min_fontsize: float = 4.5,
+    min_fontsize: float = 3.5,
     fontname: str = "helv",
     align: int = pymupdf.TEXT_ALIGN_LEFT,
     color: tuple[float, float, float] = _COR_TINTA,
 ) -> None:
-    """Insere texto dentro de `rect_coords`, reduzindo a fonte em scratch se preciso para não cortar."""
+    """Insere texto dentro de `rect_coords`, reduzindo a fonte e, se necessário, truncando sem descartar."""
     if not texto:
         return
     rect = pymupdf.Rect(rect_coords)
 
     scratch_doc = pymupdf.open()
+    texto_final = texto
     try:
         scratch_page = scratch_doc.new_page(width=page.rect.width, height=page.rect.height)
         tam = fontsize
         escolhido = min_fontsize
+        coube = False
         while tam >= min_fontsize:
             rc = scratch_page.insert_textbox(
                 rect,
@@ -59,14 +80,34 @@ def _escrever_caixa(
             )
             if rc >= 0:
                 escolhido = tam
+                coube = True
                 break
             tam = round(tam - 0.5, 2)
+
+        if not coube:
+            escolhido = min_fontsize
+            while len(texto_final) > 4:
+                candidato = texto_final[:-1].rstrip() + "..."
+                if (
+                    scratch_page.insert_textbox(
+                        rect,
+                        candidato,
+                        fontsize=escolhido,
+                        fontname=fontname,
+                        align=align,
+                        color=color,
+                    )
+                    >= 0
+                ):
+                    texto_final = candidato
+                    break
+                texto_final = texto_final[:-1]
     finally:
         scratch_doc.close()
 
     page.insert_textbox(
         rect,
-        texto,
+        texto_final,
         fontsize=escolhido,
         fontname=fontname,
         align=align,
@@ -215,9 +256,10 @@ def _preencher_pagina_1(page: pymupdf.Page, bloco_p1: dict[str, Any], ficha: dic
 
     conds_tr = coletar_condicionais_resistencias(ficha)
     if conds_tr and "mod_condicionais" in bloco_p1["testes_de_resistencia"]:
+        r_cond = bloco_p1["testes_de_resistencia"]["mod_condicionais"]["rect"]
         _escrever_caixa(
             page,
-            bloco_p1["testes_de_resistencia"]["mod_condicionais"]["rect"],
+            [r_cond[0], r_cond[1] + 9.0, r_cond[2], r_cond[3]],
             "; ".join(conds_tr),
             fontsize=6.5,
         )
@@ -246,11 +288,52 @@ def _preencher_pagina_1(page: pymupdf.Page, bloco_p1: dict[str, Any], ficha: dic
         _escrever_caixa(page, b["bonus_ataque"], fmt_mod(atq["bonus_ataque"]), fontsize=8.5, align=pymupdf.TEXT_ALIGN_CENTER)
         _escrever_caixa(page, b["dano"], atq["dano_texto"], fontsize=8.0, align=pymupdf.TEXT_ALIGN_CENTER)
         _escrever_caixa(page, b["sucesso_decisivo"], atq["decisivo"], fontsize=7.5, align=pymupdf.TEXT_ALIGN_CENTER)
-        alc = f"{atq['incremento_distancia_m']} m" if atq.get("incremento_distancia_m") else "C.a.C."
+        atq_arr = atq.get("bonus_ataque_arremesso")
+        if atq_arr is not None and atq.get("incremento_distancia_m"):
+            alc = f"C.a.C. / {atq['incremento_distancia_m']} m"
+        elif atq.get("incremento_distancia_m"):
+            alc = f"{atq['incremento_distancia_m']} m"
+        else:
+            alc = "C.a.C."
         _escrever_caixa(page, b["alcance"], alc, fontsize=7.0, align=pymupdf.TEXT_ALIGN_CENTER)
-        _escrever_caixa(page, b["tipo"], ", ".join(atq.get("tipos_dano") or [])[:16], fontsize=7.0, align=pymupdf.TEXT_ALIGN_CENTER)
+        _escrever_caixa(
+            page,
+            b["tipo"],
+            _formatar_tipos_dano_pdf(atq.get("tipos_dano")),
+            fontsize=7.0,
+            align=pymupdf.TEXT_ALIGN_CENTER,
+        )
 
-    # Perícias
+        notas_atq: list[str] = []
+        if atq_arr is not None:
+            notas_atq.append(f"Arremesso: {fmt_mod(atq_arr)}")
+        for c in (atq.get("calculo_ataque") or {}).get("condicionais") or []:
+            cond = str(c.get("condicao") or "").strip()
+            if cond and cond != "quando arremessada":
+                notas_atq.append(f"{fmt_mod(c['valor'])} {cond}")
+        if notas_atq and "notas" in b:
+            _escrever_caixa(page, b["notas"], " | ".join(notas_atq), fontsize=6.5)
+
+    # Perícias — Graduação Máxima (Classe / Outra Classe) + linhas
+    niv_pj = int(cab.get("nivel") or 1)
+    bloco_per = bloco_p1["pericias"]
+    if "graduacao_maxima_classe" in bloco_per:
+        _escrever_caixa(
+            page,
+            bloco_per["graduacao_maxima_classe"],
+            fmt_graduacao(niv_pj + 3),
+            fontsize=7.0,
+            align=pymupdf.TEXT_ALIGN_CENTER,
+        )
+    if "graduacao_maxima_cruzada" in bloco_per:
+        _escrever_caixa(
+            page,
+            bloco_per["graduacao_maxima_cruzada"],
+            fmt_graduacao((niv_pj + 3) / 2),
+            fontsize=7.0,
+            align=pymupdf.TEXT_ALIGN_CENTER,
+        )
+
     per_map = ficha["pericias"]["pericias"]
     conhecimentos = [
         p
@@ -259,6 +342,7 @@ def _preencher_pagina_1(page: pymupdf.Page, bloco_p1: dict[str, Any], ficha: dic
     ]
     conhecimentos.sort(key=lambda p: (-(float(p.get("graduacao") or 0)), 0 if p.get("de_classe") else 1, str(p["nome"])))
     idx_conh = 0
+    pericias_multiplas_preenchidas: set[str] = set()
 
     for linha in bloco_p1["pericias"]["linhas"]:
         pid_ficha = linha.get("pericia_id")
@@ -274,6 +358,11 @@ def _preencher_pagina_1(page: pymupdf.Page, bloco_p1: dict[str, Any], ficha: dic
                 nome_p = str(dado_per["nome"])
                 if "(" in nome_p and ")" in nome_p:
                     subtipo_txt = nome_p[nome_p.find("(") + 1 : nome_p.rfind(")")]
+        elif pid_ficha in {"atuacao", "oficios", "profissao"}:
+            if pid_ficha in pericias_multiplas_preenchidas:
+                continue
+            pericias_multiplas_preenchidas.add(pid_ficha)
+            dado_per = per_map.get(pid_ficha)
         elif pid_ficha in per_map:
             dado_per = per_map[pid_ficha]
 
@@ -285,12 +374,17 @@ def _preencher_pagina_1(page: pymupdf.Page, bloco_p1: dict[str, Any], ficha: dic
 
         if subtipo_txt:
             r_nome = linha["rect_nome"]
-            _escrever_caixa(page, [r_nome[0] + 48.0, r_nome[1], r_nome[2], r_nome[3]], subtipo_txt, fontsize=6.5)
+            _escrever_caixa(
+                page,
+                [r_nome[0] + 52.5, r_nome[1] + 2.5, r_nome[2] - 2.0, r_nome[3] + 1.5],
+                subtipo_txt,
+                fontsize=6.0,
+            )
 
         atr_chave = dado_per.get("atributo_chave")
         grad = float(dado_per.get("graduacao") or 0.0)
         if not atr_chave or atr_chave not in attrs:
-            _escrever_caixa(page, linha["rect_total"], "—", fontsize=7.5, align=pymupdf.TEXT_ALIGN_CENTER)
+            _escrever_caixa(page, linha["rect_total"], "-", fontsize=7.5, align=pymupdf.TEXT_ALIGN_CENTER)
             _escrever_caixa(page, linha["rect_graduacao"], fmt_graduacao(grad) if grad > 0 else "0", fontsize=7.0, align=pymupdf.TEXT_ALIGN_CENTER)
             continue
 
@@ -298,7 +392,7 @@ def _preencher_pagina_1(page: pymupdf.Page, bloco_p1: dict[str, Any], ficha: dic
         tot = dado_per.get("total")
         outros_val = (int(tot) - int(grad) - mod_atr) if tot is not None else 0
 
-        tot_str = fmt_mod(tot) if tot is not None else "—"
+        tot_str = fmt_mod(tot) if tot is not None else "N/T"
         _escrever_caixa(page, linha["rect_total"], tot_str, fontsize=7.5, align=pymupdf.TEXT_ALIGN_CENTER)
         _escrever_caixa(page, linha["rect_mod_habilidade"], fmt_mod(mod_atr), fontsize=7.0, align=pymupdf.TEXT_ALIGN_CENTER)
         _escrever_caixa(page, linha["rect_graduacao"], fmt_graduacao(grad) if grad > 0 else "0", fontsize=7.0, align=pymupdf.TEXT_ALIGN_CENTER)
@@ -314,7 +408,8 @@ def _preencher_pagina_2(page: pymupdf.Page, bloco_p2: dict[str, Any], ficha: dic
     carga = eq["carga"]
     limites = carga["limites"]
 
-    # Equipamento de Proteção
+    # Equipamento de Proteção (aplica fator de tamanho ao peso individual de armadura/escudo)
+    fator_peso = float(eq.get("fator_peso_tamanho") or 1.0)
     prot = bloco_p2["equipamento_protecao"]
     arm = eq.get("armadura")
     if arm:
@@ -323,18 +418,18 @@ def _preencher_pagina_2(page: pymupdf.Page, bloco_p2: dict[str, Any], ficha: dic
         _escrever_caixa(page, a_rects["tipo"], str(arm.get("categoria") or "").capitalize(), fontsize=7.5, align=pymupdf.TEXT_ALIGN_CENTER)
         _escrever_caixa(page, a_rects["bonus_ca"], f"+{arm['bonus_ca']}", fontsize=8.0, align=pymupdf.TEXT_ALIGN_CENTER)
         des_max = arm.get("bonus_max_destreza")
-        _escrever_caixa(page, a_rects["des_max"], str(des_max) if des_max is not None else "—", fontsize=8.0, align=pymupdf.TEXT_ALIGN_CENTER)
+        _escrever_caixa(page, a_rects["des_max"], str(des_max) if des_max is not None else "-", fontsize=8.0, align=pymupdf.TEXT_ALIGN_CENTER)
         _escrever_caixa(page, a_rects["penalidade_armadura"], str(arm["penalidade_armadura"]), fontsize=8.0, align=pymupdf.TEXT_ALIGN_CENTER)
         _escrever_caixa(page, a_rects["falha_magia_arcana"], f"{arm['falha_magia_arcana_pct']}%", fontsize=8.0, align=pymupdf.TEXT_ALIGN_CENTER)
         _escrever_caixa(page, a_rects["deslocamento"], fmt_movimento(eq["deslocamento"]["deslocamento_efetivo_m"]), fontsize=7.5, align=pymupdf.TEXT_ALIGN_CENTER)
-        _escrever_caixa(page, a_rects["peso"], fmt_peso(arm["peso_kg"]), fontsize=7.5, align=pymupdf.TEXT_ALIGN_CENTER)
+        _escrever_caixa(page, a_rects["peso"], fmt_peso(float(arm["peso_kg"]) * fator_peso), fontsize=7.5, align=pymupdf.TEXT_ALIGN_CENTER)
 
     esc = eq.get("escudo")
     if esc:
         e_rects = prot["escudo"]
         _escrever_caixa(page, e_rects["nome"], esc["nome"], fontsize=8.0)
         _escrever_caixa(page, e_rects["bonus_ca"], f"+{esc['bonus_ca']}", fontsize=8.0, align=pymupdf.TEXT_ALIGN_CENTER)
-        _escrever_caixa(page, e_rects["peso"], fmt_peso(esc["peso_kg"]), fontsize=7.5, align=pymupdf.TEXT_ALIGN_CENTER)
+        _escrever_caixa(page, e_rects["peso"], fmt_peso(float(esc["peso_kg"]) * fator_peso), fontsize=7.5, align=pymupdf.TEXT_ALIGN_CENTER)
         _escrever_caixa(page, e_rects["penalidade_armadura"], str(esc["penalidade_armadura"]), fontsize=8.0, align=pymupdf.TEXT_ALIGN_CENTER)
         _escrever_caixa(page, e_rects["falha_magia_arcana"], f"{esc['falha_magia_arcana_pct']}%", fontsize=8.0, align=pymupdf.TEXT_ALIGN_CENTER)
 
@@ -371,7 +466,9 @@ def _preencher_pagina_2(page: pymupdf.Page, bloco_p2: dict[str, Any], ficha: dic
             break
         _escrever_caixa(page, tal_linhas[idx]["nome"], t["nome"], fontsize=7.5)
         if t.get("paginas_livro"):
-            _escrever_caixa(page, tal_linhas[idx]["pagina"], str(t["paginas_livro"]), fontsize=7.0, align=pymupdf.TEXT_ALIGN_CENTER)
+            rp = tal_linhas[idx]["pagina"]
+            rect_pg = [rp[0], rp[1] + 2.0, rp[2], rp[3] + 1.0] if idx == 0 else rp
+            _escrever_caixa(page, rect_pg, str(t["paginas_livro"]), fontsize=7.0, align=pymupdf.TEXT_ALIGN_RIGHT)
 
     # Habilidades Especiais (Traços Raciais + Habilidades de Classe)
     hab_linhas = bloco_p2["habilidades_especiais"]["linhas"]

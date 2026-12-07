@@ -109,7 +109,13 @@ def exportar_ficha_dnd35_txt(ficha: dict[str, Any]) -> str:
     if comb.get("ataques"):
         linhas.append("Ataques:")
         for atq in comb["ataques"]:
-            alc = f"{atq['incremento_distancia_m']} m" if atq.get("incremento_distancia_m") else "Corpo a corpo"
+            atq_arr = atq.get("bonus_ataque_arremesso")
+            if atq_arr is not None and atq.get("incremento_distancia_m"):
+                alc = f"Corpo a corpo / {atq['incremento_distancia_m']} m (Arremesso: {fmt_mod(atq_arr)})"
+            elif atq.get("incremento_distancia_m"):
+                alc = f"{atq['incremento_distancia_m']} m"
+            else:
+                alc = "Corpo a corpo"
             tipos = ", ".join(atq.get("tipos_dano") or [])
             linhas.append(
                 f"  - {atq['nome']} | Ataque: {fmt_mod(atq['bonus_ataque'])} | "

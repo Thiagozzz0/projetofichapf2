@@ -358,6 +358,24 @@ def calcular_ataque_arma(
     if pen_arm_np < 0:
         acum_atq.adicionar(pen_arm_np, tipo="sem_tipo", fonte="Armadura/Escudo sem proficiência")
 
+    bonus_ataque_arremesso: int | None = None
+    if not eh_distancia and "arremesso" in props:
+        mods_arr = [
+            Modificador(
+                valor=m.valor,
+                tipo=m.tipo,
+                fonte=m.fonte,
+                condicao=None if m.condicao == "quando arremessada" else m.condicao,
+            )
+            for m in acum_atq._modificadores
+        ]
+        acum_arr = AcumuladorBonus(mods_arr)
+        if esc_str == "broquel" and not any("broquel" in m.fonte.lower() for m in mods_arr):
+            acum_arr.adicionar(-1, tipo="sem_tipo", fonte="Broquel (arma 2M / distância)")
+        if mod_des != 0:
+            acum_arr.adicionar(mod_des, tipo="sem_tipo", fonte="Destreza")
+        bonus_ataque_arremesso = int(acum_arr.resolver(base=int(bba))["total"])
+
     if eh_distancia:
         if mod_des != 0:
             acum_atq.adicionar(mod_des, tipo="sem_tipo", fonte="Destreza")
@@ -417,6 +435,7 @@ def calcular_ataque_arma(
         "categoria_uso": cat_uso,
         "proficiente": bool(prof_arma["proficiente"]),
         "bonus_ataque": res_atq["total"],
+        "bonus_ataque_arremesso": bonus_ataque_arremesso,
         "dano_dado": dano_dado,
         "bonus_dano": bonus_dano,
         "dano_texto": dano_texto,

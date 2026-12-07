@@ -124,12 +124,22 @@
                 const condHtml = condsAtq.length
                   ? ` <small class="dnd35-hint">(${esc(condsAtq.join("; "))})</small>`
                   : "";
+                const arrTxt =
+                  a.bonus_ataque_arremesso !== null && typeof a.bonus_ataque_arremesso !== "undefined"
+                    ? ` <small class="dnd35-hint">(Arremesso: ${esc(fmtMod(a.bonus_ataque_arremesso))})</small>`
+                    : "";
+                const alcTxt =
+                  a.bonus_ataque_arremesso !== null && typeof a.bonus_ataque_arremesso !== "undefined" && a.incremento_distancia_m
+                    ? `C.a.C. / ${esc(a.incremento_distancia_m)} m`
+                    : a.incremento_distancia_m
+                      ? `${esc(a.incremento_distancia_m)} m`
+                      : "Corpo a corpo";
                 return `<tr>
                   <td><strong>${esc(a.nome)}</strong>${a.proficiente === false ? ` <small>(Sem proficiência)</small>` : ""}</td>
-                  <td>${esc(fmtMod(a.bonus_ataque))}${condHtml}</td>
+                  <td>${esc(fmtMod(a.bonus_ataque))}${arrTxt}${condHtml}</td>
                   <td>${esc(a.dano_texto)}</td>
                   <td>${esc(a.decisivo)}</td>
-                  <td>${a.incremento_distancia_m ? `${esc(a.incremento_distancia_m)} m` : "Corpo a corpo"}</td>
+                  <td>${alcTxt}</td>
                 </tr>`;
               })
               .join("")}

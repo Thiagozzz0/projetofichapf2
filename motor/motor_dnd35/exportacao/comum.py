@@ -50,11 +50,12 @@ def fmt_movimento(metros: float | int) -> str:
 
 
 def fmt_peso(kg: float | int) -> str:
-    """Formata peso em kg para exibição limpa."""
+    """Formata peso em kg para exibição limpa (preservando até 2 casas decimais)."""
     f = float(kg)
     if f.is_integer():
         return f"{int(f)} kg"
-    return f"{str(round(f, 1)).replace('.', ',')} kg"
+    texto = f"{round(f, 2):.2f}".rstrip("0").rstrip(".")
+    return f"{texto.replace('.', ',')} kg"
 
 
 def fmt_graduacao(valor: float | int) -> str:

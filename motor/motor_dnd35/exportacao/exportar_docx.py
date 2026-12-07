@@ -275,10 +275,14 @@ def exportar_ficha_dnd35_docx(ficha: dict[str, Any]) -> bytes:
                 [
                     [
                         a["nome"],
-                        fmt_mod(a["bonus_ataque"]),
+                        (
+                            f"{fmt_mod(a['bonus_ataque'])} (Arrem.: {fmt_mod(a['bonus_ataque_arremesso'])})"
+                            if a.get("bonus_ataque_arremesso") is not None
+                            else fmt_mod(a["bonus_ataque"])
+                        ),
                         a["dano_texto"],
                         a["decisivo"],
-                        f"{(str(a['incremento_distancia_m']) + ' m') if a.get('incremento_distancia_m') else 'Corpo a corpo'} | {', '.join(a.get('tipos_dano') or [])}",
+                        f"{('C.a.C. / ' + str(a['incremento_distancia_m']) + ' m') if (a.get('bonus_ataque_arremesso') is not None and a.get('incremento_distancia_m')) else ((str(a['incremento_distancia_m']) + ' m') if a.get('incremento_distancia_m') else 'Corpo a corpo')} | {', '.join(a.get('tipos_dano') or [])}",
                     ]
                     for a in comb["ataques"]
                 ],

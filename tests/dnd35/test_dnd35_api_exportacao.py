@@ -507,3 +507,63 @@ class TestApiExportacaoDnd35(unittest.TestCase):
             },
         )
         self.assertEqual(resp_proc_inv.status_code, 400)
+
+    def test_correcoes_alta_severidade_pdf_halfling_arremesso_e_peso(self) -> None:
+        from motor.motor_dnd35 import exportar_ficha_dnd35_pdf, gerar_ficha_dnd35_nivel_1
+
+        ficha_roscoe = gerar_ficha_dnd35_nivel_1(
+            {
+                "nome": "Roscoe",
+                "classe_id": "ladino",
+                "raca_id": "halfling",
+                "tendencia": "CN",
+                "atributos_base": {
+                    "forca": 8,
+                    "destreza": 15,
+                    "constituicao": 13,
+                    "inteligencia": 14,
+                    "sabedoria": 10,
+                    "carisma": 11,
+                },
+                "graduacoes_pericias": {
+                    "abrir_fechaduras": 4,
+                    "acrobacia": 4,
+                    "arte_da_fuga": 4,
+                    "atuacao": 4,
+                    "esconder_se": 4,
+                    "furtividade": 4,
+                    "operar_mecanismo": 4,
+                    "ouvir": 4,
+                    "procurar": 4,
+                    "conhecimento_local": 4,
+                },
+                "armadura_id": "couro",
+                "armas_ids": ["espada_curta", "arco_curto", "adaga"],
+            }
+        )
+        adaga = next(a for a in ficha_roscoe["combate"]["ataques"] if a["arma_id"] == "adaga")
+        self.assertEqual(adaga["bonus_ataque"], -1)
+        self.assertEqual(adaga["bonus_ataque_arremesso"], 5)
+
+        pdf_bytes = exportar_ficha_dnd35_pdf(ficha_roscoe)
+        doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+        try:
+            p1 = doc[0].get_text()
+            p2 = doc[1].get_text()
+            p1_norm = " ".join(p1.split())
+            # 1) Adaga mostra bônus de arremesso (+5) em Notas
+            self.assertIn("Arremesso: +5", p1_norm)
+            # 2) Atuação não pode aparecer duplicada 5x na tabela de perícias
+            self.assertEqual(p1_norm.count("+4 0 4"), 1)
+            # 3) Couro de Halfling Pequeno exibe peso reduzido pela metade (3,75 kg)
+            self.assertIn("3,75 kg", p2)
+            # 4) Traço "+1 em todos os Testes de Resistência" não pode sumir
+            self.assertIn("Testes de Resist", p2)
+            # 5) Severidade média: sem '?' espúrio, com 'N/T', tipo abreviado limpo e teto 4/2
+            self.assertNotIn("?", p1)
+            self.assertIn("N/T", p1)
+            self.assertIn("Perf./Cort.", p1)
+            self.assertNotIn("perfurante, cort", p1)
+            self.assertIn("4\n2\n", p1)
+        finally:
+            doc.close()
