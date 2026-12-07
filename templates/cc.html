@@ -18,7 +18,7 @@
         <img class="cc-logo" src="{{ url_for('static', filename='img/icone-cc.png') }}?v={{ asset_v }}" alt="Castles &amp; Crusades">
         <div>
           <h1>Gerador de Personagens — Castles &amp; Crusades</h1>
-          <p>Castle and Crusades (1ª Edição Brasileira) • 4 modos de geração de atributos, 7 raças, 13 classes (N1–N24), Sobrecarga SB, 378 magias e exportação em PDF Oficial, Ficha Texto (PDF) e DOCX.</p>
+          <p>1ª Edição Brasileira • Gerador de Fichas</p>
         </div>
       </div>
       <div class="cc-topbar-acoes">
@@ -33,8 +33,8 @@
     <section class="cc-painel-montador nao-imprimir">
       <div class="cc-painel-cabecalho">
         <div>
-          <h2>Montador de Personagem (C&amp;C)</h2>
-          <p class="cc-nota">Escolha entre montar seu personagem passo a passo ou gerar rapidamente de forma procedural.</p>
+          <h2>Como deseja criar seu personagem?</h2>
+          <p class="cc-nota">Escolha uma das opções abaixo para começar.</p>
         </div>
       </div>
 
@@ -42,14 +42,14 @@
         <button
           type="button"
           id="btn-cc-aba-manual"
-          class="cc-modo-tab ativo"
+          class="cc-modo-tab"
           role="tab"
-          aria-selected="true"
+          aria-selected="false"
           aria-controls="form-cc-gerador"
           data-cc-aba="manual"
         >
           <strong>⚔️ Montar Passo a Passo</strong>
-          <span>Atributos, raça, classe e detalhes em ordem lógica</span>
+          <span>Atributos, raça, classe e equipamentos no seu ritmo</span>
         </button>
         <button
           type="button"
@@ -61,7 +61,7 @@
           data-cc-aba="procedural"
         >
           <strong>🎲 Gerador Rápido (Procedural)</strong>
-          <span>Gere uma ficha completa em 1 clique por estilo ou papel</span>
+          <span>Gere uma ficha completa em 1 toque por estilo ou papel</span>
         </button>
       </div>
 
@@ -69,17 +69,13 @@
         <div class="cc-proc-topo">
           <div>
             <h3>🎲 Geração Rápida Procedural</h3>
-            <p class="cc-nota" style="margin: 2px 0 0">Defina apenas o que quiser fixar (o restante será sorteado de forma coerente). Depois de gerar, você pode ajustar qualquer detalhe na aba Montar Passo a Passo.</p>
+            <p class="cc-nota" style="margin: 2px 0 0">Defina só o que quiser fixar — o restante será sorteado de forma coerente.</p>
           </div>
         </div>
         <div class="cc-grid-3" style="margin-top: 10px">
           <div class="cc-campo">
             <label for="cc-proc-metodo">Estilo de Atributos</label>
             <select id="cc-proc-metodo"></select>
-          </div>
-          <div class="cc-campo">
-            <label for="cc-proc-regra-pv">Estilo de HP (PV)</label>
-            <select id="cc-proc-regra-pv"></select>
           </div>
           <div class="cc-campo">
             <label for="cc-proc-papel">Papel na Mesa</label>
@@ -90,14 +86,6 @@
             <select id="cc-proc-classe"></select>
           </div>
           <div class="cc-campo">
-            <label for="cc-proc-modo-classe">Modo de Classe</label>
-            <select id="cc-proc-modo-classe">
-              <option value="simples">Classe Única (Padrão)</option>
-              <option value="multiclasse">Multiclasse (Híbrido)</option>
-              <option value="classe_e_meia">Classe-e-Meia (Principal + ½ Apoio)</option>
-            </select>
-          </div>
-          <div class="cc-campo">
             <label for="cc-proc-raca">Raça</label>
             <select id="cc-proc-raca"></select>
           </div>
@@ -105,19 +93,38 @@
             <label for="cc-proc-nivel">Nível</label>
             <select id="cc-proc-nivel"></select>
           </div>
-          <div class="cc-campo">
-            <label for="cc-proc-seed">Seed (opcional)</label>
-            <input type="number" id="cc-proc-seed" placeholder="Aleatória">
-          </div>
         </div>
-        <p id="cc-proc-modo-desc" class="cc-nota" style="margin: 8px 0 0"></p>
+
+        <details class="cc-proc-avancado">
+          <summary>⚙️ Opções avançadas (Estilo de HP, Multiclasse e Seed)</summary>
+          <div class="cc-grid-3" style="margin-top: 10px">
+            <div class="cc-campo">
+              <label for="cc-proc-regra-pv">Estilo de HP (PV)</label>
+              <select id="cc-proc-regra-pv"></select>
+            </div>
+            <div class="cc-campo">
+              <label for="cc-proc-modo-classe">Modo de Classe</label>
+              <select id="cc-proc-modo-classe">
+                <option value="simples">Classe Única (Padrão)</option>
+                <option value="multiclasse">Multiclasse (Híbrido)</option>
+                <option value="classe_e_meia">Classe-e-Meia (Principal + ½ Apoio)</option>
+              </select>
+            </div>
+            <div class="cc-campo">
+              <label for="cc-proc-seed">Seed (opcional)</label>
+              <input type="number" id="cc-proc-seed" placeholder="Aleatória">
+            </div>
+          </div>
+          <p id="cc-proc-modo-desc" class="cc-nota" style="margin: 8px 0 0"></p>
+        </details>
+
         <div class="cc-proc-acoes">
           <button type="button" id="btn-cc-aleatorio-total" class="cc-btn cc-btn-secundario">🎲 100% Aleatório</button>
           <button type="button" id="btn-cc-procedural" class="cc-btn cc-btn-primario">⚡ Gerar Personagem Procedural</button>
         </div>
       </section>
 
-      <form id="form-cc-gerador" role="tabpanel" aria-labelledby="btn-cc-aba-manual">
+      <form id="form-cc-gerador" class="oculto" role="tabpanel" aria-labelledby="btn-cc-aba-manual">
         <div class="cc-etapas">
           <!-- Etapa 1: Atributos -->
           <div class="cc-etapa-card">
@@ -164,7 +171,7 @@
 
           <!-- Etapa 2: Identificação, Raça e Classe -->
           <div class="cc-etapa-card">
-            <button type="button" class="cc-etapa-header" data-cc-toggle="cc-corpo-raca-classe" aria-expanded="true" aria-controls="cc-corpo-raca-classe">
+            <button type="button" class="cc-etapa-header" data-cc-toggle="cc-corpo-raca-classe" aria-expanded="false" aria-controls="cc-corpo-raca-classe">
               <span class="cc-etapa-esq">
                 <span class="cc-etapa-num">2</span>
                 <span>
@@ -177,7 +184,7 @@
                 <span aria-hidden="true">▾</span>
               </span>
             </button>
-            <div id="cc-corpo-raca-classe" class="cc-etapa-corpo">
+            <div id="cc-corpo-raca-classe" class="cc-etapa-corpo oculto">
               <div class="cc-grid-3" style="margin-bottom: 12px">
                 <div class="cc-campo">
                   <label for="cc-nome">Nome do Personagem</label>
@@ -268,7 +275,7 @@
 
           <!-- Etapa 3: Atributos Primários (SIEGE) -->
           <div class="cc-etapa-card">
-            <button type="button" class="cc-etapa-header" data-cc-toggle="cc-corpo-primarios" aria-expanded="true" aria-controls="cc-corpo-primarios">
+            <button type="button" class="cc-etapa-header" data-cc-toggle="cc-corpo-primarios" aria-expanded="false" aria-controls="cc-corpo-primarios">
               <span class="cc-etapa-esq">
                 <span class="cc-etapa-num">3</span>
                 <span>
@@ -281,7 +288,7 @@
                 <span aria-hidden="true">▾</span>
               </span>
             </button>
-            <div id="cc-corpo-primarios" class="cc-etapa-corpo">
+            <div id="cc-corpo-primarios" class="cc-etapa-corpo oculto">
               <p id="cc-primarios-info" class="cc-nota" style="margin-top: 0"></p>
               <div id="cc-primarios-container" class="cc-primarios-lista"></div>
             </div>

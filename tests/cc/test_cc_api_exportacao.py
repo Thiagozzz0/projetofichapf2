@@ -424,6 +424,12 @@ class TestCCApiExportacao(unittest.TestCase):
         self.assertIn(f"cc.css?v={ASSET_VERSION}", html)
         self.assertIn(f"ficha.css?v={ASSET_VERSION}", html)
         self.assertIn('id="cc-qtd-arma"', html)
+        # Entrada limpa: apenas as 2 opções visíveis inicialmente; ambos painéis ocultos até o toque
+        self.assertIn('id="cc-painel-procedural" class="cc-painel-procedural oculto"', html)
+        self.assertIn('id="form-cc-gerador" class="oculto"', html)
+        self.assertIn('id="cc-corpo-raca-classe" class="cc-etapa-corpo oculto"', html)
+        self.assertIn('id="cc-corpo-primarios" class="cc-etapa-corpo oculto"', html)
+        self.assertIn('class="cc-proc-avancado"', html)
 
         with self.client.get("/api/cc/opcoes") as r_op:
             self.assertEqual(r_op.status_code, 200)
@@ -448,6 +454,8 @@ class TestCCApiExportacao(unittest.TestCase):
             "position: sticky;",
             "max-height: 52dvh;",
             "overflow-x: auto;",
+            ".cc-modo-selecionado",
+            ".cc-proc-avancado",
         ):
             self.assertIn(regra, cc_css)
 

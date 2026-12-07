@@ -186,6 +186,36 @@ h1, h2, h3, .cc-titulo-serif {
   color: var(--cc-text);
 }
 
+.cc-painel-montador:not(.cc-modo-selecionado) {
+  padding: 28px 22px;
+}
+
+.cc-painel-montador:not(.cc-modo-selecionado) .cc-painel-cabecalho {
+  justify-content: center;
+  text-align: center;
+  border-bottom: none;
+  padding-bottom: 4px;
+  margin-bottom: 18px;
+}
+
+.cc-painel-montador:not(.cc-modo-selecionado) .cc-modo-tabs {
+  gap: 14px;
+  margin-bottom: 0;
+}
+
+.cc-painel-montador:not(.cc-modo-selecionado) .cc-modo-tab {
+  min-height: 112px;
+  padding: 18px 16px;
+  border-width: 2px;
+  outline: 1px solid var(--cc-border);
+  outline-offset: -5px;
+  gap: 6px;
+}
+
+.cc-painel-montador:not(.cc-modo-selecionado) .cc-modo-tab strong {
+  font-size: 1.02rem;
+}
+
 .cc-modo-tabs {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -236,6 +266,41 @@ h1, h2, h3, .cc-titulo-serif {
 .cc-modo-tab.ativo strong,
 .cc-modo-tab.ativo span {
   color: var(--cc-ink-inverse);
+}
+
+#form-cc-gerador,
+#cc-painel-procedural {
+  scroll-margin-top: 12px;
+}
+
+.cc-proc-avancado {
+  margin-top: 12px;
+  border: 1px dashed var(--cc-border-strong);
+  background: var(--cc-bg-card);
+  padding: 8px 12px;
+}
+
+.cc-proc-avancado summary {
+  cursor: pointer;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--cc-text);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  list-style: none;
+}
+
+.cc-proc-avancado summary::-webkit-details-marker {
+  display: none;
+}
+
+.cc-proc-avancado[open] summary {
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--cc-border);
 }
 
 .cc-painel-procedural {
@@ -1566,6 +1631,41 @@ h1, h2, h3, .cc-titulo-serif {
   .cc-metodos-grid,
   .cc-recipientes-grid {
     grid-template-columns: 1fr;
+  }
+
+  .cc-painel-montador:not(.cc-modo-selecionado) {
+    padding: 20px 14px;
+  }
+
+  .cc-painel-montador:not(.cc-modo-selecionado) .cc-modo-tab {
+    min-height: 92px;
+    padding: 16px 14px;
+  }
+
+  .cc-painel-montador.cc-modo-selecionado .cc-modo-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .cc-painel-montador.cc-modo-selecionado .cc-modo-tab {
+    min-height: 48px;
+    padding: 8px 10px;
+    text-align: center;
+    align-items: center;
+  }
+
+  .cc-painel-montador.cc-modo-selecionado .cc-modo-tab strong {
+    font-size: 0.78rem;
+  }
+
+  .cc-painel-montador.cc-modo-selecionado .cc-modo-tab span {
+    display: none;
+  }
+
+  .cc-proc-avancado summary {
+    min-height: 44px;
+    font-size: 0.78rem;
   }
 
   .cc-attr-barra {

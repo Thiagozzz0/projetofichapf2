@@ -643,10 +643,17 @@
       selProcModo.addEventListener("change", atualizarDescProcModo);
     }
 
-    function alternarAbaCriacao(aba) {
+    function alternarAbaCriacao(aba, opcoes = {}) {
       const modo = aba === "procedural" ? "procedural" : "manual";
+      const rolar = opcoes.rolar !== false;
+      const painelMontador = document.querySelector(".cc-painel-montador");
       const formManual = document.getElementById("form-cc-gerador");
       const painelProc = document.getElementById("cc-painel-procedural");
+
+      if (painelMontador) {
+        painelMontador.classList.add("cc-modo-selecionado");
+      }
+
       document.querySelectorAll("[data-cc-aba]").forEach((btn) => {
         const ativo = btn.getAttribute("data-cc-aba") === modo;
         btn.classList.toggle("ativo", ativo);
@@ -660,11 +667,18 @@
           selProcMetodo.value = estado.metodo_geracao;
         }
       }
+
+      const alvo = modo === "procedural" ? painelProc : formManual;
+      if (rolar && alvo) {
+        requestAnimationFrame(() => {
+          alvo.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
     }
 
     document.querySelectorAll("[data-cc-aba]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        alternarAbaCriacao(btn.getAttribute("data-cc-aba"));
+        alternarAbaCriacao(btn.getAttribute("data-cc-aba"), { rolar: true });
       });
     });
 
@@ -718,8 +732,7 @@
         if (estado.fichaAtual) delete estado.fichaAtual.ultimo_avanco_nivel;
       });
       document.getElementById("btn-cc-editar-passo")?.addEventListener("click", () => {
-        alternarAbaCriacao("manual");
-        document.querySelector(".cc-painel-montador")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        alternarAbaCriacao("manual", { rolar: true });
       });
       document.getElementById("btn-cc-abrir-grimorio-ficha")?.addEventListener("click", () => {
         window.CCApp.grimorioUI?.abrirGrimorio({ origem: "ficha" });
