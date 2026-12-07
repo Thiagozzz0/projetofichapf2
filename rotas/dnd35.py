@@ -373,9 +373,9 @@ def api_dnd35_exportar_txt():
     try:
         ficha = _resolver_ficha_dnd35_para_exportacao(payload)
         conteudo_txt = exportar_ficha_dnd35_txt(ficha)
+        return _resposta_download_dnd35(conteudo_txt, "text/plain; charset=utf-8", "txt", ficha)
     except (ValueError, KeyError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
-    return _resposta_download_dnd35(conteudo_txt, "text/plain; charset=utf-8", "txt", ficha)
 
 
 @bp_dnd35.post("/api/dnd35/exportar/docx")
@@ -388,14 +388,14 @@ def api_dnd35_exportar_docx():
     try:
         ficha = _resolver_ficha_dnd35_para_exportacao(payload)
         conteudo_docx = exportar_ficha_dnd35_docx(ficha)
+        return _resposta_download_dnd35(
+            conteudo_docx,
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "docx",
+            ficha,
+        )
     except (ValueError, KeyError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
-    return _resposta_download_dnd35(
-        conteudo_docx,
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "docx",
-        ficha,
-    )
 
 
 @bp_dnd35.post("/api/dnd35/exportar/pdf")
@@ -408,6 +408,6 @@ def api_dnd35_exportar_pdf():
     try:
         ficha = _resolver_ficha_dnd35_para_exportacao(payload)
         conteudo_pdf = exportar_ficha_dnd35_pdf(ficha)
+        return _resposta_download_dnd35(conteudo_pdf, "application/pdf", "pdf", ficha)
     except (ValueError, FileNotFoundError, KeyError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
-    return _resposta_download_dnd35(conteudo_pdf, "application/pdf", "pdf", ficha)

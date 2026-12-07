@@ -137,7 +137,10 @@ def api_cc_rolar_ouro():
     if modo_classe not in {"simples", "multiclasse", "classe_e_meia"}:
         return jsonify({"erro": f"Modo de classe inválido: {modo_classe!r}"}), 400
 
-    secs = [str(cid).strip() for cid in (payload.get("classes_secundarias_ids") or []) if str(cid).strip()]
+    raw_secs = payload.get("classes_secundarias_ids")
+    if raw_secs is not None and not isinstance(raw_secs, list):
+        return jsonify({"erro": "Campo 'classes_secundarias_ids' deve ser uma lista."}), 400
+    secs = [str(cid).strip() for cid in (raw_secs or []) if str(cid).strip()]
     classes_ids = [classe_id] + secs if modo_classe == "multiclasse" else [classe_id]
     modo = str(payload.get("modo") or "rolar").strip().lower()
     seed = payload.get("seed")
@@ -215,13 +218,12 @@ def api_cc_exportar_txt_pdf():
     try:
         ficha = _resolver_ficha_cc_para_exportacao(payload)
         conteudo_pdf = exportar_ficha_cc_txt_pdf(ficha)
+        cab = ficha["cabecalho"]
+        nome_padrao = nome_arquivo_seguro_cc(cab.get("nome"), cab.get("classe_nome"), int(cab.get("nivel") or 1), "pdf")
+        nome_texto = nome_padrao[:-4] + "_texto.pdf"
+        return criar_resposta_download(conteudo_pdf, "application/pdf", nome_texto)
     except (ValueError, KeyError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
-
-    cab = ficha["cabecalho"]
-    nome_padrao = nome_arquivo_seguro_cc(cab.get("nome"), cab.get("classe_nome"), int(cab.get("nivel") or 1), "pdf")
-    nome_texto = nome_padrao[:-4] + "_texto.pdf"
-    return criar_resposta_download(conteudo_pdf, "application/pdf", nome_texto)
 
 
 @bp_cc.post("/api/cc/exportar/txt")
@@ -234,9 +236,9 @@ def api_cc_exportar_txt():
     try:
         ficha = _resolver_ficha_cc_para_exportacao(payload)
         conteudo_txt = exportar_ficha_cc_txt(ficha)
+        return _resposta_download_cc(conteudo_txt, "text/plain; charset=utf-8", "txt", ficha)
     except (ValueError, KeyError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
-    return _resposta_download_cc(conteudo_txt, "text/plain; charset=utf-8", "txt", ficha)
 
 
 @bp_cc.post("/api/cc/exportar/docx")
@@ -249,14 +251,14 @@ def api_cc_exportar_docx():
     try:
         ficha = _resolver_ficha_cc_para_exportacao(payload)
         conteudo_docx = exportar_ficha_cc_docx(ficha)
+        return _resposta_download_cc(
+            conteudo_docx,
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "docx",
+            ficha,
+        )
     except (ValueError, KeyError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
-    return _resposta_download_cc(
-        conteudo_docx,
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "docx",
-        ficha,
-    )
 
 
 @bp_cc.post("/api/cc/exportar/pdf")
@@ -269,6 +271,6 @@ def api_cc_exportar_pdf():
     try:
         ficha = _resolver_ficha_cc_para_exportacao(payload)
         conteudo_pdf = exportar_ficha_cc_pdf(ficha)
+        return _resposta_download_cc(conteudo_pdf, "application/pdf", "pdf", ficha)
     except (ValueError, FileNotFoundError, KeyError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
-    return _resposta_download_cc(conteudo_pdf, "application/pdf", "pdf", ficha)

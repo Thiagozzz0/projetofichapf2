@@ -240,10 +240,9 @@ def api_exportar_txt():
     try:
         resultado = _resolver_resultado_para_exportacao(payload)
         conteudo_txt = exportar_ficha_txt(resultado)
-    except (ErroValidacao, KeyError, TypeError) as exc:
+        return _resposta_download_pf2(conteudo_txt, "text/plain; charset=utf-8", "txt", resultado)
+    except (ErroValidacao, ValueError, KeyError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
-
-    return _resposta_download_pf2(conteudo_txt, "text/plain; charset=utf-8", "txt", resultado)
 
 
 @bp_pf2.post("/api/exportar/docx")
@@ -256,15 +255,14 @@ def api_exportar_docx():
     try:
         resultado = _resolver_resultado_para_exportacao(payload)
         conteudo_docx = exportar_ficha_docx(resultado)
-    except (ErroValidacao, KeyError, TypeError) as exc:
+        return _resposta_download_pf2(
+            conteudo_docx,
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "docx",
+            resultado,
+        )
+    except (ErroValidacao, ValueError, KeyError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
-
-    return _resposta_download_pf2(
-        conteudo_docx,
-        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        "docx",
-        resultado,
-    )
 
 
 @bp_pf2.post("/api/exportar/pdf")
@@ -277,7 +275,6 @@ def api_exportar_pdf():
     try:
         resultado = _resolver_resultado_para_exportacao(payload)
         conteudo_pdf = exportar_ficha_pdf(resultado)
-    except (ErroValidacao, FileNotFoundError, KeyError, TypeError) as exc:
+        return _resposta_download_pf2(conteudo_pdf, "application/pdf", "pdf", resultado)
+    except (ErroValidacao, ValueError, FileNotFoundError, KeyError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
-
-    return _resposta_download_pf2(conteudo_pdf, "application/pdf", "pdf", resultado)
