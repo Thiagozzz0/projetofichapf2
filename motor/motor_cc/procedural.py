@@ -36,6 +36,11 @@ from motor.motor_cc.equipamentos import (
     calcular_sb_com_capacidade,
     obter_ouro_inicial,
 )
+from motor.motor_cc.multiclasse import (
+    MODOS_CLASSE,
+    obter_ouro_inicial_combinado,
+    validar_combinacao_classes,
+)
 
 _VALORES_ALEATORIO = {"aleatorio", "aleatoria"}
 
@@ -481,6 +486,7 @@ def _escolher_feiticos_procedurais(
     linhagem_meio_elfo: str | None,
     rng: random.Random,
     modo_feiticos: str = "procedural",
+    excluir_por_circulo: dict[str, set[str]] | None = None,
 ) -> dict[str, list[str]]:
     classes_map = mapa_classes()
     cls = classes_map[classe_id]
@@ -488,13 +494,16 @@ def _escolher_feiticos_procedurais(
         return {}
 
     conj = cls.get("conjuracao", {})
-    tabela = conj.get("feiticos_diarios", {})
-    chave_nv = str(nivel)
-    if chave_nv not in tabela and tabela:
-        disps = sorted(int(k) for k in tabela if int(k) <= nivel)
-        chave_nv = str(disps[-1]) if disps else str(min(int(k) for k in tabela))
+    if int(nivel) <= 0:
+        base_circ = {"0": 2}
+    else:
+        tabela = conj.get("feiticos_diarios", {})
+        chave_nv = str(nivel)
+        if chave_nv not in tabela and tabela:
+            disps = sorted(int(k) for k in tabela if int(k) <= nivel)
+            chave_nv = str(disps[-1]) if disps else str(min(int(k) for k in tabela))
+        base_circ = tabela.get(chave_nv, {})
 
-    base_circ = tabela.get(chave_nv, {})
     attr_conj = conj.get("atributo_conjuracao", cls["atributo_principal"])
 
     raca = mapa_racas()[raca_id]
@@ -512,14 +521,20 @@ def _escolher_feiticos_procedurais(
         if int(qtd_base) <= 0:
             continue
         bonus = 0
-        for reg in conj.get("feiticos_bonus_por_atributo", []):
-            if str(reg["circulo"]) == circ_str and val_attr >= int(reg["min"]):
-                bonus += int(reg["quantidade"])
+        if int(nivel) > 0:
+            for reg in conj.get("feiticos_bonus_por_atributo", []):
+                if str(reg["circulo"]) == circ_str and val_attr >= int(reg["min"]):
+                    bonus += int(reg["quantidade"])
         total_esp = int(qtd_base) + bonus
 
-        disponiveis = [f["id"] for f in listas.get(circ_str, [])]
-        if not disponiveis:
+        todos_disp = [f["id"] for f in listas.get(circ_str, [])]
+        if not todos_disp:
             continue
+
+        excluidos = (excluir_por_circulo or {}).get(circ_str, set())
+        disponiveis = [fid for fid in todos_disp if fid not in excluidos]
+        if len(disponiveis) < total_esp:
+            disponiveis = todos_disp
 
         if aleatorio_puro:
             qtd = min(len(disponiveis), total_esp)
@@ -543,6 +558,113 @@ def _escolher_feiticos_procedurais(
         escolhidos[circ_str] = sels[:total_esp]
 
     return escolhidos
+
+
+def _escolher_feiticos_combinados_procedurais(
+    modo_classe: str,
+    classes_objs: list[dict[str, Any]],
+    nivel: int,
+    valores_base: dict[str, int],
+    raca_id: str,
+    linhagem_meio_elfo: str | None,
+    rng: random.Random,
+    modo_feiticos: str = "procedural",
+) -> dict[str, list[str]]:
+    """Seleciona feitiços procedurais para todas as classes conjuradoras da combinação."""
+    combinados: dict[str, list[str]] = {}
+    usados: dict[str, set[str]] = {}
+    for idx, cls in enumerate(classes_objs):
+        if not cls.get("conjurador"):
+            continue
+        nv_ef = (int(nivel) // 2) if (modo_classe == "classe_e_meia" and idx == 1) else int(nivel)
+        parc = _escolher_feiticos_procedurais(
+            classe_id=cls["id"],
+            nivel=nv_ef,
+            valores_base=valores_base,
+            raca_id=raca_id,
+            linhagem_meio_elfo=linhagem_meio_elfo,
+            rng=rng,
+            modo_feiticos=modo_feiticos,
+            excluir_por_circulo=usados,
+        )
+        for circ_str, fids in parc.items():
+            combinados.setdefault(circ_str, []).extend(fids)
+            usados.setdefault(circ_str, set()).update(fids)
+    return combinados
+
+
+def _escolher_classes_combinadas_procedural(
+    modo_classe: str,
+    classe_id: str,
+    raca_id: str,
+    linhagem_meio_elfo: str | None,
+    valores_base: dict[str, int],
+    rng: random.Random,
+    classes_secundarias_in: list[str] | None = None,
+    classe_apoio_in: str | None = None,
+) -> tuple[list[str], str | None, list[dict[str, Any]]]:
+    """Seleciona e valida as classes combinadas para Multiclasse ou Classe-e-Meia."""
+    classes_map = mapa_classes()
+    if modo_classe == "simples":
+        return [], None, [classes_map[classe_id]]
+
+    if modo_classe == "multiclasse":
+        secs_limpas = [str(cid).strip() for cid in (classes_secundarias_in or []) if str(cid).strip()]
+        if secs_limpas:
+            combo = validar_combinacao_classes(
+                modo_classe="multiclasse",
+                classe_id=classe_id,
+                raca_id=raca_id,
+                classes_secundarias_ids=secs_limpas,
+                linhagem_meio_elfo=linhagem_meio_elfo,
+            )
+            return secs_limpas, None, combo["classes_objs"]
+    else:
+        apoio_limpo = str(classe_apoio_in or "").strip()
+        if apoio_limpo and not eh_aleatorio(apoio_limpo):
+            combo = validar_combinacao_classes(
+                modo_classe="classe_e_meia",
+                classe_id=classe_id,
+                raca_id=raca_id,
+                classe_apoio_id=apoio_limpo,
+                linhagem_meio_elfo=linhagem_meio_elfo,
+            )
+            return [], apoio_limpo, combo["classes_objs"]
+
+    candidatas_sem_conflito: list[tuple[int, str, dict[str, Any]]] = []
+    candidatas_todas: list[tuple[int, str, dict[str, Any]]] = []
+    for cid, cls in classes_map.items():
+        if cid == classe_id:
+            continue
+        kwargs_modo = (
+            {"classes_secundarias_ids": [cid]}
+            if modo_classe == "multiclasse"
+            else {"classe_apoio_id": cid}
+        )
+        try:
+            combo = validar_combinacao_classes(
+                modo_classe=modo_classe,
+                classe_id=classe_id,
+                raca_id=raca_id,
+                linhagem_meio_elfo=linhagem_meio_elfo,
+                **kwargs_modo,
+            )
+        except ValueError:
+            continue
+        score = int(valores_base.get(cls["atributo_principal"], 10))
+        item = (score, cid, combo)
+        candidatas_todas.append(item)
+        if not combo.get("avisos"):
+            candidatas_sem_conflito.append(item)
+
+    pool = candidatas_sem_conflito or candidatas_todas
+    if not pool:
+        raise ValueError(f"Nenhuma combinação {modo_classe!r} válida encontrada para {classe_id!r} ({raca_id!r}).")
+    pool.sort(key=lambda x: (-x[0], x[1]))
+    _, escolhida, combo_esc = rng.choice(pool[:3])
+    if modo_classe == "multiclasse":
+        return [escolhida], None, combo_esc["classes_objs"]
+    return [], escolhida, combo_esc["classes_objs"]
 
 
 def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -574,6 +696,14 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
     raca_forcada = str(dados_in.get("raca_id") or "").strip() or None
     disp_forcada = str(dados_in.get("disposicao_id") or "").strip() or None
 
+    modo_classe_raw = str(dados_in.get("modo_classe") or "simples").strip().lower()
+    if eh_aleatorio(modo_classe_raw):
+        modo_classe = rng.choice(["simples", "multiclasse", "classe_e_meia"])
+    elif modo_classe_raw in MODOS_CLASSE:
+        modo_classe = modo_classe_raw
+    else:
+        raise ValueError(f"Modo de classe inválido: {modo_classe_raw!r}. Use um de {list(MODOS_CLASSE)} ou 'aleatorio'")
+
     regra_pv_raw = str(dados_in.get("regra_pv") or "padrao").strip()
     regra_pv = rng.choice(sorted(REGRAS_PV.keys())) if eh_aleatorio(regra_pv_raw) else regra_pv_raw
 
@@ -589,7 +719,7 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         seed_rolagem=seed ^ 0x5A5A5A,
     )
 
-    # 2. Raça, Linhagem, Nome e Disposição
+    # 2. Raça, Linhagem, Classes Combinadas, Nome e Disposição
     raca_id = escolher_raca_cc(classe_id, raca_forcada, rng, uniforme=eh_aleatorio(raca_forcada))
     linhagem_meio_elfo = None
     atributo_secundario_meio_elfo = None
@@ -597,41 +727,72 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         lin_raw = str(dados_in.get("linhagem_meio_elfo") or "").strip()
         linhagem_meio_elfo = rng.choice(["elfica", "humana"]) if (not lin_raw or eh_aleatorio(lin_raw)) else lin_raw
 
+    raw_secs = dados_in.get("classes_secundarias_ids")
+    if raw_secs is not None and not isinstance(raw_secs, list):
+        raise ValueError("Campo 'classes_secundarias_ids' deve ser uma lista.")
+    classes_secundarias_ids, classe_apoio_id, classes_objs = _escolher_classes_combinadas_procedural(
+        modo_classe=modo_classe,
+        classe_id=classe_id,
+        raca_id=raca_id,
+        linhagem_meio_elfo=linhagem_meio_elfo,
+        valores_base=valores_base,
+        rng=rng,
+        classes_secundarias_in=raw_secs,
+        classe_apoio_in=dados_in.get("classe_apoio_id"),
+    )
+    classes_ids = [c["id"] for c in classes_objs]
+
     nome = str(dados_in.get("nome") or "").strip()
     if not nome:
         nome = rng.choice(NOMES_POR_RACA.get(raca_id, NOMES_POR_RACA["humano"]))
 
-    disposicao_id = escolher_disposicao_cc(classe_id, disp_forcada, rng)
+    cls_disp_ref = next((cid for cid in ("paladino", "druida", "assassino") if cid in classes_ids), classe_id)
+    disposicao_id = escolher_disposicao_cc(cls_disp_ref, disp_forcada, rng)
 
-    # 3. Primários livres coerentes com a prioridade da classe
+    # 3. Primários livres coerentes com a prioridade da classe e obrigatórios do modo
     raca_obj = mapa_racas()[raca_id]
-    cls_obj = mapa_classes()[classe_id]
+    cls_obj = classes_objs[0]
     qtd_livres = int(raca_obj.get("primarios_escolha_jogador", 1))
+    total_primarios_raca = int(raca_obj.get("total_atributos_primarios", 1 + qtd_livres))
+
     primario_classe = cls_obj["atributo_principal"]
+    primarios_obrig: list[str] = [primario_classe]
+    if modo_classe == "multiclasse":
+        for c in classes_objs[1:]:
+            ap = c["atributo_principal"]
+            if ap not in primarios_obrig:
+                primarios_obrig.append(ap)
+
+    vagas_livres = max(0, total_primarios_raca - len(primarios_obrig))
     prioridade = PRIORIDADE_ATRIBUTOS_CLASSE[classe_id]
-    candidatos_prim = [a for a in prioridade if a != primario_classe]
-    primarios_escolhidos = candidatos_prim[:qtd_livres]
+    candidatos_prim = [a for a in prioridade if a not in primarios_obrig]
+    primarios_escolhidos = candidatos_prim[:vagas_livres]
+    prims_set = {*primarios_obrig, *primarios_escolhidos}
 
     if raca_id == "meio_elfo" and linhagem_meio_elfo == "humana":
-        prims_set = {primario_classe, *primarios_escolhidos}
         secs = [a for a in prioridade if a not in prims_set]
         atributo_secundario_meio_elfo = secs[0] if secs else None
 
-    # 4. Ouro inicial rolado e kit dentro do orçamento e da Categoria de Sobrecarga (CS)
-    prims_set_eq = {primario_classe, *primarios_escolhidos}
+    # 4. Ouro inicial rolado (combinado) e kit dentro do orçamento e da Categoria de Sobrecarga (CS)
     ajuste_for = int(raca_obj.get("modificadores_atributos", {}).get("forca", 0))
     for_final_est = max(1, int(valores_base["forca"]) + ajuste_for)
     cs_efetivo = calcular_categoria_sobrecarga(
         valor_forca=for_final_est,
-        forca_primario=("forca" in prims_set_eq),
-        constituicao_primario=("constituicao" in prims_set_eq),
+        forca_primario=("forca" in prims_set),
+        constituicao_primario=("constituicao" in prims_set),
     )
-    ouro_rol = obter_ouro_inicial(classe_id, modo="rolar", seed=seed ^ 0x13579)
+    ouro_rol = obter_ouro_inicial_combinado(
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
+        modo="rolar",
+        seed=seed ^ 0x13579,
+    )
     kit = montar_kit_equipamentos(classe_id, ouro_rol["inicial_pc"], rng, modo=modo_equipamentos, cs_max=cs_efetivo)
 
-    # 5. Feitiços (se conjurador)
-    feiticos_escolhidos = _escolher_feiticos_procedurais(
-        classe_id=classe_id,
+    # 5. Feitiços (para todas as conjuradoras da combinação)
+    feiticos_escolhidos = _escolher_feiticos_combinados_procedurais(
+        modo_classe=modo_classe,
+        classes_objs=classes_objs,
         nivel=nivel,
         valores_base=valores_base,
         raca_id=raca_id,
@@ -648,6 +809,9 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         "linhagem_meio_elfo": linhagem_meio_elfo,
         "atributo_secundario_meio_elfo": atributo_secundario_meio_elfo,
         "classe_id": classe_id,
+        "modo_classe": modo_classe,
+        "classes_secundarias_ids": classes_secundarias_ids,
+        "classe_apoio_id": classe_apoio_id,
         "nivel": nivel,
         "disposicao_id": disposicao_id,
         "metodo_geracao": metodo,

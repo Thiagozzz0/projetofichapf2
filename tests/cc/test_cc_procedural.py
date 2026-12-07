@@ -192,6 +192,59 @@ class TestCCProcedural(unittest.TestCase):
                 f"Seed {sd} ficou com movimento 1,5 m",
             )
 
+    def test_procedural_suporta_multiclasse_e_classe_e_meia(self) -> None:
+        # 1. Multiclasse com raça humana e não-humana (e via rota Flask)
+        for raca_id, classe_id in (("humano", "combatente"), ("anao", "combatente"), ("elfo", "mago")):
+            with self.subTest(modo="multiclasse", raca_id=raca_id, classe_id=classe_id):
+                resp = self.client.post(
+                    "/api/cc/procedural",
+                    json={
+                        "modo_classe": "multiclasse",
+                        "raca_id": raca_id,
+                        "classe_id": classe_id,
+                        "nivel": 3,
+                        "seed": 123,
+                    },
+                )
+                self.assertEqual(resp.status_code, 200)
+                ficha = resp.get_json()
+                self.assertEqual(ficha["cabecalho"]["modo_classe"], "multiclasse")
+                self.assertEqual(len(ficha["cabecalho"]["classes_ids"]), 2)
+                self.assertEqual(ficha["cabecalho"]["classes_ids"][0], classe_id)
+                self.assertTrue(ficha["meta_procedural"]["payload_gerado"]["classes_secundarias_ids"])
+
+        # 2. Classe-e-Meia respeitando restrições oficiais e conjuração de apoio (Nv. 1 e Nv. 4)
+        for classe_id in ("barbaro", "cavaleiro", "paladino", "clerigo", "combatente"):
+            for nv in (1, 4):
+                with self.subTest(modo="classe_e_meia", classe_id=classe_id, nivel=nv):
+                    ficha = gerar_personagem_procedural_cc(
+                        {
+                            "modo_classe": "classe_e_meia",
+                            "classe_id": classe_id,
+                            "raca_id": "humano",
+                            "nivel": nv,
+                            "seed": 456 + nv,
+                        }
+                    )
+                    self.assertEqual(ficha["cabecalho"]["modo_classe"], "classe_e_meia")
+                    self.assertEqual(len(ficha["cabecalho"]["classes_ids"]), 2)
+                    self.assertIsNotNone(ficha["cabecalho"]["classe_apoio_id"])
+                    self.assertEqual(ficha["cabecalho"]["nivel_apoio"], nv // 2)
+                    if ficha["magias"].get("conjurador"):
+                        for circ, esp in ficha["magias"]["espacos_por_circulo"].items():
+                            self.assertEqual(
+                                len(ficha["magias"]["feiticos_por_circulo"].get(circ, [])),
+                                esp["total"],
+                            )
+
+        # 3. Modo aleatório gera ficha válida e modo inválido retorna 400
+        f_aleat = gerar_personagem_procedural_cc({"modo_classe": "aleatorio", "seed": 789})
+        self.assertIn(f_aleat["cabecalho"]["modo_classe"], ("simples", "multiclasse", "classe_e_meia"))
+
+        resp_inv = self.client.post("/api/cc/procedural", json={"modo_classe": "invalido"})
+        self.assertEqual(resp_inv.status_code, 400)
+        self.assertIn("erro", resp_inv.get_json())
+
 
 if __name__ == "__main__":
     unittest.main()
