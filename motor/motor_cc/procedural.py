@@ -116,6 +116,7 @@ def _escolher_classe_e_atributos(
     rng: random.Random,
     seed_rolagem: int,
     papel_classe_id: str | None = None,
+    excluir_classes: set[str] | None = None,
 ) -> tuple[str, dict[str, Any] | None, dict[str, int], list[dict[str, Any]]]:
     """Define a classe, o conceito/papel da classe e os 6 valores base respeitando a aleatoriedade pura."""
     if papel not in PAPEIS_PROCEDURAIS:
@@ -128,6 +129,10 @@ def _escolher_classe_e_atributos(
         if classe_forcada not in classes_map:
             raise ValueError(f"Classe desconhecida: {classe_forcada!r}")
         candidatas = [classe_forcada]
+    elif excluir_classes:
+        candidatas = [c for c in candidatas if c not in excluir_classes]
+        if not candidatas:
+            raise ValueError("Nenhuma classe principal compatível com a combinação selecionada.")
 
     if metodo == "old_school_3d6_ordem":
         rol = rolar_atributos("old_school_3d6_ordem", seed=seed_rolagem)
@@ -651,7 +656,11 @@ def _escolher_classes_combinadas_procedural(
         return [], None, [classes_map[classe_id]]
 
     if modo_classe == "multiclasse":
-        secs_limpas = [str(cid).strip() for cid in (classes_secundarias_in or []) if str(cid).strip()]
+        secs_limpas = [
+            str(cid).strip()
+            for cid in (classes_secundarias_in or [])
+            if str(cid).strip() and not eh_aleatorio(cid)
+        ]
         if secs_limpas:
             combo = validar_combinacao_classes(
                 modo_classe="multiclasse",
@@ -774,6 +783,37 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
     modo_equipamentos = str(dados_in.get("modo_equipamentos") or "procedural").strip().lower()
     modo_feiticos = str(dados_in.get("modo_feiticos") or "procedural").strip().lower()
 
+    raw_secs = dados_in.get("classes_secundarias_ids")
+    if raw_secs is not None and not isinstance(raw_secs, list):
+        raise ValueError("Campo 'classes_secundarias_ids' deve ser uma lista.")
+    secs_limpas = [
+        str(cid).strip()
+        for cid in (raw_secs or [])
+        if str(cid).strip() and not eh_aleatorio(cid)
+    ]
+    apoio_raw = str(dados_in.get("classe_apoio_id") or "").strip()
+    apoio_limpo = apoio_raw if (apoio_raw and not eh_aleatorio(apoio_raw)) else None
+
+    excluir_classes: set[str] = set()
+    if not classe_forcada or eh_aleatorio(classe_forcada):
+        if modo_classe == "multiclasse" and secs_limpas:
+            excluir_classes.update(secs_limpas)
+        elif eh_modo_classe_e_meia(modo_classe) and apoio_limpo:
+            excluir_classes.add(apoio_limpo)
+            if apoio_limpo in {"mago", "ilusionista"}:
+                excluir_classes.add("barbaro")
+            elif apoio_limpo == "barbaro":
+                excluir_classes.update({"cavaleiro", "mago", "ilusionista"})
+            elif apoio_limpo in {"trapaceiro", "assassino"}:
+                excluir_classes.update({"cavaleiro", "paladino"})
+            if (
+                apoio_limpo in {"mago", "ilusionista", "druida"}
+                and raca_forcada
+                and not eh_aleatorio(raca_forcada)
+                and raca_forcada not in {"elfo", "meio_elfo"}
+            ):
+                excluir_classes.update({"cavaleiro", "paladino"})
+
     # 1. Atributos e Classe (+ conceito específico da classe, quando escolhido)
     classe_id, papel_classe_obj, valores_base, rolagens = _escolher_classe_e_atributos(
         metodo=metodo,
@@ -782,19 +822,38 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         rng=rng,
         seed_rolagem=seed ^ 0x5A5A5A,
         papel_classe_id=papel_classe_raw,
+        excluir_classes=excluir_classes or None,
     )
 
     # 2. Raça, Linhagem, Classes Combinadas, Nome e Disposição
-    raca_id = escolher_raca_cc(classe_id, raca_forcada, rng, uniforme=eh_aleatorio(raca_forcada))
+    if not raca_forcada or eh_aleatorio(raca_forcada):
+        if modo_classe == "multiclasse" and len(secs_limpas) >= 2:
+            raca_id = "humano"
+        elif (
+            eh_modo_classe_e_meia(modo_classe)
+            and classe_id in {"cavaleiro", "paladino"}
+            and apoio_limpo in {"mago", "ilusionista", "druida"}
+        ):
+            raca_id = rng.choice(["elfo", "meio_elfo"])
+        else:
+            raca_id = escolher_raca_cc(classe_id, raca_forcada, rng, uniforme=eh_aleatorio(raca_forcada))
+    else:
+        raca_id = escolher_raca_cc(classe_id, raca_forcada, rng, uniforme=eh_aleatorio(raca_forcada))
+
     linhagem_meio_elfo = None
     atributo_secundario_meio_elfo = None
     if raca_id == "meio_elfo":
         lin_raw = str(dados_in.get("linhagem_meio_elfo") or "").strip()
-        linhagem_meio_elfo = rng.choice(["elfica", "humana"]) if (not lin_raw or eh_aleatorio(lin_raw)) else lin_raw
+        if (
+            eh_modo_classe_e_meia(modo_classe)
+            and classe_id in {"cavaleiro", "paladino"}
+            and apoio_limpo in {"mago", "ilusionista", "druida"}
+            and (not lin_raw or eh_aleatorio(lin_raw))
+        ):
+            linhagem_meio_elfo = "elfica"
+        else:
+            linhagem_meio_elfo = rng.choice(["elfica", "humana"]) if (not lin_raw or eh_aleatorio(lin_raw)) else lin_raw
 
-    raw_secs = dados_in.get("classes_secundarias_ids")
-    if raw_secs is not None and not isinstance(raw_secs, list):
-        raise ValueError("Campo 'classes_secundarias_ids' deve ser uma lista.")
     classes_secundarias_ids, classe_apoio_id, classes_objs = _escolher_classes_combinadas_procedural(
         modo_classe=modo_classe,
         classe_id=classe_id,
@@ -802,8 +861,8 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         linhagem_meio_elfo=linhagem_meio_elfo,
         valores_base=valores_base,
         rng=rng,
-        classes_secundarias_in=raw_secs,
-        classe_apoio_in=dados_in.get("classe_apoio_id"),
+        classes_secundarias_in=secs_limpas,
+        classe_apoio_in=apoio_limpo,
         nivel=nivel,
         nivel_entrada_apoio=nivel_entrada_apoio,
     )

@@ -496,6 +496,127 @@ class TestCCProcedural(unittest.TestCase):
             self.assertIn(arma["id"], prof_comb_multi["armas"])
             self.assertFalse(_eh_arma_grande_para_pequeno(catalogo[arma["id"]]))
 
+    def test_procedural_escolha_explicita_multiclasse_e_classe_e_meia(self) -> None:
+        # 1. Multiclasse com 2 classes fixas via API
+        resp_2 = self.client.post(
+            "/api/cc/procedural",
+            json={
+                "modo_classe": "multiclasse",
+                "classe_id": "combatente",
+                "classes_secundarias_ids": ["mago"],
+                "raca_id": "elfo",
+                "nivel": 3,
+                "seed": 101,
+            },
+        )
+        self.assertEqual(resp_2.status_code, 200)
+        ficha_2 = resp_2.get_json()
+        self.assertEqual(ficha_2["cabecalho"]["modo_classe"], "multiclasse")
+        self.assertEqual(ficha_2["cabecalho"]["classes_ids"], ["combatente", "mago"])
+
+        # 2. Multiclasse com 3 classes fixas e raça aleatória -> força Humano
+        ficha_3 = gerar_personagem_procedural_cc(
+            {
+                "modo_classe": "multiclasse",
+                "classe_id": "combatente",
+                "classes_secundarias_ids": ["mago", "trapaceiro"],
+                "raca_id": None,
+                "nivel": 4,
+                "seed": 202,
+            }
+        )
+        self.assertEqual(ficha_3["cabecalho"]["raca_id"], "humano")
+        self.assertEqual(ficha_3["cabecalho"]["classes_ids"], ["combatente", "mago", "trapaceiro"])
+
+        # 3. Multiclasse com classe principal aleatória e 2ª classe fixa -> nunca repete "mago"
+        for sd in range(1, 15):
+            f_alt = gerar_personagem_procedural_cc(
+                {
+                    "modo_classe": "multiclasse",
+                    "classe_id": None,
+                    "classes_secundarias_ids": ["mago"],
+                    "nivel": 2,
+                    "seed": sd,
+                }
+            )
+            self.assertEqual(len(f_alt["cabecalho"]["classes_ids"]), 2)
+            self.assertEqual(f_alt["cabecalho"]["classes_ids"][1], "mago")
+            self.assertNotEqual(f_alt["cabecalho"]["classes_ids"][0], "mago")
+
+        # 4. Classe-e-Meia e Classe-e-Meia Tardia com classe de apoio explícita
+        f_meia = gerar_personagem_procedural_cc(
+            {
+                "modo_classe": "classe_e_meia",
+                "classe_id": "combatente",
+                "classe_apoio_id": "mago",
+                "raca_id": "humano",
+                "nivel": 4,
+                "seed": 303,
+            }
+        )
+        self.assertEqual(f_meia["cabecalho"]["modo_classe"], "classe_e_meia")
+        self.assertEqual(f_meia["cabecalho"]["classe_apoio_id"], "mago")
+        self.assertEqual(f_meia["cabecalho"]["nivel_apoio"], 2)
+
+        f_tardia = gerar_personagem_procedural_cc(
+            {
+                "modo_classe": "classe_e_meia_tardia",
+                "classe_id": "combatente",
+                "classe_apoio_id": "trapaceiro",
+                "raca_id": "humano",
+                "nivel": 5,
+                "nivel_entrada_apoio": 3,
+                "seed": 404,
+            }
+        )
+        self.assertEqual(f_tardia["cabecalho"]["modo_classe"], "classe_e_meia_tardia")
+        self.assertEqual(f_tardia["cabecalho"]["classe_apoio_id"], "trapaceiro")
+        self.assertEqual(f_tardia["cabecalho"]["nivel_entrada_apoio"], 3)
+
+        # 5. Classe-e-Meia com classe principal aleatória e apoio="mago" -> nunca escolhe mago nem barbaro
+        for sd in range(1, 15):
+            f_ap = gerar_personagem_procedural_cc(
+                {
+                    "modo_classe": "classe_e_meia",
+                    "classe_id": None,
+                    "classe_apoio_id": "mago",
+                    "nivel": 3,
+                    "seed": sd,
+                }
+            )
+            self.assertEqual(f_ap["cabecalho"]["classe_apoio_id"], "mago")
+            self.assertNotIn(f_ap["cabecalho"]["classe_id"], {"mago", "barbaro"})
+
+        # 6. Cavaleiro + apoio Mago com raça aleatória -> escolhe Elfo ou Meio-Elfo (linhagem élfica)
+        for sd in range(1, 10):
+            f_cav = gerar_personagem_procedural_cc(
+                {
+                    "modo_classe": "classe_e_meia",
+                    "classe_id": "cavaleiro",
+                    "classe_apoio_id": "mago",
+                    "raca_id": None,
+                    "nivel": 2,
+                    "seed": sd,
+                }
+            )
+            self.assertIn(f_cav["cabecalho"]["raca_id"], {"elfo", "meio_elfo"})
+            if f_cav["cabecalho"]["raca_id"] == "meio_elfo":
+                self.assertEqual(f_cav["meta_procedural"]["payload_gerado"]["linhagem_meio_elfo"], "elfica")
+
+        # 7. UI /cc contém os seletores de Multiclasse e Classe-e-Meia dentro do Gerador Procedural
+        html = self.client.get("/cc").get_data(as_text=True)
+        for elem_id in (
+            'id="cc-proc-box-multiclasse"',
+            'id="cc-proc-conceito-multiclasse"',
+            'id="cc-proc-classe-sec-1"',
+            'id="cc-proc-classe-sec-2"',
+            'id="cc-proc-box-classe-e-meia"',
+            'id="cc-proc-conceito-classe-meia"',
+            'id="cc-proc-classe-apoio"',
+            'id="cc-proc-nivel-entrada-apoio"',
+        ):
+            self.assertIn(elem_id, html)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -237,20 +237,20 @@
   };
 
   function popularConceitosClasse() {
+    const preencherSelect = (id, lista, rotuloPadrao) => {
+      const sel = document.getElementById(id);
+      if (sel && sel.options.length <= 1 && lista.length) {
+        sel.innerHTML =
+          `<option value="">${escapeHtml(rotuloPadrao)}</option>` +
+          lista.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)}</option>`).join("");
+      }
+    };
     const conceitosMulti = obterConceitosMulticlasse();
-    const selConcMulti = document.getElementById("cc-conceito-multiclasse");
-    if (selConcMulti && selConcMulti.options.length <= 1 && conceitosMulti.length) {
-      selConcMulti.innerHTML =
-        `<option value="">Personalizado (escolha as classes abaixo)</option>` +
-        conceitosMulti.map((c) => `<option value="${c.id}">${escapeHtml(c.nome)}</option>`).join("");
-    }
     const conceitosMeia = obterConceitosClasseMeia();
-    const selConcMeia = document.getElementById("cc-conceito-classe-meia");
-    if (selConcMeia && selConcMeia.options.length <= 1 && conceitosMeia.length) {
-      selConcMeia.innerHTML =
-        `<option value="">Personalizado (escolha as classes abaixo)</option>` +
-        conceitosMeia.map((c) => `<option value="${c.id}">${escapeHtml(c.nome)}</option>`).join("");
-    }
+    preencherSelect("cc-conceito-multiclasse", conceitosMulti, "Personalizado (escolha as classes abaixo)");
+    preencherSelect("cc-proc-conceito-multiclasse", conceitosMulti, "Personalizado / Aleatório (escolha abaixo)");
+    preencherSelect("cc-conceito-classe-meia", conceitosMeia, "Personalizado (escolha as classes abaixo)");
+    preencherSelect("cc-proc-conceito-classe-meia", conceitosMeia, "Personalizado / Aleatório (escolha abaixo)");
   }
 
   function sincronizarOpcoesModoClassePorNivel() {
@@ -782,18 +782,224 @@
 
     const selProcModo = document.getElementById("cc-proc-modo-classe");
     const descProcModo = document.getElementById("cc-proc-modo-desc");
-    function atualizarDescProcModo() {
-      if (!descProcModo || !selProcModo) return;
-      descProcModo.textContent = DESCRICOES_MODO_CLASSE[selProcModo.value] || DESCRICOES_MODO_CLASSE.simples;
+    const boxProcMulti = document.getElementById("cc-proc-box-multiclasse");
+    const boxProcMeia = document.getElementById("cc-proc-box-classe-e-meia");
+    const selProcSec1 = document.getElementById("cc-proc-classe-sec-1");
+    const boxProcSec2 = document.getElementById("cc-proc-box-classe-sec-2");
+    const selProcSec2 = document.getElementById("cc-proc-classe-sec-2");
+    const infoProcMulti = document.getElementById("cc-proc-multiclasse-info");
+    const selProcApoio = document.getElementById("cc-proc-classe-apoio");
+    const boxProcEntrada = document.getElementById("cc-proc-box-nivel-entrada-apoio");
+    const selProcEntrada = document.getElementById("cc-proc-nivel-entrada-apoio");
+    const infoProcMeia = document.getElementById("cc-proc-classe-meia-info");
+
+    function renderizarControlesModoClasseProcedural(overrides = {}) {
+      if (!estado.opcoes || !selProcModo) return;
+      const modo = selProcModo.value || "simples";
+      if (descProcModo) {
+        descProcModo.textContent = DESCRICOES_MODO_CLASSE[modo] || DESCRICOES_MODO_CLASSE.simples;
+      }
+
+      const procClasseId = selProcClasse?.value || "";
+      const procRacaId = selProcRaca?.value || "";
+      const nvRaw = String(document.getElementById("cc-proc-nivel")?.value || "1");
+      const isMulti = modo === "multiclasse";
+      const isTardia = modo === "classe_e_meia_tardia";
+      const isMeia = modo === "classe_e_meia" || isTardia;
+
+      boxProcMulti?.classList.toggle("oculto", !isMulti);
+      boxProcMeia?.classList.toggle("oculto", !isMeia);
+      boxProcEntrada?.classList.toggle("oculto", !isTardia);
+      popularConceitosClasse();
+
+      const classes = estado.opcoes.classes || [];
+      const regras = estado.opcoes.multiclasse_regras || {};
+
+      if (isMulti && selProcSec1) {
+        const disp1 = classes.filter((c) => c.id !== procClasseId);
+        let sec1Val = overrides.sec1 !== undefined ? overrides.sec1 : selProcSec1.value;
+        if (!disp1.some((c) => c.id === sec1Val)) sec1Val = "";
+        selProcSec1.innerHTML =
+          `<option value="">Aleatória (sortear 2ª classe)</option>` +
+          disp1
+            .map(
+              (c) =>
+                `<option value="${escapeHtml(c.id)}" ${c.id === sec1Val ? "selected" : ""}>${escapeHtml(c.nome)} (${SIGLAS_ATRIBUTOS[c.atributo_principal]}, ${c.dado_vida})</option>`
+            )
+            .join("");
+        selProcSec1.value = sec1Val;
+
+        const podeTerSec2 = (!procRacaId || procRacaId === "humano") && Boolean(sec1Val);
+        boxProcSec2?.classList.toggle("oculto", !podeTerSec2);
+
+        let sec2Val = podeTerSec2 ? (overrides.sec2 !== undefined ? overrides.sec2 : (selProcSec2?.value || "")) : "";
+        if (sec2Val === procClasseId || sec2Val === sec1Val) sec2Val = "";
+        if (podeTerSec2 && selProcSec2) {
+          const disp2 = classes.filter((c) => c.id !== procClasseId && c.id !== sec1Val);
+          if (!disp2.some((c) => c.id === sec2Val)) sec2Val = "";
+          selProcSec2.innerHTML =
+            `<option value="">Nenhuma (apenas 2 classes)</option>` +
+            disp2
+              .map(
+                (c) =>
+                  `<option value="${escapeHtml(c.id)}" ${c.id === sec2Val ? "selected" : ""}>${escapeHtml(c.nome)} (${SIGLAS_ATRIBUTOS[c.atributo_principal]}, ${c.dado_vida})</option>`
+              )
+              .join("");
+          selProcSec2.value = sec2Val;
+        }
+
+        if (infoProcMulti) {
+          const princObj = classes.find((c) => c.id === procClasseId) || null;
+          const sec1Obj = classes.find((c) => c.id === sec1Val) || null;
+          const sec2Obj = classes.find((c) => c.id === sec2Val) || null;
+          if (princObj && sec1Obj) {
+            const objs = [princObj, sec1Obj, sec2Obj].filter(Boolean);
+            const tabDv = regras.multiclasse?.tabela_dado_vida || {};
+            let dvComb = objs[0].dado_vida || "d8";
+            if (tabDv[chaveDvClasse(objs[0])]?.[chaveDvClasse(objs[1])]) {
+              const chaves = objs.map(chaveDvClasse).sort((a, b) => parseInt(b.slice(1), 10) - parseInt(a.slice(1), 10));
+              let resDv = tabDv[chaves[0]][chaves[1]];
+              if (chaves[2] && tabDv[resDv]?.[chaves[2]]) resDv = tabDv[resDv][chaves[2]];
+              dvComb = resDv.split("/")[0];
+            }
+            const obrs = [];
+            objs.forEach((c) => {
+              if (c.atributo_principal && !obrs.includes(c.atributo_principal)) obrs.push(c.atributo_principal);
+            });
+            const obrsTxt = obrs.map((a) => SIGLAS_ATRIBUTOS[a]).join(", ");
+            const aviso3 = sec2Obj && !procRacaId ? " Com 3 classes, a Raça será Humano." : "";
+            infoProcMulti.innerHTML = `<strong>Multiclasse:</strong> DV combinado <strong>${escapeHtml(dvComb)}</strong> • Primários exigidos: <strong>${escapeHtml(obrsTxt)}</strong> • Ouro inicial somado e dividido por ${objs.length}.${escapeHtml(aviso3)}`;
+          } else if (sec1Obj) {
+            const sufixo3 = sec2Obj ? ` + <strong>${escapeHtml(sec2Obj.nome)}</strong>` : "";
+            const aviso3 = sec2Obj && !procRacaId ? " (Raça Humano será aplicada para 3 classes)" : "";
+            infoProcMulti.innerHTML = `<strong>2ª Classe fixa:</strong> ${escapeHtml(sec1Obj.nome)}${sufixo3}. A classe principal será sorteada de forma compatível${escapeHtml(aviso3)}.`;
+          } else {
+            infoProcMulti.textContent = "Deixe em Aleatória para sortear a combinação automaticamente ou escolha as classes acima.";
+          }
+        }
+      }
+
+      if (isMeia && selProcApoio) {
+        const dispApoio = procClasseId
+          ? classes.filter((c) => ehApoioValidoClasseMeia(procClasseId, c.id, procRacaId || "elfo", "elfica"))
+          : classes.filter((c) => c.id !== "paladino");
+        let apoioId = overrides.apoio !== undefined ? overrides.apoio : selProcApoio.value;
+        if (!dispApoio.some((c) => c.id === apoioId)) apoioId = "";
+        selProcApoio.innerHTML =
+          `<option value="">Aleatória (sortear classe de apoio)</option>` +
+          dispApoio
+            .map(
+              (c) =>
+                `<option value="${escapeHtml(c.id)}" ${c.id === apoioId ? "selected" : ""}>${escapeHtml(c.nome)} (${c.dado_vida})</option>`
+            )
+            .join("");
+        selProcApoio.value = apoioId;
+
+        if (isTardia && selProcEntrada) {
+          const nvProc = parseInt(nvRaw, 10);
+          const maxEnt = !Number.isNaN(nvProc) && nvProc >= 2 ? nvProc : (nvRaw.startsWith("aleatorio") ? 12 : 2);
+          let entAtual = overrides.entrada !== undefined ? String(overrides.entrada) : selProcEntrada.value;
+          const entNum = parseInt(entAtual, 10);
+          if (entAtual !== "" && (Number.isNaN(entNum) || entNum < 2 || entNum > maxEnt)) {
+            entAtual = "";
+          }
+          let optsEnt = `<option value="">Aleatório (entre Nv. 2 e o nível)</option>`;
+          if (!nvRaw.startsWith("aleatorio")) {
+            for (let n = 2; n <= maxEnt; n += 1) {
+              optsEnt += `<option value="${n}" ${String(n) === entAtual ? "selected" : ""}>Nível ${n}</option>`;
+            }
+          }
+          selProcEntrada.innerHTML = optsEnt;
+          selProcEntrada.value = entAtual;
+        }
+
+        if (infoProcMeia) {
+          const princ = classes.find((c) => c.id === procClasseId) || null;
+          const apoio = dispApoio.find((c) => c.id === apoioId) || null;
+          if (princ && apoio) {
+            const tabDvMeia = regras.classe_e_meia?.tabela_dado_vida_principal_apoio || {};
+            const dvMeia = (tabDvMeia[chaveDvClasse(princ)]?.[chaveDvClasse(apoio)] || chaveDvClasse(princ)).split("/")[0];
+            const nvNum = parseInt(nvRaw, 10);
+            const entNum = parseInt(selProcEntrada?.value || "", 10);
+            let nvApoioTxt = "⌊Nv/2⌋";
+            if (!Number.isNaN(nvNum)) {
+              const nvAp = isTardia
+                ? (!Number.isNaN(entNum) ? (nvNum <= entNum ? 0 : Math.floor((nvNum - entNum + 1) / 2)) : "0 a ⌊Nv/2⌋")
+                : Math.floor(nvNum / 2);
+              nvApoioTxt = String(nvAp);
+            }
+            const habsApoio = regras.classe_e_meia?.habilidades_como_apoio || {};
+            let regraHab = "Ver tabela de Classe-e-Meia.";
+            if ((habsApoio.todas || []).includes(apoio.id)) {
+              regraHab = "Ganha todas as habilidades da classe de apoio (Nv. 0: apenas com teste em +0 e 2 truques para conjuradores).";
+            } else if (habsApoio[apoio.id]) {
+              regraHab = habsApoio[apoio.id];
+            }
+            const avisoElfo =
+              ["cavaleiro", "paladino"].includes(princ.id) &&
+              ["mago", "ilusionista", "druida"].includes(apoio.id) &&
+              !procRacaId
+                ? " Raça será sorteada entre Elfo ou Meio-Elfo (linhagem élfica)."
+                : "";
+            infoProcMeia.innerHTML = `<strong>${isTardia ? "Classe-e-Meia Tardia" : "Classe-e-Meia"}:</strong> Apoio no <strong>Nv. ${escapeHtml(nvApoioTxt)}</strong> • DV combinado <strong>${escapeHtml(dvMeia)}</strong> • Primário obrigatório: apenas <strong>${SIGLAS_ATRIBUTOS[princ.atributo_principal] || "—"}</strong>. ${escapeHtml(regraHab)}${escapeHtml(avisoElfo)}`;
+          } else if (apoio) {
+            infoProcMeia.innerHTML = `<strong>Apoio fixo:</strong> ${escapeHtml(apoio.nome)} (${apoio.dado_vida}). A classe principal será sorteada de forma compatível.`;
+          } else {
+            infoProcMeia.textContent = "Deixe em Aleatória para sortear a Classe de Apoio automaticamente ou escolha acima.";
+          }
+        }
+      }
+    }
+
+    if (selProcClasse) {
+      selProcClasse.addEventListener("change", () => renderizarControlesModoClasseProcedural());
+    }
+    if (selProcRaca) {
+      selProcRaca.addEventListener("change", () => renderizarControlesModoClasseProcedural());
     }
     if (selProcModo) {
-      atualizarDescProcModo();
-      selProcModo.addEventListener("change", atualizarDescProcModo);
+      selProcModo.addEventListener("change", () => renderizarControlesModoClasseProcedural());
     }
     document.getElementById("cc-proc-nivel")?.addEventListener("change", () => {
       sincronizarOpcoesModoClassePorNivel();
-      atualizarDescProcModo();
+      renderizarControlesModoClasseProcedural();
     });
+    selProcSec1?.addEventListener("change", () => renderizarControlesModoClasseProcedural());
+    selProcSec2?.addEventListener("change", () => renderizarControlesModoClasseProcedural());
+    selProcApoio?.addEventListener("change", () => renderizarControlesModoClasseProcedural());
+    selProcEntrada?.addEventListener("change", () => renderizarControlesModoClasseProcedural());
+
+    document.getElementById("cc-proc-conceito-multiclasse")?.addEventListener("change", (e) => {
+      const conceitosMulti = obterConceitosMulticlasse();
+      const conc = conceitosMulti.find((c) => c.id === e.target.value) || null;
+      atualizarCardConceitoCombinado("cc-proc-conceito-multiclasse", "cc-proc-conceito-multiclasse-card", conceitosMulti);
+      if (!conc) return;
+      if (conc.requer_humano && selProcRaca) selProcRaca.value = "humano";
+      if (selProcClasse) {
+        selProcClasse.value = conc.classe_id;
+        atualizarPapeisDaClasseProcedural();
+      }
+      renderizarControlesModoClasseProcedural({
+        sec1: conc.secs[0] || "",
+        sec2: conc.secs[1] || "",
+      });
+    });
+
+    document.getElementById("cc-proc-conceito-classe-meia")?.addEventListener("change", (e) => {
+      const conceitosMeia = obterConceitosClasseMeia();
+      const conc = conceitosMeia.find((c) => c.id === e.target.value) || null;
+      atualizarCardConceitoCombinado("cc-proc-conceito-classe-meia", "cc-proc-conceito-classe-meia-card", conceitosMeia);
+      if (!conc) return;
+      if (selProcClasse) {
+        selProcClasse.value = conc.classe_id;
+        atualizarPapeisDaClasseProcedural();
+      }
+      renderizarControlesModoClasseProcedural({
+        apoio: conc.apoio_id || "",
+      });
+    });
+
+    renderizarControlesModoClasseProcedural();
 
     function alternarAbaCriacao(aba, opcoes = {}) {
       const modo = aba === "procedural" ? "procedural" : "manual";
@@ -1056,6 +1262,25 @@
         const papelClasseEscolhido = classeEscolhida
           ? (document.getElementById("cc-proc-papel")?.value || "aleatorio")
           : null;
+        const modoClasseProc = document.getElementById("cc-proc-modo-classe")?.value || "simples";
+        let procSecs = [];
+        let procApoio = null;
+        let procNivelEntrada = null;
+        if (modoClasseProc === "multiclasse") {
+          const s1 = document.getElementById("cc-proc-classe-sec-1")?.value || "";
+          const boxS2 = document.getElementById("cc-proc-box-classe-sec-2");
+          const s2 =
+            boxS2 && !boxS2.classList.contains("oculto")
+              ? (document.getElementById("cc-proc-classe-sec-2")?.value || "")
+              : "";
+          procSecs = [s1, s2].filter(Boolean);
+        } else if (modoClasseProc === "classe_e_meia" || modoClasseProc === "classe_e_meia_tardia") {
+          procApoio = document.getElementById("cc-proc-classe-apoio")?.value || null;
+          if (modoClasseProc === "classe_e_meia_tardia") {
+            const entTxt = document.getElementById("cc-proc-nivel-entrada-apoio")?.value || "";
+            procNivelEntrada = entTxt ? Number(entTxt) : null;
+          }
+        }
         const body = tudoAleatorio
           ? {
               metodo_geracao: "aleatorio",
@@ -1075,7 +1300,10 @@
               papel: "qualquer",
               papel_classe: papelClasseEscolhido,
               classe_id: classeEscolhida || null,
-              modo_classe: document.getElementById("cc-proc-modo-classe")?.value || "simples",
+              modo_classe: modoClasseProc,
+              classes_secundarias_ids: procSecs,
+              classe_apoio_id: procApoio,
+              nivel_entrada_apoio: procNivelEntrada,
               raca_id: document.getElementById("cc-proc-raca")?.value || null,
               nivel: nvProcRaw.startsWith("aleatorio") ? nvProcRaw : (parseInt(nvProcRaw, 10) || 1),
               regra_pv: document.getElementById("cc-proc-regra-pv")?.value || estado.regra_pv,
