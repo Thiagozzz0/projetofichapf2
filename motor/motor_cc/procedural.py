@@ -849,9 +849,8 @@ def montar_kit_equipamentos(
     prof_escudos = set(prof["escudos"])
     prof_armas = set(prof["armas"])
 
-    raca_obj = mapa_racas().get(raca_id) if raca_id else None
-    eh_pequeno = bool(raca_obj and raca_obj.get("tamanho") == "pequeno")
-    eh_pequenino_ou_gnomo = raca_id in {"pequenino", "gnomo"}
+    # Anão é exceção de combate e usa equipamentos normalmente como raças médias
+    eh_criatura_pequena = raca_id in {"pequenino", "gnomo"}
 
     def _custo(iid: str) -> int:
         return int(catalogo[iid].get("custo_pc") or 0) if iid in catalogo else 9999999
@@ -943,17 +942,11 @@ def montar_kit_equipamentos(
         or (papel_classe_obj and papel_classe_obj.get("usar_escudo"))
         or modo_classe != "simples"
     ):
-        if eh_pequenino_ou_gnomo:
+        if eh_criatura_pequena:
             opcoes_esc = (
                 ["escudo_pequeno_de_madeira"]
                 if classe_id == "druida" and modo_classe == "simples"
                 else ["escudo_pequeno_de_aco", "escudo_pequeno_de_madeira", "broquel"]
-            )
-        elif raca_id == "anao":
-            opcoes_esc = (
-                ["escudo_pequeno_de_madeira", "escudo_medio_de_madeira"]
-                if classe_id == "druida" and modo_classe == "simples"
-                else ["escudo_pequeno_de_aco", "escudo_medio_de_aco", "escudo_pequeno_de_madeira", "broquel"]
             )
         elif classe_id == "druida" and modo_classe == "simples":
             opcoes_esc = ["escudo_pequeno_de_madeira", "escudo_medio_de_madeira"]
@@ -961,7 +954,7 @@ def montar_kit_equipamentos(
             opcoes_esc = ["escudo_medio_de_aco", "escudo_medio_de_madeira", "escudo_pequeno_de_aco", "broquel"]
 
         opcoes_esc = [eid for eid in opcoes_esc if eid in prof_escudos]
-        reserva_esc = 500 if (classe_id == "druida" or eh_pequenino_ou_gnomo) else 600
+        reserva_esc = 500 if (classe_id == "druida" or eh_criatura_pequena) else 600
         if opcoes_esc:
             escudo_id = _pegar_que_cabe(
                 opcoes_esc,
@@ -1004,70 +997,42 @@ def montar_kit_equipamentos(
     prim_opcoes = [a for a in prim_opcoes if a in prof_armas]
     sec_opcoes = [a for a in sec_opcoes if a in prof_armas]
 
-    if eh_pequeno:
+    if eh_criatura_pequena:
         prim_nao_grandes = [
             a for a in prim_opcoes if a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
         ]
         sec_nao_grandes = [
             a for a in sec_opcoes if a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
         ]
-        if eh_pequenino_ou_gnomo:
-            compactas_prim = (
-                ["arco_curto", "besta_leve", "besta_de_mao", "funda", "espada_curta", "adaga"]
-                if foco_distancia
-                else [
-                    "espada_curta",
-                    "espada_rapieira",
-                    "espada_cimitarra",
-                    "machado_mao_arremesso",
-                    "maca_leve",
-                    "martelo_leve",
-                    "lanca_leve",
-                    "adaga",
-                    "clava",
-                    "cajado",
-                ]
-            )
-            compactas_sec = ["arco_curto", "funda", "besta_leve", "dardo", "adaga", "clava"]
-            compactas_prim_prof = [
-                a for a in compactas_prim if a in prof_armas and a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
+        compactas_prim = (
+            ["arco_curto", "besta_leve", "besta_de_mao", "funda", "espada_curta", "adaga"]
+            if foco_distancia
+            else [
+                "espada_curta",
+                "espada_rapieira",
+                "espada_cimitarra",
+                "machado_mao_arremesso",
+                "maca_leve",
+                "martelo_leve",
+                "lanca_leve",
+                "adaga",
+                "clava",
+                "cajado",
             ]
-            compactas_sec_prof = [
-                a for a in compactas_sec if a in prof_armas and a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
-            ]
-            prim_comp_orig = [a for a in prim_nao_grandes if a in compactas_prim_prof]
-            prim_restantes = [a for a in prim_nao_grandes if a not in compactas_prim_prof]
-            prim_opcoes = list(dict.fromkeys([*prim_comp_orig, *compactas_prim_prof, *prim_restantes]))
-            sec_comp_orig = [a for a in sec_nao_grandes if a in compactas_sec_prof]
-            sec_restantes = [a for a in sec_nao_grandes if a not in compactas_sec_prof]
-            sec_opcoes = list(dict.fromkeys([*sec_comp_orig, *compactas_sec_prof, *sec_restantes]))
-        else:
-            # Anão: evita armas de duas mãos/haste/longas, mantendo preferência por machados, martelos e bestas
-            compactas_prim = (
-                ["besta_leve", "arco_curto", "machado_mao_arremesso", "funda", "adaga"]
-                if foco_distancia
-                else [
-                    "machado_de_batalha",
-                    "martelo_guerra",
-                    "picareta_de_guerra",
-                    "espada_curta",
-                    "maca_pesada",
-                    "maca_leve",
-                    "machado_mao_arremesso",
-                    "adaga",
-                    "clava",
-                    "cajado",
-                ]
-            )
-            compactas_sec = ["besta_leve", "arco_curto", "machado_mao_arremesso", "funda", "adaga", "clava"]
-            compactas_prim_prof = [
-                a for a in compactas_prim if a in prof_armas and a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
-            ]
-            compactas_sec_prof = [
-                a for a in compactas_sec if a in prof_armas and a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
-            ]
-            prim_opcoes = list(dict.fromkeys([*prim_nao_grandes, *compactas_prim_prof]))
-            sec_opcoes = list(dict.fromkeys([*sec_nao_grandes, *compactas_sec_prof]))
+        )
+        compactas_sec = ["arco_curto", "funda", "besta_leve", "dardo", "adaga", "clava"]
+        compactas_prim_prof = [
+            a for a in compactas_prim if a in prof_armas and a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
+        ]
+        compactas_sec_prof = [
+            a for a in compactas_sec if a in prof_armas and a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
+        ]
+        prim_comp_orig = [a for a in prim_nao_grandes if a in compactas_prim_prof]
+        prim_restantes = [a for a in prim_nao_grandes if a not in compactas_prim_prof]
+        prim_opcoes = list(dict.fromkeys([*prim_comp_orig, *compactas_prim_prof, *prim_restantes]))
+        sec_comp_orig = [a for a in sec_nao_grandes if a in compactas_sec_prof]
+        sec_restantes = [a for a in sec_nao_grandes if a not in compactas_sec_prof]
+        sec_opcoes = list(dict.fromkeys([*sec_comp_orig, *compactas_sec_prof, *sec_restantes]))
 
     armas_ids: list[str] = []
     fallback_armas = [a for a in ("adaga", "clava", "cajado") if a in prof_armas]

@@ -338,15 +338,13 @@ class TestCCProcedural(unittest.TestCase):
 
         catalogo = mapa_todos_equipamentos()
 
-        # 1. Raças pequenas (pequenino, gnomo, anao) evitam armas gigantes/duas mãos/haste mesmo em papéis pesados
+        # 1. Raças pequenas (pequenino, gnomo) evitam armas gigantes/duas mãos/haste mesmo em papéis pesados
         cenarios_pequenos = [
             ("pequenino", "combatente", "duas_maos"),
             ("pequenino", "combatente", "arqueiro"),
             ("pequenino", "barbaro", "berserker"),
             ("gnomo", "paladino", "vingador_sagrado"),
             ("gnomo", "cavaleiro", "lanceiro"),
-            ("anao", "combatente", "duas_maos"),
-            ("anao", "explorador", "batedor_arco"),
         ]
         for raca_id, classe_id, papel_classe in cenarios_pequenos:
             prof = obter_proficiencias_classe_cc(classe_id)
@@ -366,16 +364,34 @@ class TestCCProcedural(unittest.TestCase):
                     self.assertIn(eq["armadura"]["id"], prof["armaduras"], (raca_id, classe_id, sd))
                 if eq["escudo"]:
                     self.assertIn(eq["escudo"]["id"], prof["escudos"], (raca_id, classe_id, sd))
-                    if raca_id in {"pequenino", "gnomo"}:
-                        self.assertIn(
-                            eq["escudo"]["id"],
-                            {"escudo_pequeno_de_aco", "escudo_pequeno_de_madeira", "broquel"},
-                            (raca_id, classe_id, sd),
-                        )
+                    self.assertIn(
+                        eq["escudo"]["id"],
+                        {"escudo_pequeno_de_aco", "escudo_pequeno_de_madeira", "broquel"},
+                        (raca_id, classe_id, sd),
+                    )
                 for arma in eq["armas"]:
                     self.assertIn(arma["id"], prof["armas"], (raca_id, classe_id, sd, arma["id"]))
                     self.assertNotIn(arma["id"], _ARMAS_GRANDES_IDS_PEQUENO, (raca_id, classe_id, papel_classe, arma["id"]))
                     self.assertFalse(_eh_arma_grande_para_pequeno(catalogo[arma["id"]]), (raca_id, classe_id, arma["id"]))
+
+        # 1b. Anão é exceção e pode usar armas pesadas/duas mãos normalmente como raças médias
+        f_anao_2m = gerar_personagem_procedural_cc(
+            {
+                "raca_id": "anao",
+                "classe_id": "combatente",
+                "papel_classe": "duas_maos",
+                "metodo_geracao": "heroico_4d6",
+                "modo_equipamentos": "procedural",
+                "seed": 50,
+            }
+        )
+        self.assertTrue(
+            any(
+                catalogo[a["id"]].get("duas_maos") or catalogo[a["id"]].get("arma_de_haste") or a["id"] in _ARMAS_GRANDES_IDS_PEQUENO
+                for a in f_anao_2m["equipamentos"]["armas"]
+            ),
+            f"Anão Destruidor deveria poder comprar arma pesada/duas mãos (armas={f_anao_2m['equipamentos']['armas']})",
+        )
 
         # 2. gerar_ficha_cc com modo_equipamentos='procedural' e 'aleatorio' também respeita porte e proficiência
         for modo_eq in ("procedural", "aleatorio"):
