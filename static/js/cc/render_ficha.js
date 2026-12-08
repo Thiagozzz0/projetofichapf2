@@ -280,10 +280,30 @@
         : "";
 
     const nivelAtualNum = Number(cab.nivel) || 1;
+    const podeAdotarApoio = (cab.modo_classe || "simples") === "simples" && nivelAtualNum < 24;
     const botaoSubirNivelHtml =
       nivelAtualNum < 24
         ? `<button type="button" id="btn-cc-subir-nivel" class="cc-btn cc-btn-primario">⬆️ Subir de Nível (${nivelAtualNum} → ${nivelAtualNum + 1})</button>`
         : `<button type="button" id="btn-cc-subir-nivel" class="cc-btn cc-btn-secundario" disabled>★ Nível Máximo (24º)</button>`;
+    const botaoAdotarApoioHtml = podeAdotarApoio
+      ? `<button type="button" id="btn-cc-abrir-adotar-apoio" class="cc-btn cc-btn-secundario">✨ Adotar Classe de Apoio (Nv. ${nivelAtualNum + 1})</button>`
+      : "";
+    const painelAdotarApoioHtml = podeAdotarApoio
+      ? `<div id="cc-painel-adotar-apoio" class="cc-adotar-apoio-box nao-imprimir oculto">
+          <div class="cc-adotar-apoio-topo">
+            <strong>✨ Adotar Classe-e-Meia Tardia ao Subir para o ${nivelAtualNum + 1}º Nível</strong>
+            <button type="button" id="btn-cc-cancelar-adotar-apoio" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar painel de adoção">✕</button>
+          </div>
+          <p class="cc-nota" style="margin: 4px 0 8px">
+            O personagem mantém todo o histórico de PV e classe principal, adota uma <strong>Classe de Apoio no Nv. 0</strong> a partir do ${nivelAtualNum + 1}º nível (+1 nível de apoio a cada 2 níveis posteriores) e passa a somar +50% do XP da apoio apenas nos níveis novos.
+          </p>
+          <div class="cc-adotar-apoio-controles">
+            <select id="cc-adotar-apoio-select" aria-label="Escolha a Classe de Apoio"></select>
+            <button type="button" id="btn-cc-confirmar-adotar-apoio" class="cc-btn cc-btn-primario">✓ Subir p/ Nv. ${nivelAtualNum + 1} com Apoio</button>
+          </div>
+          <p id="cc-adotar-apoio-info" class="cc-nota" style="margin: 8px 0 0"></p>
+        </div>`
+      : "";
 
     let avancoBannerHtml = "";
     const av = ficha.ultimo_avanco_nivel;
@@ -293,6 +313,9 @@
         av.bpa_novo > av.bpa_anterior
           ? `BpA: ${fmtMod(av.bpa_anterior)} → <strong>${fmtMod(av.bpa_novo)}</strong>`
           : `BpA: ${fmtMod(av.bpa_novo)}`;
+      const adocaoTxt = av.adotou_classe_apoio
+        ? `<div class="cc-avanco-linha">✨ <strong>Classe-e-Meia Tardia adotada:</strong> ½ ${escapeHtml(av.adotou_classe_apoio)} (Apoio Nv. 0 • desde Nv. ${av.nivel_entrada_apoio})</div>`
+        : "";
       const apoioTxt =
         av.nivel_apoio_novo !== null &&
         av.nivel_apoio_novo !== undefined &&
@@ -315,6 +338,7 @@
             <strong>⬆️ Avanço de Nível: ${av.nivel_anterior}º → ${av.nivel_novo}º Nível</strong>
             <button type="button" id="btn-cc-fechar-avanco" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar resumo de avanço">✕</button>
           </div>
+          ${adocaoTxt}
           <div class="cc-avanco-linha">
             <strong>+${av.pv_ganho} PV</strong> (${escapeHtml(novPvTxt)}) • ${bpaTxt}${apoioTxt}
           </div>
@@ -332,6 +356,7 @@
         </div>
         <div class="cc-ficha-export-acoes">
           ${botaoSubirNivelHtml}
+          ${botaoAdotarApoioHtml}
           <button type="button" id="btn-cc-editar-passo" class="cc-btn cc-btn-secundario">✏️ Editar no Passo a Passo</button>
           <button type="button" id="btn-cc-export-pdf" class="cc-btn cc-btn-primario">📄 Baixar PDF Oficial</button>
           <button type="button" id="btn-cc-export-docx" class="cc-btn cc-btn-secundario">📝 Baixar DOCX</button>
@@ -339,6 +364,7 @@
           <button type="button" id="btn-cc-imprimir" class="cc-btn cc-btn-secundario">🖨 Imprimir</button>
         </div>
       </div>
+      ${painelAdotarApoioHtml}
       ${avancoBannerHtml}
 
       <div class="cc-ficha-header">

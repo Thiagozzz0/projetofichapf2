@@ -11,10 +11,14 @@ from motor.motor_cc.dados import carregar_listas_magias, mapa_classes, mapa_raca
 from motor.motor_cc.exportacao.comum import coletar_referencia_completa_cc
 from motor.motor_cc.magias import calcular_conjuracao_combinada
 from motor.motor_cc.multiclasse import (
+    MODOS_CLASSE,
     calcular_bpa_e_ppe_combinados,
     calcular_nivel_apoio,
     coletar_habilidades_combinadas,
     eh_modo_classe_e_meia,
+    formatar_nome_classe_combinada,
+    resolver_dado_vida_combinado,
+    validar_combinacao_classes,
 )
 
 
@@ -143,6 +147,7 @@ def subir_nivel_ficha_cc(
     novo_nivel: int | None = None,
     seed: int | None = None,
     auto_completar_novos_feiticos: bool = True,
+    adotar_classe_apoio_id: str | None = None,
 ) -> dict[str, Any]:
     """Evolui uma ficha C&C existente do nível atual até `novo_nivel` (ou nível + 1), até o 24º nível.
 
@@ -191,6 +196,47 @@ def subir_nivel_ficha_cc(
     linhagem_meio_elfo = cab.get("linhagem_meio_elfo")
     nivel_entrada_apoio = cab.get("nivel_entrada_apoio")
 
+    apoio_adotar_limpo = str(adotar_classe_apoio_id or "").strip()
+    adotou_classe_apoio_nome: str | None = None
+    avisos_adocao: list[str] = []
+    dv_principal_antes = str(classes_objs[0]["dado_vida"]).lower()
+    if apoio_adotar_limpo:
+        if modo_classe != "simples":
+            raise ValueError(
+                f"A adoção de Classe-e-Meia Tardia só está disponível para fichas em Classe Única (atual: {modo_classe!r})."
+            )
+        combo_tardia = validar_combinacao_classes(
+            modo_classe="classe_e_meia_tardia",
+            classe_id=classes_ids[0],
+            raca_id=raca_id,
+            classe_apoio_id=apoio_adotar_limpo,
+            linhagem_meio_elfo=linhagem_meio_elfo,
+            nivel=alvo,
+            nivel_entrada_apoio=alvo,
+        )
+        modo_classe = "classe_e_meia_tardia"
+        classes_ids = combo_tardia["classes_ids"]
+        classes_objs = combo_tardia["classes_objs"]
+        nivel_entrada_apoio = combo_tardia["nivel_entrada_apoio"]
+        adotou_classe_apoio_nome = classes_objs[1]["nome"]
+        avisos_adocao.extend(combo_tardia.get("avisos", []))
+
+        cab["modo_classe"] = modo_classe
+        cab["rotulo_modo_classe"] = MODOS_CLASSE[modo_classe]["rotulo_ficha"]
+        cab["classes_ids"] = classes_ids
+        cab["classe_apoio_id"] = combo_tardia["classe_apoio_id"]
+        cab["classe_nome"] = formatar_nome_classe_combinada(modo_classe, classes_objs)
+        cab["nivel_entrada_apoio"] = nivel_entrada_apoio
+        cab["nivel_apoio"] = calcular_nivel_apoio(alvo, modo_classe, nivel_entrada_apoio)
+
+        arm_eq = eq.get("armadura")
+        if any(cid in {"mago", "ilusionista"} for cid in classes_ids) and isinstance(arm_eq, dict) and int(arm_eq.get("ca") or 0) > 0:
+            ca_arm = int(arm_eq["ca"])
+            avisos_adocao.append(
+                f"Mago/Ilusionista usando armadura ({arm_eq['nome']}): pode conjurar, "
+                f"mas os alvos ganham +{ca_arm} na Jogada de Proteção (bônus de CA base da armadura)."
+            )
+
     # 1. Progressão de Pontos de Vida preservando todo o histórico de 1..nivel_atual
     pv_bloco = comb["pv"]
     dado_vida = str(pv_bloco.get("dado_vida_evolucao") or pv_bloco.get("dado_vida") or classes_objs[0]["dado_vida"])
@@ -235,6 +281,11 @@ def subir_nivel_ficha_cc(
     pv_novo_total = sum(int(x.get("pv") or 0) for x in por_nivel)
     pv_bloco["total"] = pv_novo_total
     pv_ganho = pv_novo_total - pv_antes
+    if adotou_classe_apoio_nome is not None:
+        dv_comb, pv_pos_10_comb = resolver_dado_vida_combinado(modo_classe, classes_objs)
+        pv_bloco["dado_vida"] = f"{dv_principal_antes}→{dv_comb}" if dv_comb != dv_principal_antes else dv_principal_antes
+        pv_bloco["dado_vida_evolucao"] = dv_comb
+        pv_bloco["pv_apos_nivel_10"] = pv_pos_10_comb
 
     # 2. BpA, Ataques, PPE, Próximo PPE e Nível de Apoio
     bpa_anterior = int(comb.get("bpa") or 0)
@@ -336,6 +387,9 @@ def subir_nivel_ficha_cc(
 
     # Atualiza avisos preservando avisos de equipamento/multiclasse e substituindo eventuais avisos de magia
     avisos_base = [a for a in (nova.get("avisos") or []) if a not in (mag_ant.get("avisos") or [])]
+    for av_ad in avisos_adocao:
+        if av_ad not in avisos_base:
+            avisos_base.append(av_ad)
     for av_m in (bloco_mag.get("avisos") or []):
         if av_m not in avisos_base:
             avisos_base.append(av_m)
@@ -352,6 +406,8 @@ def subir_nivel_ficha_cc(
         "bpa_novo": bpa_novo,
         "nivel_apoio_anterior": nivel_apoio_anterior,
         "nivel_apoio_novo": nivel_apoio_novo,
+        "adotou_classe_apoio": adotou_classe_apoio_nome,
+        "nivel_entrada_apoio": nivel_entrada_apoio if adotou_classe_apoio_nome else None,
         "habilidades_novas": habilidades_novas_lista,
         "novos_espacos_magia": novos_espacos_magia,
     }

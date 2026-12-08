@@ -360,6 +360,89 @@ class TestCCProgressaoNivel(unittest.TestCase):
             self.assertGreaterEqual(int(entrada["rolagem"]), 1)
             self.assertLessEqual(int(entrada["rolagem"]), 8)
 
+    def test_subir_nivel_adotar_classe_e_meia_tardia(self) -> None:
+        from motor.motor_cc.dados import mapa_classes
+
+        base = gerar_ficha_cc(
+            {
+                "nome": "Sir Cedric",
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 3,
+                "atributos_base": {
+                    "forca": 15,
+                    "destreza": 12,
+                    "constituicao": 14,
+                    "inteligencia": 14,
+                    "sabedoria": 10,
+                    "carisma": 10,
+                },
+                "armadura_id": "cota_de_escamas",
+                "escudo_id": "escudo_medio_de_aco",
+                "seed": 10,
+            }
+        )
+        self.assertEqual(base["cabecalho"]["modo_classe"], "simples")
+
+        # 1. Adoção via POST /api/cc/subir-nivel ao subir Nv. 3 -> Nv. 4
+        resp = self.client.post(
+            "/api/cc/subir-nivel",
+            json={"ficha": base, "adotar_classe_apoio_id": "mago", "seed": 20},
+        )
+        self.assertEqual(resp.status_code, 200)
+        f4 = resp.get_json()
+        cab4 = f4["cabecalho"]
+        self.assertEqual(cab4["nivel"], 4)
+        self.assertEqual(cab4["modo_classe"], "classe_e_meia_tardia")
+        self.assertEqual(cab4["rotulo_modo_classe"], "Classe-e-Meia Tardia")
+        self.assertEqual(cab4["classe_nome"], "Combatente / ½ Mago")
+        self.assertEqual(cab4["classe_apoio_id"], "mago")
+        self.assertEqual(cab4["nivel_entrada_apoio"], 4)
+        self.assertEqual(cab4["nivel_apoio"], 0)
+
+        # PV no nível de entrada (4º) ainda rola em d10; dado_vida_evolucao vira d8 para próximos níveis
+        self.assertEqual(f4["combate"]["pv"]["dado_vida"], "d10→d8")
+        self.assertEqual(f4["combate"]["pv"]["dado_vida_evolucao"], "d8")
+        self.assertEqual(len(f4["combate"]["pv"]["por_nivel"]), 4)
+        for p in f4["combate"]["pv"]["por_nivel"][:3]:
+            self.assertEqual(p, base["combate"]["pv"]["por_nivel"][p["nivel"] - 1])
+
+        # PPE no Nv. 4 é igual ao do Combatente Nv. 4 (sem dívida retroativa)
+        cls_map = mapa_classes()
+        ppe_comb_4 = next(l["ppe"] for l in cls_map["combatente"]["progressao"] if l["nivel"] == 4)
+        self.assertEqual(cab4["exp"], ppe_comb_4)
+
+        # Magias no Nv. 0 de apoio: 2 truques completados + aviso de armadura para Mago
+        self.assertTrue(f4["magias"]["conjurador"])
+        self.assertEqual(f4["magias"]["espacos_por_circulo"], {"0": {"base": 2, "bonus_atributo": 0, "total": 2}})
+        self.assertEqual(len(f4["magias"]["feiticos_por_circulo"]["0"]), 2)
+        self.assertTrue(any("armadura" in av.lower() for av in f4.get("avisos", [])))
+
+        # Banner de avanço registra a adoção
+        self.assertEqual(f4["ultimo_avanco_nivel"]["adotou_classe_apoio"], "Mago")
+        self.assertEqual(f4["ultimo_avanco_nivel"]["nivel_entrada_apoio"], 4)
+
+        # 2. Próximo avanço Nv. 4 -> Nv. 5: apoio sobe para Nv. 1, PV rola d8 e desbloqueia 1º círculo
+        f5 = subir_nivel_ficha_cc(f4, seed=21)
+        self.assertEqual(f5["cabecalho"]["nivel"], 5)
+        self.assertEqual(f5["cabecalho"]["nivel_apoio"], 1)
+        self.assertEqual(f5["cabecalho"]["exp"], cab4["prox_exp"])
+        self.assertLessEqual(int(f5["combate"]["pv"]["por_nivel"][4]["rolagem"]), 8)
+        self.assertEqual(f5["magias"]["espacos_por_circulo"]["1"]["total"], 3)
+
+        # 3. Rejeições esperadas (já possui apoio, Paladino como apoio, Bárbaro + Mago)
+        with self.assertRaises(ValueError):
+            subir_nivel_ficha_cc(f4, adotar_classe_apoio_id="clerigo")
+        r_pal = self.client.post(
+            "/api/cc/subir-nivel",
+            json={"ficha": base, "adotar_classe_apoio_id": "paladino"},
+        )
+        self.assertEqual(r_pal.status_code, 400)
+
+        barbaro = gerar_ficha_cc({"raca_id": "humano", "classe_id": "barbaro", "nivel": 2, "seed": 5})
+        with self.assertRaises(ValueError):
+            subir_nivel_ficha_cc(barbaro, adotar_classe_apoio_id="mago")
+
 
 if __name__ == "__main__":
     unittest.main()

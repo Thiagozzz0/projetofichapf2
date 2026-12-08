@@ -169,7 +169,7 @@
 
   window.CCApp.atualizarResumosEtapas = atualizarResumosEtapas;
 
-  function ehApoioValidoClasseMeia(princId, apoioId) {
+  function ehApoioValidoClasseMeia(princId, apoioId, racaIdOpt = null, linhagemOpt = null) {
     if (!princId || !apoioId || princId === apoioId) return false;
     if (apoioId === "paladino") return false;
     if ((apoioId === "trapaceiro" || apoioId === "assassino") && (princId === "cavaleiro" || princId === "paladino")) {
@@ -180,8 +180,9 @@
       return false;
     }
     if (["mago", "ilusionista", "druida"].includes(apoioId) && (princId === "cavaleiro" || princId === "paladino")) {
-      const rId = estado.raca_id;
-      const linElfica = rId === "elfo" || (rId === "meio_elfo" && (estado.linhagem_meio_elfo || "elfica") === "elfica");
+      const rId = racaIdOpt ?? estado.raca_id;
+      const linEf = linhagemOpt ?? estado.linhagem_meio_elfo ?? "elfica";
+      const linElfica = rId === "elfo" || (rId === "meio_elfo" && linEf === "elfica");
       if (!linElfica) return false;
     }
     return true;
@@ -940,50 +941,122 @@
       });
     });
 
-    function conectarBotoesFicha() {
-      document.getElementById("btn-cc-subir-nivel")?.addEventListener("click", async () => {
-        if (!estado.fichaAtual) return;
-        const btnSubir = document.getElementById("btn-cc-subir-nivel");
-        const erroBox = document.getElementById("cc-erro-geracao");
-        if (erroBox) {
-          erroBox.classList.add("oculto");
-          erroBox.textContent = "";
+    async function executarSubirNivel(adotarClasseApoioId = null) {
+      if (!estado.fichaAtual) return;
+      const btnSubir = document.getElementById("btn-cc-subir-nivel");
+      const btnConfirmarApoio = document.getElementById("btn-cc-confirmar-adotar-apoio");
+      const erroBox = document.getElementById("cc-erro-geracao");
+      if (erroBox) {
+        erroBox.classList.add("oculto");
+        erroBox.textContent = "";
+      }
+      if (btnSubir) btnSubir.disabled = true;
+      if (btnConfirmarApoio) btnConfirmarApoio.disabled = true;
+      try {
+        const bodyReq = { ficha: estado.fichaAtual };
+        if (adotarClasseApoioId) {
+          bodyReq.adotar_classe_apoio_id = adotarClasseApoioId;
         }
-        if (btnSubir) btnSubir.disabled = true;
-        try {
-          const resp = await fetch("/api/cc/subir-nivel", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ ficha: estado.fichaAtual }),
+        const resp = await fetch("/api/cc/subir-nivel", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(bodyReq),
+        });
+        const dados = await resp.json();
+        if (!resp.ok) throw new Error(dados.erro || "Não foi possível subir o nível do personagem.");
+
+        estado.fichaAtual = dados;
+        estado.nivel = Number(dados.cabecalho?.nivel || estado.nivel);
+        estado.modo_classe = dados.cabecalho?.modo_classe || estado.modo_classe;
+        estado.classe_apoio_id = dados.cabecalho?.classe_apoio_id || "";
+        if (dados.cabecalho?.nivel_entrada_apoio) {
+          estado.nivel_entrada_apoio = Number(dados.cabecalho.nivel_entrada_apoio);
+        }
+        const selNv = document.getElementById("cc-nivel");
+        if (selNv) selNv.value = String(estado.nivel);
+
+        if (dados.magias?.conjurador && dados.magias.feiticos_por_circulo) {
+          const mapaFeit = {};
+          Object.entries(dados.magias.feiticos_por_circulo).forEach(([c, lista]) => {
+            mapaFeit[c] = (lista || []).map((f) => f.id).filter(Boolean);
           });
-          const dados = await resp.json();
-          if (!resp.ok) throw new Error(dados.erro || "Não foi possível subir o nível do personagem.");
+          estado.feiticos_escolhidos = mapaFeit;
+        }
 
-          estado.fichaAtual = dados;
-          estado.nivel = Number(dados.cabecalho?.nivel || estado.nivel);
-          const selNv = document.getElementById("cc-nivel");
-          if (selNv) selNv.value = String(estado.nivel);
+        renderizarControlesModoClasse();
+        renderizarEquipamentosUI();
+        renderizarEtapaMagias();
+        atualizarResumosEtapas();
+        renderizarFichaCC(dados);
+        conectarBotoesFicha();
+      } catch (err) {
+        if (btnSubir) btnSubir.disabled = false;
+        if (btnConfirmarApoio) btnConfirmarApoio.disabled = false;
+        if (erroBox) {
+          erroBox.textContent = err.message || String(err);
+          erroBox.classList.remove("oculto");
+        }
+      }
+    }
 
-          if (dados.magias?.conjurador && dados.magias.feiticos_por_circulo) {
-            const mapaFeit = {};
-            Object.entries(dados.magias.feiticos_por_circulo).forEach(([c, lista]) => {
-              mapaFeit[c] = (lista || []).map((f) => f.id).filter(Boolean);
-            });
-            estado.feiticos_escolhidos = mapaFeit;
-          }
+    function conectarBotoesFicha() {
+      document.getElementById("btn-cc-subir-nivel")?.addEventListener("click", () => executarSubirNivel(null));
 
-          renderizarControlesModoClasse();
-          renderizarEtapaMagias();
-          atualizarResumosEtapas();
-          renderizarFichaCC(dados);
-          conectarBotoesFicha();
-        } catch (err) {
-          if (btnSubir) btnSubir.disabled = false;
-          if (erroBox) {
-            erroBox.textContent = err.message || String(err);
-            erroBox.classList.remove("oculto");
+      const painelAdotar = document.getElementById("cc-painel-adotar-apoio");
+      const selAdotarApoio = document.getElementById("cc-adotar-apoio-select");
+      const infoAdotarApoio = document.getElementById("cc-adotar-apoio-info");
+
+      function atualizarInfoAdotarApoio() {
+        if (!infoAdotarApoio || !selAdotarApoio || !estado.fichaAtual || !estado.opcoes) return;
+        const cab = estado.fichaAtual.cabecalho || {};
+        const classes = estado.opcoes.classes || [];
+        const princ = classes.find((c) => c.id === cab.classe_id);
+        const apoio = classes.find((c) => c.id === selAdotarApoio.value);
+        const regras = estado.opcoes.multiclasse_regras || {};
+        const tabDvMeia = regras.classe_e_meia?.tabela_dado_vida_principal_apoio || {};
+        const dvPrinc = princ?.dado_vida || "d8";
+        const dvNovo = princ && apoio
+          ? (tabDvMeia[chaveDvClasse(princ)]?.[chaveDvClasse(apoio)] || chaveDvClasse(princ)).split("/")[0]
+          : dvPrinc;
+        const habsApoio = regras.classe_e_meia?.habilidades_como_apoio || {};
+        let regraHab = "Ver tabela oficial de Classe-e-Meia.";
+        if (apoio) {
+          if ((habsApoio.todas || []).includes(apoio.id)) {
+            regraHab = "Concede todas as habilidades da classe de apoio (Nv. 0: testes em +0 e 2 truques para conjuradores).";
+          } else if (habsApoio[apoio.id]) {
+            regraHab = habsApoio[apoio.id];
           }
         }
+        const proxNv = (Number(cab.nivel) || 1) + 1;
+        infoAdotarApoio.innerHTML = `<strong>Previsão no Nv. ${proxNv}:</strong> DV <strong>${escapeHtml(dvPrinc)}</strong> neste nível (futuros: <strong>${escapeHtml(dvNovo)}</strong>) • Apoio inicia no <strong>Nv. 0</strong>. ${escapeHtml(regraHab)}`;
+      }
+
+      document.getElementById("btn-cc-abrir-adotar-apoio")?.addEventListener("click", () => {
+        if (!painelAdotar || !selAdotarApoio || !estado.fichaAtual || !estado.opcoes) return;
+        const abrindo = painelAdotar.classList.contains("oculto");
+        if (!abrindo) {
+          painelAdotar.classList.add("oculto");
+          return;
+        }
+        const cab = estado.fichaAtual.cabecalho || {};
+        const classes = estado.opcoes.classes || [];
+        const validas = classes.filter((c) =>
+          ehApoioValidoClasseMeia(cab.classe_id, c.id, cab.raca_id, cab.linhagem_meio_elfo)
+        );
+        selAdotarApoio.innerHTML = validas
+          .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)} (${c.dado_vida})</option>`)
+          .join("");
+        painelAdotar.classList.remove("oculto");
+        atualizarInfoAdotarApoio();
+      });
+
+      selAdotarApoio?.addEventListener("change", atualizarInfoAdotarApoio);
+      document.getElementById("btn-cc-cancelar-adotar-apoio")?.addEventListener("click", () => {
+        painelAdotar?.classList.add("oculto");
+      });
+      document.getElementById("btn-cc-confirmar-adotar-apoio")?.addEventListener("click", () => {
+        const apoioId = selAdotarApoio?.value;
+        if (apoioId) executarSubirNivel(apoioId);
       });
       document.getElementById("btn-cc-fechar-avanco")?.addEventListener("click", () => {
         document.getElementById("cc-avanco-nivel-banner")?.remove();

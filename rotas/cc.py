@@ -196,12 +196,14 @@ def api_cc_subir_nivel():
     novo_nivel = payload.get("novo_nivel")
     seed = payload.get("seed")
     auto_completar = payload.get("auto_completar_novos_feiticos", True)
+    adotar_classe_apoio_id = payload.get("adotar_classe_apoio_id")
     try:
         ficha_evoluida = subir_nivel_ficha_cc(
             ficha_in,
             novo_nivel=novo_nivel,
             seed=seed,
             auto_completar_novos_feiticos=bool(auto_completar),
+            adotar_classe_apoio_id=adotar_classe_apoio_id,
         )
     except (ValueError, KeyError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400
