@@ -356,13 +356,15 @@ class TestMotorCC(unittest.TestCase):
                 "armas_ids": ["adaga"],
                 "itens_ids": [
                     "mochila",          # SB 2, cap 8
-                    "cantil",           # SB 1 -> cabe na mochila
+                    "cantil",           # Corpo/Cinto (SB 1)
                     "racoes_1_dia",     # SB 1 x 4 -> cabe na mochila (4 slots)
                     "racoes_1_dia",
                     "racoes_1_dia",
                     "racoes_1_dia",
-                    "corda_de_canhamo_15_metros",  # SB 3 -> cabe na mochila
-                    "cinto_para_componentes",      # SB 2 -> cabe na mochila
+                    "oleo_frasco",      # SB 1 -> cabe na mochila (1 slot)
+                    "tocha",            # SB 1 x 2 -> cabe na mochila (2 slots)
+                    "tocha",
+                    "cinto_para_componentes",      # Corpo/Cinto (SB 2)
                 ],
                 "auto_completar_feiticos": True,
                 "seed": 11,
@@ -372,7 +374,7 @@ class TestMotorCC(unittest.TestCase):
         # SB efetiva = adaga (1) + cantil (1, corpo/cinto) + cinto_para_componentes (2, corpo/cinto) + mochila (2) = 6 <= CS 7 -> Descarregado, Movimento 9 m!
         self.assertEqual(sc["sb_total"], 6.0)
         self.assertEqual(sc["sb_bruta"], 13.0)
-        self.assertEqual(sc["itens_em_recipientes"], 5)
+        self.assertEqual(sc["itens_em_recipientes"], 7)
         self.assertEqual(ficha["cabecalho"]["movimento_m"], 9.0)
         resumo = ficha["equipamentos"]["todos_itens_resumo"]
         nomes_resumo = [it["nome"] for it in resumo]

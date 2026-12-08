@@ -188,6 +188,7 @@ def calcular_categoria_sobrecarga(
 
 IDS_CORPO_CINTO: frozenset[str] = frozenset(
     {
+        # Cinto e porte rápido
         "cantil",
         "cantil_1_5_litros",
         "cinto_para_componentes",
@@ -195,6 +196,76 @@ IDS_CORPO_CINTO: frozenset[str] = frozenset(
         "aljava_vinte",
         "simbolo_sagrado_madeira",
         "simbolo_sagrado_prata",
+        "rosario",
+        "apito",
+        "corneta",
+        "lanterna_corta_luz",
+        "lampada_aberta",
+        "farol",
+        # Cordas e escalada (amarradas por fora / no cinto)
+        "corda_20_metros",
+        "corda_de_canhamo_15_metros",
+        "corda_de_seda_15_metros",
+        "cordao_45_metros",
+        "gancho_de_escalada",
+        # Acampamento e volumosos presos por fora da mochila
+        "saco_de_dormir",
+        "cobertor_inverno",
+        "rede_de_dormir",
+        "tenda_pequena",
+        "tenda_media",
+        "tenda_grande",
+        # Ferramentas longas e instrumentos musicais grandes
+        "cajado_3_metros",
+        "pa",
+        "picareta_de_mineiro",
+        "marreta",
+        "cavadeira",
+        "vassoura",
+        "gaita_de_fole",
+        "harpa",
+        "tambor",
+        "gongo",
+        # Serviços / consumo imediato de taberna e estalagem (não vão na mochila)
+        "alojamento_estalagem_comum",
+        "alojamento_estalagem_boa",
+        "alojamento_estalagem_pobre",
+        "refeicao_de_taberna_comum",
+        "refeicao_de_taberna_boa",
+        "licor_dose",
+        "licor_barril",
+    }
+)
+
+IDS_PRIORIDADE_MOCHILA: frozenset[str] = frozenset(
+    {
+        "racoes_1_dia",
+        "tocha",
+        "oleo_frasco",
+        "oleo_para_armadura_e_arma",
+        "agua_benta_frasco",
+        "frasco",
+        "frasco_30_ml",
+        "garrafa",
+        "cabaca",
+        "caixa_de_fogo_10_usos",
+        "pederneira_e_isqueiro",
+        "vela",
+        "bandagem",
+        "giz_por_unidade",
+        "saco_de_po_de_giz",
+        "sabao_por_barra",
+        "graxa_pote_meio_quilo",
+        "papel_folha",
+        "pergaminho_folha",
+        "velino_folha",
+        "tinta_ml",
+        "estojo_para_mapas_pergaminho",
+        "cera_de_lacrar",
+        "incenso_vareta",
+        "meias_de_la",
+        "cachimbo",
+        "bolinhas_saco_com_25",
     }
 )
 
@@ -202,8 +273,13 @@ IDS_RECIPIENTES_LIQUIDO: frozenset[str] = frozenset({"cabaca", "garrafa"})
 
 
 def _eh_item_corpo_cinto(it: dict[str, Any]) -> bool:
-    """Indica se o item é portado diretamente no corpo/cinto (fora da mochila)."""
-    return it.get("categoria") == "roupas" or str(it.get("id") or "") in IDS_CORPO_CINTO
+    """Indica se o item é portado no corpo, no cinto ou amarrado por fora da mochila."""
+    return it.get("categoria") in {"roupas", "transporte_e_arreios"} or str(it.get("id") or "") in IDS_CORPO_CINTO
+
+
+def _eh_prioridade_mochila(it: dict[str, Any]) -> bool:
+    """Indica se o item é suprimento típico de mochila (rações, óleos, tochas, etc.)."""
+    return it.get("categoria") == "provisoes_e_alojamento" or str(it.get("id") or "") in IDS_PRIORIDADE_MOCHILA
 
 
 def _eh_recipiente_equipamento(it: dict[str, Any]) -> bool:
@@ -244,6 +320,7 @@ def analisar_capacidade_e_recipientes(
     sb_recipientes = 0.0
     qtd_bg = 0
     qtd_bp = 0
+    qtd_itens_miudos_fora = 0
 
     for idx, it in enumerate(outros_itens):
         item_id = str(it.get("id") or "")
@@ -280,20 +357,22 @@ def analisar_capacidade_e_recipientes(
         else:
             avulsos.append((idx, it, sb_it))
 
-    # Prioriza os recipientes de maior capacidade e acomoda primeiro os itens avulsos mais pesados
+    # Prioriza os recipientes de maior capacidade e acomoda primeiro suprimentos típicos de mochila (rações, óleos, tochas, etc.)
     recipientes.sort(key=lambda r: (-r["cap"], r["idx"]))
-    avulsos_ordenados = sorted(avulsos, key=lambda x: (-x[2], x[0]))
+    avulsos_ordenados = sorted(avulsos, key=lambda x: (0 if _eh_prioridade_mochila(x[1]) else 1, -x[2], x[0]))
 
     mapa_guardados: dict[int, str] = {}
     avulsos_fora: list[dict[str, Any]] = []
     sb_avulsos_fora = 0.0
-    qtd_itens_miudos_fora = 0
 
     for idx, it, sb_it in avulsos_ordenados:
         if sb_it <= 0:
-            sb_texto = str(it.get("sb_texto") or "").strip()
-            if sb_texto == "*" or (sb_it == 0 and sb_texto != "—"):
-                qtd_itens_miudos_fora += 1
+            if recipientes:
+                mapa_guardados[idx] = recipientes[0]["nome"]
+            else:
+                sb_texto = str(it.get("sb_texto") or "").strip()
+                if sb_texto == "*" or (sb_it == 0 and sb_texto != "—"):
+                    qtd_itens_miudos_fora += 1
             continue
 
         guardado = False

@@ -96,11 +96,79 @@
     "aljava_vinte",
     "simbolo_sagrado_madeira",
     "simbolo_sagrado_prata",
+    "rosario",
+    "apito",
+    "corneta",
+    "lanterna_corta_luz",
+    "lampada_aberta",
+    "farol",
+    "corda_20_metros",
+    "corda_de_canhamo_15_metros",
+    "corda_de_seda_15_metros",
+    "cordao_45_metros",
+    "gancho_de_escalada",
+    "saco_de_dormir",
+    "cobertor_inverno",
+    "rede_de_dormir",
+    "tenda_pequena",
+    "tenda_media",
+    "tenda_grande",
+    "cajado_3_metros",
+    "pa",
+    "picareta_de_mineiro",
+    "marreta",
+    "cavadeira",
+    "vassoura",
+    "gaita_de_fole",
+    "harpa",
+    "tambor",
+    "gongo",
+    "alojamento_estalagem_comum",
+    "alojamento_estalagem_boa",
+    "alojamento_estalagem_pobre",
+    "refeicao_de_taberna_comum",
+    "refeicao_de_taberna_boa",
+    "licor_dose",
+    "licor_barril",
+  ]);
+  const IDS_PRIORIDADE_MOCHILA = new Set([
+    "racoes_1_dia",
+    "tocha",
+    "oleo_frasco",
+    "oleo_para_armadura_e_arma",
+    "agua_benta_frasco",
+    "frasco",
+    "frasco_30_ml",
+    "garrafa",
+    "cabaca",
+    "caixa_de_fogo_10_usos",
+    "pederneira_e_isqueiro",
+    "vela",
+    "bandagem",
+    "giz_por_unidade",
+    "saco_de_po_de_giz",
+    "sabao_por_barra",
+    "graxa_pote_meio_quilo",
+    "papel_folha",
+    "pergaminho_folha",
+    "velino_folha",
+    "tinta_ml",
+    "estojo_para_mapas_pergaminho",
+    "cera_de_lacrar",
+    "incenso_vareta",
+    "meias_de_la",
+    "cachimbo",
+    "bolinhas_saco_com_25",
   ]);
   const IDS_RECIPIENTES_LIQUIDO = new Set(["cabaca", "garrafa"]);
 
   function _ehItemCorpoCintoCliente(it) {
-    return it?.categoria === "roupas" || IDS_CORPO_CINTO.has(String(it?.id || ""));
+    const cat = it?.categoria;
+    return cat === "roupas" || cat === "transporte_e_arreios" || IDS_CORPO_CINTO.has(String(it?.id || ""));
+  }
+
+  function _ehPrioridadeMochilaCliente(it) {
+    return it?.categoria === "provisoes_e_alojamento" || IDS_PRIORIDADE_MOCHILA.has(String(it?.id || ""));
   }
 
   function _ehRecipienteEquipamentoCliente(it) {
@@ -163,7 +231,11 @@
     });
 
     recs.sort((a, b) => b.capacidade - a.capacidade || a.idx - b.idx);
-    avulsos.sort((a, b) => b.sb - a.sb || a.idx - b.idx);
+    avulsos.sort((a, b) => {
+      const pa = _ehPrioridadeMochilaCliente(a.it) ? 0 : 1;
+      const pb = _ehPrioridadeMochilaCliente(b.it) ? 0 : 1;
+      return pa - pb || b.sb - a.sb || a.idx - b.idx;
+    });
 
     const mapaGuardados = {};
     const avulsosFora = [];
@@ -171,9 +243,13 @@
 
     avulsos.forEach(({ idx, it, sb }) => {
       if (sb <= 0) {
-        const sbTexto = String(it.sb_texto || "").trim();
-        if (sbTexto === "*" || (sb === 0 && sbTexto !== "—")) {
-          qtdMiudosFora += 1;
+        if (recs.length) {
+          mapaGuardados[idx] = recs[0].nome;
+        } else {
+          const sbTexto = String(it.sb_texto || "").trim();
+          if (sbTexto === "*" || (sb === 0 && sbTexto !== "—")) {
+            qtdMiudosFora += 1;
+          }
         }
         return;
       }

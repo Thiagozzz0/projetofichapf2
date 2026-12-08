@@ -176,34 +176,41 @@ class TestCCRecipientesCapacidade(unittest.TestCase):
                 "armadura_id": "armadura_de_couro",
                 "armas_ids": ["espada_longa"],
                 "itens_ids": [
-                    "mochila",                 # Cap 8, SB 2 (fica em corpo/cinto como recipiente)
-                    "cantil",                  # Corpo/Cinto (SB 1)
-                    "simbolo_sagrado_madeira", # Corpo/Cinto (SB 1)
-                    "aljava_duzia",            # Corpo/Cinto (SB 2)
-                    "racoes_1_dia",            # Na Mochila (SB 1 mitigada)
-                    "racoes_1_dia",            # Na Mochila (SB 1 mitigada)
-                    "corda_de_canhamo_15_metros",  # Na Mochila (SB 3 mitigada)
+                    "mochila",                     # Cap 8, SB 2 (recipiente em corpo/cinto)
+                    "cantil",                      # Corpo/Cinto (SB 1)
+                    "simbolo_sagrado_madeira",     # Corpo/Cinto (SB 1)
+                    "aljava_duzia",                # Corpo/Cinto (SB 2)
+                    "corda_de_canhamo_15_metros",  # Corpo/Cinto (amarrada por fora, SB 3)
+                    "racoes_1_dia",                # Na Mochila (SB 1 mitigada)
+                    "racoes_1_dia",                # Na Mochila (SB 1 mitigada)
+                    "oleo_frasco",                 # Na Mochila (SB 1 mitigada)
+                    "tocha",                       # Na Mochila (SB 1 mitigada)
+                    "pederneira_e_isqueiro",       # Na Mochila (SB 0 *)
                 ],
             }
         )
         eq = ficha["equipamentos"]
         sc = eq["sobrecarga"]
-        # Equipados/Corpo: Armadura Couro (2) + Espada Longa (3) + Cantil (1) + Símbolo (1) + Aljava (2) = 9
-        # Recipiente: Mochila (2) => Total = 11 SB; Mochila guarda 2 rações + corda = 5 SB mitigada
-        self.assertEqual(sc["sb_total"], 11.0)
-        self.assertEqual(sc["sb_mitigada"], 5.0)
-        self.assertEqual(sc["itens_em_recipientes"], 3)
+        # Equipados/Corpo: Armadura Couro (2) + Espada Longa (3) + Cantil (1) + Símbolo (1) + Aljava (2) + Corda (3) = 12
+        # Recipiente: Mochila (2) => Total = 14 SB; Mochila guarda 2 rações + óleo + tocha = 4 SB mitigada (e pederneira miúda)
+        self.assertEqual(sc["sb_total"], 14.0)
+        self.assertEqual(sc["sb_mitigada"], 4.0)
+        self.assertEqual(sc["itens_em_recipientes"], 5)
 
         resumo = eq["todos_itens_resumo"]
         locais = [it["na_mochila"] for it in resumo]
-        self.assertEqual(locais, [False, False, False, False, False, False, True, True])
-        self.assertEqual([it["id"] for it in resumo if it["na_mochila"]], ["racoes_1_dia", "corda_de_canhamo_15_metros"])
+        self.assertEqual(locais, [False, False, False, False, False, False, False, True, True, True, True])
+        self.assertEqual(
+            [it["id"] for it in resumo if it["na_mochila"]],
+            ["racoes_1_dia", "oleo_frasco", "tocha", "pederneira_e_isqueiro"],
+        )
 
         txt = exportar_ficha_cc_txt(ficha)
-        self.assertIn("Espaço da Mochila: Mochila: 3 usados • 5 livres (Cap. 8)", txt)
-        self.assertIn("🎒 Corda de Cânhamo (15 Metros)", txt)
+        self.assertIn("Espaço da Mochila: Mochila: 4 usados • 4 livres (Cap. 8)", txt)
         self.assertIn("🎒 Ração de Viagem: 2", txt)
-        self.assertLess(txt.index("Cantil"), txt.index("🎒 Corda"))
+        self.assertIn("🎒 Óleo, Frasco", txt)
+        self.assertIn("🎒 Tocha", txt)
+        self.assertLess(txt.index("Corda de Cânhamo (15 Metros)"), txt.index("🎒 Ração de Viagem: 2"))
         self.assertTrue(len(exportar_ficha_cc_docx(ficha)) > 1000)
 
         import pymupdf
@@ -216,7 +223,7 @@ class TestCCRecipientesCapacidade(unittest.TestCase):
         finally:
             doc_of.close()
         self.assertNotIn("[M]", pag1_txt)
-        self.assertIn("Mochila: 3/8 (5 livres)", pag1_txt)
+        self.assertIn("Mochila: 4/8 (4 livres)", pag1_txt)
         self.assertGreaterEqual(len(imgs_p1), 1)
 
         pdf_txt_bytes = exportar_ficha_cc_txt_pdf(ficha)
@@ -228,7 +235,7 @@ class TestCCRecipientesCapacidade(unittest.TestCase):
         finally:
             doc_txt.close()
         self.assertIn("Espaço da Mochila:", txt_p1)
-        self.assertIn("3 usados", txt_p1)
+        self.assertIn("4 usados", txt_p1)
         self.assertGreaterEqual(len(imgs_txt), 1)
 
     def test_icone_mochila_e_conversao_moedas_negativas(self) -> None:
@@ -274,6 +281,39 @@ class TestCCRecipientesCapacidade(unittest.TestCase):
         dentro = next(it for it in resumo_racoes if it["na_mochila"])
         self.assertEqual(fora["quantidade"], 4)
         self.assertEqual(dentro["quantidade"], 6)
+
+    def test_prioridade_mochila_para_racoes_e_tochas_sobre_itens_secundarios(self) -> None:
+        """Com mochila Cap 8, rações e tochas têm prioridade sobre armadilhas para não ir ao cinto."""
+        res = processar_equipamentos(
+            classe_id="explorador",
+            valor_forca=12,
+            forca_primario=True,
+            constituicao_primario=False,
+            movimento_base_m=9.0,
+            itens_ids=[
+                "mochila",
+                "armadilha_pequena_de_metal",
+                "armadilha_pequena_de_metal",
+                "racoes_1_dia",
+                "racoes_1_dia",
+                "racoes_1_dia",
+                "racoes_1_dia",
+                "racoes_1_dia",
+                "tocha",
+                "tocha",
+                "tocha",
+            ],
+        )
+        resumo = {it["id"]: it for it in res["todos_itens_resumo"]}
+        self.assertTrue(resumo["racoes_1_dia"]["na_mochila"])
+        self.assertEqual(resumo["racoes_1_dia"]["quantidade"], 5)
+        self.assertTrue(resumo["tocha"]["na_mochila"])
+        self.assertEqual(resumo["tocha"]["quantidade"], 3)
+        self.assertFalse(resumo["armadilha_pequena_de_metal"]["na_mochila"])
+        self.assertEqual(resumo["armadilha_pequena_de_metal"]["quantidade"], 2)
+        # Mochila (2) + 2 armadilhas fora (6) = 8 SB (5 rações + 3 tochas = 8 SB mitigada)
+        self.assertEqual(res["sobrecarga"]["sb_total"], 8.0)
+        self.assertEqual(res["sobrecarga"]["sb_mitigada"], 8.0)
 
 
 if __name__ == "__main__":

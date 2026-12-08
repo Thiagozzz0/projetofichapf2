@@ -476,10 +476,10 @@ def montar_kit_equipamentos(
 
     basicos_qtd: list[tuple[str, int]] = [
         ("cantil", 1),
-        ("racoes_1_dia", rng.randint(3, 7) if aleatorio else 5),
+        ("racoes_1_dia", rng.randint(3, 6) if aleatorio else 4),
         ("pederneira_e_isqueiro", 1),
         ("corda_de_canhamo_15_metros", 1),
-        ("tocha", rng.randint(2, 5) if aleatorio else 3),
+        ("tocha", rng.randint(2, 4) if aleatorio else 3),
     ]
     if "mochila" not in itens_ids:
         basicos_qtd.insert(0, ("mochila", 1))
