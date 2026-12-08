@@ -279,7 +279,16 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             ouro_manual_po=ouro_manual_in,
             seed=seed_ouro,
         )
-        kit_auto = montar_kit_equipamentos(classe_id, ouro_tmp["inicial_pc"], rng, modo=modo_equip, cs_max=cs_est)
+        kit_auto = montar_kit_equipamentos(
+            classe_id,
+            ouro_tmp["inicial_pc"],
+            rng,
+            modo=modo_equip,
+            cs_max=cs_est,
+            raca_id=raca_id,
+            modo_classe=modo_classe,
+            classes_ids=classes_ids,
+        )
         armadura_in = kit_auto["armadura_id"]
         escudo_in = kit_auto["escudo_id"]
         elmo_in = kit_auto["elmo_id"]

@@ -332,6 +332,104 @@ class TestCCProcedural(unittest.TestCase):
         self.assertIn('id="cc-box-proc-papel" class="cc-campo oculto"', html)
         self.assertLess(html.index('id="cc-proc-classe"'), html.index('id="cc-box-proc-papel"'))
 
+    def test_equipamentos_procedurais_criaturas_pequenas_e_proficiencia_estrita(self) -> None:
+        from motor.motor_cc.procedural import _ARMAS_GRANDES_IDS_PEQUENO, _eh_arma_grande_para_pequeno
+        from motor.motor_cc.proficiencias import obter_proficiencias_combinadas_cc
+
+        catalogo = mapa_todos_equipamentos()
+
+        # 1. Raças pequenas (pequenino, gnomo, anao) evitam armas gigantes/duas mãos/haste mesmo em papéis pesados
+        cenarios_pequenos = [
+            ("pequenino", "combatente", "duas_maos"),
+            ("pequenino", "combatente", "arqueiro"),
+            ("pequenino", "barbaro", "berserker"),
+            ("gnomo", "paladino", "vingador_sagrado"),
+            ("gnomo", "cavaleiro", "lanceiro"),
+            ("anao", "combatente", "duas_maos"),
+            ("anao", "explorador", "batedor_arco"),
+        ]
+        for raca_id, classe_id, papel_classe in cenarios_pequenos:
+            prof = obter_proficiencias_classe_cc(classe_id)
+            for sd in (10, 21, 50, 77):
+                f = gerar_personagem_procedural_cc(
+                    {
+                        "raca_id": raca_id,
+                        "classe_id": classe_id,
+                        "papel_classe": papel_classe,
+                        "metodo_geracao": "heroico_4d6",
+                        "modo_equipamentos": "procedural",
+                        "seed": sd,
+                    }
+                )
+                eq = f["equipamentos"]
+                if eq["armadura"]:
+                    self.assertIn(eq["armadura"]["id"], prof["armaduras"], (raca_id, classe_id, sd))
+                if eq["escudo"]:
+                    self.assertIn(eq["escudo"]["id"], prof["escudos"], (raca_id, classe_id, sd))
+                    if raca_id in {"pequenino", "gnomo"}:
+                        self.assertIn(
+                            eq["escudo"]["id"],
+                            {"escudo_pequeno_de_aco", "escudo_pequeno_de_madeira", "broquel"},
+                            (raca_id, classe_id, sd),
+                        )
+                for arma in eq["armas"]:
+                    self.assertIn(arma["id"], prof["armas"], (raca_id, classe_id, sd, arma["id"]))
+                    self.assertNotIn(arma["id"], _ARMAS_GRANDES_IDS_PEQUENO, (raca_id, classe_id, papel_classe, arma["id"]))
+                    self.assertFalse(_eh_arma_grande_para_pequeno(catalogo[arma["id"]]), (raca_id, classe_id, arma["id"]))
+
+        # 2. gerar_ficha_cc com modo_equipamentos='procedural' e 'aleatorio' também respeita porte e proficiência
+        for modo_eq in ("procedural", "aleatorio"):
+            f_mago = gerar_ficha_cc(
+                {
+                    "raca_id": "pequenino",
+                    "classe_id": "mago",
+                    "modo_equipamentos": modo_eq,
+                    "modo_ouro": "rolar",
+                    "seed": 33,
+                }
+            )
+            prof_mago = obter_proficiencias_classe_cc("mago")
+            self.assertIsNone(f_mago["equipamentos"]["armadura"])
+            self.assertIsNone(f_mago["equipamentos"]["escudo"])
+            for arma in f_mago["equipamentos"]["armas"]:
+                self.assertIn(arma["id"], prof_mago["armas"])
+                self.assertFalse(_eh_arma_grande_para_pequeno(catalogo[arma["id"]]))
+
+            f_comb = gerar_ficha_cc(
+                {
+                    "raca_id": "pequenino",
+                    "classe_id": "combatente",
+                    "modo_equipamentos": modo_eq,
+                    "modo_ouro": "rolar",
+                    "seed": 44,
+                }
+            )
+            prof_comb = obter_proficiencias_classe_cc("combatente")
+            for arma in f_comb["equipamentos"]["armas"]:
+                self.assertIn(arma["id"], prof_comb["armas"])
+                self.assertFalse(_eh_arma_grande_para_pequeno(catalogo[arma["id"]]))
+
+        # 3. Multiclasse (clerigo + mago) respeita proficiências combinadas e porte pequeno
+        f_multi = gerar_personagem_procedural_cc(
+            {
+                "raca_id": "gnomo",
+                "classe_id": "clerigo",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["mago"],
+                "modo_equipamentos": "procedural",
+                "seed": 55,
+            }
+        )
+        prof_comb_multi = obter_proficiencias_combinadas_cc("multiclasse", ["clerigo", "mago"])
+        eq_m = f_multi["equipamentos"]
+        if eq_m["armadura"]:
+            self.assertIn(eq_m["armadura"]["id"], prof_comb_multi["armaduras"])
+        if eq_m["escudo"]:
+            self.assertIn(eq_m["escudo"]["id"], prof_comb_multi["escudos"])
+        for arma in eq_m["armas"]:
+            self.assertIn(arma["id"], prof_comb_multi["armas"])
+            self.assertFalse(_eh_arma_grande_para_pequeno(catalogo[arma["id"]]))
+
 
 if __name__ == "__main__":
     unittest.main()

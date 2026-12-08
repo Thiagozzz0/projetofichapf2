@@ -772,6 +772,16 @@
     renderChips("cc-armas-chips", estado.armas_ids, estado.armas_ids, false);
     renderChips("cc-itens-chips", estado.itens_ids, estado.itens_ids, true);
 
+    const temDefesaPermitida =
+      armadurasPermitidas.length + escudosPermitidos.length + elmosPermitidos.length > 0;
+    const btnDefesa = document.querySelector('#cc-loja-categorias [data-loja-cat="defesa"]');
+    if (btnDefesa) {
+      btnDefesa.classList.toggle("oculto", !temDefesaPermitida);
+    }
+    if (!temDefesaPermitida && estado.loja_categoria === "defesa") {
+      estado.loja_categoria = "todos";
+    }
+
     // Atualizar abas de categoria da Lojinha
     document.querySelectorAll("#cc-loja-categorias [data-loja-cat]").forEach((btn) => {
       btn.classList.toggle("ativo", btn.getAttribute("data-loja-cat") === (estado.loja_categoria || "todos"));

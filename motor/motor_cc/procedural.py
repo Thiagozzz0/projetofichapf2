@@ -41,8 +41,29 @@ from motor.motor_cc.multiclasse import (
     obter_ouro_inicial_combinado,
     validar_combinacao_classes,
 )
+from motor.motor_cc.proficiencias import obter_proficiencias_combinadas_cc
 
 _VALORES_ALEATORIO = {"aleatorio", "aleatoria"}
+
+_ARMAS_GRANDES_IDS_PEQUENO: frozenset[str] = frozenset(
+    {
+        "arco_longo",
+        "arco_longo_composto",
+        "besta_pesada",
+        "lanca_pesada",
+        "lanca_longa",
+        "espada_bastarda",
+    }
+)
+
+
+def _eh_arma_grande_para_pequeno(it: dict[str, Any]) -> bool:
+    """Indica se uma arma é grande demais (duas mãos, haste ou arco/lança longa) para raças pequenas."""
+    return bool(
+        it.get("duas_maos")
+        or it.get("arma_de_haste")
+        or str(it.get("id") or "") in _ARMAS_GRANDES_IDS_PEQUENO
+    )
 
 PAPEIS_PROCEDURAIS: dict[str, dict[str, Any]] = {
     "qualquer": {
@@ -812,12 +833,25 @@ def montar_kit_equipamentos(
     modo: str = "procedural",
     cs_max: int | None = None,
     papel_classe_obj: dict[str, Any] | None = None,
+    raca_id: str | None = None,
+    modo_classe: str = "simples",
+    classes_ids: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Seleciona armadura, escudo, armas e itens dentro do orçamento rolado e do limite de sobrecarga."""
+    """Seleciona armadura, escudo, armas e itens dentro das proficiências, porte da raça, orçamento e sobrecarga."""
     catalogo = mapa_todos_equipamentos()
     restante = int(saldo_inicial_pc)
     aleatorio = modo.strip().lower() in _VALORES_ALEATORIO
     limite_sb = (float(cs_max) * 3.0) if cs_max is not None else None
+
+    cids_efetivos = [c for c in (classes_ids or []) if c] or [classe_id]
+    prof = obter_proficiencias_combinadas_cc(modo_classe, cids_efetivos)
+    prof_armaduras = set(prof["armaduras"])
+    prof_escudos = set(prof["escudos"])
+    prof_armas = set(prof["armas"])
+
+    raca_obj = mapa_racas().get(raca_id) if raca_id else None
+    eh_pequeno = bool(raca_obj and raca_obj.get("tamanho") == "pequeno")
+    eh_pequenino_ou_gnomo = raca_id in {"pequenino", "gnomo"}
 
     def _custo(iid: str) -> int:
         return int(catalogo[iid].get("custo_pc") or 0) if iid in catalogo else 9999999
@@ -868,18 +902,26 @@ def montar_kit_equipamentos(
         restante -= _custo("mochila")
 
     # 2. Armadura respeitando proficiência e mantendo margem de SB e ouro para arma
-    if classe_id in {"mago", "ilusionista", "lutador"}:
+    if not prof_armaduras:
         opcoes_arm: list[str] = []
-    elif classe_id == "druida":
+    elif classe_id == "druida" and modo_classe == "simples":
         opcoes_arm = ["armadura_de_couro", "peles", "casaco_de_couro"]
-    elif classe_id in {"trapaceiro", "assassino"}:
+    elif classe_id in {"trapaceiro", "assassino"} and modo_classe == "simples":
         opcoes_arm = ["armadura_de_couro", "armadura_acolchoada", "casaco_de_couro"]
-    elif classe_id == "bardo":
+    elif classe_id == "bardo" and modo_classe == "simples":
         opcoes_arm = ["camisa_de_cota_de_malha", "cota_de_aneis", "armadura_de_couro", "armadura_acolchoada"]
-    elif classe_id == "explorador":
+    elif classe_id == "explorador" and modo_classe == "simples":
         opcoes_arm = ["cota_de_escamas", "camisa_de_cota_de_malha", "armadura_de_couro"]
     else:
         opcoes_arm = ["camisa_de_cota_de_malha", "cota_de_escamas", "armadura_de_couro", "armadura_acolchoada"]
+
+    opcoes_arm = [aid for aid in opcoes_arm if aid in prof_armaduras]
+    if not opcoes_arm and prof_armaduras and modo_classe != "simples":
+        opcoes_arm = [
+            aid
+            for aid in ("armadura_de_couro", "armadura_acolchoada", "peles", "casaco_de_couro")
+            if aid in prof_armaduras
+        ] or [sorted(prof_armaduras)[0]]
 
     armadura_id = _pegar_que_cabe(
         opcoes_arm,
@@ -891,28 +933,47 @@ def montar_kit_equipamentos(
         itens_equipados_objs.append(catalogo[armadura_id])
         restante -= _custo(armadura_id)
 
-    # 3. Escudo (quando aplicável ao papel/classe e dentro da carga)
+    # 3. Escudo (quando aplicável ao papel/classe, porte da raça, proficiência e dentro da carga)
     escudo_id: str | None = None
-    permitir_escudo = True if not papel_classe_obj else bool(papel_classe_obj.get("usar_escudo", True))
-    if permitir_escudo and classe_id in {"combatente", "cavaleiro", "paladino", "clerigo"}:
-        escudo_id = _pegar_que_cabe(
-            ["escudo_medio_de_aco", "escudo_medio_de_madeira", "broquel"],
-            reserva_pc=600,
-            eq_atuais=itens_equipados_objs,
-            outros_atuais=outros_objs,
-        )
-    elif permitir_escudo and classe_id == "druida":
-        escudo_id = _pegar_que_cabe(
-            ["escudo_pequeno_de_madeira", "escudo_medio_de_madeira"],
-            reserva_pc=500,
-            eq_atuais=itens_equipados_objs,
-            outros_atuais=outros_objs,
-        )
+    permitir_escudo = bool(prof_escudos) and (
+        True if not papel_classe_obj else bool(papel_classe_obj.get("usar_escudo", True))
+    )
+    if permitir_escudo and (
+        classe_id in {"combatente", "cavaleiro", "paladino", "clerigo", "druida"}
+        or (papel_classe_obj and papel_classe_obj.get("usar_escudo"))
+        or modo_classe != "simples"
+    ):
+        if eh_pequenino_ou_gnomo:
+            opcoes_esc = (
+                ["escudo_pequeno_de_madeira"]
+                if classe_id == "druida" and modo_classe == "simples"
+                else ["escudo_pequeno_de_aco", "escudo_pequeno_de_madeira", "broquel"]
+            )
+        elif raca_id == "anao":
+            opcoes_esc = (
+                ["escudo_pequeno_de_madeira", "escudo_medio_de_madeira"]
+                if classe_id == "druida" and modo_classe == "simples"
+                else ["escudo_pequeno_de_aco", "escudo_medio_de_aco", "escudo_pequeno_de_madeira", "broquel"]
+            )
+        elif classe_id == "druida" and modo_classe == "simples":
+            opcoes_esc = ["escudo_pequeno_de_madeira", "escudo_medio_de_madeira"]
+        else:
+            opcoes_esc = ["escudo_medio_de_aco", "escudo_medio_de_madeira", "escudo_pequeno_de_aco", "broquel"]
+
+        opcoes_esc = [eid for eid in opcoes_esc if eid in prof_escudos]
+        reserva_esc = 500 if (classe_id == "druida" or eh_pequenino_ou_gnomo) else 600
+        if opcoes_esc:
+            escudo_id = _pegar_que_cabe(
+                opcoes_esc,
+                reserva_pc=reserva_esc,
+                eq_atuais=itens_equipados_objs,
+                outros_atuais=outros_objs,
+            )
     if escudo_id:
         itens_equipados_objs.append(catalogo[escudo_id])
         restante -= _custo(escudo_id)
 
-    # 4. Armas coerentes (com fallback leve 'adaga'/'clava' caso a Força seja muito baixa)
+    # 4. Armas coerentes (proficiência estrita + adequação a criaturas pequenas + fallback leve)
     armas_por_classe: dict[str, tuple[list[str], list[str]]] = {
         "combatente": (["espada_longa", "machado_de_batalha", "espada_curta", "lanca", "adaga"], ["arco_longo", "arco_curto", "adaga"]),
         "barbaro": (["machado_de_batalha", "espada_bastarda", "espada_longa", "clava", "adaga"], ["arco_curto", "lanca", "adaga"]),
@@ -934,12 +995,87 @@ def montar_kit_equipamentos(
             prim_opcoes = list(papel_classe_obj["armas_primarias"])
         if papel_classe_obj.get("armas_secundarias"):
             sec_opcoes = list(papel_classe_obj["armas_secundarias"])
+
+    foco_distancia = any(
+        a in {"arco_longo", "arco_curto", "besta_leve", "besta_de_mao", "funda"}
+        for a in prim_opcoes
+    )
+
+    prim_opcoes = [a for a in prim_opcoes if a in prof_armas]
+    sec_opcoes = [a for a in sec_opcoes if a in prof_armas]
+
+    if eh_pequeno:
+        prim_nao_grandes = [
+            a for a in prim_opcoes if a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
+        ]
+        sec_nao_grandes = [
+            a for a in sec_opcoes if a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
+        ]
+        if eh_pequenino_ou_gnomo:
+            compactas_prim = (
+                ["arco_curto", "besta_leve", "besta_de_mao", "funda", "espada_curta", "adaga"]
+                if foco_distancia
+                else [
+                    "espada_curta",
+                    "espada_rapieira",
+                    "espada_cimitarra",
+                    "machado_mao_arremesso",
+                    "maca_leve",
+                    "martelo_leve",
+                    "lanca_leve",
+                    "adaga",
+                    "clava",
+                    "cajado",
+                ]
+            )
+            compactas_sec = ["arco_curto", "funda", "besta_leve", "dardo", "adaga", "clava"]
+            compactas_prim_prof = [
+                a for a in compactas_prim if a in prof_armas and a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
+            ]
+            compactas_sec_prof = [
+                a for a in compactas_sec if a in prof_armas and a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
+            ]
+            prim_comp_orig = [a for a in prim_nao_grandes if a in compactas_prim_prof]
+            prim_restantes = [a for a in prim_nao_grandes if a not in compactas_prim_prof]
+            prim_opcoes = list(dict.fromkeys([*prim_comp_orig, *compactas_prim_prof, *prim_restantes]))
+            sec_comp_orig = [a for a in sec_nao_grandes if a in compactas_sec_prof]
+            sec_restantes = [a for a in sec_nao_grandes if a not in compactas_sec_prof]
+            sec_opcoes = list(dict.fromkeys([*sec_comp_orig, *compactas_sec_prof, *sec_restantes]))
+        else:
+            # Anão: evita armas de duas mãos/haste/longas, mantendo preferência por machados, martelos e bestas
+            compactas_prim = (
+                ["besta_leve", "arco_curto", "machado_mao_arremesso", "funda", "adaga"]
+                if foco_distancia
+                else [
+                    "machado_de_batalha",
+                    "martelo_guerra",
+                    "picareta_de_guerra",
+                    "espada_curta",
+                    "maca_pesada",
+                    "maca_leve",
+                    "machado_mao_arremesso",
+                    "adaga",
+                    "clava",
+                    "cajado",
+                ]
+            )
+            compactas_sec = ["besta_leve", "arco_curto", "machado_mao_arremesso", "funda", "adaga", "clava"]
+            compactas_prim_prof = [
+                a for a in compactas_prim if a in prof_armas and a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
+            ]
+            compactas_sec_prof = [
+                a for a in compactas_sec if a in prof_armas and a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
+            ]
+            prim_opcoes = list(dict.fromkeys([*prim_nao_grandes, *compactas_prim_prof]))
+            sec_opcoes = list(dict.fromkeys([*sec_nao_grandes, *compactas_sec_prof]))
+
     armas_ids: list[str] = []
+    fallback_armas = [a for a in ("adaga", "clava", "cajado") if a in prof_armas]
 
     arma1 = (
         _pegar_que_cabe(prim_opcoes, reserva_pc=200, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
         or _pegar_que_cabe(prim_opcoes, reserva_pc=0, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
-        or _pegar_que_cabe(["adaga", "clava"], reserva_pc=0, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
+        or _pegar_que_cabe(fallback_armas, reserva_pc=0, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
     )
     if arma1:
         armas_ids.append(arma1)
@@ -999,10 +1135,10 @@ def montar_kit_equipamentos(
             adicionados += 1
         return adicionados
 
-    if "arco_longo" in armas_ids or "arco_curto" in armas_ids:
+    if ("arco_longo" in armas_ids or "arco_curto" in armas_ids) and "flecha" in prof_armas:
         qtd_flechas = rng.randint(12, 20) if aleatorio else 20
         _adicionar_unidades("flecha", qtd_flechas, armas_ids, eh_outro=False)
-    elif "besta_leve" in armas_ids:
+    elif "besta_leve" in armas_ids and "virote" in prof_armas:
         qtd_virotes = rng.randint(8, 12) if aleatorio else 12
         _adicionar_unidades("virote", qtd_virotes, armas_ids, eh_outro=False)
 
@@ -1352,6 +1488,9 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         modo=modo_equipamentos,
         cs_max=cs_efetivo,
         papel_classe_obj=papel_classe_obj,
+        raca_id=raca_id,
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
     )
 
     # 5. Feitiços (para todas as conjuradoras da combinação)
