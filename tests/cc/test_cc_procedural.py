@@ -373,12 +373,14 @@ class TestCCProcedural(unittest.TestCase):
         self.assertEqual(r_inv.status_code, 400)
         self.assertIn("erro", r_inv.get_json())
 
-        # 4. Na UI /cc, Classe aparece antes de Papel na Mesa, campo Papel inicia oculto e existem cards de conceito
+        # 4. Na UI /cc, Classe aparece antes de Papel na Mesa, campo Papel inicia oculto e card fica entre Papel e Raça
         html = self.client.get("/cc").get_data(as_text=True)
         self.assertIn('id="cc-box-proc-papel" class="cc-campo oculto"', html)
         self.assertIn('id="cc-conceito-classe"', html)
         self.assertIn('id="cc-conceito-classe-card"', html)
         self.assertLess(html.index('id="cc-proc-classe"'), html.index('id="cc-box-proc-papel"'))
+        self.assertLess(html.index('id="cc-box-proc-papel"'), html.index('id="cc-proc-papel-card"'))
+        self.assertLess(html.index('id="cc-proc-papel-card"'), html.index('id="cc-proc-raca"'))
 
     def test_equipamentos_procedurais_criaturas_pequenas_e_proficiencia_estrita(self) -> None:
         from motor.motor_cc.procedural import _ARMAS_GRANDES_IDS_PEQUENO, _eh_arma_grande_para_pequeno
