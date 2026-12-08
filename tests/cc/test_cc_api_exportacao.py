@@ -484,6 +484,30 @@ class TestCCApiExportacao(unittest.TestCase):
         self.assertIn("overflow-wrap: anywhere;", ficha_css)
         self.assertIn("min-height: 46px;", ficha_css)
 
+    def test_opcoes_centralizam_conceitos_combinados_e_regras_recipientes(self) -> None:
+        from motor.motor_cc import conceitos as mod_conceitos
+        from motor.motor_cc import equipamentos as mod_eq
+        from motor.motor_cc import procedural as mod_proc
+
+        # Retrocompatibilidade dos símbolos re-exportados pelo módulo procedural
+        self.assertIs(mod_proc.PAPEIS_POR_CLASSE, mod_conceitos.PAPEIS_POR_CLASSE)
+        self.assertIs(mod_proc.PAPEIS_PROCEDURAIS, mod_conceitos.PAPEIS_PROCEDURAIS)
+        self.assertIs(mod_proc.NOMES_POR_RACA, mod_conceitos.NOMES_POR_RACA)
+
+        with self.client.get("/api/cc/opcoes") as r_op:
+            self.assertEqual(r_op.status_code, 200)
+            op = r_op.get_json()
+
+        self.assertTrue(op["conceitos_multiclasse"])
+        self.assertEqual(op["conceitos_multiclasse"], mod_conceitos.CONCEITOS_MULTICLASSE)
+        self.assertTrue(op["conceitos_classe_meia"])
+        self.assertEqual(op["conceitos_classe_meia"], mod_conceitos.CONCEITOS_CLASSE_MEIA)
+
+        regras_rec = op["recipientes_regras"]
+        self.assertEqual(regras_rec["ids_corpo_cinto"], sorted(mod_eq.IDS_CORPO_CINTO))
+        self.assertEqual(regras_rec["ids_prioridade_mochila"], sorted(mod_eq.IDS_PRIORIDADE_MOCHILA))
+        self.assertEqual(regras_rec["ids_recipientes_liquido"], sorted(mod_eq.IDS_RECIPIENTES_LIQUIDO))
+
 
 if __name__ == "__main__":
     unittest.main()

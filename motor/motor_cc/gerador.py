@@ -28,7 +28,22 @@ from motor.motor_cc.dados import (
     mapa_disposicoes,
     mapa_racas,
 )
-from motor.motor_cc.equipamentos import calcular_categoria_sobrecarga, processar_equipamentos
+from motor.motor_cc.conceitos import (
+    CONCEITOS_CLASSE_MEIA,
+    CONCEITOS_MULTICLASSE,
+    NOMES_POR_RACA,
+    PAPEIS_POR_CLASSE,
+    PAPEIS_PROCEDURAIS,
+    formatar_resumo_conceito_cc,
+    obter_papel_classe,
+)
+from motor.motor_cc.equipamentos import (
+    IDS_CORPO_CINTO,
+    IDS_PRIORIDADE_MOCHILA,
+    IDS_RECIPIENTES_LIQUIDO,
+    calcular_categoria_sobrecarga,
+    processar_equipamentos,
+)
 from motor.motor_cc.exportacao.comum import coletar_referencia_completa_cc
 from motor.motor_cc.magias import calcular_conjuracao_combinada
 from motor.motor_cc.multiclasse import (
@@ -47,12 +62,6 @@ from motor.motor_cc.proficiencias import obter_proficiencias_classe_cc
 
 def obter_opcoes_criacao() -> dict[str, Any]:
     """Retorna todas as opções estruturadas para popular o formulário /cc."""
-    from motor.motor_cc.procedural import (
-        PAPEIS_POR_CLASSE,
-        PAPEIS_PROCEDURAIS,
-        formatar_resumo_conceito_cc,
-    )
-
     eq = carregar_equipamentos()
     equipamentos_por_categoria = {cat: eq.get(cat, []) for cat in CATEGORIAS_EQUIPAMENTOS}
 
@@ -61,6 +70,13 @@ def obter_opcoes_criacao() -> dict[str, Any]:
         "metodos_atributos": list(METODOS_GERACAO.values()),
         "modos_classe": list(MODOS_CLASSE.values()),
         "multiclasse_regras": carregar_multiclasse(),
+        "conceitos_multiclasse": list(CONCEITOS_MULTICLASSE),
+        "conceitos_classe_meia": list(CONCEITOS_CLASSE_MEIA),
+        "recipientes_regras": {
+            "ids_corpo_cinto": sorted(IDS_CORPO_CINTO),
+            "ids_prioridade_mochila": sorted(IDS_PRIORIDADE_MOCHILA),
+            "ids_recipientes_liquido": sorted(IDS_RECIPIENTES_LIQUIDO),
+        },
         "papeis_procedurais": [
             {"id": p["id"], "nome": p["nome"]} for p in PAPEIS_PROCEDURAIS.values()
         ],
@@ -152,13 +168,10 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     import random
 
     from motor.motor_cc.procedural import (
-        NOMES_POR_RACA,
         eh_aleatorio,
         escolher_disposicao_cc,
         escolher_raca_cc,
-        formatar_resumo_conceito_cc,
         montar_kit_equipamentos,
-        obter_papel_classe,
         resolver_nivel_cc,
     )
 

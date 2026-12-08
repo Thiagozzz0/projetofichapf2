@@ -192,122 +192,13 @@
     return `${c.dado_vida}/${c.pv_apos_nivel_10 ?? 2}`;
   }
 
-  const CONCEITOS_MULTICLASSE = [
-    {
-      id: "guerreiro_arcano",
-      nome: "Guerreiro Arcano (Combatente + Mago)",
-      classe_id: "combatente",
-      secs: ["mago"],
-      descricao: "Combina linha de frente marcial completa com arsenal de magias arcanas ofensivas e defensivas.",
-      atributos_destaque: ["FOR", "INT", "CON"],
-      equipamentos_resumo: "Armadura média/leve (ou sem armadura para evitar bônus na JP dos alvos), espada longa/curta e adaga",
-      foco: "Versatilidade em combate corporal e conjuração arcana",
-    },
-    {
-      id: "sacerdote_guerra",
-      nome: "Sacerdote de Guerra (Clérigo + Combatente)",
-      classe_id: "clerigo",
-      secs: ["combatente"],
-      descricao: "Templário completo que une BpA e proficiência total em armas de Combatente à magia divina e cura do Clérigo.",
-      atributos_destaque: ["SAB", "FOR", "CON"],
-      equipamentos_resumo: "Armadura pesada, escudo de aço, símbolo sagrado e espada longa, maça pesada ou martelo de guerra",
-      foco: "Vanguarda blindada com bênçãos, cura e expulsão de mortos-vivos",
-    },
-    {
-      id: "ladrao_arcano",
-      nome: "Ladrão Arcano (Trapaceiro + Mago)",
-      classe_id: "trapaceiro",
-      secs: ["mago"],
-      descricao: "Especialista furtivo que potencializa infiltração, armadilhas e ataque furtivo com ilusões, invisibilidade e utilidades arcanas.",
-      atributos_destaque: ["DES", "INT", "CON"],
-      equipamentos_resumo: "Sem armadura ou couro leve, ferramentas de chaveiro, espada curta/adaga e arco curto",
-      foco: "Infiltração furtiva reforçada por magia arcana",
-    },
-    {
-      id: "patrulheiro_druidico",
-      nome: "Patrulheiro Druídico (Explorador + Druida)",
-      classe_id: "explorador",
-      secs: ["druida"],
-      descricao: "Guardião dos ermos que soma rastreamento, combate de fronteira e inimigo predileto à magia divina natural.",
-      atributos_destaque: ["FOR", "SAB", "DES"],
-      equipamentos_resumo: "Couro cozido ou peles, cimitarra ou espada longa e arco longo/curto",
-      foco: "Exploração selvagem, rastreamento e magia natural",
-    },
-    {
-      id: "lamina_sombria",
-      nome: "Lâmina Sombria (Assassino + Ilusionista)",
-      classe_id: "assassino",
-      secs: ["ilusionista"],
-      descricao: "Executor oculto que une ataque mortal, venenos e disfarces a ilusões sensoriais e invisibilidade.",
-      atributos_destaque: ["DES", "INT", "CAR"],
-      equipamentos_resumo: "Sem armadura ou couro discreto, adaga/espada curta e besta leve",
-      foco: "Emboscadas letais apoiadas por ilusões e ocultação",
-    },
-    {
-      id: "aventureiro_completo",
-      nome: "Aventureiro Completo — Humano (Combatente + Trapaceiro + Mago)",
-      classe_id: "combatente",
-      secs: ["trapaceiro", "mago"],
-      requer_humano: true,
-      descricao: "Arquétipo clássico humano cobrindo combate marcial, perícias de masmorra e magia arcana no mesmo personagem.",
-      atributos_destaque: ["FOR", "DES", "INT"],
-      equipamentos_resumo: "Armadura leve ou nenhuma, espada longa/curta, arco curto e ferramentas de chaveiro",
-      foco: "Cobertura completa de combate, exploração e magia",
-    },
-  ];
+  function obterConceitosMulticlasse() {
+    return estado.opcoes?.conceitos_multiclasse || [];
+  }
 
-  const CONCEITOS_CLASSE_MEIA = [
-    {
-      id: "espada_feitico",
-      nome: "Espada & Feitiço (Combatente / ½ Mago)",
-      classe_id: "combatente",
-      apoio_id: "mago",
-      descricao: "Combatente principal com evolução cheia de PV e BpA que acrescenta truques e feitiços arcanos de apoio sem exigir INT como Primário.",
-      atributos_destaque: ["FOR", "CON", "DES"],
-      equipamentos_resumo: "Armadura de Combatente (ciente do bônus na JP se conjurar), escudo e espada longa ou duas mãos",
-      foco: "Linha de frente marcial com suporte arcano tático",
-    },
-    {
-      id: "templario_devoto",
-      nome: "Templário Devoto (Clérigo / ½ Cavaleiro)",
-      classe_id: "clerigo",
-      apoio_id: "cavaleiro",
-      descricao: "Clérigo principal com todas as magias divinas que adota Equitação e armas nobres da tradição de cavalaria.",
-      atributos_destaque: ["SAB", "FOR", "CON"],
-      equipamentos_resumo: "Armadura pesada, escudo de aço, símbolo sagrado, lança/espada longa ou maça pesada",
-      foco: "Conjuração divina blindada e combate montado",
-    },
-    {
-      id: "batedor_furtivo",
-      nome: "Batedor Furtivo (Explorador / ½ Trapaceiro)",
-      classe_id: "explorador",
-      apoio_id: "trapaceiro",
-      descricao: "Explorador que soma abrir fechaduras, desarmar armadilhas e ataque furtivo às suas perícias de rastreamento.",
-      atributos_destaque: ["DES", "FOR", "SAB"],
-      equipamentos_resumo: "Armadura de couro, ferramentas de chaveiro, arco longo/curto e espada curta/adaga",
-      foco: "Reconhecimento avançado, armadilhas e emboscadas",
-    },
-    {
-      id: "menestrel_ilusionista",
-      nome: "Menestrel Ilusionista (Bardo / ½ Ilusionista)",
-      classe_id: "bardo",
-      apoio_id: "ilusionista",
-      descricao: "Bardo principal que amplia suas apresentações e lendas com truques e ilusões sensoriais sem atrasar seu BpA.",
-      atributos_destaque: ["CAR", "INT", "DES"],
-      equipamentos_resumo: "Armadura leve ou sem armadura ao conjurar, instrumento musical, rapieira e adaga",
-      foco: "Interação social, inspiração e ilusões cênicas",
-    },
-    {
-      id: "vigilante_sagrado",
-      nome: "Vigilante Sagrado (Paladino / ½ Clérigo)",
-      classe_id: "paladino",
-      apoio_id: "clerigo",
-      descricao: "Paladino principal que reforça sua devoção com acesso direto a magias divinas de cura e bênção em metade do nível.",
-      atributos_destaque: ["FOR", "CON", "CAR"],
-      equipamentos_resumo: "Armadura pesada, escudo de aço, símbolo sagrado e espada longa ou maça pesada",
-      foco: "Proteção sagrada, cura divina e combate corporal",
-    },
-  ];
+  function obterConceitosClasseMeia() {
+    return estado.opcoes?.conceitos_classe_meia || [];
+  }
 
   function renderizarCardConceitoHtml(conceito) {
     if (!conceito) return "";
@@ -346,17 +237,19 @@
   };
 
   function popularConceitosClasse() {
+    const conceitosMulti = obterConceitosMulticlasse();
     const selConcMulti = document.getElementById("cc-conceito-multiclasse");
-    if (selConcMulti && !selConcMulti.options.length) {
+    if (selConcMulti && selConcMulti.options.length <= 1 && conceitosMulti.length) {
       selConcMulti.innerHTML =
         `<option value="">Personalizado (escolha as classes abaixo)</option>` +
-        CONCEITOS_MULTICLASSE.map((c) => `<option value="${c.id}">${escapeHtml(c.nome)}</option>`).join("");
+        conceitosMulti.map((c) => `<option value="${c.id}">${escapeHtml(c.nome)}</option>`).join("");
     }
+    const conceitosMeia = obterConceitosClasseMeia();
     const selConcMeia = document.getElementById("cc-conceito-classe-meia");
-    if (selConcMeia && !selConcMeia.options.length) {
+    if (selConcMeia && selConcMeia.options.length <= 1 && conceitosMeia.length) {
       selConcMeia.innerHTML =
         `<option value="">Personalizado (escolha as classes abaixo)</option>` +
-        CONCEITOS_CLASSE_MEIA.map((c) => `<option value="${c.id}">${escapeHtml(c.nome)}</option>`).join("");
+        conceitosMeia.map((c) => `<option value="${c.id}">${escapeHtml(c.nome)}</option>`).join("");
     }
   }
 
@@ -1362,8 +1255,9 @@
     });
 
     document.getElementById("cc-conceito-multiclasse")?.addEventListener("change", (e) => {
-      const conc = CONCEITOS_MULTICLASSE.find((c) => c.id === e.target.value);
-      atualizarCardConceitoCombinado("cc-conceito-multiclasse", "cc-conceito-multiclasse-card", CONCEITOS_MULTICLASSE);
+      const conceitosMulti = obterConceitosMulticlasse();
+      const conc = conceitosMulti.find((c) => c.id === e.target.value);
+      atualizarCardConceitoCombinado("cc-conceito-multiclasse", "cc-conceito-multiclasse-card", conceitosMulti);
       if (!conc) return;
       if (conc.requer_humano && estado.raca_id !== "humano") {
         estado.raca_id = "humano";
@@ -1378,8 +1272,9 @@
     });
 
     document.getElementById("cc-conceito-classe-meia")?.addEventListener("change", (e) => {
-      const conc = CONCEITOS_CLASSE_MEIA.find((c) => c.id === e.target.value);
-      atualizarCardConceitoCombinado("cc-conceito-classe-meia", "cc-conceito-classe-meia-card", CONCEITOS_CLASSE_MEIA);
+      const conceitosMeia = obterConceitosClasseMeia();
+      const conc = conceitosMeia.find((c) => c.id === e.target.value);
+      atualizarCardConceitoCombinado("cc-conceito-classe-meia", "cc-conceito-classe-meia-card", conceitosMeia);
       if (!conc) return;
       estado.classe_id = conc.classe_id;
       if (selClasse) selClasse.value = conc.classe_id;
