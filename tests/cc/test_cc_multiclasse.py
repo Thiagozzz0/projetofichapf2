@@ -288,7 +288,10 @@ class TestCCMulticlasseEClasseMeia(unittest.TestCase):
         resp_op = self.client.get("/api/cc/opcoes")
         self.assertEqual(resp_op.status_code, 200)
         op = resp_op.get_json()
-        self.assertEqual([m["id"] for m in op["modos_classe"]], ["simples", "multiclasse", "classe_e_meia"])
+        self.assertEqual(
+            [m["id"] for m in op["modos_classe"]],
+            ["simples", "multiclasse", "classe_e_meia", "classe_e_meia_tardia"],
+        )
         self.assertIn("multiclasse_regras", op)
 
         resp_html = self.client.get("/cc")
@@ -342,6 +345,119 @@ class TestCCMulticlasseEClasseMeia(unittest.TestCase):
             self.assertIn("Clérigo / Mago", doc_of[0].get_text("text"))
         finally:
             doc_of.close()
+
+    def test_classe_e_meia_tardia_pos_nivel_1(self) -> None:
+        """Valida Classe-e-Meia Tardia: bloqueio no Nv. 1, cálculo de apoio, XP, PV por fase, magias e progressão."""
+        from motor.motor_cc import gerar_personagem_procedural_cc, subir_nivel_ficha_cc
+        from motor.motor_cc.dados import mapa_classes
+        from motor.motor_cc.multiclasse import calcular_nivel_apoio
+
+        attrs = self._attrs_base_padrao()
+        attrs["inteligencia"] = 14
+
+        # 1. Bloqueada no nível 1 (API e motor)
+        with self.assertRaises(ValueError):
+            gerar_ficha_cc(
+                {
+                    "raca_id": "humano",
+                    "classe_id": "combatente",
+                    "modo_classe": "classe_e_meia_tardia",
+                    "classe_apoio_id": "mago",
+                    "nivel": 1,
+                    "atributos_base": attrs,
+                }
+            )
+        r_nv1 = self.client.post(
+            "/api/cc/gerar",
+            json={
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "classe_e_meia_tardia",
+                "classe_apoio_id": "mago",
+                "nivel": 1,
+                "atributos_base": attrs,
+            },
+        )
+        self.assertEqual(r_nv1.status_code, 400)
+
+        # 2. Progressão do nível de apoio a partir da entrada no nível 4
+        esperados_apoio = {4: 0, 5: 1, 6: 1, 7: 2, 8: 2, 9: 3}
+        for nv, ap_esp in esperados_apoio.items():
+            self.assertEqual(calcular_nivel_apoio(nv, "classe_e_meia_tardia", 4), ap_esp)
+
+        # 3. Ficha gerada no Nv. 7 com entrada no Nv. 4: PV usa d10 nos níveis 1..4 e d8 nos níveis 5..7
+        f7 = gerar_ficha_cc(
+            {
+                "nome": "Aldric Tardio",
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "classe_e_meia_tardia",
+                "classe_apoio_id": "mago",
+                "nivel": 7,
+                "nivel_entrada_apoio": 4,
+                "atributos_base": attrs,
+                "escudo_id": "escudo_medio_de_aco",
+                "auto_completar_feiticos": True,
+                "seed": 42,
+            }
+        )
+        cab = f7["cabecalho"]
+        self.assertEqual(cab["modo_classe"], "classe_e_meia_tardia")
+        self.assertEqual(cab["rotulo_modo_classe"], "Classe-e-Meia Tardia")
+        self.assertEqual(cab["classe_nome"], "Combatente / ½ Mago")
+        self.assertEqual(cab["nivel_entrada_apoio"], 4)
+        self.assertEqual(cab["nivel_apoio"], 2)
+
+        # PPE exato: Combatente Nv.7 + metade da diferença do Mago entre Nv.7 e Nv.4
+        cls_map = mapa_classes()
+        ppe_comb_7 = next(l["ppe"] for l in cls_map["combatente"]["progressao"] if l["nivel"] == 7)
+        ppe_mago_7 = next(l["ppe"] for l in cls_map["mago"]["progressao"] if l["nivel"] == 7)
+        ppe_mago_4 = next(l["ppe"] for l in cls_map["mago"]["progressao"] if l["nivel"] == 4)
+        self.assertEqual(cab["exp"], ppe_comb_7 + ((ppe_mago_7 - ppe_mago_4) // 2))
+
+        # PV: d10 (1..10) nos níveis 1..4 e d8 (1..8) nos níveis 5..7
+        self.assertEqual(f7["combate"]["pv"]["dado_vida"], "d10→d8")
+        self.assertEqual(f7["combate"]["pv"]["dado_vida_evolucao"], "d8")
+        for ent in f7["combate"]["pv"]["por_nivel"][4:]:
+            self.assertLessEqual(int(ent["rolagem"]), 8)
+
+        # Escudo permitido pela classe principal (Combatente) e 2º nível de mago para espaços
+        self.assertIsNotNone(f7["equipamentos"]["escudo"])
+        self.assertEqual(f7["magias"]["espacos_por_circulo"]["1"]["total"], 4)
+
+        # 4. Evolução via subir_nivel_ficha_cc a partir do Nv. 4 preservando nivel_entrada_apoio
+        f4 = gerar_ficha_cc(
+            {
+                "nome": "Aldric Tardio",
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "classe_e_meia_tardia",
+                "classe_apoio_id": "mago",
+                "nivel": 4,
+                "nivel_entrada_apoio": 4,
+                "atributos_base": attrs,
+                "auto_completar_feiticos": True,
+                "seed": 42,
+            }
+        )
+        self.assertEqual(f4["cabecalho"]["nivel_apoio"], 0)
+        self.assertEqual(f4["magias"]["espacos_por_circulo"], {"0": {"base": 2, "bonus_atributo": 0, "total": 2}})
+        f5 = subir_nivel_ficha_cc(f4, novo_nivel=5, seed=43)
+        self.assertEqual(f5["cabecalho"]["nivel_apoio"], 1)
+        self.assertEqual(f5["cabecalho"]["nivel_entrada_apoio"], 4)
+        self.assertEqual(f5["magias"]["espacos_por_circulo"]["1"]["total"], 3)
+
+        # 5. Procedural em nível >= 2 + UI exibe opção cc-box-nivel-entrada-apoio
+        fp = gerar_personagem_procedural_cc({"modo_classe": "classe_e_meia_tardia", "nivel": 6, "seed": 25})
+        self.assertEqual(fp["cabecalho"]["modo_classe"], "classe_e_meia_tardia")
+        self.assertGreaterEqual(fp["cabecalho"]["nivel_entrada_apoio"], 2)
+        self.assertLessEqual(fp["cabecalho"]["nivel_entrada_apoio"], 6)
+
+        txt = exportar_ficha_cc_txt(f7)
+        self.assertIn("Classe-e-Meia Tardia", txt)
+        self.assertIn("desde Nv. 4", txt)
+        html_txt = self.client.get("/cc").get_data(as_text=True)
+        self.assertIn("cc-box-nivel-entrada-apoio", html_txt)
 
 
 if __name__ == "__main__":

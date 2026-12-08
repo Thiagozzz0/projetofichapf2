@@ -141,6 +141,7 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
     modo_classe = str(cab.get("modo_classe") or "simples")
     classe_apoio_id = cab.get("classe_apoio_id")
     nivel_apoio = cab.get("nivel_apoio")
+    nivel_entrada_apoio = cab.get("nivel_entrada_apoio")
     nivel = int(cab.get("nivel") or 1)
 
     raca = mapa_racas().get(raca_id, {}) if raca_id else {}
@@ -195,8 +196,11 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
         if cls_obj.get("descricao"):
             pg_c = f" (pp. {cls_obj['paginas_livro']})" if cls_obj.get("paginas_livro") else ""
             sufixo_papel = ""
-            if modo_classe == "classe_e_meia" and idx_c == 1:
-                sufixo_papel = f" [Apoio Nv. {nivel_apoio if nivel_apoio is not None else 0}]"
+            if modo_classe in {"classe_e_meia", "classe_e_meia_tardia"} and idx_c == 1:
+                if modo_classe == "classe_e_meia_tardia" and nivel_entrada_apoio is not None:
+                    sufixo_papel = f" [Apoio Nv. {nivel_apoio if nivel_apoio is not None else 0} • desde Nv. {nivel_entrada_apoio}]"
+                else:
+                    sufixo_papel = f" [Apoio Nv. {nivel_apoio if nivel_apoio is not None else 0}]"
             itens_classe.append(
                 {
                     "titulo": f"{cls_obj.get('nome', 'Classe')}{sufixo_papel} — Visão Geral{pg_c}",
@@ -370,11 +374,16 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
                 ac = ", ".join((cls_o.get("armas") or {}).get("lista") or ["Conforme classe"])
                 am = ", ".join((cls_o.get("armaduras") or {}).get("lista") or ["Nenhuma"])
                 partes_prof.append(f"{cls_o['nome']}: Armas ({ac}) / Armaduras ({am})")
-            regra_extra = (
-                "Em Classe-e-Meia, usa o melhor BpA e armas de ambas, mas escudos apenas se permitidos pela classe principal."
-                if modo_classe == "classe_e_meia"
-                else "Em Multiclasse, pode usar armas e armaduras de qualquer uma das classes combinadas; Magos/Ilusionistas de armadura concedem bônus na JP dos alvos igual à CA base da armadura."
-            )
+            if modo_classe == "classe_e_meia_tardia":
+                ent_txt = f"Nv. {nivel_entrada_apoio}" if nivel_entrada_apoio is not None else "pós-Nv. 1"
+                regra_extra = (
+                    f"Em Classe-e-Meia Tardia (apoio adotado no {ent_txt}, atualmente Nv. {nivel_apoio if nivel_apoio is not None else 0}), "
+                    "preserva o PV/DV até a entrada, usa o melhor BpA e armas de ambas, escudos apenas da principal, e soma +50% do XP da apoio apenas nos níveis posteriores à entrada."
+                )
+            elif modo_classe == "classe_e_meia":
+                regra_extra = "Em Classe-e-Meia, usa o melhor BpA e armas de ambas, mas escudos apenas se permitidos pela classe principal."
+            else:
+                regra_extra = "Em Multiclasse, pode usar armas e armaduras de qualquer uma das classes combinadas; Magos/Ilusionistas de armadura concedem bônus na JP dos alvos igual à CA base da armadura."
             itens_part.append(
                 {
                     "titulo": f"Regras de {cab.get('rotulo_modo_classe', 'Combinação de Classes')}",

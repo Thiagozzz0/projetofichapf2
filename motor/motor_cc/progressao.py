@@ -14,6 +14,7 @@ from motor.motor_cc.multiclasse import (
     calcular_bpa_e_ppe_combinados,
     calcular_nivel_apoio,
     coletar_habilidades_combinadas,
+    eh_modo_classe_e_meia,
 )
 
 
@@ -188,10 +189,11 @@ def subir_nivel_ficha_cc(
 
     modo_classe = str(cab.get("modo_classe") or "simples").strip().lower()
     linhagem_meio_elfo = cab.get("linhagem_meio_elfo")
+    nivel_entrada_apoio = cab.get("nivel_entrada_apoio")
 
     # 1. Progressão de Pontos de Vida preservando todo o histórico de 1..nivel_atual
     pv_bloco = comb["pv"]
-    dado_vida = str(pv_bloco.get("dado_vida") or classes_objs[0]["dado_vida"])
+    dado_vida = str(pv_bloco.get("dado_vida_evolucao") or pv_bloco.get("dado_vida") or classes_objs[0]["dado_vida"])
     faces = _faces_dado(dado_vida)
     pv_pos_10 = int(pv_bloco.get("pv_apos_nivel_10", classes_objs[0].get("pv_apos_nivel_10", 2)))
     mod_con = int(attrs["constituicao"]["modificador"])
@@ -236,15 +238,24 @@ def subir_nivel_ficha_cc(
 
     # 2. BpA, Ataques, PPE, Próximo PPE e Nível de Apoio
     bpa_anterior = int(comb.get("bpa") or 0)
-    bpa_novo, ppe_base, prox_ppe = calcular_bpa_e_ppe_combinados(modo_classe, classes_objs, alvo)
+    bpa_novo, ppe_base, prox_ppe = calcular_bpa_e_ppe_combinados(
+        modo_classe,
+        classes_objs,
+        alvo,
+        nivel_entrada_apoio=nivel_entrada_apoio,
+    )
 
     nivel_apoio_anterior = cab.get("nivel_apoio")
-    nivel_apoio_novo = calcular_nivel_apoio(alvo) if modo_classe == "classe_e_meia" else None
+    nivel_apoio_novo = (
+        calcular_nivel_apoio(alvo, modo_classe, nivel_entrada_apoio)
+        if eh_modo_classe_e_meia(modo_classe)
+        else None
+    )
 
     cab["nivel"] = alvo
     cab["exp"] = max(int(cab.get("exp") or 0), ppe_base)
     cab["prox_exp"] = prox_ppe
-    if modo_classe == "classe_e_meia":
+    if eh_modo_classe_e_meia(modo_classe):
         cab["nivel_apoio"] = nivel_apoio_novo
 
     comb["bpa"] = bpa_novo
@@ -262,6 +273,7 @@ def subir_nivel_ficha_cc(
         classes_objs=classes_objs,
         nivel=alvo,
         linhagem_meio_elfo=linhagem_meio_elfo,
+        nivel_entrada_apoio=nivel_entrada_apoio,
     )
     chaves_habs_ant = {
         (h.get("classe_origem_id") or classes_ids[0], str(h.get("nome") or "").lower(), int(h.get("nivel") or 1))
@@ -288,6 +300,7 @@ def subir_nivel_ficha_cc(
         auto_completar=False,
         modo_feiticos="manual",
         seed=seed_magias,
+        nivel_entrada_apoio=nivel_entrada_apoio,
     )
     if auto_completar_novos_feiticos and bloco_mag.get("conjurador"):
         feiticos_atuais_por_classe, _ = _extrair_feiticos_anteriores_por_classe(bloco_mag, classes_objs)
@@ -309,6 +322,7 @@ def subir_nivel_ficha_cc(
                 auto_completar=False,
                 modo_feiticos="manual",
                 seed=seed_magias,
+                nivel_entrada_apoio=nivel_entrada_apoio,
             )
     nova["magias"] = bloco_mag
 

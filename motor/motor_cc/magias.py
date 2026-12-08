@@ -305,13 +305,20 @@ def calcular_conjuracao_combinada(
     modo_feiticos: str | None = None,
     seed: int | None = None,
     feiticos_por_classe: dict[str, dict[str, list[str]]] | None = None,
+    nivel_entrada_apoio: int | None = None,
 ) -> dict[str, Any]:
-    """Consolida conjuração para Classe Única, Multiclasse e Classe-e-Meia."""
+    """Consolida conjuração para Classe Única, Multiclasse e Classe-e-Meia (padrão ou tardia)."""
+    from motor.motor_cc.multiclasse import calcular_nivel_apoio, eh_modo_classe_e_meia
+
     conjuradoras: list[tuple[int, dict[str, Any], int]] = []
     for idx, cls in enumerate(classes_objs):
         if not cls.get("conjurador"):
             continue
-        nv_ef = (int(nivel) // 2) if (modo_classe == "classe_e_meia" and idx == 1) else int(nivel)
+        nv_ef = (
+            calcular_nivel_apoio(nivel, modo_classe, nivel_entrada_apoio)
+            if (eh_modo_classe_e_meia(modo_classe) and idx == 1)
+            else int(nivel)
+        )
         conjuradoras.append((idx, cls, nv_ef))
 
     if not conjuradoras:

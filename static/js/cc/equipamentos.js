@@ -580,8 +580,8 @@
       (p.armaduras || []).forEach((id) => armaduras.add(id));
       (p.elmos || []).forEach((id) => elmos.add(id));
       (p.armas || []).forEach((id) => armas.add(id));
-      // Classe-e-Meia: escudos apenas se permitidos pela classe principal (idx === 0)
-      if (estado.modo_classe !== "classe_e_meia" || idx === 0) {
+      // Classe-e-Meia (padrão ou tardia): escudos apenas se permitidos pela classe principal (idx === 0)
+      if ((estado.modo_classe !== "classe_e_meia" && estado.modo_classe !== "classe_e_meia_tardia") || idx === 0) {
         (p.escudos || []).forEach((id) => escudos.add(id));
       }
     });

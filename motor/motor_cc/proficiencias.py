@@ -427,7 +427,7 @@ def obter_proficiencias_combinadas_cc(modo_classe: str, classes_ids: list[str]) 
         conjuntos["armaduras"].update(prof["armaduras"])
         conjuntos["elmos"].update(prof["elmos"])
         conjuntos["armas"].update(prof["armas"])
-        if modo != "classe_e_meia" or idx == 0:
+        if modo not in {"classe_e_meia", "classe_e_meia_tardia"} or idx == 0:
             conjuntos["escudos"].update(prof["escudos"])
 
     return {

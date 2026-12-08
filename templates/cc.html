@@ -109,6 +109,7 @@
                 <option value="simples">Classe Única (Padrão)</option>
                 <option value="multiclasse">Multiclasse (Híbrido)</option>
                 <option value="classe_e_meia">Classe-e-Meia (Principal + ½ Apoio)</option>
+                <option value="classe_e_meia_tardia" hidden disabled>Classe-e-Meia Tardia (Apoio pós-Nv. 1)</option>
               </select>
             </div>
             <div class="cc-campo">
@@ -239,6 +240,10 @@
                 <div class="cc-campo">
                   <label for="cc-classe-apoio">Classe de Apoio (evolui à metade do nível)</label>
                   <select id="cc-classe-apoio"></select>
+                </div>
+                <div id="cc-box-nivel-entrada-apoio" class="cc-campo oculto">
+                  <label for="cc-nivel-entrada-apoio">Nível em que adotou a Classe de Apoio</label>
+                  <select id="cc-nivel-entrada-apoio"></select>
                 </div>
                 <p id="cc-classe-meia-info" class="cc-nota" style="grid-column: 1 / -1; margin: 4px 0 0"></p>
               </div>

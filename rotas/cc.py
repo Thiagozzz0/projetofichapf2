@@ -134,7 +134,7 @@ def api_cc_rolar_ouro():
         return jsonify({"erro": "Informe classe_id para rolar o ouro inicial."}), 400
 
     modo_classe = str(payload.get("modo_classe") or "simples").strip().lower()
-    if modo_classe not in {"simples", "multiclasse", "classe_e_meia"}:
+    if modo_classe not in {"simples", "multiclasse", "classe_e_meia", "classe_e_meia_tardia"}:
         return jsonify({"erro": f"Modo de classe inválido: {modo_classe!r}"}), 400
 
     raw_secs = payload.get("classes_secundarias_ids")

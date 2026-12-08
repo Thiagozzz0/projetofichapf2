@@ -75,6 +75,7 @@
     modo_classe: "simples",
     classes_secundarias_ids: [],
     classe_apoio_id: "",
+    nivel_entrada_apoio: 2,
     nivel: 1,
     disposicao_id: "neutro",
     regra_pv: "padrao",

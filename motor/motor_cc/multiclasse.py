@@ -38,12 +38,36 @@ MODOS_CLASSE: dict[str, dict[str, Any]] = {
             "Exige apenas o atributo principal da classe principal (pp. 84–85)."
         ),
     },
+    "classe_e_meia_tardia": {
+        "id": "classe_e_meia_tardia",
+        "nome": "Classe-e-Meia Tardia (Apoio pós-Nv. 1)",
+        "rotulo_ficha": "Classe-e-Meia Tardia",
+        "descricao": (
+            "Adiciona uma Classe de Apoio após o 1º nível (nível >= 2). O apoio inicia no Nv. 0 ao entrar "
+            "e sobe +1 a cada 2 níveis posteriores, preservando o DV/PV anterior e somando +50% do XP da apoio apenas nos níveis pós-entrada."
+        ),
+    },
 }
 
 
-def calcular_nivel_apoio(nivel: int) -> int:
-    """Retorna o nível da classe de apoio na regra de Classe-e-Meia (metade do nível principal, arredondado para baixo)."""
-    return max(0, int(nivel) // 2)
+def eh_modo_classe_e_meia(modo_classe: str) -> bool:
+    """Indica se o modo é Classe-e-Meia (padrão ou tardia)."""
+    return str(modo_classe or "").strip().lower() in {"classe_e_meia", "classe_e_meia_tardia"}
+
+
+def calcular_nivel_apoio(
+    nivel: int,
+    modo_classe: str = "classe_e_meia",
+    nivel_entrada_apoio: int | None = None,
+) -> int:
+    """Retorna o nível da classe de apoio (padrão: ⌊nivel/2⌋; tardia: 0 na entrada e +1 a cada 2 níveis após)."""
+    nv = int(nivel)
+    if str(modo_classe or "").strip().lower() == "classe_e_meia_tardia":
+        entrada = int(nivel_entrada_apoio) if nivel_entrada_apoio is not None else nv
+        if nv <= entrada:
+            return 0
+        return max(0, (nv - entrada + 1) // 2)
+    return max(0, nv // 2)
 
 
 def _eh_disposicao_neutra(disp: str) -> bool:
@@ -79,8 +103,10 @@ def validar_combinacao_classes(
     classes_secundarias_ids: list[str] | None = None,
     classe_apoio_id: str | None = None,
     linhagem_meio_elfo: str | None = None,
+    nivel: int | None = None,
+    nivel_entrada_apoio: int | None = None,
 ) -> dict[str, Any]:
-    """Valida e normaliza a combinação de classes conforme as regras oficiais de C&C (pp. 83–85)."""
+    """Valida e normaliza a combinação de classes conforme as regras oficiais de C&C (pp. 83–85) e Classe-e-Meia Tardia."""
     modo = str(modo_classe or "simples").strip().lower()
     if modo not in MODOS_CLASSE:
         raise ValueError(f"Modo de classe inválido: {modo!r}. Use um de {list(MODOS_CLASSE)}.")
@@ -102,6 +128,7 @@ def validar_combinacao_classes(
             "classes_ids": [classe_id],
             "classe_principal_id": classe_id,
             "classe_apoio_id": None,
+            "nivel_entrada_apoio": None,
             "classes_objs": [classes[classe_id]],
             "avisos": avisos,
         }
@@ -146,18 +173,40 @@ def validar_combinacao_classes(
             "classes_ids": classes_ids,
             "classe_principal_id": classe_id,
             "classe_apoio_id": None,
+            "nivel_entrada_apoio": None,
             "classes_objs": objs,
             "avisos": avisos,
         }
 
-    # modo == "classe_e_meia"
+    # modo in {"classe_e_meia", "classe_e_meia_tardia"}
+    entrada_resolvida: int | None = None
+    if modo == "classe_e_meia_tardia":
+        if nivel is not None and int(nivel) < 2:
+            raise ValueError(
+                "Classe-e-Meia Tardia exige personagem de nível 2 ou superior "
+                "(no nível 1 use Classe-e-Meia padrão ou Multiclasse)."
+            )
+        entrada_resolvida = (
+            int(nivel_entrada_apoio)
+            if (nivel_entrada_apoio is not None and str(nivel_entrada_apoio).strip() != "")
+            else (int(nivel) if nivel is not None else 2)
+        )
+        if entrada_resolvida < 2:
+            raise ValueError(
+                f"O nível de entrada da Classe-e-Meia Tardia deve ser >= 2 (recebido: {entrada_resolvida})."
+            )
+        if nivel is not None and entrada_resolvida > int(nivel):
+            raise ValueError(
+                f"O nível de entrada da Classe de Apoio ({entrada_resolvida}) não pode ser maior que o nível atual ({nivel})."
+            )
+
     apoio_limpo = str(classe_apoio_id or "").strip()
     if not apoio_limpo:
-        raise ValueError("O modo Classe-e-Meia exige uma Classe de Apoio selecionada.")
+        raise ValueError(f"O modo {MODOS_CLASSE[modo]['rotulo_ficha']} exige uma Classe de Apoio selecionada.")
     if apoio_limpo not in classes:
-        raise ValueError(f"Classe de apoio desconhecida em Classe-e-Meia: {apoio_limpo!r}")
+        raise ValueError(f"Classe de apoio desconhecida em {MODOS_CLASSE[modo]['rotulo_ficha']}: {apoio_limpo!r}")
     if apoio_limpo == classe_id:
-        raise ValueError("A Classe de Apoio deve ser diferente da Classe Principal em Classe-e-Meia.")
+        raise ValueError(f"A Classe de Apoio deve ser diferente da Classe Principal em {MODOS_CLASSE[modo]['rotulo_ficha']}.")
 
     if apoio_limpo == "paladino":
         raise ValueError("Paladino só pode ser escolhido como Classe Principal em Classe-e-Meia (nunca como Classe de Apoio).")
@@ -179,10 +228,11 @@ def validar_combinacao_classes(
     objs = [classes[classe_id], classes[apoio_limpo]]
     avisos.extend(_checar_conflito_disposicoes(objs))
     return {
-        "modo_classe": "classe_e_meia",
+        "modo_classe": modo,
         "classes_ids": [classe_id, apoio_limpo],
         "classe_principal_id": classe_id,
         "classe_apoio_id": apoio_limpo,
+        "nivel_entrada_apoio": entrada_resolvida,
         "classes_objs": objs,
         "avisos": avisos,
     }
@@ -216,7 +266,7 @@ def resolver_dado_vida_combinado(modo_classe: str, classes_objs: list[dict[str, 
         return str(c0["dado_vida"]).lower(), int(c0.get("pv_apos_nivel_10", 2))
 
     regras = carregar_multiclasse()
-    if modo_classe == "classe_e_meia":
+    if eh_modo_classe_e_meia(modo_classe):
         tab = regras["classe_e_meia"]["tabela_dado_vida_principal_apoio"]
         k_princ = _chave_dv(classes_objs[0])
         k_apoio = _chave_dv(classes_objs[1])
@@ -242,7 +292,12 @@ def _xp_adicional_multiclasse(nivel: int, qtd_classes: int) -> int:
     return 0
 
 
-def _calcular_ppe_no_nivel(modo_classe: str, classes_objs: list[dict[str, Any]], nv: int) -> int:
+def _calcular_ppe_no_nivel(
+    modo_classe: str,
+    classes_objs: list[dict[str, Any]],
+    nv: int,
+    nivel_entrada_apoio: int | None = None,
+) -> int:
     if nv <= 1:
         return 0
     if modo_classe == "simples" or len(classes_objs) == 1:
@@ -251,6 +306,14 @@ def _calcular_ppe_no_nivel(modo_classe: str, classes_objs: list[dict[str, Any]],
         ppe_p = int(obter_linha_progressao(classes_objs[0], nv)["ppe"])
         ppe_a = int(obter_linha_progressao(classes_objs[1], nv)["ppe"])
         return ppe_p + (ppe_a // 2)
+    if modo_classe == "classe_e_meia_tardia":
+        entrada = int(nivel_entrada_apoio) if nivel_entrada_apoio is not None else nv
+        ppe_p = int(obter_linha_progressao(classes_objs[0], nv)["ppe"])
+        if nv <= entrada:
+            return ppe_p
+        ppe_a = int(obter_linha_progressao(classes_objs[1], nv)["ppe"])
+        ppe_a_ent = int(obter_linha_progressao(classes_objs[1], entrada)["ppe"])
+        return ppe_p + (max(0, ppe_a - ppe_a_ent) // 2)
     soma = sum(int(obter_linha_progressao(c, nv)["ppe"]) for c in classes_objs)
     return soma + _xp_adicional_multiclasse(nv, len(classes_objs))
 
@@ -259,22 +322,27 @@ def calcular_bpa_e_ppe_combinados(
     modo_classe: str,
     classes_objs: list[dict[str, Any]],
     nivel: int,
+    nivel_entrada_apoio: int | None = None,
 ) -> tuple[int, int, int | None]:
     """Calcula BpA, PPE base do nível atual e PPE do próximo nível para a combinação de classes."""
     if modo_classe == "simples" or len(classes_objs) == 1:
         linha = obter_linha_progressao(classes_objs[0], nivel)
         return int(linha["bpa"]), int(linha["ppe"]), obter_proximo_ppe(classes_objs[0], nivel)
 
-    if modo_classe == "classe_e_meia":
+    if eh_modo_classe_e_meia(modo_classe):
         bpa_p = int(obter_linha_progressao(classes_objs[0], nivel)["bpa"])
-        nv_apoio = calcular_nivel_apoio(nivel)
+        nv_apoio = calcular_nivel_apoio(nivel, modo_classe, nivel_entrada_apoio)
         bpa_a = int(obter_linha_progressao(classes_objs[1], nv_apoio)["bpa"]) if nv_apoio >= 1 else 0
         bpa = max(bpa_p, bpa_a)
     else:
         bpa = max(int(obter_linha_progressao(c, nivel)["bpa"]) for c in classes_objs)
 
-    ppe = _calcular_ppe_no_nivel(modo_classe, classes_objs, nivel)
-    prox_ppe = None if nivel >= 24 else _calcular_ppe_no_nivel(modo_classe, classes_objs, nivel + 1)
+    ppe = _calcular_ppe_no_nivel(modo_classe, classes_objs, nivel, nivel_entrada_apoio=nivel_entrada_apoio)
+    prox_ppe = (
+        None
+        if nivel >= 24
+        else _calcular_ppe_no_nivel(modo_classe, classes_objs, nivel + 1, nivel_entrada_apoio=nivel_entrada_apoio)
+    )
     return bpa, ppe, prox_ppe
 
 
@@ -427,6 +495,7 @@ def coletar_habilidades_combinadas(
     classes_objs: list[dict[str, Any]],
     nivel: int,
     linhagem_meio_elfo: str | None = None,
+    nivel_entrada_apoio: int | None = None,
 ) -> dict[str, list[dict[str, Any]]]:
     """Coleta habilidades raciais e habilidades de classe combinadas (Simples, Multiclasse ou Classe-e-Meia)."""
     base_raca = coletar_habilidades(
@@ -454,7 +523,7 @@ def coletar_habilidades_combinadas(
                 hab_classe.append(item)
         return {"raca": base_raca["raca"], "classe": hab_classe}
 
-    # Classe-e-Meia
+    # Classe-e-Meia (padrão ou tardia)
     principal, apoio = classes_objs[0], classes_objs[1]
     parc_princ = coletar_habilidades(
         raca=raca,
@@ -468,7 +537,7 @@ def coletar_habilidades_combinadas(
         item["classe_origem_id"] = principal["id"]
         hab_classe.append(item)
 
-    nv_apoio = calcular_nivel_apoio(nivel)
+    nv_apoio = calcular_nivel_apoio(nivel, modo_classe, nivel_entrada_apoio)
     nv_coleta_apoio = max(1, nv_apoio)
     parc_apoio_bruta = coletar_habilidades(
         raca=raca,
@@ -497,6 +566,6 @@ def formatar_nome_classe_combinada(modo_classe: str, classes_objs: list[dict[str
         return ""
     if modo_classe == "simples" or len(classes_objs) == 1:
         return str(classes_objs[0]["nome"])
-    if modo_classe == "classe_e_meia":
+    if eh_modo_classe_e_meia(modo_classe):
         return f"{classes_objs[0]['nome']} / ½ {classes_objs[1]['nome']}"
     return " / ".join(str(c["nome"]) for c in classes_objs)

@@ -46,11 +46,19 @@
   function _obterConjuradorasAtuais() {
     const lista = window.CCApp.obterClassesAtuais?.() || [];
     const nvBase = Number(estado.nivel) || 1;
+    const nvEntrada = Number(estado.nivel_entrada_apoio) || nvBase;
     return lista
-      .map((cls, idx) => ({
-        cls,
-        nvEfetivo: estado.modo_classe === "classe_e_meia" && idx === 1 ? Math.floor(nvBase / 2) : nvBase,
-      }))
+      .map((cls, idx) => {
+        let nvEfetivo = nvBase;
+        if (idx === 1) {
+          if (estado.modo_classe === "classe_e_meia") {
+            nvEfetivo = Math.floor(nvBase / 2);
+          } else if (estado.modo_classe === "classe_e_meia_tardia") {
+            nvEfetivo = nvBase <= nvEntrada ? 0 : Math.floor((nvBase - nvEntrada + 1) / 2);
+          }
+        }
+        return { cls, nvEfetivo };
+      })
       .filter((x) => x.cls && x.cls.conjurador);
   }
 

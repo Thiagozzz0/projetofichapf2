@@ -63,20 +63,30 @@ def calcular_pv(
     seed: int | None = None,
     dado_vida_override: str | None = None,
     pv_apos_nivel_10_override: int | None = None,
+    dado_vida_apos_nivel: tuple[int, str, int] | None = None,
 ) -> dict[str, Any]:
     """Calcula PV total e por nível (1º ao 24º), seguindo dado_vida (N1–10) e pv_apos_nivel_10 (N11+)."""
     if regra_pv not in REGRAS_PV:
         raise ValueError(f"Regra de PV inválida: {regra_pv!r}. Use uma de {list(REGRAS_PV)}")
 
     dado_vida_efetivo = str(dado_vida_override or classe["dado_vida"])
-    faces = _faces_dado(dado_vida_efetivo)
-    pv_pos_10 = int(
+    faces_base = _faces_dado(dado_vida_efetivo)
+    pv_pos_10_base = int(
         pv_apos_nivel_10_override if pv_apos_nivel_10_override is not None else classe.get("pv_apos_nivel_10", 2)
     )
+    nv_transicao = int(dado_vida_apos_nivel[0]) if dado_vida_apos_nivel is not None else None
+    dv_evolucao = str(dado_vida_apos_nivel[1]) if dado_vida_apos_nivel is not None else dado_vida_efetivo
+    faces_evolucao = _faces_dado(dv_evolucao) if dado_vida_apos_nivel is not None else faces_base
+    pv_pos_10_evolucao = int(dado_vida_apos_nivel[2]) if dado_vida_apos_nivel is not None else pv_pos_10_base
+
     rng = random.Random(seed) if seed is not None else random.SystemRandom()
 
     por_nivel: list[dict[str, Any]] = []
     for nv in range(1, nivel + 1):
+        usar_evolucao = nv_transicao is not None and nv > nv_transicao
+        faces = faces_evolucao if usar_evolucao else faces_base
+        pv_pos_10 = pv_pos_10_evolucao if usar_evolucao else pv_pos_10_base
+
         if pv_por_nivel_manual and nv <= len(pv_por_nivel_manual) and pv_por_nivel_manual[nv - 1] is not None:
             ganho = max(1, int(pv_por_nivel_manual[nv - 1]))
             por_nivel.append({"nivel": nv, "rolagem": None, "mod_con": mod_con, "pv": ganho, "origem": "manual"})
@@ -105,9 +115,15 @@ def calcular_pv(
         por_nivel.append(entrada)
 
     total = sum(x["pv"] for x in por_nivel)
+    dado_vida_exibicao = (
+        f"{dado_vida_efetivo}→{dv_evolucao}"
+        if (dado_vida_apos_nivel is not None and dv_evolucao != dado_vida_efetivo)
+        else dado_vida_efetivo
+    )
     return {
-        "dado_vida": dado_vida_efetivo,
-        "pv_apos_nivel_10": pv_pos_10,
+        "dado_vida": dado_vida_exibicao,
+        "dado_vida_evolucao": dv_evolucao,
+        "pv_apos_nivel_10": pv_pos_10_evolucao if dado_vida_apos_nivel is not None else pv_pos_10_base,
         "regra_pv": regra_pv,
         "rotulo_pv": REGRAS_PV[regra_pv]["rotulo_ficha"],
         "total": total,

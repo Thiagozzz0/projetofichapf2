@@ -349,7 +349,7 @@
         <div class="cc-ficha-selos">
           <span class="cc-metodo-pill">${escapeHtml(cab.rotulo_metodo)}</span>
           <span class="cc-metodo-pill cc-metodo-pill-hp">${escapeHtml(cab.rotulo_pv || "")}</span>
-          ${cab.modo_classe && cab.modo_classe !== "simples" ? `<span class="cc-metodo-pill">${escapeHtml(cab.rotulo_modo_classe || cab.modo_classe)}${cab.nivel_apoio !== null && cab.nivel_apoio !== undefined ? ` • Apoio Nv. ${cab.nivel_apoio}` : ""}</span>` : ""}
+          ${cab.modo_classe && cab.modo_classe !== "simples" ? `<span class="cc-metodo-pill">${escapeHtml(cab.rotulo_modo_classe || cab.modo_classe)}${cab.nivel_apoio !== null && cab.nivel_apoio !== undefined ? ` • Apoio Nv. ${cab.nivel_apoio}${cab.modo_classe === "classe_e_meia_tardia" && cab.nivel_entrada_apoio ? ` (desde Nv. ${cab.nivel_entrada_apoio})` : ""}` : ""}</span>` : ""}
         </div>
       </div>
 

@@ -63,7 +63,7 @@
         .filter((c) => c && c.id !== principal.id);
       return [principal, ...secs];
     }
-    if (estado.modo_classe === "classe_e_meia") {
+    if (estado.modo_classe === "classe_e_meia" || estado.modo_classe === "classe_e_meia_tardia") {
       const apoio = classes.find((c) => c.id === estado.classe_apoio_id && c.id !== principal.id);
       return apoio ? [principal, apoio] : [principal];
     }
@@ -88,7 +88,7 @@
   function obterNomeClasseComposto() {
     const lista = obterClassesAtuais();
     if (!lista.length) return "Classe";
-    if (estado.modo_classe === "classe_e_meia" && lista.length >= 2) {
+    if ((estado.modo_classe === "classe_e_meia" || estado.modo_classe === "classe_e_meia_tardia") && lista.length >= 2) {
       return `${lista[0].nome} / ½ ${lista[1].nome}`;
     }
     if (estado.modo_classe === "multiclasse" && lista.length >= 2) {
@@ -215,6 +215,8 @@
       "Multiclasse (Híbrido): Evolui 2 classes ao mesmo tempo (ou até 3 para Humanos). Impacto: soma o XP necessário das classes (evolução mais lenta), usa o DV combinado da tabela oficial, exige os Atributos Primários de todas as classes e divide o ouro inicial.",
     classe_e_meia:
       "Classe-e-Meia (Principal + ½ Apoio): Mantém a Classe Principal no nível cheio e uma Classe de Apoio na metade do nível (⌊Nv ÷ 2⌋). Impacto: exige o Primário apenas da Principal, soma metade do XP da Apoio (penalidade menor) e usa o DV combinado.",
+    classe_e_meia_tardia:
+      "Classe-e-Meia Tardia (Apoio pós-Nv. 1): Adiciona uma Classe de Apoio a partir de um nível >= 2. O apoio começa no Nv. 0 ao entrar e sobe +1 a cada 2 níveis após a entrada, preservando o PV anterior e somando +50% do XP da Apoio apenas nos níveis pós-entrada.",
   };
 
   function popularConceitosClasse() {
@@ -232,6 +234,41 @@
     }
   }
 
+  function sincronizarOpcoesModoClassePorNivel() {
+    const selModo = document.getElementById("cc-modo-classe");
+    if (selModo) {
+      const nvNum = parseInt(estado.nivel, 10);
+      const permiteTardiaManual =
+        estado.nivel === "aleatorio" || estado.nivel === "aleatorio_24" || (!Number.isNaN(nvNum) && nvNum >= 2);
+      const optTardia = selModo.querySelector('option[value="classe_e_meia_tardia"]');
+      if (optTardia) {
+        optTardia.hidden = !permiteTardiaManual;
+        optTardia.disabled = !permiteTardiaManual;
+      }
+      if (!permiteTardiaManual && estado.modo_classe === "classe_e_meia_tardia") {
+        estado.modo_classe = "classe_e_meia";
+      }
+    }
+
+    const selProcModo = document.getElementById("cc-proc-modo-classe");
+    const selProcNivel = document.getElementById("cc-proc-nivel");
+    if (selProcModo && selProcNivel) {
+      const nvRaw = String(selProcNivel.value || "1");
+      const nvProc = parseInt(nvRaw, 10);
+      const permiteTardiaProc = nvRaw.startsWith("aleatorio") || (!Number.isNaN(nvProc) && nvProc >= 2);
+      const optTardiaProc = selProcModo.querySelector('option[value="classe_e_meia_tardia"]');
+      if (optTardiaProc) {
+        optTardiaProc.hidden = !permiteTardiaProc;
+        optTardiaProc.disabled = !permiteTardiaProc;
+      }
+      if (!permiteTardiaProc && selProcModo.value === "classe_e_meia_tardia") {
+        selProcModo.value = "simples";
+        const descProcModo = document.getElementById("cc-proc-modo-desc");
+        if (descProcModo) descProcModo.textContent = DESCRICOES_MODO_CLASSE.simples;
+      }
+    }
+  }
+
   function renderizarControlesModoClasse() {
     const selModo = document.getElementById("cc-modo-classe");
     const boxMulti = document.getElementById("cc-box-multiclasse");
@@ -241,8 +278,13 @@
     const selSec2 = document.getElementById("cc-classe-sec-2");
     const infoMulti = document.getElementById("cc-multiclasse-info");
     const selApoio = document.getElementById("cc-classe-apoio");
+    const boxEntrada = document.getElementById("cc-box-nivel-entrada-apoio");
+    const selEntrada = document.getElementById("cc-nivel-entrada-apoio");
+    const regrasMeiaDesc = document.getElementById("cc-classe-meia-regras-desc");
     const infoMeia = document.getElementById("cc-classe-meia-info");
     if (!estado.opcoes || !selModo) return;
+
+    sincronizarOpcoesModoClassePorNivel();
 
     const classeAleatoria = estado.classe_id === "aleatorio";
     if (classeAleatoria && estado.modo_classe !== "simples") {
@@ -252,9 +294,11 @@
     selModo.value = estado.modo_classe;
 
     const isMulti = !classeAleatoria && estado.modo_classe === "multiclasse";
-    const isMeia = !classeAleatoria && estado.modo_classe === "classe_e_meia";
+    const isTardia = !classeAleatoria && estado.modo_classe === "classe_e_meia_tardia";
+    const isMeia = !classeAleatoria && (estado.modo_classe === "classe_e_meia" || isTardia);
     boxMulti?.classList.toggle("oculto", !isMulti);
     boxMeia?.classList.toggle("oculto", !isMeia);
+    boxEntrada?.classList.toggle("oculto", !isTardia);
     popularConceitosClasse();
 
     const classes = estado.opcoes.classes || [];
@@ -317,13 +361,41 @@
         .map((c) => `<option value="${escapeHtml(c.id)}" ${c.id === apoioId ? "selected" : ""}>${escapeHtml(c.nome)} (${c.dado_vida})</option>`)
         .join("");
 
+      if (isTardia && selEntrada) {
+        const nvNum = parseInt(estado.nivel, 10);
+        const maxEnt = !Number.isNaN(nvNum) && nvNum >= 2 ? nvNum : 2;
+        let entAtual = parseInt(estado.nivel_entrada_apoio, 10);
+        if (Number.isNaN(entAtual) || entAtual < 2 || entAtual > maxEnt) {
+          entAtual = maxEnt;
+        }
+        estado.nivel_entrada_apoio = entAtual;
+        const optsEnt = [];
+        for (let n = 2; n <= maxEnt; n += 1) {
+          optsEnt.push(`<option value="${n}" ${n === entAtual ? "selected" : ""}>Nível ${n}</option>`);
+        }
+        selEntrada.innerHTML = optsEnt.join("");
+      }
+
+      if (regrasMeiaDesc) {
+        regrasMeiaDesc.innerHTML = isTardia
+          ? `<strong>Como funciona (Classe-e-Meia Tardia):</strong> Adota uma Classe de Apoio após o 1º nível (nível &ge; 2). Ao entrar, o apoio inicia no <strong>Nv. 0</strong> e sobe +1 a cada 2 níveis posteriores. <strong>Impacto nas regras:</strong> preserva o DV/PV dos níveis anteriores, exige o Primário apenas da Principal e soma +50% do XP da Apoio apenas nos níveis pós-entrada.`
+          : `<strong>Como funciona (Classe-e-Meia):</strong> Mantém uma Classe Principal no nível cheio e adiciona uma Classe de Apoio que evolui à metade do nível (⌊Nível ÷ 2⌋). <strong>Impacto nas regras:</strong> exige o Primário apenas da Principal, soma metade do XP da Apoio ao custo da Principal (penalidade menor), usa o DV combinado e concede as habilidades de apoio da tabela oficial.`;
+      }
+
       if (infoMeia) {
         const princ = obterClasseAtual();
         const apoio = dispApoio.find((c) => c.id === apoioId);
         const tabDvMeia = regras.classe_e_meia?.tabela_dado_vida_principal_apoio || {};
         const dvMeia = princ && apoio ? (tabDvMeia[chaveDvClasse(princ)]?.[chaveDvClasse(apoio)] || chaveDvClasse(princ)).split("/")[0] : "—";
         const nvNum = parseInt(estado.nivel, 10);
-        const nvApoioTxt = Number.isNaN(nvNum) ? "⌊Nv/2⌋" : String(Math.floor(nvNum / 2));
+        const entNum = parseInt(estado.nivel_entrada_apoio, 10) || nvNum;
+        let nvApoioTxt = "⌊Nv/2⌋";
+        if (!Number.isNaN(nvNum)) {
+          const nvAp = isTardia
+            ? (nvNum <= entNum ? 0 : Math.floor((nvNum - entNum + 1) / 2))
+            : Math.floor(nvNum / 2);
+          nvApoioTxt = String(nvAp);
+        }
         const habsApoio = regras.classe_e_meia?.habilidades_como_apoio || {};
         let regraHab = "Ver tabela de Classe-e-Meia.";
         if (apoio) {
@@ -333,7 +405,11 @@
             regraHab = habsApoio[apoio.id];
           }
         }
-        infoMeia.innerHTML = `<strong>Classe-e-Meia:</strong> Apoio no <strong>Nv. ${nvApoioTxt}</strong> • DV combinado <strong>${escapeHtml(dvMeia)}</strong> • Primário obrigatório: apenas <strong>${SIGLAS_ATRIBUTOS[princ?.atributo_principal] || "—"}</strong>. ${escapeHtml(regraHab)}`;
+        const dvResumo = isTardia && princ
+          ? `${princ.dado_vida} (Nv. 1–${entNum}) → ${dvMeia} (Nv. ${entNum + 1}+)`
+          : dvMeia;
+        const tituloResumo = isTardia ? `Classe-e-Meia Tardia (desde Nv. ${entNum})` : "Classe-e-Meia";
+        infoMeia.innerHTML = `<strong>${escapeHtml(tituloResumo)}:</strong> Apoio no <strong>Nv. ${nvApoioTxt}</strong> • DV <strong>${escapeHtml(dvResumo)}</strong> • Primário obrigatório: apenas <strong>${SIGLAS_ATRIBUTOS[princ?.atributo_principal] || "—"}</strong>. ${escapeHtml(regraHab)}`;
       }
     }
   }
@@ -460,7 +536,11 @@
       classe_id: estado.classe_id,
       modo_classe: estado.modo_classe,
       classes_secundarias_ids: estado.modo_classe === "multiclasse" ? [...estado.classes_secundarias_ids] : [],
-      classe_apoio_id: estado.modo_classe === "classe_e_meia" ? (estado.classe_apoio_id || null) : null,
+      classe_apoio_id:
+        estado.modo_classe === "classe_e_meia" || estado.modo_classe === "classe_e_meia_tardia"
+          ? (estado.classe_apoio_id || null)
+          : null,
+      nivel_entrada_apoio: estado.modo_classe === "classe_e_meia_tardia" ? Number(estado.nivel_entrada_apoio || 2) : null,
       nivel: estado.nivel,
       disposicao_id: estado.disposicao_id,
       metodo_geracao: estado.metodo_geracao,
@@ -536,6 +616,7 @@
         { id: "simples", nome: "Classe Única (Padrão)" },
         { id: "multiclasse", nome: "Multiclasse (2 ou 3 classes)" },
         { id: "classe_e_meia", nome: "Classe-e-Meia (Principal + Apoio)" },
+        { id: "classe_e_meia_tardia", nome: "Classe-e-Meia Tardia (Apoio pós-Nv. 1)" },
       ])
         .map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.nome)}</option>`)
         .join("");
@@ -544,6 +625,7 @@
 
     popularSelectNiveis("cc-nivel", "1");
     popularSelectNiveis("cc-proc-nivel", "1");
+    sincronizarOpcoesModoClassePorNivel();
 
     const selDisp = document.getElementById("cc-disposicao");
     if (selDisp) {
@@ -674,6 +756,10 @@
       atualizarDescProcModo();
       selProcModo.addEventListener("change", atualizarDescProcModo);
     }
+    document.getElementById("cc-proc-nivel")?.addEventListener("change", () => {
+      sincronizarOpcoesModoClassePorNivel();
+      atualizarDescProcModo();
+    });
 
     function alternarAbaCriacao(aba, opcoes = {}) {
       const modo = aba === "procedural" ? "procedural" : "manual";
@@ -798,6 +884,7 @@
       estado.modo_classe = pl.modo_classe || "simples";
       estado.classes_secundarias_ids = [...(pl.classes_secundarias_ids || [])];
       estado.classe_apoio_id = pl.classe_apoio_id || "";
+      estado.nivel_entrada_apoio = pl.nivel_entrada_apoio ? Number(pl.nivel_entrada_apoio) : 2;
       estado.nivel = Number(pl.nivel || 1);
       estado.disposicao_id = pl.disposicao_id || "neutro";
       estado.regra_pv = pl.regra_pv || estado.regra_pv;
@@ -978,6 +1065,14 @@
       estado.feiticos_escolhidos = {};
       limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
+    });
+
+    document.getElementById("cc-nivel-entrada-apoio")?.addEventListener("change", (e) => {
+      estado.nivel_entrada_apoio = Math.max(2, parseInt(e.target.value, 10) || 2);
+      estado.feiticos_escolhidos = {};
+      renderizarControlesModoClasse();
+      renderizarEtapaMagias();
+      atualizarResumosEtapas();
     });
 
     document.getElementById("cc-conceito-multiclasse")?.addEventListener("change", (e) => {

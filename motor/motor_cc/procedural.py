@@ -38,6 +38,8 @@ from motor.motor_cc.equipamentos import (
 )
 from motor.motor_cc.multiclasse import (
     MODOS_CLASSE,
+    calcular_nivel_apoio,
+    eh_modo_classe_e_meia,
     obter_ouro_inicial_combinado,
     validar_combinacao_classes,
 )
@@ -1222,6 +1224,7 @@ def _escolher_feiticos_combinados_procedurais(
     linhagem_meio_elfo: str | None,
     rng: random.Random,
     modo_feiticos: str = "procedural",
+    nivel_entrada_apoio: int | None = None,
 ) -> dict[str, list[str]]:
     """Seleciona feitiços procedurais para todas as classes conjuradoras da combinação."""
     combinados: dict[str, list[str]] = {}
@@ -1229,7 +1232,11 @@ def _escolher_feiticos_combinados_procedurais(
     for idx, cls in enumerate(classes_objs):
         if not cls.get("conjurador"):
             continue
-        nv_ef = (int(nivel) // 2) if (modo_classe == "classe_e_meia" and idx == 1) else int(nivel)
+        nv_ef = (
+            calcular_nivel_apoio(nivel, modo_classe, nivel_entrada_apoio)
+            if (eh_modo_classe_e_meia(modo_classe) and idx == 1)
+            else int(nivel)
+        )
         parc = _escolher_feiticos_procedurais(
             classe_id=cls["id"],
             nivel=nv_ef,
@@ -1255,8 +1262,10 @@ def _escolher_classes_combinadas_procedural(
     rng: random.Random,
     classes_secundarias_in: list[str] | None = None,
     classe_apoio_in: str | None = None,
+    nivel: int = 1,
+    nivel_entrada_apoio: int | None = None,
 ) -> tuple[list[str], str | None, list[dict[str, Any]]]:
-    """Seleciona e valida as classes combinadas para Multiclasse ou Classe-e-Meia."""
+    """Seleciona e valida as classes combinadas para Multiclasse ou Classe-e-Meia (padrão ou tardia)."""
     classes_map = mapa_classes()
     if modo_classe == "simples":
         return [], None, [classes_map[classe_id]]
@@ -1276,11 +1285,13 @@ def _escolher_classes_combinadas_procedural(
         apoio_limpo = str(classe_apoio_in or "").strip()
         if apoio_limpo and not eh_aleatorio(apoio_limpo):
             combo = validar_combinacao_classes(
-                modo_classe="classe_e_meia",
+                modo_classe=modo_classe,
                 classe_id=classe_id,
                 raca_id=raca_id,
                 classe_apoio_id=apoio_limpo,
                 linhagem_meio_elfo=linhagem_meio_elfo,
+                nivel=nivel,
+                nivel_entrada_apoio=nivel_entrada_apoio,
             )
             return [], apoio_limpo, combo["classes_objs"]
 
@@ -1292,7 +1303,7 @@ def _escolher_classes_combinadas_procedural(
         kwargs_modo = (
             {"classes_secundarias_ids": [cid]}
             if modo_classe == "multiclasse"
-            else {"classe_apoio_id": cid}
+            else {"classe_apoio_id": cid, "nivel": nivel, "nivel_entrada_apoio": nivel_entrada_apoio}
         )
         try:
             combo = validar_combinacao_classes(
@@ -1344,7 +1355,8 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
 
     papel = str(dados_in.get("papel") or "qualquer").strip()
     papel_classe_raw = str(dados_in.get("papel_classe") or "").strip().lower() or None
-    nivel = resolver_nivel_cc(dados_in.get("nivel") if dados_in.get("nivel") is not None else 1, rng)
+    nivel_raw_in = dados_in.get("nivel") if dados_in.get("nivel") is not None else 1
+    nivel = resolver_nivel_cc(nivel_raw_in, rng)
 
     classe_forcada = str(dados_in.get("classe_id") or "").strip() or None
     raca_forcada = str(dados_in.get("raca_id") or "").strip() or None
@@ -1352,11 +1364,29 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
 
     modo_classe_raw = str(dados_in.get("modo_classe") or "simples").strip().lower()
     if eh_aleatorio(modo_classe_raw):
-        modo_classe = rng.choice(["simples", "multiclasse", "classe_e_meia"])
+        modos_pool = ["simples", "multiclasse", "classe_e_meia"] + (["classe_e_meia_tardia"] if nivel >= 2 else [])
+        modo_classe = rng.choice(modos_pool)
     elif modo_classe_raw in MODOS_CLASSE:
         modo_classe = modo_classe_raw
     else:
         raise ValueError(f"Modo de classe inválido: {modo_classe_raw!r}. Use um de {list(MODOS_CLASSE)} ou 'aleatorio'")
+
+    nivel_entrada_apoio: int | None = None
+    if modo_classe == "classe_e_meia_tardia":
+        if nivel < 2:
+            nivel_str = str(nivel_raw_in or "").strip().lower()
+            if nivel_str in _VALORES_ALEATORIO or nivel_str in {"aleatorio_24", "aleatorio_1_24"}:
+                nivel = rng.randint(2, 24 if "24" in nivel_str else 12)
+            else:
+                raise ValueError(
+                    "Classe-e-Meia Tardia exige personagem de nível 2 ou superior "
+                    "(no nível 1 use Classe-e-Meia padrão ou Multiclasse)."
+                )
+        ent_raw = dados_in.get("nivel_entrada_apoio")
+        if ent_raw is not None and str(ent_raw).strip() != "":
+            nivel_entrada_apoio = int(ent_raw)
+        else:
+            nivel_entrada_apoio = rng.randint(2, nivel)
 
     regra_pv_raw = str(dados_in.get("regra_pv") or "padrao").strip()
     regra_pv = rng.choice(sorted(REGRAS_PV.keys())) if eh_aleatorio(regra_pv_raw) else regra_pv_raw
@@ -1394,6 +1424,8 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         rng=rng,
         classes_secundarias_in=raw_secs,
         classe_apoio_in=dados_in.get("classe_apoio_id"),
+        nivel=nivel,
+        nivel_entrada_apoio=nivel_entrada_apoio,
     )
     classes_ids = [c["id"] for c in classes_objs]
 
@@ -1468,6 +1500,7 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         linhagem_meio_elfo=linhagem_meio_elfo,
         rng=rng,
         modo_feiticos=modo_feiticos,
+        nivel_entrada_apoio=nivel_entrada_apoio,
     )
 
     payload_geracao: dict[str, Any] = {
@@ -1481,6 +1514,7 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         "modo_classe": modo_classe,
         "classes_secundarias_ids": classes_secundarias_ids,
         "classe_apoio_id": classe_apoio_id,
+        "nivel_entrada_apoio": nivel_entrada_apoio,
         "nivel": nivel,
         "disposicao_id": disposicao_id,
         "metodo_geracao": metodo,

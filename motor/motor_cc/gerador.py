@@ -36,6 +36,7 @@ from motor.motor_cc.multiclasse import (
     calcular_bpa_e_ppe_combinados,
     calcular_nivel_apoio,
     coletar_habilidades_combinadas,
+    eh_modo_classe_e_meia,
     formatar_nome_classe_combinada,
     obter_ouro_inicial_combinado,
     resolver_dado_vida_combinado,
@@ -127,7 +128,7 @@ def _resolver_idiomas(
 
     # Druídico para druidas (exceto como classe de apoio em Classe-e-Meia, p. 85)
     eh_druida_valido = "druida" in classes_ids and not (
-        modo_classe == "classe_e_meia" and classe_apoio_id == "druida"
+        eh_modo_classe_e_meia(modo_classe) and classe_apoio_id == "druida"
     )
     if eh_druida_valido and "Druídico" not in idiomas:
         idiomas.append("Druídico")
@@ -204,7 +205,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     linhagem_raw = payload.get("linhagem_meio_elfo")
     linhagem_meio_elfo = rng.choice(["elfica", "humana"]) if (raca_id == "meio_elfo" and eh_aleatorio(linhagem_raw)) else linhagem_raw
 
-    # Validação e normalização de Classe Única / Multiclasse / Classe-e-Meia
+    # Validação e normalização de Classe Única / Multiclasse / Classe-e-Meia (padrão ou tardia)
     combo = validar_combinacao_classes(
         modo_classe=modo_classe_raw,
         classe_id=classe_id,
@@ -212,14 +213,21 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         classes_secundarias_ids=payload.get("classes_secundarias_ids"),
         classe_apoio_id=payload.get("classe_apoio_id"),
         linhagem_meio_elfo=linhagem_meio_elfo,
+        nivel=nivel,
+        nivel_entrada_apoio=payload.get("nivel_entrada_apoio"),
     )
     modo_classe = combo["modo_classe"]
     classes_ids = combo["classes_ids"]
     classes_objs = combo["classes_objs"]
     classe = classes_objs[0]
     classe_apoio_id = combo["classe_apoio_id"]
+    nivel_entrada_apoio = combo.get("nivel_entrada_apoio")
     classe_nome_composto = formatar_nome_classe_combinada(modo_classe, classes_objs)
-    nivel_apoio = calcular_nivel_apoio(nivel) if modo_classe == "classe_e_meia" else None
+    nivel_apoio = (
+        calcular_nivel_apoio(nivel, modo_classe, nivel_entrada_apoio)
+        if eh_modo_classe_e_meia(modo_classe)
+        else None
+    )
 
     # Primários obrigatórios adicionais (apenas em Multiclasse, todas as classes exigem seu primário)
     primarios_extras = [c["atributo_principal"] for c in classes_objs[1:]] if modo_classe == "multiclasse" else None
@@ -243,7 +251,12 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     attrs = bloco_attr["atributos"]
 
     # 2. Progressão da(s) classe(s) (BpA, PPE, Próximo PPE) e Dado de Vida combinado
-    bpa, ppe_base, prox_ppe = calcular_bpa_e_ppe_combinados(modo_classe, classes_objs, nivel)
+    bpa, ppe_base, prox_ppe = calcular_bpa_e_ppe_combinados(
+        modo_classe,
+        classes_objs,
+        nivel,
+        nivel_entrada_apoio=nivel_entrada_apoio,
+    )
     ppe_atual = int(payload.get("exp") if payload.get("exp") is not None else ppe_base)
     dv_combinado, pv_pos_10_combinado = resolver_dado_vida_combinado(modo_classe, classes_objs)
 
@@ -313,16 +326,27 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     )
 
     # 4. PV, CA e Ataques
-    bloco_pv = calcular_pv(
-        classe=classe,
-        nivel=nivel,
-        mod_con=attrs["constituicao"]["modificador"],
-        regra_pv=regra_pv,
-        pv_por_nivel_manual=payload.get("pv_por_nivel_manual"),
-        seed=seed_pv,
-        dado_vida_override=dv_combinado,
-        pv_apos_nivel_10_override=pv_pos_10_combinado,
-    )
+    if modo_classe == "classe_e_meia_tardia" and nivel_entrada_apoio is not None:
+        bloco_pv = calcular_pv(
+            classe=classe,
+            nivel=nivel,
+            mod_con=attrs["constituicao"]["modificador"],
+            regra_pv=regra_pv,
+            pv_por_nivel_manual=payload.get("pv_por_nivel_manual"),
+            seed=seed_pv,
+            dado_vida_apos_nivel=(nivel_entrada_apoio, dv_combinado, pv_pos_10_combinado),
+        )
+    else:
+        bloco_pv = calcular_pv(
+            classe=classe,
+            nivel=nivel,
+            mod_con=attrs["constituicao"]["modificador"],
+            regra_pv=regra_pv,
+            pv_por_nivel_manual=payload.get("pv_por_nivel_manual"),
+            seed=seed_pv,
+            dado_vida_override=dv_combinado,
+            pv_apos_nivel_10_override=pv_pos_10_combinado,
+        )
 
     bloco_ca = calcular_ca(
         mod_des=attrs["destreza"]["modificador"],
@@ -348,6 +372,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         classes_objs=classes_objs,
         nivel=nivel,
         linhagem_meio_elfo=bloco_attr["linhagem_meio_elfo"],
+        nivel_entrada_apoio=nivel_entrada_apoio,
     )
 
     # 6. Conjuração / Magias
@@ -361,6 +386,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         auto_completar=bool(payload.get("auto_completar_feiticos", False)),
         modo_feiticos=str(modo_feiticos) if modo_feiticos else None,
         seed=seed_magias,
+        nivel_entrada_apoio=nivel_entrada_apoio,
     )
 
     # 7. Disposição, Nome e Idiomas
@@ -389,7 +415,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
                 f"Mago/Ilusionista usando armadura ({bloco_eq['armadura']['nome']}): pode conjurar, "
                 f"mas os alvos ganham +{ca_arm} na Jogada de Proteção (bônus de CA base da armadura)."
             )
-        if modo_classe == "classe_e_meia" and bloco_eq.get("escudo") and bool((classe.get("armaduras") or {}).get("nenhuma")):
+        if eh_modo_classe_e_meia(modo_classe) and bloco_eq.get("escudo") and bool((classe.get("armaduras") or {}).get("nenhuma")):
             avisos.append(
                 f"Atenção (Classe-e-Meia): a Classe Principal ({classe['nome']}) não permite o uso de escudos."
             )
@@ -410,6 +436,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             "classes_ids": classes_ids,
             "classe_apoio_id": classe_apoio_id,
             "nivel_apoio": nivel_apoio,
+            "nivel_entrada_apoio": nivel_entrada_apoio,
             "nivel": nivel,
             "disposicao_id": disp_id,
             "disposicao_nome": disp_nome,
