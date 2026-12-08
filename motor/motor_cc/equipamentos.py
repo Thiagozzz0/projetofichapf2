@@ -72,7 +72,7 @@ def _rolar_expressao_ouro(expr: str, modo: str = "media", seed: int | None = Non
         return qtd * faces * mult
     if modo == "media":
         return int(round(qtd * ((faces + 1) / 2.0) * mult))
-    rng = random.Random(seed)
+    rng = random.Random(seed) if seed is not None else random.SystemRandom()
     return sum(rng.randint(1, faces) for _ in range(qtd)) * mult
 
 

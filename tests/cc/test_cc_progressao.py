@@ -327,6 +327,39 @@ class TestCCProgressaoNivel(unittest.TestCase):
         avisos_excesso = [a for a in ficha.get("avisos", []) if "limite diário" in a]
         self.assertEqual(avisos_excesso, [])
 
+    def test_subir_nivel_subseeds_determinismo_e_system_random_sem_seed(self) -> None:
+        base = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "clerigo",
+                "nivel": 1,
+                "atributos_base": {
+                    "forca": 10,
+                    "destreza": 10,
+                    "constituicao": 12,
+                    "inteligencia": 10,
+                    "sabedoria": 16,
+                    "carisma": 12,
+                },
+                "modo_feiticos": "manual",
+                "feiticos_escolhidos": {"0": ["luz"], "1": ["curar_ferimentos_leves"]},
+                "seed": 101,
+            }
+        )
+
+        # Com seed explícita: determinístico e reproduzível
+        ev1 = subir_nivel_ficha_cc(base, novo_nivel=5, seed=999, auto_completar_novos_feiticos=True)
+        ev2 = subir_nivel_ficha_cc(base, novo_nivel=5, seed=999, auto_completar_novos_feiticos=True)
+        self.assertEqual(ev1["combate"]["pv"]["por_nivel"], ev2["combate"]["pv"]["por_nivel"])
+        self.assertEqual(ev1["magias"]["feiticos_por_circulo"], ev2["magias"]["feiticos_por_circulo"])
+
+        # Sem seed (SystemRandom): produz resultados válidos e dentro do DV da classe (d8)
+        ev_sys = subir_nivel_ficha_cc(base, novo_nivel=5, seed=None, auto_completar_novos_feiticos=True)
+        self.assertEqual(ev_sys["cabecalho"]["nivel"], 5)
+        for entrada in ev_sys["combate"]["pv"]["por_nivel"][1:]:
+            self.assertGreaterEqual(int(entrada["rolagem"]), 1)
+            self.assertLessEqual(int(entrada["rolagem"]), 8)
+
 
 if __name__ == "__main__":
     unittest.main()

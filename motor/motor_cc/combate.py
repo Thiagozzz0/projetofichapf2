@@ -73,7 +73,7 @@ def calcular_pv(
     pv_pos_10 = int(
         pv_apos_nivel_10_override if pv_apos_nivel_10_override is not None else classe.get("pv_apos_nivel_10", 2)
     )
-    rng = random.Random(seed)
+    rng = random.Random(seed) if seed is not None else random.SystemRandom()
 
     por_nivel: list[dict[str, Any]] = []
     for nv in range(1, nivel + 1):

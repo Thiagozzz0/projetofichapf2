@@ -75,7 +75,13 @@ def _completar_novos_espacos_feiticos(
         str(cid): {str(c): list(ids) for c, ids in (circs or {}).items()}
         for cid, circs in feiticos_atuais_por_classe.items()
     }
-    rng = random.Random(seed) if seed is not None else random.SystemRandom()
+    if seed is not None:
+        rng_mestre = random.Random(seed)
+        rng = random.Random(rng_mestre.randrange(1, 2_147_483_647))
+        seed_magias: int | None = rng_mestre.randrange(1, 2_147_483_647)
+    else:
+        rng = random.SystemRandom()
+        seed_magias = None
 
     sub_conjs = bloco_mag.get("conjuracoes_por_classe")
     if isinstance(sub_conjs, list) and sub_conjs:
@@ -189,7 +195,13 @@ def subir_nivel_ficha_cc(
     faces = _faces_dado(dado_vida)
     pv_pos_10 = int(pv_bloco.get("pv_apos_nivel_10", classes_objs[0].get("pv_apos_nivel_10", 2)))
     mod_con = int(attrs["constituicao"]["modificador"])
-    rng = random.Random(seed) if seed is not None else random.SystemRandom()
+    if seed is not None:
+        rng_mestre = random.Random(seed)
+        rng = random.Random(rng_mestre.randrange(1, 2_147_483_647))
+        seed_magias: int | None = rng_mestre.randrange(1, 2_147_483_647)
+    else:
+        rng = random.SystemRandom()
+        seed_magias = None
 
     por_nivel = list(pv_bloco.get("por_nivel") or [])
     pv_antes = sum(int(x.get("pv") or 0) for x in por_nivel) if por_nivel else int(pv_bloco.get("total") or 0)
@@ -275,7 +287,7 @@ def subir_nivel_ficha_cc(
         feiticos_por_classe=feiticos_por_classe_ant,
         auto_completar=False,
         modo_feiticos="manual",
-        seed=seed,
+        seed=seed_magias,
     )
     if auto_completar_novos_feiticos and bloco_mag.get("conjurador"):
         feiticos_atuais_por_classe, _ = _extrair_feiticos_anteriores_por_classe(bloco_mag, classes_objs)
@@ -285,7 +297,7 @@ def subir_nivel_ficha_cc(
             bloco_mag=bloco_mag,
             feiticos_atuais_por_classe=feiticos_atuais_por_classe,
             fallback_classe_id=classes_ids[0],
-            seed=seed,
+            seed=seed_magias,
         )
         if feiticos_completados != feiticos_atuais_por_classe:
             bloco_mag = calcular_conjuracao_combinada(
@@ -296,7 +308,7 @@ def subir_nivel_ficha_cc(
                 feiticos_por_classe=feiticos_completados,
                 auto_completar=False,
                 modo_feiticos="manual",
-                seed=seed,
+                seed=seed_magias,
             )
     nova["magias"] = bloco_mag
 

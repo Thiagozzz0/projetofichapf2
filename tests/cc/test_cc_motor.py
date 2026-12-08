@@ -596,6 +596,29 @@ class TestMotorCC(unittest.TestCase):
         )
         self.assertLessEqual(coincidencias_for_e_des, 5)
 
+    def test_rolagens_sem_seed_usam_system_random_e_respeitam_faixas(self) -> None:
+        from motor.motor_cc.combate import calcular_pv
+        from motor.motor_cc.dados import mapa_classes
+        from motor.motor_cc.equipamentos import obter_ouro_inicial
+
+        for metodo in ("old_school_3d6_ordem", "classico_3d6_livre", "heroico_4d6"):
+            rol = rolar_atributos(metodo=metodo, seed=None)
+            self.assertEqual(len(rol["valores"]), 6)
+            for v in rol["valores"].values():
+                self.assertGreaterEqual(v, 3)
+                self.assertLessEqual(v, 18)
+
+        combatente = mapa_classes()["combatente"]
+        pv = calcular_pv(combatente, nivel=4, mod_con=1, regra_pv="padrao", seed=None)
+        self.assertEqual(len(pv["por_nivel"]), 4)
+        for ent in pv["por_nivel"]:
+            self.assertGreaterEqual(ent["rolagem"], 1)
+            self.assertLessEqual(ent["rolagem"], 10)
+
+        ouro = obter_ouro_inicial("combatente", modo="rolar", seed=None)
+        self.assertGreaterEqual(ouro["inicial_po"], 30)
+        self.assertLessEqual(ouro["inicial_po"], 240)
+
 
 if __name__ == "__main__":
     unittest.main()

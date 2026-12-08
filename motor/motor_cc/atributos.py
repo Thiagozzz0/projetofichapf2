@@ -118,7 +118,7 @@ def rolar_atributos(metodo: str = "classico_3d6_livre", seed: int | None = None)
     if metodo not in METODOS_GERACAO:
         raise ValueError(f"Método de geração inválido: {metodo!r}. Use um de {list(METODOS_GERACAO)}")
 
-    rng = random.Random(seed)
+    rng = random.Random(seed) if seed is not None else random.SystemRandom()
     meta = METODOS_GERACAO[metodo]
 
     if metodo == "distribuido_62":

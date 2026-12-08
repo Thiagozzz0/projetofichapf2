@@ -96,7 +96,7 @@ def calcular_conjuracao(
     escolhidos_in = feiticos_escolhidos or {}
     feiticos_resolvidos: dict[str, list[dict[str, Any]]] = {}
     avisos: list[str] = []
-    rng = random.Random(seed)
+    rng = random.Random(seed) if seed is not None else random.SystemRandom()
     modo_norm = (modo_feiticos or ("procedural" if auto_completar else "manual")).strip().lower()
 
     for circ, info_esp in espacos_totais.items():
@@ -176,7 +176,7 @@ def _calcular_conjuracao_apoio_nivel_0(
     disponiveis = lista_classe.get("0", [])
     por_id = {f["id"]: f for f in disponiveis}
     descricoes_mapa = mapa_magias()
-    rng = random.Random(seed)
+    rng = random.Random(seed) if seed is not None else random.SystemRandom()
     modo_norm = (modo_feiticos or ("procedural" if auto_completar else "manual")).strip().lower()
 
     ids_sel = list((feiticos_escolhidos or {}).get("0", []))
