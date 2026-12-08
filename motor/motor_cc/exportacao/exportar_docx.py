@@ -318,7 +318,15 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
         )
     )
     if eq.get("todos_itens_resumo"):
-        itens_rows = [[it["nome"], it["categoria"], it["sb"], it["custo"]] for it in eq["todos_itens_resumo"]]
+        itens_rows = [
+            [
+                f"🎒 {it['nome']}" if (it.get("na_mochila") or it.get("guardado_em")) else it["nome"],
+                it["categoria"],
+                it["sb"],
+                it["custo"],
+            ]
+            for it in eq["todos_itens_resumo"]
+        ]
         partes.append(_xml_tabela(["Item", "Categoria", "SB", "Custo"], itens_rows, [4500, 2966, 1200, 1800]))
 
     if notas.get("itens_magicos") or notas.get("pocoes") or notas.get("anotacoes"):

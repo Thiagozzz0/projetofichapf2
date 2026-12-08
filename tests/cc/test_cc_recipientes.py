@@ -159,6 +159,78 @@ class TestCCRecipientesCapacidade(unittest.TestCase):
         self.assertIn('id="cc-gestao-recipientes-painel"', html)
         self.assertIn('data-loja-cat="recipientes"', html)
 
+    def test_corpo_cinto_primeiro_e_mochila_depois_com_marcador(self) -> None:
+        """Itens de corpo/cinto ficam fora da mochila, somam SB e vêm antes dos itens da mochila."""
+        from motor.motor_cc.exportacao import (
+            exportar_ficha_cc_docx,
+            exportar_ficha_cc_pdf,
+            exportar_ficha_cc_txt,
+            exportar_ficha_cc_txt_pdf,
+        )
+
+        ficha = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "explorador",
+                "atributos_base": {"forca": 14, "destreza": 12, "constituicao": 12, "inteligencia": 10, "sabedoria": 10, "carisma": 10},
+                "armadura_id": "armadura_de_couro",
+                "armas_ids": ["espada_longa"],
+                "itens_ids": [
+                    "mochila",                 # Cap 8, SB 2 (fica em corpo/cinto como recipiente)
+                    "cantil",                  # Corpo/Cinto (SB 1)
+                    "simbolo_sagrado_madeira", # Corpo/Cinto (SB 1)
+                    "aljava_duzia",            # Corpo/Cinto (SB 2)
+                    "racoes_1_dia",            # Na Mochila (SB 1 mitigada)
+                    "racoes_1_dia",            # Na Mochila (SB 1 mitigada)
+                    "corda_de_canhamo_15_metros",  # Na Mochila (SB 3 mitigada)
+                ],
+            }
+        )
+        eq = ficha["equipamentos"]
+        sc = eq["sobrecarga"]
+        # Equipados/Corpo: Armadura Couro (2) + Espada Longa (3) + Cantil (1) + Símbolo (1) + Aljava (2) = 9
+        # Recipiente: Mochila (2) => Total = 11 SB; Mochila guarda 2 rações + corda = 5 SB mitigada
+        self.assertEqual(sc["sb_total"], 11.0)
+        self.assertEqual(sc["sb_mitigada"], 5.0)
+        self.assertEqual(sc["itens_em_recipientes"], 3)
+
+        resumo = eq["todos_itens_resumo"]
+        locais = [it["na_mochila"] for it in resumo]
+        self.assertEqual(locais, [False, False, False, False, False, False, True, True])
+        self.assertEqual([it["id"] for it in resumo if it["na_mochila"]], ["racoes_1_dia", "corda_de_canhamo_15_metros"])
+
+        txt = exportar_ficha_cc_txt(ficha)
+        self.assertIn("🎒 Corda de Cânhamo (15 Metros)", txt)
+        self.assertIn("🎒 Ração de Viagem: 2", txt)
+        self.assertLess(txt.index("Cantil"), txt.index("🎒 Corda"))
+        self.assertTrue(len(exportar_ficha_cc_docx(ficha)) > 1000)
+        self.assertTrue(len(exportar_ficha_cc_pdf(ficha)) > 1000)
+        self.assertTrue(len(exportar_ficha_cc_txt_pdf(ficha)) > 1000)
+
+    def test_cabaca_garrafa_nao_sao_recipientes_e_excesso_capacidade_divide_lote(self) -> None:
+        """Cabaça/Garrafa não recebem itens; excesso além de Cap 8 fica fora da mochila."""
+        res = processar_equipamentos(
+            classe_id="combatente",
+            valor_forca=12,
+            forca_primario=True,
+            constituicao_primario=False,
+            movimento_base_m=9.0,
+            itens_ids=["mochila", "cabaca", "garrafa"] + ["racoes_1_dia"] * 10,
+        )
+        gestao = res["sobrecarga"]["gestao_recipientes"]
+        # Apenas Mochila (Cap 8) é recipiente de carga; Cabaça e Garrafa (SB 1 cada) entram nela (2 slots) + 6 rações (6 slots)
+        self.assertEqual(len(gestao["recipientes"]), 1)
+        self.assertEqual(gestao["recipientes"][0]["usados"], 8)
+        # 4 rações ficam fora por recipiente cheio (SB 4) + Mochila (SB 2) = 6.0
+        self.assertEqual(res["sobrecarga"]["sb_total"], 6.0)
+
+        resumo_racoes = [it for it in res["todos_itens_resumo"] if it["id"] == "racoes_1_dia"]
+        self.assertEqual(len(resumo_racoes), 2)
+        fora = next(it for it in resumo_racoes if not it["na_mochila"])
+        dentro = next(it for it in resumo_racoes if it["na_mochila"])
+        self.assertEqual(fora["quantidade"], 4)
+        self.assertEqual(dentro["quantidade"], 6)
+
 
 if __name__ == "__main__":
     unittest.main()

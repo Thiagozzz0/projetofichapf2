@@ -252,6 +252,39 @@
   margin-bottom: 5px;
 }
 
+.cc-lista-equipamentos li.cc-itens-sep-mochila {
+  list-style: none;
+  margin: 8px 0 6px -18px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--cc-border-strong);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cc-text-muted);
+}
+
+.cc-lista-equipamentos li.cc-item-na-mochila {
+  list-style: none;
+  margin-left: -18px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.cc-ico-mochila-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  transform: translateY(2px);
+  color: var(--cc-text);
+}
+
+.cc-ico-mochila {
+  display: block;
+}
+
 .cc-referencia-box {
   margin-top: 14px;
 }

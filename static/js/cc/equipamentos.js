@@ -88,6 +88,26 @@
     return { inicialPc: Math.round(finalPo * 100), subtexto };
   }
 
+  const IDS_CORPO_CINTO = new Set([
+    "cantil",
+    "cantil_1_5_litros",
+    "cinto_para_componentes",
+    "aljava_duzia",
+    "aljava_vinte",
+    "simbolo_sagrado_madeira",
+    "simbolo_sagrado_prata",
+  ]);
+  const IDS_RECIPIENTES_LIQUIDO = new Set(["cabaca", "garrafa"]);
+
+  function _ehItemCorpoCintoCliente(it) {
+    return it?.categoria === "roupas" || IDS_CORPO_CINTO.has(String(it?.id || ""));
+  }
+
+  function _ehRecipienteEquipamentoCliente(it) {
+    if (IDS_RECIPIENTES_LIQUIDO.has(String(it?.id || ""))) return false;
+    return _parseCapacidadeNumericaCliente(it?.capacidade) !== null;
+  }
+
   function _parseCapacidadeNumericaCliente(cap) {
     if (cap === null || cap === undefined || typeof cap === "boolean") return null;
     const txt = String(cap).trim();
@@ -97,21 +117,33 @@
   }
 
   function calcularGestaoRecipientesCliente(eqEquipados, eqOutros) {
-    const sbEquipados = eqEquipados.reduce((acc, it) => acc + Number(it.sb || 0), 0);
-    const sbBruta = sbEquipados + eqOutros.reduce((acc, it) => acc + Number(it.sb || 0), 0);
+    let sbEquipados = eqEquipados.reduce((acc, it) => acc + Number(it.sb || 0), 0);
+    const sbBruta = Math.round((sbEquipados + eqOutros.reduce((acc, it) => acc + Number(it.sb || 0), 0)) * 10) / 10;
 
     const recs = [];
     const avulsos = [];
     let sbRecs = 0;
     let qtdBg = 0;
     let qtdBp = 0;
+    let qtdMiudosFora = 0;
 
     eqOutros.forEach((it, idx) => {
       if (it.id === "bolsa_de_cinto_grande") qtdBg += 1;
       else if (it.id === "bolsa_de_cinto_pequena") qtdBp += 1;
 
-      const cap = _parseCapacidadeNumericaCliente(it.capacidade);
       const sb = Number(it.sb || 0);
+      if (_ehItemCorpoCintoCliente(it)) {
+        sbEquipados += sb;
+        if (sb <= 0) {
+          const sbTexto = String(it.sb_texto || "").trim();
+          if (sbTexto === "*" || (sb === 0 && sbTexto !== "—")) {
+            qtdMiudosFora += 1;
+          }
+        }
+        return;
+      }
+
+      const cap = _ehRecipienteEquipamentoCliente(it) ? _parseCapacidadeNumericaCliente(it.capacidade) : null;
       if (cap !== null) {
         recs.push({
           idx,
@@ -136,7 +168,6 @@
     const mapaGuardados = {};
     const avulsosFora = [];
     let sbAvulsosFora = 0;
-    let qtdMiudosFora = 0;
 
     avulsos.forEach(({ idx, it, sb }) => {
       if (sb <= 0) {
@@ -176,8 +207,8 @@
       );
     }
 
-    const sbTotal = sbEquipados + sbRecs + sbAvulsosFora + sbItensMiudos;
-    const sbMitigada = Math.max(0, Math.round((sbBruta - (sbEquipados + sbRecs + sbAvulsosFora)) * 100) / 100);
+    const sbTotal = Math.round((sbEquipados + sbRecs + sbAvulsosFora + sbItensMiudos) * 10) / 10;
+    const sbMitigada = Math.max(0, Math.round((sbBruta - (sbEquipados + sbRecs + sbAvulsosFora)) * 10) / 10);
     const recipientesPorIdx = {};
     const recipientesOrdenados = [...recs].sort((a, b) => a.idx - b.idx);
     recipientesOrdenados.forEach((r) => {
@@ -588,10 +619,18 @@
         }
       });
 
-      el.innerHTML = grupos
+      const gruposOrdenados = ehOutros
+        ? [
+            ...grupos.filter((g) => g.guardados.length === 0),
+            ...grupos.filter((g) => g.guardados.length > 0),
+          ]
+        : grupos;
+
+      el.innerHTML = gruposOrdenados
         .map((grp) => {
           const { id, it, qtd, recs: grpRecs, guardados } = grp;
           let badgeExtra = "";
+          const naMochilaChip = ehOutros && guardados.length > 0;
           if (ehOutros && gestao) {
             if (grpRecs.length === 1) {
               const rec = grpRecs[0];
@@ -614,9 +653,10 @@
           }
           const custoTotPc = Number(it.custo_pc || 0) * qtd;
           const custoTxt = qtd > 1 ? fmtMoedasCliente(custoTotPc) : it.custo;
+          const iconeMochila = naMochilaChip ? "🎒 " : "";
           const nomeQtd = qtd > 1 ? `${escapeHtml(it.nome)}: <strong>${qtd}</strong>` : escapeHtml(it.nome);
           return `<span class="cc-chip">
-            <span>${nomeQtd} (${escapeHtml(custoTxt)})${badgeExtra}</span>
+            <span>${iconeMochila}${nomeQtd} (${escapeHtml(custoTxt)})${badgeExtra}</span>
             <button type="button" class="cc-chip-qtd-btn" data-qtd-delta="-1" data-item-id="${escapeHtml(id)}" title="Remover 1 unidade" aria-label="Remover 1 ${escapeHtml(it.nome)}">−</button>
             <button type="button" class="cc-chip-qtd-btn" data-qtd-delta="1" data-item-id="${escapeHtml(id)}" title="Adicionar 1 unidade" aria-label="Adicionar 1 ${escapeHtml(it.nome)}">+</button>
             <button type="button" data-rem-id="${escapeHtml(id)}" title="Remover tudo" aria-label="Remover ${escapeHtml(it.nome)}">×</button>

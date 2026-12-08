@@ -20,6 +20,7 @@ from motor.motor_cc.exportacao.pdf_oldschool import (
     CINZA_ESCURO,
     PRETO,
     desenhar_faixa_secao_bw,
+    desenhar_icone_mochila_bw,
     desenhar_moldura_dupla,
     desenhar_rodape_bw,
     inserir_texto_alinhado,
@@ -255,8 +256,15 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
         )
         if eq.get("todos_itens_resumo"):
             for it in eq["todos_itens_resumo"]:
+                na_mochila = bool(it.get("na_mochila") or it.get("guardado_em"))
                 guard = f" [em {it['guardado_em']}]" if it.get("guardado_em") else ""
-                _escrever_bloco_serif(f"- {it['nome']} (SB {it['sb']}, {it['custo']}){guard}", indent=8.0)
+                if na_mochila:
+                    if y + 11.5 > y_max:
+                        _nova_pagina()
+                    desenhar_icone_mochila_bw(page, x0 + 8.0, y + 1.4, tamanho=7.0)
+                    _escrever_bloco_serif(f"{it['nome']} (SB {it['sb']}, {it['custo']}){guard}", indent=18.0)
+                else:
+                    _escrever_bloco_serif(f"- {it['nome']} (SB {it['sb']}, {it['custo']})", indent=8.0)
         else:
             _escrever_bloco_serif("- Nenhum item comprado.", indent=8.0)
         if notas.get("itens_magicos"):

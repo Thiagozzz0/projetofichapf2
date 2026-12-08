@@ -369,13 +369,18 @@ class TestMotorCC(unittest.TestCase):
             }
         )
         sc = ficha["equipamentos"]["sobrecarga"]
-        # SB efetiva = adaga (1) + mochila (2) = 3 <= CS 7 -> Descarregado, Movimento 9 m!
-        self.assertEqual(sc["sb_total"], 3.0)
+        # SB efetiva = adaga (1) + cantil (1, corpo/cinto) + cinto_para_componentes (2, corpo/cinto) + mochila (2) = 6 <= CS 7 -> Descarregado, Movimento 9 m!
+        self.assertEqual(sc["sb_total"], 6.0)
         self.assertEqual(sc["sb_bruta"], 13.0)
-        self.assertEqual(sc["itens_em_recipientes"], 7)
+        self.assertEqual(sc["itens_em_recipientes"], 5)
         self.assertEqual(ficha["cabecalho"]["movimento_m"], 9.0)
-        nomes_resumo = [it["nome"] for it in ficha["equipamentos"]["todos_itens_resumo"]]
+        resumo = ficha["equipamentos"]["todos_itens_resumo"]
+        nomes_resumo = [it["nome"] for it in resumo]
         self.assertIn("Ração de Viagem: 4", nomes_resumo)
+        # Itens de corpo/cinto vêm primeiro; itens na mochila vêm depois
+        idx_primeiro_mochila = next(i for i, it in enumerate(resumo) if it["na_mochila"])
+        self.assertTrue(all(not it["na_mochila"] for it in resumo[:idx_primeiro_mochila]))
+        self.assertTrue(all(it["na_mochila"] for it in resumo[idx_primeiro_mochila:]))
 
         # Referência Completa na ordem Raça -> Classe -> Grimório (Magias) -> Outras Particularidades
         refs = ficha["referencia_completa"]

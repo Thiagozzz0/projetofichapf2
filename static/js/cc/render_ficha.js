@@ -123,13 +123,25 @@
           .join("")}</ul>`
       : `<p class="cc-nota">Nenhuma habilidade de classe desbloqueada.</p>`;
 
-    const itensHtml = (eq.todos_itens_resumo || []).length
-      ? `<ul class="cc-lista-limpa">${eq.todos_itens_resumo
-          .map((it) => {
+    const SVG_MOCHILA = `<svg class="cc-ico-mochila" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M5.5 4V3a2.5 2.5 0 0 1 5 0v1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="3" y="4" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 8h10M5.5 10.5h5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+
+    const itensBrutos = Array.isArray(eq.todos_itens_resumo) ? eq.todos_itens_resumo : [];
+    const itensCorpoCinto = itensBrutos.filter((it) => !(it.na_mochila || it.guardado_em));
+    const itensMochila = itensBrutos.filter((it) => Boolean(it.na_mochila || it.guardado_em));
+    const itensOrdenados = [...itensCorpoCinto, ...itensMochila];
+
+    const itensHtml = itensOrdenados.length
+      ? `<ul class="cc-lista-limpa cc-lista-equipamentos">${[
+          ...itensCorpoCinto.map((it) => `<li>${escapeHtml(it.nome)} <small>(SB ${it.sb}, ${escapeHtml(it.custo)})</small></li>`),
+          ...(itensCorpoCinto.length && itensMochila.length
+            ? [`<li class="cc-itens-sep-mochila" aria-hidden="true"><span>Na Mochila / Recipientes</span></li>`]
+            : []),
+          ...itensMochila.map((it) => {
             const locTxt = it.guardado_em ? ` <small>[em ${escapeHtml(it.guardado_em)}]</small>` : "";
-            return `<li>${escapeHtml(it.nome)} <small>(SB ${it.sb}, ${escapeHtml(it.custo)})</small>${locTxt}</li>`;
-          })
-          .join("")}</ul>`
+            const tituloMochila = it.guardado_em ? `Na mochila (${it.guardado_em})` : "Na mochila";
+            return `<li class="cc-item-na-mochila" title="${escapeHtml(tituloMochila)}"><span class="cc-ico-mochila-wrap" aria-label="Na mochila">${SVG_MOCHILA}</span><span>${escapeHtml(it.nome)} <small>(SB ${it.sb}, ${escapeHtml(it.custo)})</small>${locTxt}</span></li>`;
+          }),
+        ].join("")}</ul>`
       : `<p class="cc-nota">Nenhum equipamento comprado.</p>`;
 
     const recsFicha = sc.gestao_recipientes?.recipientes || [];

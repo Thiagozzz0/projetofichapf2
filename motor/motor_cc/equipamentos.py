@@ -181,6 +181,33 @@ def calcular_categoria_sobrecarga(
     return max(1, int(valor_forca) + bonus)
 
 
+IDS_CORPO_CINTO: frozenset[str] = frozenset(
+    {
+        "cantil",
+        "cantil_1_5_litros",
+        "cinto_para_componentes",
+        "aljava_duzia",
+        "aljava_vinte",
+        "simbolo_sagrado_madeira",
+        "simbolo_sagrado_prata",
+    }
+)
+
+IDS_RECIPIENTES_LIQUIDO: frozenset[str] = frozenset({"cabaca", "garrafa"})
+
+
+def _eh_item_corpo_cinto(it: dict[str, Any]) -> bool:
+    """Indica se o item é portado diretamente no corpo/cinto (fora da mochila)."""
+    return it.get("categoria") == "roupas" or str(it.get("id") or "") in IDS_CORPO_CINTO
+
+
+def _eh_recipiente_equipamento(it: dict[str, Any]) -> bool:
+    """Indica se o item é um Item de Capacidade para carga de equipamentos (exclui garrafas/cabaças)."""
+    if str(it.get("id") or "") in IDS_RECIPIENTES_LIQUIDO:
+        return False
+    return _parse_capacidade_numerica(it.get("capacidade")) is not None
+
+
 def _parse_capacidade_numerica(cap: Any) -> int | None:
     """Extrai a capacidade em quantidade de itens de recipientes oficiais (ex.: Mochila '8', Saco '10')."""
     if cap is None or isinstance(cap, bool):
@@ -220,8 +247,16 @@ def analisar_capacidade_e_recipientes(
         elif item_id == "bolsa_de_cinto_pequena":
             qtd_bp += 1
 
-        cap = _parse_capacidade_numerica(it.get("capacidade"))
         sb_it = float(it.get("sb") or 0)
+        if _eh_item_corpo_cinto(it):
+            sb_equipados += sb_it
+            if sb_it <= 0:
+                sb_texto = str(it.get("sb_texto") or "").strip()
+                if sb_texto == "*" or (sb_it == 0 and sb_texto != "—"):
+                    qtd_itens_miudos_fora += 1
+            continue
+
+        cap = _parse_capacidade_numerica(it.get("capacidade")) if _eh_recipiente_equipamento(it) else None
         if cap is not None:
             recipientes.append(
                 {
@@ -476,30 +511,28 @@ def processar_equipamentos(
     avisos.extend(analise_cap["gestao_recipientes"]["alertas"])
 
     offset_outros = len(itens_equipados)
-    grupos_itens: dict[str, dict[str, Any]] = {}
+    grupos_itens: dict[tuple[str, bool], dict[str, Any]] = {}
     for idx, x in enumerate(todos_itens):
         rec_nome = mapa_guardados.get(idx - offset_outros) if idx >= offset_outros else None
-        iid = x["id"]
-        if iid not in grupos_itens:
-            grupos_itens[iid] = {"item": x, "qtd": 0, "recs": []}
-        grupos_itens[iid]["qtd"] += 1
-        grupos_itens[iid]["recs"].append(rec_nome)
+        na_mochila = bool(rec_nome)
+        chave = (x["id"], na_mochila)
+        if chave not in grupos_itens:
+            grupos_itens[chave] = {"item": x, "na_mochila": na_mochila, "qtd": 0, "recs": []}
+        grupos_itens[chave]["qtd"] += 1
+        grupos_itens[chave]["recs"].append(rec_nome)
 
-    todos_itens_resumo = []
+    itens_corpo_cinto: list[dict[str, Any]] = []
+    itens_mochila: list[dict[str, Any]] = []
     for grp in grupos_itens.values():
         x = grp["item"]
         qtd = grp["qtd"]
+        na_mochila = grp["na_mochila"]
         recs_validos = [r for r in grp["recs"] if r]
         if not recs_validos:
             rec_resumo = None
         else:
             unicos = list(dict.fromkeys(recs_validos))
-            if len(recs_validos) == qtd and len(unicos) == 1:
-                rec_resumo = unicos[0]
-            elif len(recs_validos) == qtd:
-                rec_resumo = ", ".join(unicos)
-            else:
-                rec_resumo = f"{', '.join(unicos)} ({len(recs_validos)}/{qtd})"
+            rec_resumo = ", ".join(unicos)
 
         sb_unit = float(x.get("sb") or 0)
         sb_total_grp = round(sb_unit * qtd, 1)
@@ -509,21 +542,27 @@ def processar_equipamentos(
         custo_total_grp_pc = custo_unit_pc * qtd
         custo_resumo = x.get("custo", "") if qtd == 1 else formatar_custo_pc(custo_total_grp_pc)
 
-        todos_itens_resumo.append(
-            {
-                "id": x["id"],
-                "nome": f"{x['nome']}: {qtd}" if qtd > 1 else x["nome"],
-                "nome_base": x["nome"],
-                "quantidade": qtd,
-                "categoria": x["categoria"],
-                "sb_unitario": x.get("sb", 0),
-                "sb": sb_resumo,
-                "custo_unitario": x.get("custo", ""),
-                "custo_total_pc": custo_total_grp_pc,
-                "custo": custo_resumo,
-                "guardado_em": rec_resumo,
-            }
-        )
+        entrada = {
+            "id": x["id"],
+            "nome": f"{x['nome']}: {qtd}" if qtd > 1 else x["nome"],
+            "nome_base": x["nome"],
+            "quantidade": qtd,
+            "categoria": x["categoria"],
+            "sb_unitario": x.get("sb", 0),
+            "sb": sb_resumo,
+            "custo_unitario": x.get("custo", ""),
+            "custo_total_pc": custo_total_grp_pc,
+            "custo": custo_resumo,
+            "guardado_em": rec_resumo,
+            "na_mochila": na_mochila,
+            "local": "mochila" if na_mochila else "corpo_cinto",
+        }
+        if na_mochila:
+            itens_mochila.append(entrada)
+        else:
+            itens_corpo_cinto.append(entrada)
+
+    todos_itens_resumo = itens_corpo_cinto + itens_mochila
 
     return {
         "ouro_inicial": ouro_info,

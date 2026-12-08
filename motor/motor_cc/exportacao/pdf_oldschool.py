@@ -109,6 +109,37 @@ def inserir_texto_alinhado(
     )
 
 
+def desenhar_icone_mochila_bw(
+    page: pymupdf.Page,
+    x: float,
+    y: float,
+    tamanho: float = 7.0,
+    cor: tuple[float, float, float] = PRETO,
+) -> None:
+    """Desenha um pequeno ícone vetorial monocromático de mochila em (x, y)."""
+    w = tamanho
+    h = tamanho
+    # Alça superior
+    alca = pymupdf.Rect(x + w * 0.28, y, x + w * 0.72, y + h * 0.30)
+    page.draw_rect(alca, color=cor, width=0.7)
+    # Corpo da mochila
+    corpo = pymupdf.Rect(x + w * 0.12, y + h * 0.22, x + w * 0.88, y + h * 0.96)
+    page.draw_rect(corpo, color=cor, fill=BRANCO, width=0.8)
+    # Aba superior e bolso frontal
+    page.draw_line(
+        pymupdf.Point(x + w * 0.12, y + h * 0.50),
+        pymupdf.Point(x + w * 0.88, y + h * 0.50),
+        color=cor,
+        width=0.6,
+    )
+    page.draw_line(
+        pymupdf.Point(x + w * 0.32, y + h * 0.72),
+        pymupdf.Point(x + w * 0.68, y + h * 0.72),
+        color=cor,
+        width=0.6,
+    )
+
+
 def desenhar_moldura_dupla(
     page: pymupdf.Page,
     rect: tuple[float, float, float, float] | pymupdf.Rect,

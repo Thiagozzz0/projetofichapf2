@@ -438,9 +438,13 @@ def exportar_ficha_cc_pdf(ficha: dict[str, Any]) -> bytes:
         # 7. Equipamentos, Sobrecarga, Itens Mágicos, Poções e Moedas
         bl_eq = blocos["equipamentos_e_moedas"]
         sc = eq["sobrecarga"]
-        linhas_itens = [f"Carga: SB {sc['sb_total']}/{sc['categoria_sobrecarga_cs']} ({sc['categoria_nome']})"]
-        for it in eq.get("todos_itens_resumo", []):
-            linhas_itens.append(f"- {it['nome']} (SB {it['sb']})")
+        itens_res = eq.get("todos_itens_resumo", [])
+        tem_mochila = any(bool(it.get("na_mochila") or it.get("guardado_em")) for it in itens_res)
+        leg_mochila = " | [M]=Na mochila" if tem_mochila else ""
+        linhas_itens = [f"Carga: SB {sc['sb_total']}/{sc['categoria_sobrecarga_cs']} ({sc['categoria_nome']}){leg_mochila}"]
+        for it in itens_res:
+            pref = "[M] " if (it.get("na_mochila") or it.get("guardado_em")) else ""
+            linhas_itens.append(f"- {pref}{it['nome']} (SB {it['sb']})")
         _escrever_caixa(
             page,
             _pad(bl_eq["itens_e_equipamentos"]["rect"]),

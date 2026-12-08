@@ -117,7 +117,10 @@ def exportar_ficha_cc_txt(ficha: dict[str, Any]) -> str:
     linhas.append(f"Moedas: Ouro: {moedas['ouro']} po | Prata: {moedas['prata']} pp | Cobre: {moedas['cobre']} pc")
     if eq.get("todos_itens_resumo"):
         for it in eq["todos_itens_resumo"]:
-            linhas.append(f"  - {it['nome']} (SB {it['sb']}, {it['custo']})")
+            na_mochila = bool(it.get("na_mochila") or it.get("guardado_em"))
+            pref = "🎒 " if na_mochila else ""
+            loc = f" [em {it['guardado_em']}]" if it.get("guardado_em") else ""
+            linhas.append(f"  - {pref}{it['nome']} (SB {it['sb']}, {it['custo']}){loc}")
     else:
         linhas.append("  - Nenhum item comprado.")
 
