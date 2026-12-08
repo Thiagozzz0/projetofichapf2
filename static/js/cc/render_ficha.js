@@ -362,6 +362,22 @@
         <div class="cc-dado-cell"><small>Idiomas</small><strong>${escapeHtml((cab.idiomas || []).join(", "))}</strong></div>
       </div>
 
+      ${
+        cab.conceito
+          ? `<div class="cc-ficha-conceito-box">
+              <div class="cc-ficha-conceito-topo">
+                <strong>Papel na Mesa &amp; Conceito — ${escapeHtml(cab.conceito.nome || "")}</strong>
+              </div>
+              <p class="cc-nota" style="margin: 4px 0 6px">${escapeHtml(cab.conceito.descricao || "")}</p>
+              <div class="cc-conceito-meta">
+                ${Array.isArray(cab.conceito.atributos_destaque) && cab.conceito.atributos_destaque.length ? `<div><strong>Atributos priorizados:</strong> ${escapeHtml(cab.conceito.atributos_destaque.join(", "))}</div>` : ""}
+                ${cab.conceito.equipamentos_resumo ? `<div><strong>Equipamentos base:</strong> ${escapeHtml(cab.conceito.equipamentos_resumo)}</div>` : ""}
+                ${cab.conceito.foco ? `<div><strong>Foco:</strong> ${escapeHtml(cab.conceito.foco)}</div>` : ""}
+              </div>
+            </div>`
+          : ""
+      }
+
       <div class="cc-ficha-colunas">
         <div>
           <div class="cc-secao-box">

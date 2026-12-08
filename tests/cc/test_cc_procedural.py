@@ -297,9 +297,25 @@ class TestCCProcedural(unittest.TestCase):
             lista = PAPEIS_POR_CLASSE[cid]
             self.assertEqual(len(lista), 4, f"Classe {cid} deveria ter 4 papéis")
             self.assertEqual(len(papeis_op[cid]), 4)
-            prof_armas = set(obter_proficiencias_classe_cc(cid)["armas"])
-            for p in lista:
+            prof = obter_proficiencias_classe_cc(cid)
+            prof_armas = set(prof["armas"])
+            prof_armaduras = set(prof["armaduras"])
+            prof_escudos = set(prof["escudos"])
+            for p, p_op in zip(lista, papeis_op[cid]):
                 self.assertEqual(len(p["prioridade_atributos"]), 6)
+                self.assertEqual(set(p["prioridade_atributos"]), set(ORDEM_ATRIBUTOS))
+                self.assertTrue(str(p.get("descricao") or "").strip(), f"Sem descrição em {cid}/{p['id']}")
+                self.assertTrue(str(p.get("foco") or "").strip(), f"Sem foco em {cid}/{p['id']}")
+                self.assertTrue(str(p.get("equipamentos_resumo") or "").strip(), f"Sem resumo eq em {cid}/{p['id']}")
+                self.assertEqual(len(p_op["atributos_destaque"]), 3)
+                self.assertTrue(str(p_op["foco"]).strip())
+                self.assertTrue(str(p_op["equipamentos_resumo"]).strip())
+                for arm_id in p.get("armaduras_preferidas", []):
+                    self.assertIn(arm_id, catalogo, f"Armadura inexistente {arm_id} em {cid}/{p['id']}")
+                    self.assertIn(arm_id, prof_armaduras, f"Armadura sem proficiência {arm_id} em {cid}/{p['id']}")
+                for esc_id in p.get("escudos_preferidos", []):
+                    self.assertIn(esc_id, catalogo, f"Escudo inexistente {esc_id} em {cid}/{p['id']}")
+                    self.assertIn(esc_id, prof_escudos, f"Escudo sem proficiência {esc_id} em {cid}/{p['id']}")
                 for arma_id in [*p["armas_primarias"], *p["armas_secundarias"]]:
                     self.assertIn(arma_id, catalogo, f"Arma inexistente {arma_id} em {cid}/{p['id']}")
                     self.assertIn(arma_id, prof_armas, f"Arma sem proficiência {arma_id} em {cid}/{p['id']}")
@@ -319,6 +335,36 @@ class TestCCProcedural(unittest.TestCase):
         self.assertEqual(bal["meta_procedural"]["papel_classe"], "baluarte")
         self.assertIsNotNone(bal["equipamentos"]["escudo"])
 
+        # 2b. Paladino Cruzado Protetor prioriza FOR/CON/CAR, usa armadura + escudo e popula cabecalho['conceito']
+        cruz = gerar_personagem_procedural_cc(
+            {"classe_id": "paladino", "papel_classe": "cruzado_escudo", "metodo_geracao": "heroico_4d6", "seed": 60}
+        )
+        self.assertEqual(cruz["cabecalho"]["papel_classe"], "cruzado_escudo")
+        self.assertEqual(cruz["cabecalho"]["conceito"]["atributos_destaque"], ["FOR", "CON", "CAR"])
+        self.assertIsNotNone(cruz["equipamentos"]["armadura"])
+        self.assertIsNotNone(cruz["equipamentos"]["escudo"])
+        self.assertIn("Conceito & Papel na Mesa", exportar_ficha_cc_txt(cruz))
+
+        # 2c. Bárbaro Saqueador Tribal (Machado & Escudo) agora equipa escudo
+        saq = gerar_personagem_procedural_cc(
+            {"classe_id": "barbaro", "papel_classe": "saqueador", "metodo_geracao": "heroico_4d6", "seed": 60}
+        )
+        self.assertIsNotNone(saq["equipamentos"]["escudo"])
+
+        # 2d. gerar_ficha_cc manual com papel_classe + modo_equipamentos='procedural' aplica conceito
+        f_manual_conc = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "paladino",
+                "papel_classe": "cruzado_escudo",
+                "modo_equipamentos": "procedural",
+                "modo_ouro": "maximo",
+                "seed": 70,
+            }
+        )
+        self.assertEqual(f_manual_conc["cabecalho"]["conceito"]["id"], "cruzado_escudo")
+        self.assertIsNotNone(f_manual_conc["equipamentos"]["escudo"])
+
         # 3. papel_classe='aleatorio' sorteia um papel válido e papel inválido retorna 400
         aleat = gerar_personagem_procedural_cc({"classe_id": "mago", "papel_classe": "aleatorio", "seed": 77})
         self.assertIn(aleat["meta_procedural"]["papel_classe"], [p["id"] for p in PAPEIS_POR_CLASSE["mago"]])
@@ -327,9 +373,11 @@ class TestCCProcedural(unittest.TestCase):
         self.assertEqual(r_inv.status_code, 400)
         self.assertIn("erro", r_inv.get_json())
 
-        # 4. Na UI /cc, Classe aparece antes de Papel na Mesa e o campo Papel inicia oculto
+        # 4. Na UI /cc, Classe aparece antes de Papel na Mesa, campo Papel inicia oculto e existem cards de conceito
         html = self.client.get("/cc").get_data(as_text=True)
         self.assertIn('id="cc-box-proc-papel" class="cc-campo oculto"', html)
+        self.assertIn('id="cc-conceito-classe"', html)
+        self.assertIn('id="cc-conceito-classe-card"', html)
         self.assertLess(html.index('id="cc-proc-classe"'), html.index('id="cc-box-proc-papel"'))
 
     def test_equipamentos_procedurais_criaturas_pequenas_e_proficiencia_estrita(self) -> None:

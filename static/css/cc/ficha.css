@@ -630,7 +630,24 @@ html[data-tema="escuro"] .cc-overlay-download-texto {
     padding: 0;
   }
   .cc-secao-box,
-  .cc-dado-cell {
+  .cc-dado-cell,
+  .cc-ficha-conceito-box {
     break-inside: avoid;
   }
+}
+
+.cc-ficha-conceito-box {
+  background: var(--cc-bg-soft);
+  border: 1px solid var(--cc-border-strong);
+  border-left: 4px solid var(--cc-accent);
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+
+.cc-ficha-conceito-topo {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.86rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--cc-text);
 }

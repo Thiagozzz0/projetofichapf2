@@ -345,16 +345,22 @@
     if (!cls) return;
 
     const obrs = window.CCApp.obterAtributosPrincipaisObrigatorios?.() || [cls.atributo_principal];
+    const conceito = window.CCApp.obterConceitoClasseAtual?.();
     const paresOrdenados = ORDEM_ATRIBUTOS.map((a, idx) => ({
       valor: Number(estado.valoresBase[a]) || 10,
       rolagem: Array.isArray(estado.rolagens) ? estado.rolagens[idx] || null : null,
     })).sort((a, b) => b.valor - a.valor);
 
-    const restantes = ORDEM_ATRIBUTOS.filter((a) => !obrs.includes(a));
-    const ordemSec = ["constituicao", "destreza", "forca", "sabedoria", "inteligencia", "carisma"].filter(
-      (a) => restantes.includes(a)
-    );
-    const ordemDestino = [...obrs, ...ordemSec];
+    let ordemDestino;
+    if (conceito && Array.isArray(conceito.prioridade_atributos) && conceito.prioridade_atributos.length === ORDEM_ATRIBUTOS.length) {
+      ordemDestino = [...conceito.prioridade_atributos];
+    } else {
+      const restantes = ORDEM_ATRIBUTOS.filter((a) => !obrs.includes(a));
+      const ordemSec = ["constituicao", "destreza", "forca", "sabedoria", "inteligencia", "carisma"].filter(
+        (a) => restantes.includes(a)
+      );
+      ordemDestino = [...obrs, ...ordemSec];
+    }
 
     const novasRolagens = Array.isArray(estado.rolagens) && estado.rolagens.length === ORDEM_ATRIBUTOS.length
       ? new Array(ORDEM_ATRIBUTOS.length).fill(null)

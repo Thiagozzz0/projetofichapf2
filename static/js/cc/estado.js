@@ -72,6 +72,7 @@
     linhagem_meio_elfo: "elfica",
     atributo_secundario_meio_elfo: "",
     classe_id: "combatente",
+    papel_classe: "",
     modo_classe: "simples",
     classes_secundarias_ids: [],
     classe_apoio_id: "",

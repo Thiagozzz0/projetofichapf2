@@ -47,7 +47,11 @@ from motor.motor_cc.proficiencias import obter_proficiencias_classe_cc
 
 def obter_opcoes_criacao() -> dict[str, Any]:
     """Retorna todas as opções estruturadas para popular o formulário /cc."""
-    from motor.motor_cc.procedural import PAPEIS_POR_CLASSE, PAPEIS_PROCEDURAIS
+    from motor.motor_cc.procedural import (
+        PAPEIS_POR_CLASSE,
+        PAPEIS_PROCEDURAIS,
+        formatar_resumo_conceito_cc,
+    )
 
     eq = carregar_equipamentos()
     equipamentos_por_categoria = {cat: eq.get(cat, []) for cat in CATEGORIAS_EQUIPAMENTOS}
@@ -62,8 +66,9 @@ def obter_opcoes_criacao() -> dict[str, Any]:
         ],
         "papeis_por_classe": {
             cid: [
-                {"id": p["id"], "nome": p["nome"], "descricao": p["descricao"]}
+                resumo
                 for p in lista
+                if (resumo := formatar_resumo_conceito_cc(cid, p)) is not None
             ]
             for cid, lista in PAPEIS_POR_CLASSE.items()
         },
@@ -151,7 +156,9 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         eh_aleatorio,
         escolher_disposicao_cc,
         escolher_raca_cc,
+        formatar_resumo_conceito_cc,
         montar_kit_equipamentos,
+        obter_papel_classe,
         resolver_nivel_cc,
     )
 
@@ -232,17 +239,28 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     # Primários obrigatórios adicionais (apenas em Multiclasse, todas as classes exigem seu primário)
     primarios_extras = [c["atributo_principal"] for c in classes_objs[1:]] if modo_classe == "multiclasse" else None
 
+    papel_classe_raw = payload.get("papel_classe")
+    papel_classe_obj = obter_papel_classe(classe_id, str(papel_classe_raw), rng) if papel_classe_raw else None
+    conceito_resumo = formatar_resumo_conceito_cc(classe_id, papel_classe_obj)
+
     # 1. Atributos, modificadores C&C e Sistema SIEGE
     valores_base = payload.get("atributos_base")
     if not valores_base:
         rol = rolar_atributos(metodo=metodo_geracao, seed=seed_atributos)
         valores_base = rol["valores"]
 
+    primarios_in = payload.get("primarios_escolhidos")
+    if not primarios_in and papel_classe_obj:
+        obrig_set = {classe["atributo_principal"], *(primarios_extras or [])}
+        primarios_in = [
+            a for a in papel_classe_obj.get("prioridade_atributos", ()) if a not in obrig_set
+        ]
+
     bloco_attr = resolver_atributos_personagem(
         valores_base=valores_base,
         raca_id=raca_id,
         classe_id=classe_id,
-        primarios_escolhidos=payload.get("primarios_escolhidos"),
+        primarios_escolhidos=primarios_in,
         metodo_geracao=metodo_geracao,
         linhagem_meio_elfo=linhagem_meio_elfo,
         atributo_secundario_meio_elfo=payload.get("atributo_secundario_meio_elfo"),
@@ -298,6 +316,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             rng,
             modo=modo_equip,
             cs_max=cs_est,
+            papel_classe_obj=papel_classe_obj,
             raca_id=raca_id,
             modo_classe=modo_classe,
             classes_ids=classes_ids,
@@ -431,6 +450,8 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             "linhagem_meio_elfo": bloco_attr["linhagem_meio_elfo"],
             "classe_id": classe_id,
             "classe_nome": classe_nome_composto,
+            "papel_classe": conceito_resumo["id"] if conceito_resumo else None,
+            "conceito": conceito_resumo,
             "modo_classe": modo_classe,
             "rotulo_modo_classe": MODOS_CLASSE[modo_classe]["rotulo_ficha"],
             "classes_ids": classes_ids,

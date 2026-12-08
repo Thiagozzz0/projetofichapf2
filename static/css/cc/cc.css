@@ -1921,3 +1921,46 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 
 }
+
+/* Cards de Conceito & Papel na Mesa */
+.cc-conceito-wrap {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--cc-border);
+}
+
+.cc-conceito-card {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--cc-bg-soft);
+  border: 1px solid var(--cc-border-strong);
+  border-left: 4px solid var(--cc-accent);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.cc-conceito-card-titulo {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--cc-text);
+  margin-bottom: 4px;
+}
+
+.cc-conceito-card-desc {
+  margin: 0 0 6px;
+  color: var(--cc-text);
+}
+
+.cc-conceito-meta {
+  display: grid;
+  gap: 3px;
+  font-size: 0.84rem;
+  color: var(--cc-text-muted);
+}
+
+.cc-conceito-meta strong {
+  color: var(--cc-text);
+}

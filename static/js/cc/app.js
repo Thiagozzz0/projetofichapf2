@@ -192,21 +192,146 @@
   }
 
   const CONCEITOS_MULTICLASSE = [
-    { id: "guerreiro_arcano", nome: "Guerreiro Arcano (Combatente + Mago)", classe_id: "combatente", secs: ["mago"] },
-    { id: "sacerdote_guerra", nome: "Sacerdote de Guerra (Clérigo + Combatente)", classe_id: "clerigo", secs: ["combatente"] },
-    { id: "ladrao_arcano", nome: "Ladrão Arcano (Trapaceiro + Mago)", classe_id: "trapaceiro", secs: ["mago"] },
-    { id: "patrulheiro_druidico", nome: "Patrulheiro Druídico (Explorador + Druida)", classe_id: "explorador", secs: ["druida"] },
-    { id: "lamina_sombria", nome: "Lâmina Sombria (Assassino + Ilusionista)", classe_id: "assassino", secs: ["ilusionista"] },
-    { id: "aventureiro_completo", nome: "Aventureiro Completo — Humano (Combatente + Trapaceiro + Mago)", classe_id: "combatente", secs: ["trapaceiro", "mago"], requer_humano: true },
+    {
+      id: "guerreiro_arcano",
+      nome: "Guerreiro Arcano (Combatente + Mago)",
+      classe_id: "combatente",
+      secs: ["mago"],
+      descricao: "Combina linha de frente marcial completa com arsenal de magias arcanas ofensivas e defensivas.",
+      atributos_destaque: ["FOR", "INT", "CON"],
+      equipamentos_resumo: "Armadura média/leve (ou sem armadura para evitar bônus na JP dos alvos), espada longa/curta e adaga",
+      foco: "Versatilidade em combate corporal e conjuração arcana",
+    },
+    {
+      id: "sacerdote_guerra",
+      nome: "Sacerdote de Guerra (Clérigo + Combatente)",
+      classe_id: "clerigo",
+      secs: ["combatente"],
+      descricao: "Templário completo que une BpA e proficiência total em armas de Combatente à magia divina e cura do Clérigo.",
+      atributos_destaque: ["SAB", "FOR", "CON"],
+      equipamentos_resumo: "Armadura pesada, escudo de aço, símbolo sagrado e espada longa, maça pesada ou martelo de guerra",
+      foco: "Vanguarda blindada com bênçãos, cura e expulsão de mortos-vivos",
+    },
+    {
+      id: "ladrao_arcano",
+      nome: "Ladrão Arcano (Trapaceiro + Mago)",
+      classe_id: "trapaceiro",
+      secs: ["mago"],
+      descricao: "Especialista furtivo que potencializa infiltração, armadilhas e ataque furtivo com ilusões, invisibilidade e utilidades arcanas.",
+      atributos_destaque: ["DES", "INT", "CON"],
+      equipamentos_resumo: "Sem armadura ou couro leve, ferramentas de chaveiro, espada curta/adaga e arco curto",
+      foco: "Infiltração furtiva reforçada por magia arcana",
+    },
+    {
+      id: "patrulheiro_druidico",
+      nome: "Patrulheiro Druídico (Explorador + Druida)",
+      classe_id: "explorador",
+      secs: ["druida"],
+      descricao: "Guardião dos ermos que soma rastreamento, combate de fronteira e inimigo predileto à magia divina natural.",
+      atributos_destaque: ["FOR", "SAB", "DES"],
+      equipamentos_resumo: "Couro cozido ou peles, cimitarra ou espada longa e arco longo/curto",
+      foco: "Exploração selvagem, rastreamento e magia natural",
+    },
+    {
+      id: "lamina_sombria",
+      nome: "Lâmina Sombria (Assassino + Ilusionista)",
+      classe_id: "assassino",
+      secs: ["ilusionista"],
+      descricao: "Executor oculto que une ataque mortal, venenos e disfarces a ilusões sensoriais e invisibilidade.",
+      atributos_destaque: ["DES", "INT", "CAR"],
+      equipamentos_resumo: "Sem armadura ou couro discreto, adaga/espada curta e besta leve",
+      foco: "Emboscadas letais apoiadas por ilusões e ocultação",
+    },
+    {
+      id: "aventureiro_completo",
+      nome: "Aventureiro Completo — Humano (Combatente + Trapaceiro + Mago)",
+      classe_id: "combatente",
+      secs: ["trapaceiro", "mago"],
+      requer_humano: true,
+      descricao: "Arquétipo clássico humano cobrindo combate marcial, perícias de masmorra e magia arcana no mesmo personagem.",
+      atributos_destaque: ["FOR", "DES", "INT"],
+      equipamentos_resumo: "Armadura leve ou nenhuma, espada longa/curta, arco curto e ferramentas de chaveiro",
+      foco: "Cobertura completa de combate, exploração e magia",
+    },
   ];
 
   const CONCEITOS_CLASSE_MEIA = [
-    { id: "espada_feitico", nome: "Espada & Feitiço (Combatente / ½ Mago)", classe_id: "combatente", apoio_id: "mago" },
-    { id: "templario_devoto", nome: "Templário Devoto (Clérigo / ½ Cavaleiro)", classe_id: "clerigo", apoio_id: "cavaleiro" },
-    { id: "batedor_furtivo", nome: "Batedor Furtivo (Explorador / ½ Trapaceiro)", classe_id: "explorador", apoio_id: "trapaceiro" },
-    { id: "menestrel_ilusionista", nome: "Menestrel Ilusionista (Bardo / ½ Ilusionista)", classe_id: "bardo", apoio_id: "ilusionista" },
-    { id: "vigilante_sagrado", nome: "Vigilante Sagrado (Paladino / ½ Clérigo)", classe_id: "paladino", apoio_id: "clerigo" },
+    {
+      id: "espada_feitico",
+      nome: "Espada & Feitiço (Combatente / ½ Mago)",
+      classe_id: "combatente",
+      apoio_id: "mago",
+      descricao: "Combatente principal com evolução cheia de PV e BpA que acrescenta truques e feitiços arcanos de apoio sem exigir INT como Primário.",
+      atributos_destaque: ["FOR", "CON", "DES"],
+      equipamentos_resumo: "Armadura de Combatente (ciente do bônus na JP se conjurar), escudo e espada longa ou duas mãos",
+      foco: "Linha de frente marcial com suporte arcano tático",
+    },
+    {
+      id: "templario_devoto",
+      nome: "Templário Devoto (Clérigo / ½ Cavaleiro)",
+      classe_id: "clerigo",
+      apoio_id: "cavaleiro",
+      descricao: "Clérigo principal com todas as magias divinas que adota Equitação e armas nobres da tradição de cavalaria.",
+      atributos_destaque: ["SAB", "FOR", "CON"],
+      equipamentos_resumo: "Armadura pesada, escudo de aço, símbolo sagrado, lança/espada longa ou maça pesada",
+      foco: "Conjuração divina blindada e combate montado",
+    },
+    {
+      id: "batedor_furtivo",
+      nome: "Batedor Furtivo (Explorador / ½ Trapaceiro)",
+      classe_id: "explorador",
+      apoio_id: "trapaceiro",
+      descricao: "Explorador que soma abrir fechaduras, desarmar armadilhas e ataque furtivo às suas perícias de rastreamento.",
+      atributos_destaque: ["DES", "FOR", "SAB"],
+      equipamentos_resumo: "Armadura de couro, ferramentas de chaveiro, arco longo/curto e espada curta/adaga",
+      foco: "Reconhecimento avançado, armadilhas e emboscadas",
+    },
+    {
+      id: "menestrel_ilusionista",
+      nome: "Menestrel Ilusionista (Bardo / ½ Ilusionista)",
+      classe_id: "bardo",
+      apoio_id: "ilusionista",
+      descricao: "Bardo principal que amplia suas apresentações e lendas com truques e ilusões sensoriais sem atrasar seu BpA.",
+      atributos_destaque: ["CAR", "INT", "DES"],
+      equipamentos_resumo: "Armadura leve ou sem armadura ao conjurar, instrumento musical, rapieira e adaga",
+      foco: "Interação social, inspiração e ilusões cênicas",
+    },
+    {
+      id: "vigilante_sagrado",
+      nome: "Vigilante Sagrado (Paladino / ½ Clérigo)",
+      classe_id: "paladino",
+      apoio_id: "clerigo",
+      descricao: "Paladino principal que reforça sua devoção com acesso direto a magias divinas de cura e bênção em metade do nível.",
+      atributos_destaque: ["FOR", "CON", "CAR"],
+      equipamentos_resumo: "Armadura pesada, escudo de aço, símbolo sagrado e espada longa ou maça pesada",
+      foco: "Proteção sagrada, cura divina e combate corporal",
+    },
   ];
+
+  function renderizarCardConceitoHtml(conceito) {
+    if (!conceito) return "";
+    const atrs = Array.isArray(conceito.atributos_destaque) && conceito.atributos_destaque.length
+      ? conceito.atributos_destaque.join(", ")
+      : "";
+    return `
+      <div class="cc-conceito-card-titulo">${escapeHtml(conceito.nome || "Conceito")}</div>
+      <p class="cc-conceito-card-desc">${escapeHtml(conceito.descricao || "")}</p>
+      <div class="cc-conceito-meta">
+        ${atrs ? `<div><strong>Atributos priorizados:</strong> ${escapeHtml(atrs)}</div>` : ""}
+        ${conceito.equipamentos_resumo ? `<div><strong>Equipamentos base:</strong> ${escapeHtml(conceito.equipamentos_resumo)}</div>` : ""}
+        ${conceito.foco ? `<div><strong>Foco:</strong> ${escapeHtml(conceito.foco)}</div>` : ""}
+      </div>
+    `;
+  }
+
+  function obterConceitoClasseAtual() {
+    if (!estado.opcoes || !estado.classe_id || estado.classe_id === "aleatorio" || !estado.papel_classe) {
+      return null;
+    }
+    const lista = (estado.opcoes.papeis_por_classe || {})[estado.classe_id] || [];
+    return lista.find((p) => p.id === estado.papel_classe) || null;
+  }
+  window.CCApp.obterConceitoClasseAtual = obterConceitoClasseAtual;
 
   const DESCRICOES_MODO_CLASSE = {
     simples:
@@ -534,6 +659,7 @@
           ? estado.atributo_secundario_meio_elfo
           : null,
       classe_id: estado.classe_id,
+      papel_classe: estado.classe_id !== "aleatorio" ? (estado.papel_classe || null) : null,
       modo_classe: estado.modo_classe,
       classes_secundarias_ids: estado.modo_classe === "multiclasse" ? [...estado.classes_secundarias_ids] : [],
       classe_apoio_id:
@@ -693,6 +819,7 @@
     const boxProcPapel = document.getElementById("cc-box-proc-papel");
     const selProcPapel = document.getElementById("cc-proc-papel");
     const descProcPapel = document.getElementById("cc-proc-papel-desc");
+    const cardProcPapel = document.getElementById("cc-proc-papel-card");
 
     function atualizarDescPapelProcedural() {
       if (!descProcPapel || !selProcClasse || !selProcPapel) return;
@@ -701,8 +828,17 @@
       const lista = (opcoes.papeis_por_classe || {})[cid] || [];
       const encontrado = lista.find((p) => p.id === pid);
       descProcPapel.textContent = encontrado
-        ? encontrado.descricao
+        ? encontrado.foco || encontrado.descricao
         : "Sorteia automaticamente um dos 4 papéis/conceitos da classe.";
+      if (cardProcPapel) {
+        if (encontrado) {
+          cardProcPapel.innerHTML = renderizarCardConceitoHtml(encontrado);
+          cardProcPapel.classList.remove("oculto");
+        } else {
+          cardProcPapel.innerHTML = "";
+          cardProcPapel.classList.add("oculto");
+        }
+      }
     }
 
     function atualizarPapeisDaClasseProcedural() {
@@ -711,6 +847,10 @@
         boxProcPapel?.classList.add("oculto");
         if (selProcPapel) selProcPapel.innerHTML = "";
         if (descProcPapel) descProcPapel.textContent = "";
+        if (cardProcPapel) {
+          cardProcPapel.innerHTML = "";
+          cardProcPapel.classList.add("oculto");
+        }
         return;
       }
       const lista = (opcoes.papeis_por_classe || {})[cid] || [];
@@ -881,6 +1021,7 @@
       estado.linhagem_meio_elfo = pl.linhagem_meio_elfo || "elfica";
       estado.atributo_secundario_meio_elfo = pl.atributo_secundario_meio_elfo || "";
       estado.classe_id = pl.classe_id || estado.classe_id;
+      estado.papel_classe = pl.papel_classe || mp.papel_classe || "";
       estado.modo_classe = pl.modo_classe || "simples";
       estado.classes_secundarias_ids = [...(pl.classes_secundarias_ids || [])];
       estado.classe_apoio_id = pl.classe_apoio_id || "";
@@ -909,6 +1050,7 @@
       setVal("cc-titulos", pl.titulos);
       setVal("cc-raca", estado.raca_id);
       setVal("cc-classe", estado.classe_id);
+      setVal("cc-conceito-classe", estado.papel_classe);
       setVal("cc-nivel", estado.nivel);
       setVal("cc-disposicao", estado.disposicao_id);
       setVal("cc-regra-pv", estado.regra_pv);
@@ -1000,8 +1142,61 @@
     document.getElementById("btn-cc-aleatorio-total")?.addEventListener("click", () => executarProcedural(true));
     document.getElementById("btn-cc-gerar-aleatorio")?.addEventListener("click", () => executarProcedural(true));
 
+    function renderizarConceitoClasseManual() {
+      const wrap = document.getElementById("cc-box-conceito-classe");
+      const sel = document.getElementById("cc-conceito-classe");
+      const card = document.getElementById("cc-conceito-classe-card");
+      if (!wrap || !sel || !estado.opcoes) return;
+
+      if (estado.classe_id === "aleatorio") {
+        estado.papel_classe = "";
+        wrap.classList.add("oculto");
+        if (card) {
+          card.innerHTML = "";
+          card.classList.add("oculto");
+        }
+        return;
+      }
+
+      wrap.classList.remove("oculto");
+      const lista = (estado.opcoes.papeis_por_classe || {})[estado.classe_id] || [];
+      if (!lista.some((p) => p.id === estado.papel_classe)) {
+        estado.papel_classe = "";
+      }
+      sel.innerHTML =
+        `<option value="">Nenhum / Livre (escolher tudo manualmente)</option>` +
+        lista.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === estado.papel_classe ? "selected" : ""}>${escapeHtml(p.nome)}</option>`).join("");
+      sel.value = estado.papel_classe || "";
+
+      const selecionado = lista.find((p) => p.id === estado.papel_classe) || null;
+      if (card) {
+        if (selecionado) {
+          card.innerHTML = renderizarCardConceitoHtml(selecionado);
+          card.classList.remove("oculto");
+        } else {
+          card.innerHTML = "";
+          card.classList.add("oculto");
+        }
+      }
+    }
+
+    function atualizarCardConceitoCombinado(selectId, cardId, lista) {
+      const sel = document.getElementById(selectId);
+      const card = document.getElementById(cardId);
+      if (!sel || !card) return;
+      const conc = lista.find((c) => c.id === sel.value) || null;
+      if (conc) {
+        card.innerHTML = renderizarCardConceitoHtml(conc);
+        card.classList.remove("oculto");
+      } else {
+        card.innerHTML = "";
+        card.classList.add("oculto");
+      }
+    }
+
     function atualizarTudoPorClasseOuRaca() {
       renderizarControlesModoClasse();
+      renderizarConceitoClasseManual();
       renderizarPrimariosSIEGE();
       renderizarControlesMeioElfo();
       atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
@@ -1032,9 +1227,27 @@
 
     selClasse?.addEventListener("change", () => {
       estado.classe_id = selClasse.value;
+      estado.papel_classe = "";
       estado.feiticos_escolhidos = {};
       limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
+    });
+
+    document.getElementById("cc-conceito-classe")?.addEventListener("change", (e) => {
+      estado.papel_classe = e.target.value || "";
+      renderizarConceitoClasseManual();
+      const conc = obterConceitoClasseAtual();
+      if (conc && Array.isArray(conc.prioridade_atributos)) {
+        const raca = obterRacaAtual();
+        const obrs = obterAtributosPrincipaisObrigatorios();
+        const totalPrimRaca = Number(raca?.total_atributos_primarios || (1 + Number(raca?.primarios_escolha_jogador || 1)));
+        const qtdLivres = Math.max(0, totalPrimRaca - obrs.length);
+        estado.primariosEscolhidos = conc.prioridade_atributos
+          .filter((a) => !obrs.includes(a))
+          .slice(0, qtdLivres);
+        renderizarPrimariosSIEGE();
+        atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
+      }
     });
 
     selModoClasse?.addEventListener("change", () => {
@@ -1077,6 +1290,7 @@
 
     document.getElementById("cc-conceito-multiclasse")?.addEventListener("change", (e) => {
       const conc = CONCEITOS_MULTICLASSE.find((c) => c.id === e.target.value);
+      atualizarCardConceitoCombinado("cc-conceito-multiclasse", "cc-conceito-multiclasse-card", CONCEITOS_MULTICLASSE);
       if (!conc) return;
       if (conc.requer_humano && estado.raca_id !== "humano") {
         estado.raca_id = "humano";
@@ -1092,6 +1306,7 @@
 
     document.getElementById("cc-conceito-classe-meia")?.addEventListener("change", (e) => {
       const conc = CONCEITOS_CLASSE_MEIA.find((c) => c.id === e.target.value);
+      atualizarCardConceitoCombinado("cc-conceito-classe-meia", "cc-conceito-classe-meia-card", CONCEITOS_CLASSE_MEIA);
       if (!conc) return;
       estado.classe_id = conc.classe_id;
       if (selClasse) selClasse.value = conc.classe_id;
@@ -1253,6 +1468,7 @@
     // Renderizações iniciais
     atributosUI.renderizarMetodosAtributos();
     renderizarControlesModoClasse();
+    renderizarConceitoClasseManual();
     renderizarPrimariosSIEGE();
     renderizarControlesMeioElfo();
     atualizarVisibilidadeModoEquipamentos();

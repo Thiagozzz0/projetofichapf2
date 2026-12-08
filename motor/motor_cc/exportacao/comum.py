@@ -351,6 +351,23 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
 
     # 4. Outras Particularidades
     itens_part: list[dict[str, str]] = []
+    conceito = cab.get("conceito") if isinstance(cab.get("conceito"), dict) else None
+    if conceito:
+        atrs_txt = ", ".join(conceito.get("atributos_destaque") or [])
+        partes_conc = [str(conceito.get("descricao") or "").strip()]
+        if atrs_txt:
+            partes_conc.append(f"Atributos priorizados: {atrs_txt}.")
+        if conceito.get("equipamentos_resumo"):
+            partes_conc.append(f"Equipamentos: {conceito['equipamentos_resumo']}.")
+        if conceito.get("foco"):
+            partes_conc.append(f"Foco: {conceito['foco']}.")
+        itens_part.append(
+            {
+                "titulo": f"Conceito & Papel na Mesa — {conceito.get('nome', '')}",
+                "descricao": " ".join(p for p in partes_conc if p),
+            }
+        )
+
     if classes_objs:
         if modo_classe == "simples" or len(classes_objs) == 1:
             armas_c = classe.get("armas") or {}
