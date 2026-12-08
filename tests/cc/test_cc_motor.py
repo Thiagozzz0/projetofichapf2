@@ -550,6 +550,52 @@ class TestMotorCC(unittest.TestCase):
         self.assertEqual(res_leg["vela"]["nome"], "Vela: 5")
         self.assertEqual(res_leg["flecha"]["quantidade"], 20)
 
+    def test_gerar_ficha_cc_subseeds_independentes_atributos_ouro_pv(self) -> None:
+        # 1. Reprodutibilidade determinística com seed fixa
+        payload_base = {
+            "raca_id": "humano",
+            "classe_id": "clerigo",
+            "nivel": 5,
+            "metodo_geracao": "classico_3d6_livre",
+            "modo_ouro": "rolar",
+            "regra_pv": "padrao",
+            "modo_feiticos": "aleatorio",
+            "seed": 2026,
+        }
+        f1 = gerar_ficha_cc(payload_base)
+        f2 = gerar_ficha_cc(payload_base)
+        self.assertEqual(f1["atributos"], f2["atributos"])
+        self.assertEqual(f1["combate"]["pv"], f2["combate"]["pv"])
+        self.assertEqual(f1["equipamentos"]["ouro_inicial"], f2["equipamentos"]["ouro_inicial"])
+        self.assertEqual(f1["magias"]["feiticos_por_circulo"], f2["magias"]["feiticos_por_circulo"])
+
+        # 2. Independência entre atributos (3d6) e PV (d6) no Trapaceiro nível 6 em múltiplas seeds
+        coincidencias_for_e_des = 0
+        for sd in range(1, 41):
+            f = gerar_ficha_cc(
+                {
+                    "raca_id": "humano",
+                    "classe_id": "trapaceiro",
+                    "nivel": 6,
+                    "metodo_geracao": "classico_3d6_livre",
+                    "modo_ouro": "rolar",
+                    "regra_pv": "padrao",
+                    "seed": sd,
+                }
+            )
+            for_base = f["atributos"]["atributos"]["forca"]["base"]
+            des_base = f["atributos"]["atributos"]["destreza"]["base"]
+            rolagens_pv = [int(p["rolagem"]) for p in f["combate"]["pv"]["por_nivel"]]
+            if sum(rolagens_pv[:3]) == for_base and sum(rolagens_pv[3:6]) == des_base:
+                coincidencias_for_e_des += 1
+
+        self.assertLess(
+            coincidencias_for_e_des,
+            40,
+            "Rolagens de PV (d6) não devem repetir sistematicamente os 3d6 de FOR e DES.",
+        )
+        self.assertLessEqual(coincidencias_for_e_des, 5)
+
 
 if __name__ == "__main__":
     unittest.main()

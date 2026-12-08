@@ -157,6 +157,10 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     seed_raw = payload.get("seed")
     seed_efetiva = int(seed_raw) if (seed_raw is not None and str(seed_raw).strip() != "") else random.SystemRandom().randint(1, 2_147_483_647)
     rng = random.Random(seed_efetiva)
+    seed_atributos = rng.randrange(1, 2_147_483_647)
+    seed_ouro = rng.randrange(1, 2_147_483_647)
+    seed_pv = rng.randrange(1, 2_147_483_647)
+    seed_magias = rng.randrange(1, 2_147_483_647)
 
     racas = mapa_racas()
     classes = mapa_classes()
@@ -223,7 +227,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     # 1. Atributos, modificadores C&C e Sistema SIEGE
     valores_base = payload.get("atributos_base")
     if not valores_base:
-        rol = rolar_atributos(metodo=metodo_geracao, seed=seed_efetiva)
+        rol = rolar_atributos(metodo=metodo_geracao, seed=seed_atributos)
         valores_base = rol["valores"]
 
     bloco_attr = resolver_atributos_personagem(
@@ -258,7 +262,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         classes_ids=classes_ids,
         modo=modo_ouro_in,
         ouro_manual_po=ouro_manual_in,
-        seed=seed_efetiva,
+        seed=seed_ouro,
     )
 
     tem_equip_manual = bool(armadura_in or escudo_in or elmo_in or armas_in or itens_in)
@@ -273,7 +277,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             classes_ids=classes_ids,
             modo=modo_ouro_in if modo_ouro_in != "manual" else "rolar",
             ouro_manual_po=ouro_manual_in,
-            seed=seed_efetiva,
+            seed=seed_ouro,
         )
         kit_auto = montar_kit_equipamentos(classe_id, ouro_tmp["inicial_pc"], rng, modo=modo_equip, cs_max=cs_est)
         armadura_in = kit_auto["armadura_id"]
@@ -295,7 +299,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         itens_ids=itens_in,
         modo_ouro=modo_ouro_in,
         ouro_manual_po=ouro_manual_in,
-        seed=seed_efetiva,
+        seed=seed_ouro,
         ouro_info_override=ouro_calc,
     )
 
@@ -306,7 +310,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         mod_con=attrs["constituicao"]["modificador"],
         regra_pv=regra_pv,
         pv_por_nivel_manual=payload.get("pv_por_nivel_manual"),
-        seed=seed_efetiva,
+        seed=seed_pv,
         dado_vida_override=dv_combinado,
         pv_apos_nivel_10_override=pv_pos_10_combinado,
     )
@@ -347,7 +351,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         feiticos_escolhidos=payload.get("feiticos_escolhidos"),
         auto_completar=bool(payload.get("auto_completar_feiticos", False)),
         modo_feiticos=str(modo_feiticos) if modo_feiticos else None,
-        seed=seed_efetiva,
+        seed=seed_magias,
     )
 
     # 7. Disposição, Nome e Idiomas
