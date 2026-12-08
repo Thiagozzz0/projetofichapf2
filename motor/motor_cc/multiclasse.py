@@ -96,6 +96,50 @@ def _checar_conflito_disposicoes(classes_objs: list[dict[str, Any]]) -> list[str
     return avisos
 
 
+def verificar_incompatibilidade_par_classes(
+    cls_a: str,
+    cls_b: str,
+    raca_id: str | None = None,
+    linhagem_meio_elfo: str | None = None,
+    modo_classe: str = "multiclasse",
+) -> str | None:
+    """Retorna mensagem de erro se o par de classes for incompatível pelas regras oficiais de C&C, ou None se válido."""
+    a = str(cls_a or "").strip()
+    b = str(cls_b or "").strip()
+    if a == b:
+        return "Não é permitido repetir a mesma classe."
+
+    par = {a, b}
+    if par == {"paladino", "trapaceiro"}:
+        return "Paladino e Trapaceiro são classes incompatíveis."
+    if par == {"paladino", "assassino"}:
+        return "Paladino e Assassino são classes incompatíveis (disposição conflitante)."
+    if par == {"paladino", "druida"}:
+        return "Paladino e Druida são classes incompatíveis (disposição conflitante)."
+    if par == {"cavaleiro", "trapaceiro"}:
+        return "Cavaleiro e Trapaceiro são classes incompatíveis."
+    if par == {"cavaleiro", "assassino"}:
+        return "Cavaleiro e Assassino são classes incompatíveis."
+    if par == {"barbaro", "cavaleiro"}:
+        return "Bárbaro e Cavaleiro são classes incompatíveis."
+    if "barbaro" in par and ({"mago", "ilusionista"} & par):
+        return "Bárbaro não pode ser combinado com Mago ou Ilusionista."
+
+    if ({"cavaleiro", "paladino"} & par) and ({"mago", "ilusionista", "druida"} & par):
+        lin_ef = (linhagem_meio_elfo or "elfica").strip().lower()
+        linhagem_elfica_valida = raca_id == "elfo" or (raca_id == "meio_elfo" and lin_ef == "elfica")
+        if not linhagem_elfica_valida:
+            classes = mapa_classes()
+            n_a = classes.get(a, {}).get("nome", a)
+            n_b = classes.get(b, {}).get("nome", b)
+            return f"{n_a} e {n_b} só podem se combinar se o personagem for Elfo ou Meio-Elfo de linhagem élfica."
+
+    if eh_modo_classe_e_meia(modo_classe) and b == "paladino":
+        return "Paladino só pode ser escolhido como Classe Principal em Classe-e-Meia (nunca como Classe de Apoio)."
+
+    return None
+
+
 def validar_combinacao_classes(
     modo_classe: str,
     classe_id: str,
@@ -167,6 +211,18 @@ def validar_combinacao_classes(
                 f"mas {raca['nome']} possui apenas {max_prims}."
             )
 
+        for i in range(len(classes_ids)):
+            for j in range(i + 1, len(classes_ids)):
+                erro_par = verificar_incompatibilidade_par_classes(
+                    classes_ids[i],
+                    classes_ids[j],
+                    raca_id=raca_id,
+                    linhagem_meio_elfo=linhagem_meio_elfo,
+                    modo_classe="multiclasse",
+                )
+                if erro_par:
+                    raise ValueError(erro_par)
+
         avisos.extend(_checar_conflito_disposicoes(objs))
         return {
             "modo_classe": "multiclasse",
@@ -208,22 +264,15 @@ def validar_combinacao_classes(
     if apoio_limpo == classe_id:
         raise ValueError(f"A Classe de Apoio deve ser diferente da Classe Principal em {MODOS_CLASSE[modo]['rotulo_ficha']}.")
 
-    if apoio_limpo == "paladino":
-        raise ValueError("Paladino só pode ser escolhido como Classe Principal em Classe-e-Meia (nunca como Classe de Apoio).")
-    if apoio_limpo in {"trapaceiro", "assassino"} and classe_id in {"cavaleiro", "paladino"}:
-        raise ValueError(f"{classes[apoio_limpo]['nome']} não pode apoiar {classes[classe_id]['nome']} em Classe-e-Meia.")
-    if apoio_limpo == "barbaro" and classe_id == "cavaleiro":
-        raise ValueError("Bárbaro não pode apoiar Cavaleiro em Classe-e-Meia.")
-    if "barbaro" in {classe_id, apoio_limpo} and ({"mago", "ilusionista"} & {classe_id, apoio_limpo}):
-        raise ValueError("Bárbaro não pode se alinhar com Mago ou Ilusionista em Classe-e-Meia.")
-
-    if apoio_limpo in {"mago", "ilusionista", "druida"} and classe_id in {"cavaleiro", "paladino"}:
-        lin_ef = (linhagem_meio_elfo or "elfica").strip().lower()
-        linhagem_elfica_valida = raca_id == "elfo" or (raca_id == "meio_elfo" and lin_ef == "elfica")
-        if not linhagem_elfica_valida:
-            raise ValueError(
-                f"{classes[apoio_limpo]['nome']} só pode apoiar {classes[classe_id]['nome']} se o personagem for Elfo ou Meio-Elfo de linhagem élfica."
-            )
+    erro_par = verificar_incompatibilidade_par_classes(
+        classe_id,
+        apoio_limpo,
+        raca_id=raca_id,
+        linhagem_meio_elfo=linhagem_meio_elfo,
+        modo_classe=modo,
+    )
+    if erro_par:
+        raise ValueError(erro_par)
 
     objs = [classes[classe_id], classes[apoio_limpo]]
     avisos.extend(_checar_conflito_disposicoes(objs))

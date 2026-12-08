@@ -617,6 +617,46 @@ class TestCCProcedural(unittest.TestCase):
         ):
             self.assertIn(elem_id, html)
 
+        # 8. Bloqueio de pares incompatíveis em Multiclasse procedural e filtragem automática
+        resp_pal_trap = self.client.post(
+            "/api/cc/procedural",
+            json={
+                "modo_classe": "multiclasse",
+                "classe_id": "paladino",
+                "classes_secundarias_ids": ["trapaceiro"],
+                "raca_id": "humano",
+                "nivel": 1,
+            },
+        )
+        self.assertEqual(resp_pal_trap.status_code, 400)
+
+        for sd in range(1, 16):
+            f_trap = gerar_personagem_procedural_cc(
+                {
+                    "modo_classe": "multiclasse",
+                    "classe_id": None,
+                    "classes_secundarias_ids": ["trapaceiro"],
+                    "nivel": 1,
+                    "seed": sd,
+                }
+            )
+            self.assertNotIn(f_trap["cabecalho"]["classe_id"], {"paladino", "cavaleiro"})
+
+        for sd in range(1, 10):
+            f_pal_mago = gerar_personagem_procedural_cc(
+                {
+                    "modo_classe": "multiclasse",
+                    "classe_id": "paladino",
+                    "classes_secundarias_ids": ["mago"],
+                    "raca_id": None,
+                    "nivel": 1,
+                    "seed": sd,
+                }
+            )
+            self.assertIn(f_pal_mago["cabecalho"]["raca_id"], {"elfo", "meio_elfo"})
+            if f_pal_mago["cabecalho"]["raca_id"] == "meio_elfo":
+                self.assertEqual(f_pal_mago["meta_procedural"]["payload_gerado"]["linhagem_meio_elfo"], "elfica")
+
 
 if __name__ == "__main__":
     unittest.main()

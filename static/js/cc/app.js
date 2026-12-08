@@ -169,23 +169,31 @@
 
   window.CCApp.atualizarResumosEtapas = atualizarResumosEtapas;
 
-  function ehApoioValidoClasseMeia(princId, apoioId, racaIdOpt = null, linhagemOpt = null) {
-    if (!princId || !apoioId || princId === apoioId) return false;
-    if (apoioId === "paladino") return false;
-    if ((apoioId === "trapaceiro" || apoioId === "assassino") && (princId === "cavaleiro" || princId === "paladino")) {
-      return false;
-    }
-    if (apoioId === "barbaro" && princId === "cavaleiro") return false;
-    if ((princId === "barbaro" || apoioId === "barbaro") && ["mago", "ilusionista"].includes(princId === "barbaro" ? apoioId : princId)) {
-      return false;
-    }
-    if (["mago", "ilusionista", "druida"].includes(apoioId) && (princId === "cavaleiro" || princId === "paladino")) {
+  function ehParClassesCompativel(clsA, clsB, racaIdOpt = null, linhagemOpt = null, modoClasse = "multiclasse") {
+    if (!clsA || !clsB || clsA === clsB) return false;
+    const par = new Set([clsA, clsB]);
+    if (par.has("paladino") && (par.has("trapaceiro") || par.has("assassino") || par.has("druida"))) return false;
+    if (par.has("cavaleiro") && (par.has("trapaceiro") || par.has("assassino") || par.has("barbaro"))) return false;
+    if (par.has("barbaro") && (par.has("mago") || par.has("ilusionista"))) return false;
+
+    if (
+      (par.has("cavaleiro") || par.has("paladino")) &&
+      (par.has("mago") || par.has("ilusionista") || par.has("druida"))
+    ) {
       const rId = racaIdOpt ?? estado.raca_id;
       const linEf = linhagemOpt ?? estado.linhagem_meio_elfo ?? "elfica";
       const linElfica = rId === "elfo" || (rId === "meio_elfo" && linEf === "elfica");
       if (!linElfica) return false;
     }
+
+    if ((modoClasse === "classe_e_meia" || modoClasse === "classe_e_meia_tardia") && clsB === "paladino") {
+      return false;
+    }
     return true;
+  }
+
+  function ehApoioValidoClasseMeia(princId, apoioId, racaIdOpt = null, linhagemOpt = null) {
+    return ehParClassesCompativel(princId, apoioId, racaIdOpt, linhagemOpt, "classe_e_meia");
   }
 
   function chaveDvClasse(c) {
@@ -236,36 +244,89 @@
       "Classe-e-Meia Tardia (Apoio pós-Nv. 1): Adiciona uma Classe de Apoio a partir de um nível >= 2. O apoio começa no Nv. 0 ao entrar e sobe +1 a cada 2 níveis após a entrada, preservando o PV anterior e somando +50% do XP da Apoio apenas nos níveis pós-entrada.",
   };
 
-  function popularConceitosClasse() {
-    const preencherSelect = (id, lista, rotuloPadrao) => {
-      const sel = document.getElementById(id);
-      if (sel && sel.options.length <= 1 && lista.length) {
-        sel.innerHTML =
-          `<option value="">${escapeHtml(rotuloPadrao)}</option>` +
-          lista.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)}</option>`).join("");
+  function atualizarSelectConceitosCombinados(selectId, cardId, lista, rotuloPadrao) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const valorAtual = sel.value || "";
+    sel.innerHTML =
+      `<option value="">${escapeHtml(rotuloPadrao)}</option>` +
+      lista.map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)}</option>`).join("");
+    const aindaValido = lista.some((c) => c.id === valorAtual);
+    sel.value = aindaValido ? valorAtual : "";
+    if (!aindaValido && cardId) {
+      const card = document.getElementById(cardId);
+      if (card) {
+        card.innerHTML = "";
+        card.classList.add("oculto");
       }
-    };
+    }
+  }
+
+  function popularConceitosClasse() {
+    const isHumanoManual = estado.raca_id === "humano";
+    const procRacaVal = document.getElementById("cc-proc-raca")?.value || "";
+    const isHumanoProc = procRacaVal === "humano";
+
+    const filtrarMulti = (lista, isHum) =>
+      isHum ? lista : lista.filter((c) => !c.requer_humano && (!Array.isArray(c.secs) || c.secs.length < 2));
+
     const conceitosMulti = obterConceitosMulticlasse();
     const conceitosMeia = obterConceitosClasseMeia();
-    preencherSelect("cc-conceito-multiclasse", conceitosMulti, "Personalizado (escolha as classes abaixo)");
-    preencherSelect("cc-proc-conceito-multiclasse", conceitosMulti, "Personalizado / Aleatório (escolha abaixo)");
-    preencherSelect("cc-conceito-classe-meia", conceitosMeia, "Personalizado (escolha as classes abaixo)");
-    preencherSelect("cc-proc-conceito-classe-meia", conceitosMeia, "Personalizado / Aleatório (escolha abaixo)");
+    atualizarSelectConceitosCombinados(
+      "cc-conceito-multiclasse",
+      "cc-conceito-multiclasse-card",
+      filtrarMulti(conceitosMulti, isHumanoManual),
+      "Personalizado (escolha as classes abaixo)"
+    );
+    atualizarSelectConceitosCombinados(
+      "cc-proc-conceito-multiclasse",
+      "cc-proc-conceito-multiclasse-card",
+      filtrarMulti(conceitosMulti, isHumanoProc),
+      "Personalizado / Aleatório (escolha abaixo)"
+    );
+    atualizarSelectConceitosCombinados(
+      "cc-conceito-classe-meia",
+      "cc-conceito-classe-meia-card",
+      conceitosMeia,
+      "Personalizado (escolha as classes abaixo)"
+    );
+    atualizarSelectConceitosCombinados(
+      "cc-proc-conceito-classe-meia",
+      "cc-proc-conceito-classe-meia-card",
+      conceitosMeia,
+      "Personalizado / Aleatório (escolha abaixo)"
+    );
+  }
+
+  function aplicarVisibilidadeOpcoesModo(sel, permiteNv1, permiteTardia) {
+    const toggleOpt = (val, permitido) => {
+      const opt = sel.querySelector(`option[value="${val}"]`);
+      if (opt) {
+        opt.hidden = !permitido;
+        opt.disabled = !permitido;
+      }
+    };
+    toggleOpt("multiclasse", permiteNv1);
+    toggleOpt("classe_e_meia", permiteNv1);
+    toggleOpt("classe_e_meia_tardia", permiteTardia);
   }
 
   function sincronizarOpcoesModoClassePorNivel() {
     const selModo = document.getElementById("cc-modo-classe");
     if (selModo) {
-      const nvNum = parseInt(estado.nivel, 10);
-      const permiteTardiaManual =
-        estado.nivel === "aleatorio" || estado.nivel === "aleatorio_24" || (!Number.isNaN(nvNum) && nvNum >= 2);
-      const optTardia = selModo.querySelector('option[value="classe_e_meia_tardia"]');
-      if (optTardia) {
-        optTardia.hidden = !permiteTardiaManual;
-        optTardia.disabled = !permiteTardiaManual;
-      }
-      if (!permiteTardiaManual && estado.modo_classe === "classe_e_meia_tardia") {
+      const nvStr = String(estado.nivel || "1");
+      const nvNum = parseInt(nvStr, 10);
+      const isAleat = nvStr === "aleatorio" || nvStr === "aleatorio_24";
+      const permiteNv1 = isAleat || nvNum === 1;
+      const permiteTardia = isAleat || (!Number.isNaN(nvNum) && nvNum >= 2);
+      aplicarVisibilidadeOpcoesModo(selModo, permiteNv1, permiteTardia);
+
+      if (!permiteTardia && estado.modo_classe === "classe_e_meia_tardia") {
         estado.modo_classe = "classe_e_meia";
+      } else if (!permiteNv1 && estado.modo_classe === "classe_e_meia") {
+        estado.modo_classe = "classe_e_meia_tardia";
+      } else if (!permiteNv1 && estado.modo_classe === "multiclasse") {
+        estado.modo_classe = "simples";
       }
     }
 
@@ -274,16 +335,21 @@
     if (selProcModo && selProcNivel) {
       const nvRaw = String(selProcNivel.value || "1");
       const nvProc = parseInt(nvRaw, 10);
-      const permiteTardiaProc = nvRaw.startsWith("aleatorio") || (!Number.isNaN(nvProc) && nvProc >= 2);
-      const optTardiaProc = selProcModo.querySelector('option[value="classe_e_meia_tardia"]');
-      if (optTardiaProc) {
-        optTardiaProc.hidden = !permiteTardiaProc;
-        optTardiaProc.disabled = !permiteTardiaProc;
-      }
+      const isAleatProc = nvRaw.startsWith("aleatorio");
+      const permiteNv1Proc = isAleatProc || nvProc === 1;
+      const permiteTardiaProc = isAleatProc || (!Number.isNaN(nvProc) && nvProc >= 2);
+      aplicarVisibilidadeOpcoesModo(selProcModo, permiteNv1Proc, permiteTardiaProc);
+
       if (!permiteTardiaProc && selProcModo.value === "classe_e_meia_tardia") {
         selProcModo.value = "simples";
-        const descProcModo = document.getElementById("cc-proc-modo-desc");
-        if (descProcModo) descProcModo.textContent = DESCRICOES_MODO_CLASSE.simples;
+      } else if (!permiteNv1Proc && selProcModo.value === "classe_e_meia") {
+        selProcModo.value = "classe_e_meia_tardia";
+      } else if (!permiteNv1Proc && selProcModo.value === "multiclasse") {
+        selProcModo.value = "simples";
+      }
+      const descProcModo = document.getElementById("cc-proc-modo-desc");
+      if (descProcModo) {
+        descProcModo.textContent = DESCRICOES_MODO_CLASSE[selProcModo.value] || DESCRICOES_MODO_CLASSE.simples;
       }
     }
   }
@@ -324,7 +390,10 @@
     const regras = estado.opcoes.multiclasse_regras || {};
 
     if (isMulti && selSec1) {
-      const disp1 = classes.filter((c) => c.id !== estado.classe_id);
+      const racaEf = estado.raca_id === "aleatorio" ? "elfo" : estado.raca_id;
+      const disp1 = classes.filter((c) =>
+        ehParClassesCompativel(estado.classe_id, c.id, racaEf, estado.linhagem_meio_elfo, "multiclasse")
+      );
       let sec1 = estado.classes_secundarias_ids?.[0];
       if (!disp1.some((c) => c.id === sec1)) {
         sec1 = (disp1.find((c) => c.id === "mago") || disp1[0])?.id || "";
@@ -339,7 +408,12 @@
       let sec2 = isHumano ? (estado.classes_secundarias_ids?.[1] || "") : "";
       if (sec2 === estado.classe_id || sec2 === sec1) sec2 = "";
       if (isHumano && selSec2) {
-        const disp2 = classes.filter((c) => c.id !== estado.classe_id && c.id !== sec1);
+        const disp2 = classes.filter(
+          (c) =>
+            ehParClassesCompativel(estado.classe_id, c.id, "humano", null, "multiclasse") &&
+            ehParClassesCompativel(sec1, c.id, "humano", null, "multiclasse")
+        );
+        if (!disp2.some((c) => c.id === sec2)) sec2 = "";
         selSec2.innerHTML =
           `<option value="">Nenhuma (apenas 2 classes)</option>` +
           disp2
@@ -816,7 +890,10 @@
       const regras = estado.opcoes.multiclasse_regras || {};
 
       if (isMulti && selProcSec1) {
-        const disp1 = classes.filter((c) => c.id !== procClasseId);
+        const racaEfProc = procRacaId || "elfo";
+        const disp1 = procClasseId
+          ? classes.filter((c) => ehParClassesCompativel(procClasseId, c.id, racaEfProc, "elfica", "multiclasse"))
+          : classes;
         let sec1Val = overrides.sec1 !== undefined ? overrides.sec1 : selProcSec1.value;
         if (!disp1.some((c) => c.id === sec1Val)) sec1Val = "";
         selProcSec1.innerHTML =
@@ -829,13 +906,17 @@
             .join("");
         selProcSec1.value = sec1Val;
 
-        const podeTerSec2 = (!procRacaId || procRacaId === "humano") && Boolean(sec1Val);
+        const podeTerSec2 = procRacaId === "humano" && Boolean(sec1Val);
         boxProcSec2?.classList.toggle("oculto", !podeTerSec2);
 
         let sec2Val = podeTerSec2 ? (overrides.sec2 !== undefined ? overrides.sec2 : (selProcSec2?.value || "")) : "";
         if (sec2Val === procClasseId || sec2Val === sec1Val) sec2Val = "";
         if (podeTerSec2 && selProcSec2) {
-          const disp2 = classes.filter((c) => c.id !== procClasseId && c.id !== sec1Val);
+          const disp2 = classes.filter(
+            (c) =>
+              (!procClasseId || ehParClassesCompativel(procClasseId, c.id, "humano", null, "multiclasse")) &&
+              ehParClassesCompativel(sec1Val, c.id, "humano", null, "multiclasse")
+          );
           if (!disp2.some((c) => c.id === sec2Val)) sec2Val = "";
           selProcSec2.innerHTML =
             `<option value="">Nenhuma (apenas 2 classes)</option>` +
@@ -846,6 +927,8 @@
               )
               .join("");
           selProcSec2.value = sec2Val;
+        } else if (selProcSec2) {
+          selProcSec2.value = "";
         }
 
         if (infoProcMulti) {

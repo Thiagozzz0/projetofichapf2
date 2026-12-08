@@ -53,6 +53,7 @@ from motor.motor_cc.multiclasse import (
     eh_modo_classe_e_meia,
     obter_ouro_inicial_combinado,
     validar_combinacao_classes,
+    verificar_incompatibilidade_par_classes,
 )
 from motor.motor_cc.proficiencias import obter_proficiencias_combinadas_cc
 
@@ -796,23 +797,35 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
 
     excluir_classes: set[str] = set()
     if not classe_forcada or eh_aleatorio(classe_forcada):
+        classes_map = mapa_classes()
+        raca_check = (
+            raca_forcada
+            if (raca_forcada and not eh_aleatorio(raca_forcada))
+            else ("humano" if (modo_classe == "multiclasse" and len(secs_limpas) >= 2) else "elfo")
+        )
         if modo_classe == "multiclasse" and secs_limpas:
-            excluir_classes.update(secs_limpas)
+            for cid in classes_map:
+                if cid in secs_limpas or any(
+                    verificar_incompatibilidade_par_classes(
+                        cid,
+                        sec,
+                        raca_id=raca_check,
+                        linhagem_meio_elfo="elfica",
+                        modo_classe="multiclasse",
+                    )
+                    for sec in secs_limpas
+                ):
+                    excluir_classes.add(cid)
         elif eh_modo_classe_e_meia(modo_classe) and apoio_limpo:
-            excluir_classes.add(apoio_limpo)
-            if apoio_limpo in {"mago", "ilusionista"}:
-                excluir_classes.add("barbaro")
-            elif apoio_limpo == "barbaro":
-                excluir_classes.update({"cavaleiro", "mago", "ilusionista"})
-            elif apoio_limpo in {"trapaceiro", "assassino"}:
-                excluir_classes.update({"cavaleiro", "paladino"})
-            if (
-                apoio_limpo in {"mago", "ilusionista", "druida"}
-                and raca_forcada
-                and not eh_aleatorio(raca_forcada)
-                and raca_forcada not in {"elfo", "meio_elfo"}
-            ):
-                excluir_classes.update({"cavaleiro", "paladino"})
+            for cid in classes_map:
+                if cid == apoio_limpo or verificar_incompatibilidade_par_classes(
+                    cid,
+                    apoio_limpo,
+                    raca_id=raca_check,
+                    linhagem_meio_elfo="elfica",
+                    modo_classe=modo_classe,
+                ):
+                    excluir_classes.add(cid)
 
     # 1. Atributos e Classe (+ conceito específico da classe, quando escolhido)
     classe_id, papel_classe_obj, valores_base, rolagens = _escolher_classe_e_atributos(
@@ -826,14 +839,17 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
     )
 
     # 2. Raça, Linhagem, Classes Combinadas, Nome e Disposição
+    cids_par = (
+        [classe_id, *secs_limpas]
+        if modo_classe == "multiclasse"
+        else ([classe_id, apoio_limpo] if apoio_limpo else [classe_id])
+    )
+    precisa_elfo = bool({"cavaleiro", "paladino"} & set(cids_par)) and bool({"mago", "ilusionista", "druida"} & set(cids_par))
+
     if not raca_forcada or eh_aleatorio(raca_forcada):
         if modo_classe == "multiclasse" and len(secs_limpas) >= 2:
             raca_id = "humano"
-        elif (
-            eh_modo_classe_e_meia(modo_classe)
-            and classe_id in {"cavaleiro", "paladino"}
-            and apoio_limpo in {"mago", "ilusionista", "druida"}
-        ):
+        elif precisa_elfo:
             raca_id = rng.choice(["elfo", "meio_elfo"])
         else:
             raca_id = escolher_raca_cc(classe_id, raca_forcada, rng, uniforme=eh_aleatorio(raca_forcada))
@@ -844,12 +860,7 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
     atributo_secundario_meio_elfo = None
     if raca_id == "meio_elfo":
         lin_raw = str(dados_in.get("linhagem_meio_elfo") or "").strip()
-        if (
-            eh_modo_classe_e_meia(modo_classe)
-            and classe_id in {"cavaleiro", "paladino"}
-            and apoio_limpo in {"mago", "ilusionista", "druida"}
-            and (not lin_raw or eh_aleatorio(lin_raw))
-        ):
+        if precisa_elfo and (not lin_raw or eh_aleatorio(lin_raw)):
             linhagem_meio_elfo = "elfica"
         else:
             linhagem_meio_elfo = rng.choice(["elfica", "humana"]) if (not lin_raw or eh_aleatorio(lin_raw)) else lin_raw

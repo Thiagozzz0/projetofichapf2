@@ -459,6 +459,60 @@ class TestCCMulticlasseEClasseMeia(unittest.TestCase):
         html_txt = self.client.get("/cc").get_data(as_text=True)
         self.assertIn("cc-box-nivel-entrada-apoio", html_txt)
 
+    def test_multiclasse_bloqueia_classes_incompativeis(self) -> None:
+        """Multiclasse bloqueia pares incompatíveis (ex.: Paladino + Trapaceiro) e exige Elfo/Meio-Elfo élfico quando aplicável."""
+        attrs = self._attrs_base_padrao()
+        incompativeis = [
+            ("humano", "paladino", ["trapaceiro"]),
+            ("humano", "paladino", ["assassino"]),
+            ("humano", "paladino", ["druida"]),
+            ("humano", "cavaleiro", ["trapaceiro"]),
+            ("humano", "cavaleiro", ["assassino"]),
+            ("humano", "cavaleiro", ["barbaro"]),
+            ("humano", "barbaro", ["mago"]),
+            ("humano", "barbaro", ["ilusionista"]),
+            ("humano", "paladino", ["mago"]),
+        ]
+        for raca_id, princ, secs in incompativeis:
+            with self.subTest(raca_id=raca_id, princ=princ, secs=secs):
+                with self.assertRaises(ValueError):
+                    gerar_ficha_cc(
+                        {
+                            "raca_id": raca_id,
+                            "classe_id": princ,
+                            "modo_classe": "multiclasse",
+                            "classes_secundarias_ids": secs,
+                            "nivel": 1,
+                            "atributos_base": attrs,
+                        }
+                    )
+                resp = self.client.post(
+                    "/api/cc/gerar",
+                    json={
+                        "raca_id": raca_id,
+                        "classe_id": princ,
+                        "modo_classe": "multiclasse",
+                        "classes_secundarias_ids": secs,
+                        "nivel": 1,
+                        "atributos_base": attrs,
+                    },
+                )
+                self.assertEqual(resp.status_code, 400)
+
+        ficha_elfo = gerar_ficha_cc(
+            {
+                "raca_id": "elfo",
+                "classe_id": "paladino",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["mago"],
+                "nivel": 1,
+                "atributos_base": attrs,
+                "auto_completar_feiticos": True,
+                "seed": 55,
+            }
+        )
+        self.assertEqual(ficha_elfo["cabecalho"]["classes_ids"], ["paladino", "mago"])
+
 
 if __name__ == "__main__":
     unittest.main()
