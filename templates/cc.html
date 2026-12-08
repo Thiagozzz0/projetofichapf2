@@ -126,14 +126,14 @@
 
       <form id="form-cc-gerador" class="oculto" role="tabpanel" aria-labelledby="btn-cc-aba-manual">
         <div class="cc-etapas">
-          <!-- Etapa 1: Atributos -->
+          <!-- Etapa 1: Estilo de Rolagem & Estilo de HP -->
           <div class="cc-etapa-card">
             <button type="button" class="cc-etapa-header" data-cc-toggle="cc-corpo-atributos" aria-expanded="true" aria-controls="cc-corpo-atributos">
               <span class="cc-etapa-esq">
                 <span class="cc-etapa-num">1</span>
                 <span>
-                  <span class="cc-etapa-titulo">Atributos &amp; Estilo de HP</span>
-                  <span class="cc-etapa-sub">Escolha o método de rolagem dos atributos e o estilo de Pontos de Vida logo no início</span>
+                  <span class="cc-etapa-titulo">Estilo de Rolagem &amp; Estilo de HP</span>
+                  <span class="cc-etapa-sub">Escolha primeiro o método de rolagem dos atributos e o estilo de Pontos de Vida</span>
                 </span>
               </span>
               <span class="cc-etapa-dir">
@@ -151,32 +151,17 @@
                 </div>
                 <p id="cc-regra-pv-desc" class="cc-nota" style="margin: 0">Rola o Dado de Vida desde o 1º nível (padrão), recebe o valor cheio no 1º nível ou rola 2x no 1º nível ficando com o maior.</p>
               </div>
-
-              <div class="cc-attr-barra">
-                <span id="cc-attr-status-texto" class="cc-nota" style="margin: 0"></span>
-                <div style="display: flex; gap: 8px; flex-wrap: wrap">
-                  <button type="button" id="btn-cc-rolar-atributos" class="cc-btn cc-btn-primario cc-btn-mini">🎲 Rolar Dados</button>
-                  <button type="button" id="btn-cc-otimizar-classe" class="cc-btn cc-btn-secundario cc-btn-mini">⚡ Otimizar p/ Classe</button>
-                </div>
-              </div>
-
-              <div id="cc-atributos-grid" class="cc-atributos-grid"></div>
-
-              <div id="cc-sugestoes-old-school" class="cc-sugestoes-box oculto">
-                <strong style="font-size: 0.84rem">Classes recomendadas pelos dados sorteados (Old School):</strong>
-                <div id="cc-sugestoes-lista" class="cc-sugestoes-lista"></div>
-              </div>
             </div>
           </div>
 
-          <!-- Etapa 2: Identificação, Raça e Classe -->
+          <!-- Etapa 2: Identificação, Raça, Classe & Atributos -->
           <div class="cc-etapa-card">
             <button type="button" class="cc-etapa-header" data-cc-toggle="cc-corpo-raca-classe" aria-expanded="false" aria-controls="cc-corpo-raca-classe">
               <span class="cc-etapa-esq">
                 <span class="cc-etapa-num">2</span>
                 <span>
-                  <span class="cc-etapa-titulo">Identificação, Raça &amp; Classe</span>
-                  <span class="cc-etapa-sub">Nome, Raça (com linhagem de Meio-Elfo), Classe, Nível (1–24) e Disposição</span>
+                  <span class="cc-etapa-titulo">Identificação, Raça, Classe &amp; Atributos</span>
+                  <span class="cc-etapa-sub">Nome, Raça, Classe, valores dos atributos, rolagem, otimização e Primários/Secundários (SIEGE)</span>
                 </span>
               </span>
               <span class="cc-etapa-dir">
@@ -270,35 +255,45 @@
                   <select id="cc-meio-elfo-secundario"></select>
                 </div>
               </div>
+
+              <!-- Subseção de Atributos (logo após Classe) -->
+              <div class="cc-subsecao-etapa">
+                <div class="cc-subsecao-topo">
+                  <h4>Atributos (Rolagem, Valores &amp; Otimização)</h4>
+                </div>
+                <div class="cc-attr-barra">
+                  <span id="cc-attr-status-texto" class="cc-nota" style="margin: 0"></span>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                    <button type="button" id="btn-cc-rolar-atributos" class="cc-btn cc-btn-primario cc-btn-mini">🎲 Rolar Dados</button>
+                    <button type="button" id="btn-cc-otimizar-classe" class="cc-btn cc-btn-secundario cc-btn-mini">⚡ Otimizar p/ Classe</button>
+                  </div>
+                </div>
+
+                <div id="cc-atributos-grid" class="cc-atributos-grid"></div>
+
+                <div id="cc-sugestoes-old-school" class="cc-sugestoes-box oculto">
+                  <strong style="font-size: 0.84rem">Classes recomendadas pelos dados sorteados (Old School):</strong>
+                  <div id="cc-sugestoes-lista" class="cc-sugestoes-lista"></div>
+                </div>
+              </div>
+
+              <!-- Subseção de Primários & Secundários (SIEGE) -->
+              <div id="cc-corpo-primarios" class="cc-subsecao-etapa">
+                <div class="cc-subsecao-topo">
+                  <h4>Atributos Primários &amp; Secundários (Sistema SIEGE)</h4>
+                  <span id="resumo-cc-primarios" class="cc-resumo-pill">3 Primários</span>
+                </div>
+                <p id="cc-primarios-info" class="cc-nota" style="margin-top: 0"></p>
+                <div id="cc-primarios-container" class="cc-primarios-lista"></div>
+              </div>
             </div>
           </div>
 
-          <!-- Etapa 3: Atributos Primários (SIEGE) -->
-          <div class="cc-etapa-card">
-            <button type="button" class="cc-etapa-header" data-cc-toggle="cc-corpo-primarios" aria-expanded="false" aria-controls="cc-corpo-primarios">
-              <span class="cc-etapa-esq">
-                <span class="cc-etapa-num">3</span>
-                <span>
-                  <span class="cc-etapa-titulo">Atributos Primários (Sistema SIEGE)</span>
-                  <span class="cc-etapa-sub">Primários usam CB 12 nos testes; Secundários usam CB 18</span>
-                </span>
-              </span>
-              <span class="cc-etapa-dir">
-                <span id="resumo-cc-primarios" class="cc-resumo-pill">3 Primários</span>
-                <span aria-hidden="true">▾</span>
-              </span>
-            </button>
-            <div id="cc-corpo-primarios" class="cc-etapa-corpo oculto">
-              <p id="cc-primarios-info" class="cc-nota" style="margin-top: 0"></p>
-              <div id="cc-primarios-container" class="cc-primarios-lista"></div>
-            </div>
-          </div>
-
-          <!-- Etapa 4: Equipamentos, Ouro e Sobrecarga -->
+          <!-- Etapa 3: Equipamentos, Ouro e Sobrecarga -->
           <div class="cc-etapa-card">
             <button type="button" class="cc-etapa-header" data-cc-toggle="cc-corpo-equipamentos" aria-expanded="false" aria-controls="cc-corpo-equipamentos">
               <span class="cc-etapa-esq">
-                <span class="cc-etapa-num">4</span>
+                <span class="cc-etapa-num">3</span>
                 <span>
                   <span class="cc-etapa-titulo">Equipamentos, Ouro &amp; Sobrecarga (SB)</span>
                   <span class="cc-etapa-sub">Armaduras, escudos, elmos, armas, catálogo de equipamentos e notas</span>
@@ -414,11 +409,11 @@
             </div>
           </div>
 
-          <!-- Etapa 5: Feitiços (apenas para classes conjuradoras) -->
+          <!-- Etapa 4: Feitiços (apenas para classes conjuradoras) -->
           <div id="cc-etapa-magias" class="cc-etapa-card oculto">
             <button type="button" class="cc-etapa-header" data-cc-toggle="cc-corpo-magias" aria-expanded="false" aria-controls="cc-corpo-magias">
               <span class="cc-etapa-esq">
-                <span class="cc-etapa-num">5</span>
+                <span class="cc-etapa-num">4</span>
                 <span>
                   <span class="cc-etapa-titulo">Feitiços Conhecidos / Preparados</span>
                   <span class="cc-etapa-sub">Espaços diários da classe + feitiços bônus por INT/SAB</span>

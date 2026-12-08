@@ -26,7 +26,7 @@
 
   function setupAcordeao() {
     if (window.matchMedia && window.matchMedia("(max-width: 640px)").matches) {
-      ["cc-corpo-raca-classe", "cc-corpo-primarios"].forEach((id) => {
+      ["cc-corpo-raca-classe"].forEach((id) => {
         document.getElementById(id)?.classList.add("oculto");
         const hdr = document.querySelector(`[data-cc-toggle="${id}"]`);
         if (hdr) hdr.setAttribute("aria-expanded", "false");

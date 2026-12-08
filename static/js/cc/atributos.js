@@ -114,7 +114,7 @@
       btnOtimizar.disabled = !clsAtual;
       btnOtimizar.title = clsAtual
         ? `Alocar maiores valores para ${clsAtual.nome}`
-        : "Selecione uma classe específica na Etapa 2 para otimizar automaticamente";
+        : "Selecione uma classe específica acima para otimizar automaticamente";
     }
 
     const soma = ORDEM_ATRIBUTOS.reduce((acc, k) => acc + (Number(estado.valoresBase[k]) || 0), 0);

@@ -428,8 +428,28 @@ class TestCCApiExportacao(unittest.TestCase):
         self.assertIn('id="cc-painel-procedural" class="cc-painel-procedural oculto"', html)
         self.assertIn('id="form-cc-gerador" class="oculto"', html)
         self.assertIn('id="cc-corpo-raca-classe" class="cc-etapa-corpo oculto"', html)
-        self.assertIn('id="cc-corpo-primarios" class="cc-etapa-corpo oculto"', html)
+        self.assertIn('id="cc-corpo-primarios" class="cc-subsecao-etapa"', html)
         self.assertIn('class="cc-proc-avancado"', html)
+        # Ordem lógica: Tópico 1 (Estilo rolagem + HP) antes do Tópico 2; Classe antes dos atributos/primários
+        idx_metodos = html.index('id="cc-metodos-grid"')
+        idx_hp = html.index('id="cc-regra-pv"')
+        idx_t2 = html.index('id="cc-corpo-raca-classe"')
+        idx_classe = html.index('id="cc-classe"')
+        idx_rolar = html.index('id="btn-cc-rolar-atributos"')
+        idx_otimizar = html.index('id="btn-cc-otimizar-classe"')
+        idx_grid = html.index('id="cc-atributos-grid"')
+        idx_prim = html.index('id="cc-primarios-container"')
+        self.assertLess(idx_metodos, idx_t2)
+        self.assertLess(idx_hp, idx_t2)
+        self.assertLess(idx_t2, idx_classe)
+        self.assertLess(idx_classe, idx_rolar)
+        self.assertLess(idx_classe, idx_otimizar)
+        self.assertLess(idx_rolar, idx_grid)
+        self.assertLess(idx_grid, idx_prim)
+
+        with self.client.get("/static/js/cc/app.js") as r_app_js:
+            app_js = r_app_js.get_data(as_text=True)
+        self.assertNotIn('["cc-corpo-raca-classe", "cc-corpo-primarios"]', app_js)
 
         with self.client.get("/api/cc/opcoes") as r_op:
             self.assertEqual(r_op.status_code, 200)
