@@ -8,10 +8,12 @@ import pymupdf
 
 from motor.motor_cc.atributos import ORDEM_ATRIBUTOS
 from motor.motor_cc.exportacao.comum import (
+    carregar_bytes_icone_mochila_cc,
     fmt_mod,
     fmt_movimento,
     fmt_parcela_des_ca,
     formatar_registro_pv,
+    formatar_resumo_espaco_recipientes,
     salvar_pdf_somente_leitura,
 )
 from motor.motor_cc.exportacao.pdf_oldschool import (
@@ -254,6 +256,10 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
             f"Ouro: {moedas['ouro']} po | Prata: {moedas['prata']} pp | Cobre: {moedas['cobre']} pc",
             bold_prefix="Moedas:",
         )
+        espaco_rec = formatar_resumo_espaco_recipientes(eq)
+        if espaco_rec:
+            _escrever_bloco_serif(espaco_rec, bold_prefix="Espaço da Mochila:")
+        icone_bytes = carregar_bytes_icone_mochila_cc()
         if eq.get("todos_itens_resumo"):
             for it in eq["todos_itens_resumo"]:
                 na_mochila = bool(it.get("na_mochila") or it.get("guardado_em"))
@@ -261,8 +267,12 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
                 if na_mochila:
                     if y + 11.5 > y_max:
                         _nova_pagina()
-                    desenhar_icone_mochila_bw(page, x0 + 8.0, y + 1.4, tamanho=7.0)
-                    _escrever_bloco_serif(f"{it['nome']} (SB {it['sb']}, {it['custo']}){guard}", indent=18.0)
+                    ico_rect = pymupdf.Rect(x0 + 8.0, y + 0.9, x0 + 16.2, y + 9.1)
+                    if icone_bytes:
+                        page.insert_image(ico_rect, stream=icone_bytes)
+                    else:
+                        desenhar_icone_mochila_bw(page, x0 + 8.0, y + 1.2, tamanho=7.5)
+                    _escrever_bloco_serif(f"{it['nome']} (SB {it['sb']}, {it['custo']}){guard}", indent=19.0)
                 else:
                     _escrever_bloco_serif(f"- {it['nome']} (SB {it['sb']}, {it['custo']})", indent=8.0)
         else:

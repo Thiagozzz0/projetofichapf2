@@ -113,7 +113,12 @@ def converter_pc_em_moedas(total_pc: int) -> dict[str, int]:
     prata = restante // 10
     cobre = restante % 10
     if negativo:
-        ouro = -ouro
+        if ouro > 0:
+            ouro = -ouro
+        elif prata > 0:
+            prata = -prata
+        elif cobre > 0:
+            cobre = -cobre
     return {"ouro": ouro, "prata": prata, "cobre": cobre, "total_pc": int(total_pc)}
 
 

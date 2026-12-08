@@ -11,6 +11,7 @@ from motor.motor_cc.exportacao.comum import (
     fmt_movimento,
     fmt_parcela_des_ca,
     formatar_registro_pv,
+    formatar_resumo_espaco_recipientes,
 )
 
 
@@ -115,6 +116,9 @@ def exportar_ficha_cc_txt(ficha: dict[str, Any]) -> str:
     )
     moedas = eq["moedas_restantes"]
     linhas.append(f"Moedas: Ouro: {moedas['ouro']} po | Prata: {moedas['prata']} pp | Cobre: {moedas['cobre']} pc")
+    espaco_rec = formatar_resumo_espaco_recipientes(eq)
+    if espaco_rec:
+        linhas.append(f"Espaço da Mochila: {espaco_rec}")
     if eq.get("todos_itens_resumo"):
         for it in eq["todos_itens_resumo"]:
             na_mochila = bool(it.get("na_mochila") or it.get("guardado_em"))

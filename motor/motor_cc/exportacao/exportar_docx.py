@@ -18,6 +18,7 @@ from motor.motor_cc.exportacao.comum import (
     fmt_movimento,
     fmt_parcela_des_ca,
     formatar_registro_pv,
+    formatar_resumo_espaco_recipientes,
 )
 
 _RE_XML_INVALIDO = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
@@ -317,6 +318,9 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
             f"Moedas: {moedas['ouro']} po, {moedas['prata']} pp, {moedas['cobre']} pc"
         )
     )
+    espaco_rec = formatar_resumo_espaco_recipientes(eq)
+    if espaco_rec:
+        partes.append(_xml_p(f"Espaço da Mochila: {espaco_rec}"))
     if eq.get("todos_itens_resumo"):
         itens_rows = [
             [

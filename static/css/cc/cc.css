@@ -821,6 +821,19 @@ h1, h2, h3, .cc-titulo-serif {
   padding: 0 4px;
 }
 
+.cc-ico-mochila-img {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+  vertical-align: -0.14em;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .cc-ico-mochila-img {
+  filter: invert(1);
+}
+
 .cc-chip button.cc-chip-qtd-btn {
   color: var(--cc-text);
   border: 1px solid var(--cc-border);

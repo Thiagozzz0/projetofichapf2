@@ -4,10 +4,34 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from motor.motor_cc.atributos import ORDEM_ATRIBUTOS
-from motor.motor_cc.dados import mapa_classes, mapa_magias, mapa_racas
+from motor.motor_cc.dados import RAIZ_PROJETO, mapa_classes, mapa_magias, mapa_racas
+
+CAMINHO_ICONE_MOCHILA_CC = RAIZ_PROJETO / "static" / "img" / "icone-mochila-cc.png"
+
+
+@lru_cache(maxsize=1)
+def carregar_bytes_icone_mochila_cc() -> bytes | None:
+    """Lê e mantém em cache os bytes do ícone PNG da mochila (ou None se ausente)."""
+    if not CAMINHO_ICONE_MOCHILA_CC.exists():
+        return None
+    return CAMINHO_ICONE_MOCHILA_CC.read_bytes()
+
+
+def formatar_resumo_espaco_recipientes(eq: dict[str, Any]) -> str:
+    """Formata o espaço usado/livre dos recipientes (ex.: 'Mochila: 5 usados • 3 livres (Cap. 8)')."""
+    recs = (eq.get("sobrecarga") or {}).get("gestao_recipientes", {}).get("recipientes") or []
+    if not recs:
+        return ""
+    partes = [
+        f"{r['nome']}: {r['usados']} usados • {r['livres']} livres (Cap. {r['capacidade']})"
+        for r in recs
+    ]
+    return " | ".join(partes)
 
 
 def nome_arquivo_seguro_cc(nome: str | None, classe: str | None, nivel: int, extensao: str) -> str:

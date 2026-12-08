@@ -200,12 +200,56 @@ class TestCCRecipientesCapacidade(unittest.TestCase):
         self.assertEqual([it["id"] for it in resumo if it["na_mochila"]], ["racoes_1_dia", "corda_de_canhamo_15_metros"])
 
         txt = exportar_ficha_cc_txt(ficha)
+        self.assertIn("Espaço da Mochila: Mochila: 3 usados • 5 livres (Cap. 8)", txt)
         self.assertIn("🎒 Corda de Cânhamo (15 Metros)", txt)
         self.assertIn("🎒 Ração de Viagem: 2", txt)
         self.assertLess(txt.index("Cantil"), txt.index("🎒 Corda"))
         self.assertTrue(len(exportar_ficha_cc_docx(ficha)) > 1000)
-        self.assertTrue(len(exportar_ficha_cc_pdf(ficha)) > 1000)
-        self.assertTrue(len(exportar_ficha_cc_txt_pdf(ficha)) > 1000)
+
+        import pymupdf
+        pdf_of_bytes = exportar_ficha_cc_pdf(ficha)
+        self.assertTrue(len(pdf_of_bytes) > 1000)
+        doc_of = pymupdf.open(stream=pdf_of_bytes, filetype="pdf")
+        try:
+            pag1_txt = doc_of[0].get_text("text")
+            imgs_p1 = doc_of[0].get_images()
+        finally:
+            doc_of.close()
+        self.assertNotIn("[M]", pag1_txt)
+        self.assertIn("Mochila: 3/8 (5 livres)", pag1_txt)
+        self.assertGreaterEqual(len(imgs_p1), 1)
+
+        pdf_txt_bytes = exportar_ficha_cc_txt_pdf(ficha)
+        self.assertTrue(len(pdf_txt_bytes) > 1000)
+        doc_txt = pymupdf.open(stream=pdf_txt_bytes, filetype="pdf")
+        try:
+            txt_p1 = doc_txt[0].get_text("text")
+            imgs_txt = doc_txt[0].get_images()
+        finally:
+            doc_txt.close()
+        self.assertIn("Espaço da Mochila:", txt_p1)
+        self.assertIn("3 usados", txt_p1)
+        self.assertGreaterEqual(len(imgs_txt), 1)
+
+    def test_icone_mochila_e_conversao_moedas_negativas(self) -> None:
+        """Valida PNG da mochila, conversão de saldo negativo < 1 po e presença no renderizador web."""
+        from motor.motor_cc.equipamentos import converter_pc_em_moedas
+        from motor.motor_cc.exportacao.comum import CAMINHO_ICONE_MOCHILA_CC, carregar_bytes_icone_mochila_cc
+
+        self.assertTrue(CAMINHO_ICONE_MOCHILA_CC.exists())
+        b = carregar_bytes_icone_mochila_cc()
+        self.assertIsNotNone(b)
+        self.assertTrue(b.startswith(b"\x89PNG"))
+
+        self.assertEqual(converter_pc_em_moedas(-53), {"ouro": 0, "prata": -5, "cobre": 3, "total_pc": -53})
+        self.assertEqual(converter_pc_em_moedas(-7), {"ouro": 0, "prata": 0, "cobre": -7, "total_pc": -7})
+        self.assertEqual(converter_pc_em_moedas(-253), {"ouro": -2, "prata": 5, "cobre": 3, "total_pc": -253})
+
+        with self.client.get("/static/js/cc/render_ficha.js") as r_js:
+            js = r_js.get_data(as_text=True)
+        self.assertIn("icone-mochila-cc.png", js)
+        self.assertIn("usados", js)
+        self.assertIn("livres", js)
 
     def test_cabaca_garrafa_nao_sao_recipientes_e_excesso_capacidade_divide_lote(self) -> None:
         """Cabaça/Garrafa não recebem itens; excesso além de Cap 8 fica fora da mochila."""

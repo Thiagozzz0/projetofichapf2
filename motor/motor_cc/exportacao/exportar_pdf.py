@@ -8,10 +8,17 @@ import pymupdf
 
 from motor.motor_cc.atributos import ORDEM_ATRIBUTOS
 from motor.motor_cc.dados import TEMPLATE_PDF_CC, carregar_estrutura_ficha
-from motor.motor_cc.exportacao.comum import fmt_mod, fmt_movimento, formatar_registro_pv, salvar_pdf_somente_leitura
+from motor.motor_cc.exportacao.comum import (
+    carregar_bytes_icone_mochila_cc,
+    fmt_mod,
+    fmt_movimento,
+    formatar_registro_pv,
+    salvar_pdf_somente_leitura,
+)
 from motor.motor_cc.exportacao.pdf_oldschool import (
     PRETO,
     desenhar_faixa_secao_bw,
+    desenhar_icone_mochila_bw,
     desenhar_moldura_dupla,
     desenhar_rodape_bw,
     inserir_texto_alinhado,
@@ -69,6 +76,145 @@ def _escrever_caixa(
         align=align,
         color=color,
     )
+
+
+def _quebrar_linha_helv(texto: str, font_obj: pymupdf.Font, max_w: float, fontsize: float) -> list[str]:
+    palavras = (texto or "").split()
+    if not palavras:
+        return []
+    linhas: list[str] = []
+    idx = 0
+    while idx < len(palavras):
+        atual = palavras[idx]
+        idx += 1
+        while idx < len(palavras):
+            cand = f"{atual} {palavras[idx]}"
+            if font_obj.text_length(cand, fontsize=fontsize) <= max_w:
+                atual = cand
+                idx += 1
+            else:
+                break
+        linhas.append(atual)
+    return linhas
+
+
+def _renderizar_caixa_equipamentos_pdf(
+    page: pymupdf.Page,
+    rect_coords: list[float],
+    eq: dict[str, Any],
+) -> None:
+    """Renderiza carga, espaço livre/usado da mochila e lista ordenada com ícone PNG proporcional à fonte."""
+    rect = pymupdf.Rect(rect_coords)
+    sc = eq["sobrecarga"]
+    recs = (sc.get("gestao_recipientes") or {}).get("recipientes") or []
+    itens_res = eq.get("todos_itens_resumo", [])
+    icone_bytes = carregar_bytes_icone_mochila_cc()
+
+    font_reg = pymupdf.Font("helv")
+    font_bold = pymupdf.Font("hebo")
+
+    carga_txt = f"Carga: SB {sc['sb_total']}/{sc['categoria_sobrecarga_cs']} ({sc['categoria_nome']})"
+    espaco_txt = (
+        " | ".join(f"{r['nome']}: {r['usados']}/{r['capacidade']} ({r['livres']} livres)" for r in recs)
+        if recs
+        else ""
+    )
+
+    def _montar_layout(tam: float) -> tuple[list[str], list[str], list[tuple[bool, list[str]]], float]:
+        lh = tam * 1.24
+        ico_w = tam * 0.96
+        gap_ico = 2.5
+        linhas_carga = _quebrar_linha_helv(carga_txt, font_bold, rect.width, tam)
+        linhas_esp = _quebrar_linha_helv(espaco_txt, font_reg, rect.width, max(4.5, tam - 0.3)) if espaco_txt else []
+        blocos_itens: list[tuple[bool, list[str]]] = []
+        total_linhas_itens = 0
+        for it in itens_res:
+            na_mochila = bool(it.get("na_mochila") or it.get("guardado_em"))
+            if na_mochila:
+                disp_w = max(20.0, rect.width - ico_w - gap_ico)
+                lns = _quebrar_linha_helv(f"{it['nome']} (SB {it['sb']})", font_reg, disp_w, tam)
+            else:
+                lns = _quebrar_linha_helv(f"- {it['nome']} (SB {it['sb']})", font_reg, rect.width, tam)
+            blocos_itens.append((na_mochila, lns))
+            total_linhas_itens += max(1, len(lns))
+        altura_total = (
+            (len(linhas_carga) + len(linhas_esp)) * lh
+            + 4.0
+            + total_linhas_itens * lh
+        )
+        return linhas_carga, linhas_esp, blocos_itens, altura_total
+
+    tam_escolhido = 4.5
+    layout_escolhido = _montar_layout(tam_escolhido)
+    for cand in (7.5, 7.0, 6.5, 6.0, 5.5, 5.0, 4.5):
+        lay = _montar_layout(cand)
+        tam_escolhido = cand
+        layout_escolhido = lay
+        if lay[3] <= rect.height:
+            break
+
+    linhas_carga, linhas_esp, blocos_itens, _ = layout_escolhido
+    lh = tam_escolhido * 1.24
+    y = rect.y0
+
+    for ln in linhas_carga:
+        if y + lh > rect.y1:
+            return
+        page.insert_text(
+            pymupdf.Point(rect.x0, y + tam_escolhido * 0.86),
+            ln,
+            fontsize=tam_escolhido,
+            fontname="hebo",
+            color=_COR_TINTA,
+        )
+        y += lh
+
+    tam_esp = max(4.5, tam_escolhido - 0.3)
+    for ln in linhas_esp:
+        if y + lh > rect.y1:
+            return
+        page.insert_text(
+            pymupdf.Point(rect.x0, y + tam_esp * 0.86),
+            ln,
+            fontsize=tam_esp,
+            fontname="helv",
+            color=_COR_SUBTITULO,
+        )
+        y += lh
+
+    y += 1.5
+    page.draw_line(
+        pymupdf.Point(rect.x0, y),
+        pymupdf.Point(rect.x1, y),
+        color=_COR_SUBTITULO,
+        width=0.45,
+    )
+    y += 2.5
+
+    ico_size = tam_escolhido * 0.96
+    gap_ico = 2.5
+    for na_mochila, lns in blocos_itens:
+        for idx_ln, ln in enumerate(lns):
+            if y + lh > rect.y1:
+                return
+            px = rect.x0
+            if na_mochila:
+                if idx_ln == 0:
+                    iy0 = y + (tam_escolhido * 0.86 - ico_size) * 0.5 + 0.4
+                    ico_rect = pymupdf.Rect(rect.x0, iy0, rect.x0 + ico_size, iy0 + ico_size)
+                    if icone_bytes:
+                        page.insert_image(ico_rect, stream=icone_bytes)
+                    else:
+                        desenhar_icone_mochila_bw(page, rect.x0, iy0, tamanho=ico_size, cor=_COR_TINTA)
+                px = rect.x0 + ico_size + gap_ico
+            page.insert_text(
+                pymupdf.Point(px, y + tam_escolhido * 0.86),
+                ln,
+                fontsize=tam_escolhido,
+                fontname="helv",
+                color=_COR_TINTA,
+            )
+            y += lh
 
 
 def _desenhar_losango_preenchido(page: pymupdf.Page, rect_coords: list[float]) -> None:
@@ -435,23 +581,9 @@ def exportar_ficha_cc_pdf(ficha: dict[str, Any]) -> bytes:
             min_fontsize=4.5,
         )
 
-        # 7. Equipamentos, Sobrecarga, Itens Mágicos, Poções e Moedas
+        # 7. Equipamentos, Sobrecarga, Espaço na Mochila, Itens Mágicos, Poções e Moedas
         bl_eq = blocos["equipamentos_e_moedas"]
-        sc = eq["sobrecarga"]
-        itens_res = eq.get("todos_itens_resumo", [])
-        tem_mochila = any(bool(it.get("na_mochila") or it.get("guardado_em")) for it in itens_res)
-        leg_mochila = " | [M]=Na mochila" if tem_mochila else ""
-        linhas_itens = [f"Carga: SB {sc['sb_total']}/{sc['categoria_sobrecarga_cs']} ({sc['categoria_nome']}){leg_mochila}"]
-        for it in itens_res:
-            pref = "[M] " if (it.get("na_mochila") or it.get("guardado_em")) else ""
-            linhas_itens.append(f"- {pref}{it['nome']} (SB {it['sb']})")
-        _escrever_caixa(
-            page,
-            _pad(bl_eq["itens_e_equipamentos"]["rect"]),
-            "\n".join(linhas_itens),
-            fontsize=7.5,
-            min_fontsize=4.5,
-        )
+        _renderizar_caixa_equipamentos_pdf(page, _pad(bl_eq["itens_e_equipamentos"]["rect"]), eq)
 
         if notas.get("itens_magicos"):
             _escrever_caixa(

@@ -277,12 +277,70 @@
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
-  transform: translateY(2px);
   color: var(--cc-text);
 }
 
-.cc-ico-mochila {
-  display: block;
+.cc-ico-mochila-img {
+  width: 1em;
+  height: 1em;
+  object-fit: contain;
+  vertical-align: -0.14em;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .cc-ico-mochila-img {
+  filter: invert(1);
+}
+
+.cc-mochila-espaco-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cc-mochila-espaco-card {
+  background: var(--cc-bg-soft);
+  border: 1px solid var(--cc-border-strong);
+  padding: 6px 9px;
+}
+
+.cc-mochila-espaco-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+}
+
+.cc-mochila-espaco-nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cc-mochila-espaco-contagem {
+  font-size: 0.82rem;
+  color: var(--cc-text);
+}
+
+.cc-mochila-espaco-contagem small {
+  color: var(--cc-text-muted);
+}
+
+.cc-mochila-barra {
+  margin-top: 5px;
+  height: 5px;
+  background: var(--cc-bg-card);
+  border: 1px solid var(--cc-border-strong);
+  overflow: hidden;
+}
+
+.cc-mochila-barra-fill {
+  height: 100%;
+  background: var(--cc-accent);
 }
 
 .cc-referencia-box {

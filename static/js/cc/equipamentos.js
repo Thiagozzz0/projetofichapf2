@@ -653,7 +653,9 @@
           }
           const custoTotPc = Number(it.custo_pc || 0) * qtd;
           const custoTxt = qtd > 1 ? fmtMoedasCliente(custoTotPc) : it.custo;
-          const iconeMochila = naMochilaChip ? "🎒 " : "";
+          const iconeMochila = naMochilaChip
+            ? `<img class="cc-ico-mochila-img" src="/static/img/icone-mochila-cc.png" alt="Na mochila"> `
+            : "";
           const nomeQtd = qtd > 1 ? `${escapeHtml(it.nome)}: <strong>${qtd}</strong>` : escapeHtml(it.nome);
           return `<span class="cc-chip">
             <span>${iconeMochila}${nomeQtd} (${escapeHtml(custoTxt)})${badgeExtra}</span>

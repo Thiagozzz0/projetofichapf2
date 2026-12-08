@@ -123,7 +123,7 @@
           .join("")}</ul>`
       : `<p class="cc-nota">Nenhuma habilidade de classe desbloqueada.</p>`;
 
-    const SVG_MOCHILA = `<svg class="cc-ico-mochila" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M5.5 4V3a2.5 2.5 0 0 1 5 0v1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="3" y="4" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3 8h10M5.5 10.5h5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+    const ICONE_MOCHILA_HTML = `<img class="cc-ico-mochila-img" src="/static/img/icone-mochila-cc.png" alt="Na mochila">`;
 
     const itensBrutos = Array.isArray(eq.todos_itens_resumo) ? eq.todos_itens_resumo : [];
     const itensCorpoCinto = itensBrutos.filter((it) => !(it.na_mochila || it.guardado_em));
@@ -139,19 +139,32 @@
           ...itensMochila.map((it) => {
             const locTxt = it.guardado_em ? ` <small>[em ${escapeHtml(it.guardado_em)}]</small>` : "";
             const tituloMochila = it.guardado_em ? `Na mochila (${it.guardado_em})` : "Na mochila";
-            return `<li class="cc-item-na-mochila" title="${escapeHtml(tituloMochila)}"><span class="cc-ico-mochila-wrap" aria-label="Na mochila">${SVG_MOCHILA}</span><span>${escapeHtml(it.nome)} <small>(SB ${it.sb}, ${escapeHtml(it.custo)})</small>${locTxt}</span></li>`;
+            return `<li class="cc-item-na-mochila" title="${escapeHtml(tituloMochila)}"><span class="cc-ico-mochila-wrap">${ICONE_MOCHILA_HTML}</span><span>${escapeHtml(it.nome)} <small>(SB ${it.sb}, ${escapeHtml(it.custo)})</small>${locTxt}</span></li>`;
           }),
         ].join("")}</ul>`
       : `<p class="cc-nota">Nenhum equipamento comprado.</p>`;
 
     const recsFicha = sc.gestao_recipientes?.recipientes || [];
     const recsFichaHtml = recsFicha.length
-      ? `<p class="cc-nota" style="margin-bottom: 8px"><strong>Recipientes:</strong> ${recsFicha
-          .map(
-            (r) =>
-              `${escapeHtml(r.nome)} (${r.usados}/${r.capacidade} slots${r.sb_mitigada > 0 ? ` • -${r.sb_mitigada} SB` : ""})`
-          )
-          .join(" | ")}</p>`
+      ? `<div class="cc-mochila-espaco-lista" aria-label="Espaço em recipientes">
+          ${recsFicha
+            .map((r) => {
+              const cap = Math.max(1, Number(r.capacidade) || 1);
+              const usados = Number(r.usados) || 0;
+              const livres = Number(r.livres) || 0;
+              const pct = Math.min(100, Math.round((usados / cap) * 100));
+              return `
+                <div class="cc-mochila-espaco-card">
+                  <div class="cc-mochila-espaco-topo">
+                    <span class="cc-mochila-espaco-nome">${ICONE_MOCHILA_HTML} <strong>${escapeHtml(r.nome)}</strong></span>
+                    <span class="cc-mochila-espaco-contagem"><strong>${usados}</strong> usados • <strong>${livres}</strong> livres <small>(Cap. ${cap}${r.sb_mitigada > 0 ? ` • -${r.sb_mitigada} SB` : ""})</small></span>
+                  </div>
+                  <div class="cc-mochila-barra"><div class="cc-mochila-barra-fill" style="width: ${pct}%"></div></div>
+                </div>
+              `;
+            })
+            .join("")}
+        </div>`
       : "";
     const mitigacaoTxt =
       Number(sc.sb_mitigada || 0) > 0
