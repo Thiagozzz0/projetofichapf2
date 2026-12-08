@@ -7,13 +7,16 @@ import unittest
 from app import app
 from motor.motor_cc import (
     METODOS_GERACAO,
+    PAPEIS_POR_CLASSE,
     PAPEIS_PROCEDURAIS,
     exportar_ficha_cc_docx,
     exportar_ficha_cc_pdf,
     exportar_ficha_cc_txt,
     gerar_ficha_cc,
     gerar_personagem_procedural_cc,
+    obter_proficiencias_classe_cc,
 )
+from motor.motor_cc.dados import mapa_classes, mapa_todos_equipamentos
 from motor.motor_cc.atributos import ORDEM_ATRIBUTOS, rolar_atributos
 
 
@@ -278,6 +281,56 @@ class TestCCProcedural(unittest.TestCase):
         if "flecha" in resumo:
             self.assertGreaterEqual(resumo["flecha"]["quantidade"], 12)
             self.assertIn("Flecha:", resumo["flecha"]["nome"])
+
+    def test_papeis_por_classe_e_ordem_ui_procedural(self) -> None:
+        # 1. Todas as 13 classes possuem exatamente 4 papéis em PAPEIS_POR_CLASSE e em /api/cc/opcoes
+        classes_ids = set(mapa_classes().keys())
+        self.assertEqual(set(PAPEIS_POR_CLASSE.keys()), classes_ids)
+        catalogo = mapa_todos_equipamentos()
+
+        r_op = self.client.get("/api/cc/opcoes")
+        self.assertEqual(r_op.status_code, 200)
+        papeis_op = r_op.get_json()["papeis_por_classe"]
+        self.assertEqual(set(papeis_op.keys()), classes_ids)
+
+        for cid in classes_ids:
+            lista = PAPEIS_POR_CLASSE[cid]
+            self.assertEqual(len(lista), 4, f"Classe {cid} deveria ter 4 papéis")
+            self.assertEqual(len(papeis_op[cid]), 4)
+            prof_armas = set(obter_proficiencias_classe_cc(cid)["armas"])
+            for p in lista:
+                self.assertEqual(len(p["prioridade_atributos"]), 6)
+                for arma_id in [*p["armas_primarias"], *p["armas_secundarias"]]:
+                    self.assertIn(arma_id, catalogo, f"Arma inexistente {arma_id} em {cid}/{p['id']}")
+                    self.assertIn(arma_id, prof_armas, f"Arma sem proficiência {arma_id} em {cid}/{p['id']}")
+
+        # 2. Combatente Arqueiro prioriza Destreza e usa arco sem escudo; Baluarte usa escudo e arma corpo a corpo
+        arq = gerar_personagem_procedural_cc(
+            {"classe_id": "combatente", "papel_classe": "arqueiro", "metodo_geracao": "heroico_4d6", "seed": 50}
+        )
+        self.assertEqual(arq["meta_procedural"]["papel_classe"], "arqueiro")
+        self.assertIsNone(arq["equipamentos"]["escudo"])
+        self.assertTrue(any(a["id"] in ("arco_longo", "arco_curto") for a in arq["equipamentos"]["armas"]))
+        self.assertGreaterEqual(arq["atributos"]["atributos"]["destreza"]["base"], arq["atributos"]["atributos"]["forca"]["base"])
+
+        bal = gerar_personagem_procedural_cc(
+            {"classe_id": "combatente", "papel_classe": "baluarte", "metodo_geracao": "heroico_4d6", "seed": 50}
+        )
+        self.assertEqual(bal["meta_procedural"]["papel_classe"], "baluarte")
+        self.assertIsNotNone(bal["equipamentos"]["escudo"])
+
+        # 3. papel_classe='aleatorio' sorteia um papel válido e papel inválido retorna 400
+        aleat = gerar_personagem_procedural_cc({"classe_id": "mago", "papel_classe": "aleatorio", "seed": 77})
+        self.assertIn(aleat["meta_procedural"]["papel_classe"], [p["id"] for p in PAPEIS_POR_CLASSE["mago"]])
+
+        r_inv = self.client.post("/api/cc/procedural", json={"classe_id": "mago", "papel_classe": "invalido"})
+        self.assertEqual(r_inv.status_code, 400)
+        self.assertIn("erro", r_inv.get_json())
+
+        # 4. Na UI /cc, Classe aparece antes de Papel na Mesa e o campo Papel inicia oculto
+        html = self.client.get("/cc").get_data(as_text=True)
+        self.assertIn('id="cc-box-proc-papel" class="cc-campo oculto"', html)
+        self.assertLess(html.index('id="cc-proc-classe"'), html.index('id="cc-box-proc-papel"'))
 
 
 if __name__ == "__main__":

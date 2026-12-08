@@ -107,6 +107,524 @@ PRIORIDADE_ATRIBUTOS_CLASSE: dict[str, tuple[str, ...]] = {
     "ilusionista": ("inteligencia", "destreza", "carisma", "constituicao", "sabedoria", "forca"),
 }
 
+PAPEIS_POR_CLASSE: dict[str, list[dict[str, Any]]] = {
+    "combatente": [
+        {
+            "id": "baluarte",
+            "nome": "Baluarte (Escudo & Linha de Frente)",
+            "descricao": "Alta Constituição e defesa pesada com escudo para segurar a vanguarda.",
+            "prioridade_atributos": ("forca", "constituicao", "destreza", "sabedoria", "carisma", "inteligencia"),
+            "usar_escudo": True,
+            "armas_primarias": ["espada_longa", "maca_pesada", "machado_de_batalha", "espada_curta"],
+            "armas_secundarias": ["adaga", "lanca"],
+        },
+        {
+            "id": "duas_maos",
+            "nome": "Destruidor (Armas de Duas Mãos)",
+            "descricao": "Foco total em Força e dano massivo sem escudo.",
+            "prioridade_atributos": ("forca", "constituicao", "destreza", "sabedoria", "carisma", "inteligencia"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_duas_maos", "machado_duas_maos", "espada_bastarda", "alabarda"],
+            "armas_secundarias": ["espada_curta", "adaga"],
+        },
+        {
+            "id": "arqueiro",
+            "nome": "Arqueiro de Elite (Longo Alcance)",
+            "descricao": "Destreza elevada para domínio de arcos e combate à distância.",
+            "prioridade_atributos": ("destreza", "forca", "constituicao", "sabedoria", "inteligencia", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["arco_longo", "arco_curto"],
+            "armas_secundarias": ["espada_curta", "adaga"],
+        },
+        {
+            "id": "esgrimista",
+            "nome": "Duelista Ágil (Esgrima)",
+            "descricao": "Equilíbrio entre Destreza e Força com lâminas leves e rápidas.",
+            "prioridade_atributos": ("forca", "destreza", "constituicao", "carisma", "sabedoria", "inteligencia"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_rapieira", "espada_longa", "espada_curta"],
+            "armas_secundarias": ["adaga", "arco_curto"],
+        },
+    ],
+    "barbaro": [
+        {
+            "id": "berserker",
+            "nome": "Berserker Selvagem (Duas Mãos)",
+            "descricao": "Fúria bruta com armas pesadas de duas mãos e vigor extremo.",
+            "prioridade_atributos": ("forca", "constituicao", "destreza", "sabedoria", "carisma", "inteligencia"),
+            "usar_escudo": False,
+            "armas_primarias": ["machado_duas_maos", "espada_duas_maos", "espada_bastarda"],
+            "armas_secundarias": ["machado_mao_arremesso", "adaga"],
+        },
+        {
+            "id": "saqueador",
+            "nome": "Saqueador Tribal (Machado & Escudo)",
+            "descricao": "Resistência em combate próximo e versatilidade com armas de arremesso.",
+            "prioridade_atributos": ("constituicao", "forca", "destreza", "sabedoria", "carisma", "inteligencia"),
+            "usar_escudo": False,
+            "armas_primarias": ["machado_de_batalha", "espada_longa", "martelo_guerra"],
+            "armas_secundarias": ["lanca", "machado_mao_arremesso"],
+        },
+        {
+            "id": "cacador_ermo",
+            "nome": "Caçador dos Ermos (Arco & Lança)",
+            "descricao": "Batedor rústico ágil focado em emboscadas e caça.",
+            "prioridade_atributos": ("destreza", "constituicao", "forca", "sabedoria", "inteligencia", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["arco_curto", "lanca"],
+            "armas_secundarias": ["machado_de_batalha", "adaga"],
+        },
+        {
+            "id": "chefe_guerra",
+            "nome": "Chefe de Guerra (Líder Imponente)",
+            "descricao": "Presença intimidadora de Carisma alto para comandar clãs e tribos.",
+            "prioridade_atributos": ("constituicao", "forca", "carisma", "destreza", "sabedoria", "inteligencia"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_bastarda", "machado_de_batalha", "clava"],
+            "armas_secundarias": ["lanca", "adaga"],
+        },
+    ],
+    "cavaleiro": [
+        {
+            "id": "lanceiro",
+            "nome": "Cavaleiro de Lança (Investida)",
+            "descricao": "Especialista em combate montado, lanças pesadas e espada longa.",
+            "prioridade_atributos": ("forca", "carisma", "constituicao", "destreza", "sabedoria", "inteligencia"),
+            "usar_escudo": True,
+            "armas_primarias": ["lanca_pesada", "lanca", "espada_longa"],
+            "armas_secundarias": ["espada_longa", "adaga"],
+        },
+        {
+            "id": "comandante",
+            "nome": "Comandante Nobre (Liderança)",
+            "descricao": "Carisma elevado para inspirar aliados e conduzir o grupo.",
+            "prioridade_atributos": ("carisma", "forca", "constituicao", "sabedoria", "destreza", "inteligencia"),
+            "usar_escudo": True,
+            "armas_primarias": ["espada_longa", "espada_bastarda"],
+            "armas_secundarias": ["lanca", "adaga"],
+        },
+        {
+            "id": "campeao_justa",
+            "nome": "Campeão de Torneio (Duelo)",
+            "descricao": "Técnica apurada com armas nobres e agilidade defensiva.",
+            "prioridade_atributos": ("forca", "destreza", "carisma", "constituicao", "sabedoria", "inteligencia"),
+            "usar_escudo": True,
+            "armas_primarias": ["espada_bastarda", "espada_rapieira", "espada_longa"],
+            "armas_secundarias": ["adaga"],
+        },
+        {
+            "id": "guardiao_muralha",
+            "nome": "Guardião da Bastilha (Resistência)",
+            "descricao": "Foco em Constituição para suportar cercos e proteger companheiros.",
+            "prioridade_atributos": ("constituicao", "carisma", "forca", "sabedoria", "destreza", "inteligencia"),
+            "usar_escudo": True,
+            "armas_primarias": ["martelo_guerra", "espada_longa"],
+            "armas_secundarias": ["lanca", "adaga"],
+        },
+    ],
+    "paladino": [
+        {
+            "id": "cruzado_escudo",
+            "nome": "Cruzado Protetor (Espada & Escudo)",
+            "descricao": "Escudo sagrado da fé e firmeza na linha de frente.",
+            "prioridade_atributos": ("carisma", "forca", "constituicao", "sabedoria", "destreza", "inteligencia"),
+            "usar_escudo": True,
+            "armas_primarias": ["espada_longa", "maca_pesada", "martelo_guerra"],
+            "armas_secundarias": ["lanca", "adaga"],
+        },
+        {
+            "id": "vingador_sagrado",
+            "nome": "Vingador Sagrado (Duas Mãos)",
+            "descricao": "Golpes punitivos com armas de duas mãos contra o mal.",
+            "prioridade_atributos": ("forca", "carisma", "constituicao", "sabedoria", "destreza", "inteligencia"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_duas_maos", "espada_bastarda", "martelo_guerra"],
+            "armas_secundarias": ["espada_longa", "adaga"],
+        },
+        {
+            "id": "inquisidor",
+            "nome": "Inquisidor Vigilante (Sabedoria)",
+            "descricao": "Alta Sabedoria para discernir mentiras, corrupção e perigos.",
+            "prioridade_atributos": ("sabedoria", "carisma", "forca", "constituicao", "destreza", "inteligencia"),
+            "usar_escudo": True,
+            "armas_primarias": ["martelo_guerra", "maca_pesada", "espada_longa"],
+            "armas_secundarias": ["adaga"],
+        },
+        {
+            "id": "hospitalario",
+            "nome": "Cavaleiro Hospitalário (Suporte)",
+            "descricao": "Vigor e Carisma voltados à proteção e cura dos feridos.",
+            "prioridade_atributos": ("carisma", "constituicao", "sabedoria", "forca", "destreza", "inteligencia"),
+            "usar_escudo": True,
+            "armas_primarias": ["maca_pesada", "espada_longa"],
+            "armas_secundarias": ["lanca", "adaga"],
+        },
+    ],
+    "lutador": [
+        {
+            "id": "punho_ferro",
+            "nome": "Punho de Ferro (Constituição & Força)",
+            "descricao": "Corpo endurecido e golpes contundentes no combate desarmado.",
+            "prioridade_atributos": ("constituicao", "forca", "destreza", "sabedoria", "inteligencia", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["cajado", "clava", "adaga"],
+            "armas_secundarias": ["funda"],
+        },
+        {
+            "id": "acrobata",
+            "nome": "Mestre Acrobata (Destreza & Esquiva)",
+            "descricao": "Mobilidade extrema e reflexos apurados sem armadura.",
+            "prioridade_atributos": ("destreza", "constituicao", "forca", "sabedoria", "inteligencia", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["cajado", "adaga"],
+            "armas_secundarias": ["funda"],
+        },
+        {
+            "id": "asceta",
+            "nome": "Monge Asceta (Disciplina & Sabedoria)",
+            "descricao": "Foco mental e resistência contra efeitos e tentações.",
+            "prioridade_atributos": ("sabedoria", "constituicao", "destreza", "forca", "inteligencia", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["cajado", "lanca"],
+            "armas_secundarias": ["funda", "adaga"],
+        },
+        {
+            "id": "brigao",
+            "nome": "Brigão de Taverna (Força Bruta)",
+            "descricao": "Agressividade direta em combate próximo com clava e mãos nuas.",
+            "prioridade_atributos": ("forca", "constituicao", "destreza", "carisma", "sabedoria", "inteligencia"),
+            "usar_escudo": False,
+            "armas_primarias": ["clava", "adaga", "cajado"],
+            "armas_secundarias": ["funda"],
+        },
+    ],
+    "explorador": [
+        {
+            "id": "batedor_arco",
+            "nome": "Batedor Arqueiro (Rastreador)",
+            "descricao": "Emboscadas com arco longo e perícia em rastreamento.",
+            "prioridade_atributos": ("destreza", "forca", "sabedoria", "constituicao", "inteligencia", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["arco_longo", "arco_curto"],
+            "armas_secundarias": ["espada_curta", "adaga"],
+        },
+        {
+            "id": "guerreiro_fronteira",
+            "nome": "Guardião da Fronteira (Espada & Machado)",
+            "descricao": "Combate firme na mata com armadura média e armas versáteis.",
+            "prioridade_atributos": ("forca", "constituicao", "destreza", "sabedoria", "inteligencia", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_longa", "machado_de_batalha"],
+            "armas_secundarias": ["arco_curto", "adaga"],
+        },
+        {
+            "id": "mateiro_sabio",
+            "nome": "Mateiro Sobrevivente (Sabedoria)",
+            "descricao": "Instintos aguçados para sobrevivência, clima e perigos naturais.",
+            "prioridade_atributos": ("sabedoria", "forca", "destreza", "constituicao", "inteligencia", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["lanca", "espada_longa"],
+            "armas_secundarias": ["arco_longo", "adaga"],
+        },
+        {
+            "id": "cacador_recompensas",
+            "nome": "Caçador Urbano (Rápido & Furtivo)",
+            "descricao": "Agilidade para perseguir alvos tanto em cidades quanto ermos.",
+            "prioridade_atributos": ("destreza", "forca", "constituicao", "inteligencia", "sabedoria", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_curta", "arco_curto"],
+            "armas_secundarias": ["adaga"],
+        },
+    ],
+    "trapaceiro": [
+        {
+            "id": "ladrao_masmorras",
+            "nome": "Ladrão de Masmorras (Armadilhas & Fechaduras)",
+            "descricao": "Destreza e Inteligência para abrir trancas e desarmar armadilhas.",
+            "prioridade_atributos": ("destreza", "inteligencia", "constituicao", "carisma", "sabedoria", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_curta", "adaga"],
+            "armas_secundarias": ["arco_curto", "funda"],
+        },
+        {
+            "id": "vigarista",
+            "nome": "Vigarista Social (Blefe & Carisma)",
+            "descricao": "Lábia, disfarce e persuasão para infiltração em cortes e guildas.",
+            "prioridade_atributos": ("destreza", "carisma", "inteligencia", "sabedoria", "constituicao", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["adaga", "espada_curta"],
+            "armas_secundarias": ["besta_leve", "funda"],
+        },
+        {
+            "id": "atirador_furtivo",
+            "nome": "Atirador Furtivo (Emboscada à Distância)",
+            "descricao": "Ataques furtivos precisos com arco curto ou besta leve.",
+            "prioridade_atributos": ("destreza", "sabedoria", "inteligencia", "constituicao", "carisma", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["arco_curto", "besta_leve"],
+            "armas_secundarias": ["espada_curta", "adaga"],
+        },
+        {
+            "id": "espadachim_rua",
+            "nome": "Espadachim das Ruas (Furtivo Combativo)",
+            "descricao": "Força secundária para duelos de beco e ataques furtivos pesados.",
+            "prioridade_atributos": ("destreza", "forca", "constituicao", "carisma", "inteligencia", "sabedoria"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_longa", "espada_curta"],
+            "armas_secundarias": ["adaga", "arco_curto"],
+        },
+    ],
+    "assassino": [
+        {
+            "id": "sombra_lamina",
+            "nome": "Lâmina das Sombras (Furtividade & Adaga)",
+            "descricao": "Execução silenciosa em curto alcance com máxima Destreza.",
+            "prioridade_atributos": ("destreza", "forca", "inteligencia", "constituicao", "sabedoria", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["adaga", "espada_curta"],
+            "armas_secundarias": ["arco_curto"],
+        },
+        {
+            "id": "atirador_besta",
+            "nome": "Francoatirador de Besta (Alcance)",
+            "descricao": "Eliminação à distância com besta leve e estudo de alvos.",
+            "prioridade_atributos": ("destreza", "inteligencia", "sabedoria", "constituicao", "forca", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["besta_leve", "arco_curto"],
+            "armas_secundarias": ["adaga", "espada_curta"],
+        },
+        {
+            "id": "envenenador",
+            "nome": "Alquimista / Envenenador (Inteligência)",
+            "descricao": "Conhecimento de toxinas, disfarces e planejamento meticuloso.",
+            "prioridade_atributos": ("destreza", "inteligencia", "constituicao", "sabedoria", "forca", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_curta", "adaga"],
+            "armas_secundarias": ["besta_leve"],
+        },
+        {
+            "id": "infiltrador",
+            "nome": "Infiltrador Social (Disfarce & Carisma)",
+            "descricao": "Aproxima-se da vítima fingindo ser aliado ou cortesão.",
+            "prioridade_atributos": ("destreza", "carisma", "inteligencia", "forca", "constituicao", "sabedoria"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_longa", "espada_curta"],
+            "armas_secundarias": ["adaga"],
+        },
+    ],
+    "bardo": [
+        {
+            "id": "menestrel",
+            "nome": "Menestrel Diplomata (Carisma & Lenda)",
+            "descricao": "Máxima inspiração, canto e conhecimentos de lendas.",
+            "prioridade_atributos": ("carisma", "inteligencia", "destreza", "sabedoria", "constituicao", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_rapieira", "adaga"],
+            "armas_secundarias": ["arco_curto"],
+        },
+        {
+            "id": "skald",
+            "nome": "Skald Guerreiro (Canto de Batalha)",
+            "descricao": "Bardo robusto que luta na vanguarda ao lado dos guerreiros.",
+            "prioridade_atributos": ("carisma", "forca", "constituicao", "destreza", "inteligencia", "sabedoria"),
+            "usar_escudo": True,
+            "armas_primarias": ["espada_longa", "espada_curta"],
+            "armas_secundarias": ["adaga", "arco_curto"],
+        },
+        {
+            "id": "erudito_cronicas",
+            "nome": "Cronista Erudito (Inteligência)",
+            "descricao": "Especialista em idiomas, história, decifração e tomos raros.",
+            "prioridade_atributos": ("inteligencia", "carisma", "destreza", "sabedoria", "constituicao", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["cajado", "espada_curta"],
+            "armas_secundarias": ["adaga"],
+        },
+        {
+            "id": "esgrimista_corte",
+            "nome": "Bravache da Corte (Rapieira & Agilidade)",
+            "descricao": "Duelista elegante com foco em Destreza e charme.",
+            "prioridade_atributos": ("destreza", "carisma", "forca", "constituicao", "inteligencia", "sabedoria"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_rapieira", "espada_curta"],
+            "armas_secundarias": ["adaga", "arco_curto"],
+        },
+    ],
+    "clerigo": [
+        {
+            "id": "templario",
+            "nome": "Clérigo Templário (Combate & Escudo)",
+            "descricao": "Sacerdote blindado na linha de frente com maça e escudo.",
+            "prioridade_atributos": ("sabedoria", "forca", "constituicao", "carisma", "destreza", "inteligencia"),
+            "usar_escudo": True,
+            "armas_primarias": ["maca_pesada", "martelo_guerra"],
+            "armas_secundarias": ["clava"],
+        },
+        {
+            "id": "curandeiro",
+            "nome": "Sacerdote Curandeiro (Milagres & Vigor)",
+            "descricao": "Máxima Sabedoria e Constituição para sustentar o grupo vivo.",
+            "prioridade_atributos": ("sabedoria", "constituicao", "carisma", "forca", "destreza", "inteligencia"),
+            "usar_escudo": True,
+            "armas_primarias": ["maca_leve", "clava"],
+            "armas_secundarias": ["maca_pesada"],
+        },
+        {
+            "id": "pregador",
+            "nome": "Pregador Carismático (Expulsão & Fé)",
+            "descricao": "Alto Carisma para expulsar mortos-vivos e guiar fiéis.",
+            "prioridade_atributos": ("sabedoria", "carisma", "constituicao", "forca", "inteligencia", "destreza"),
+            "usar_escudo": True,
+            "armas_primarias": ["maca_leve", "maca_pesada"],
+            "armas_secundarias": ["clava"],
+        },
+        {
+            "id": "erudito_templo",
+            "nome": "Teólogo do Templo (Sabedoria & Erudição)",
+            "descricao": "Sacerdote estudioso de rituais, textos sagrados e idiomas.",
+            "prioridade_atributos": ("sabedoria", "inteligencia", "constituicao", "carisma", "destreza", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["maca_leve", "clava"],
+            "armas_secundarias": ["martelo_guerra"],
+        },
+    ],
+    "druida": [
+        {
+            "id": "guardiao_bosque",
+            "nome": "Guardião do Bosque (Cimitarra & Escudo)",
+            "descricao": "Protetor combativo da natureza com escudo de madeira.",
+            "prioridade_atributos": ("sabedoria", "constituicao", "forca", "destreza", "carisma", "inteligencia"),
+            "usar_escudo": True,
+            "armas_primarias": ["espada_cimitarra", "lanca"],
+            "armas_secundarias": ["funda", "adaga"],
+        },
+        {
+            "id": "oraculo_natural",
+            "nome": "Oráculo das Estações (Conjuração Pura)",
+            "descricao": "Foco em Sabedoria e resistência para magia divina natural.",
+            "prioridade_atributos": ("sabedoria", "constituicao", "destreza", "inteligencia", "carisma", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["cajado", "clava"],
+            "armas_secundarias": ["funda", "adaga"],
+        },
+        {
+            "id": "senhor_feras",
+            "nome": "Senhor das Feras (Empatia & Carisma)",
+            "descricao": "Vínculo profundo com animais e criaturas silvestres.",
+            "prioridade_atributos": ("sabedoria", "carisma", "constituicao", "destreza", "forca", "inteligencia"),
+            "usar_escudo": True,
+            "armas_primarias": ["lanca", "espada_cimitarra"],
+            "armas_secundarias": ["funda"],
+        },
+        {
+            "id": "andarilho_ermos",
+            "nome": "Andarilho dos Ermos (Agilidade)",
+            "descricao": "Rápido entre árvores e trilhas com funda e cimitarra.",
+            "prioridade_atributos": ("sabedoria", "destreza", "constituicao", "forca", "inteligencia", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["espada_cimitarra", "cajado"],
+            "armas_secundarias": ["funda", "adaga"],
+        },
+    ],
+    "mago": [
+        {
+            "id": "evocador",
+            "nome": "Evocador de Combate (Destreza & Sobrevivência)",
+            "descricao": "Alta Inteligência com boa Destreza e Constituição para sobreviver.",
+            "prioridade_atributos": ("inteligencia", "destreza", "constituicao", "sabedoria", "carisma", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["cajado", "adaga"],
+            "armas_secundarias": ["clava"],
+        },
+        {
+            "id": "arquimago_erudito",
+            "nome": "Arquimago Erudito (Sabedoria & Percepção)",
+            "descricao": "Mente analítica combinando Inteligência e Sabedoria.",
+            "prioridade_atributos": ("inteligencia", "sabedoria", "constituicao", "destreza", "carisma", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["cajado", "adaga"],
+            "armas_secundarias": ["clava"],
+        },
+        {
+            "id": "encantador_corte",
+            "nome": "Conselheiro Arcano (Carisma & Influência)",
+            "descricao": "Mago diplomático influente em cortes e guildas arcanas.",
+            "prioridade_atributos": ("inteligencia", "carisma", "destreza", "constituicao", "sabedoria", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["adaga", "cajado"],
+            "armas_secundarias": ["clava"],
+        },
+        {
+            "id": "mago_batalha",
+            "nome": "Mago de Campanha (Vigor)",
+            "descricao": "Constituição reforçada para expedições longas e masmorras.",
+            "prioridade_atributos": ("inteligencia", "constituicao", "destreza", "sabedoria", "forca", "carisma"),
+            "usar_escudo": False,
+            "armas_primarias": ["cajado", "clava"],
+            "armas_secundarias": ["adaga"],
+        },
+    ],
+    "ilusionista": [
+        {
+            "id": "mestre_miragens",
+            "nome": "Mestre das Miragens (Ilusão Clássica)",
+            "descricao": "Equilíbrio entre Inteligência e Destreza para enganar inimigos.",
+            "prioridade_atributos": ("inteligencia", "destreza", "carisma", "constituicao", "sabedoria", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["cajado", "adaga"],
+            "armas_secundarias": ["adaga"],
+        },
+        {
+            "id": "charlatao_arcano",
+            "nome": "Charlatão Arcano (Carisma & Enganação)",
+            "descricao": "Une truques ilusórios a forte presença social e blefe.",
+            "prioridade_atributos": ("inteligencia", "carisma", "destreza", "constituicao", "sabedoria", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["adaga", "cajado"],
+            "armas_secundarias": ["adaga"],
+        },
+        {
+            "id": "sombra_ilusoria",
+            "nome": "Vulto Ilusório (Furtividade & Esquiva)",
+            "descricao": "Foco em Destreza para permanecer oculto e fora de alcance.",
+            "prioridade_atributos": ("destreza", "inteligencia", "constituicao", "carisma", "sabedoria", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["adaga"],
+            "armas_secundarias": ["cajado"],
+        },
+        {
+            "id": "curandeiro_sombrio",
+            "nome": "Teurgo Ilusório (Vigor & Suporte)",
+            "descricao": "Suporte tático ao grupo aproveitando magias de cura ilusória.",
+            "prioridade_atributos": ("inteligencia", "constituicao", "sabedoria", "destreza", "carisma", "forca"),
+            "usar_escudo": False,
+            "armas_primarias": ["cajado", "adaga"],
+            "armas_secundarias": ["adaga"],
+        },
+    ],
+}
+
+
+def obter_papel_classe(
+    classe_id: str,
+    papel_classe_id: str | None,
+    rng: random.Random,
+) -> dict[str, Any] | None:
+    """Resolve um papel específico da classe escolhida (ou sorteia quando 'aleatorio'/'procedural')."""
+    if not papel_classe_id:
+        return None
+    lista = PAPEIS_POR_CLASSE.get(classe_id, [])
+    if not lista:
+        return None
+    chave = str(papel_classe_id).strip().lower()
+    if chave in _VALORES_ALEATORIO or chave == "procedural":
+        return rng.choice(lista)
+    for item in lista:
+        if item["id"] == chave:
+            return item
+    validos = [p["id"] for p in lista]
+    raise ValueError(f"Papel da classe {classe_id!r} inválido: {papel_classe_id!r}. Use um de {validos} ou 'aleatorio'.")
+
 NOMES_POR_RACA: dict[str, list[str]] = {
     "anao": ["Thorin Punho-de-Ferro", "Bardin Barba-Rija", "Dain Martelo-Forte", "Kili Pedra-Funda", "Balin Escudo-Branco", "Hilda Forja-Viva"],
     "elfo": ["Thalion Folha-Prata", "Elenwe Arco-Claro", "Aelar Vento-Verde", "Lirael Luar-Eterno", "Caelum Estrela-Fria", "Sylvara Orvalho"],
@@ -200,8 +718,9 @@ def _escolher_classe_e_atributos(
     classe_forcada: str | None,
     rng: random.Random,
     seed_rolagem: int,
-) -> tuple[str, dict[str, int], list[dict[str, Any]]]:
-    """Define a classe e os 6 valores base respeitando a aleatoriedade pura do método escolhido."""
+    papel_classe_id: str | None = None,
+) -> tuple[str, dict[str, Any] | None, dict[str, int], list[dict[str, Any]]]:
+    """Define a classe, o conceito/papel da classe e os 6 valores base respeitando a aleatoriedade pura."""
     if papel not in PAPEIS_PROCEDURAIS:
         raise ValueError(f"Papel procedural inválido: {papel!r}. Use um de {list(PAPEIS_PROCEDURAIS)}")
 
@@ -226,19 +745,25 @@ def _escolher_classe_e_atributos(
             melhor_val = max(valores_base[classes_map[c]["atributo_principal"]] for c in candidatas)
             top = [c for c in candidatas if valores_base[classes_map[c]["atributo_principal"]] == melhor_val]
             classe_id = rng.choice(top)
-        return classe_id, valores_base, rol.get("rolagens", [])
+        papel_classe_obj = obter_papel_classe(classe_id, papel_classe_id, rng)
+        return classe_id, papel_classe_obj, valores_base, rol.get("rolagens", [])
 
     classe_id = rng.choice(candidatas)
-    prioridade = PRIORIDADE_ATRIBUTOS_CLASSE[classe_id]
+    papel_classe_obj = obter_papel_classe(classe_id, papel_classe_id, rng)
+    prioridade = (
+        tuple(papel_classe_obj["prioridade_atributos"])
+        if papel_classe_obj and papel_classe_obj.get("prioridade_atributos")
+        else PRIORIDADE_ATRIBUTOS_CLASSE[classe_id]
+    )
 
     if metodo == "distribuido_62":
         valores_base = _distribuir_62_aleatorio(prioridade, rng)
-        return classe_id, valores_base, []
+        return classe_id, papel_classe_obj, valores_base, []
 
     rol = rolar_atributos(metodo, seed=seed_rolagem)
     totais_ordenados = sorted(rol["valores_lista"], reverse=True)
     valores_base = {attr: totais_ordenados[i] for i, attr in enumerate(prioridade)}
-    return classe_id, valores_base, rol.get("rolagens", [])
+    return classe_id, papel_classe_obj, valores_base, rol.get("rolagens", [])
 
 
 def escolher_raca_cc(
@@ -286,6 +811,7 @@ def montar_kit_equipamentos(
     rng: random.Random,
     modo: str = "procedural",
     cs_max: int | None = None,
+    papel_classe_obj: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Seleciona armadura, escudo, armas e itens dentro do orçamento rolado e do limite de sobrecarga."""
     catalogo = mapa_todos_equipamentos()
@@ -365,16 +891,17 @@ def montar_kit_equipamentos(
         itens_equipados_objs.append(catalogo[armadura_id])
         restante -= _custo(armadura_id)
 
-    # 3. Escudo (quando aplicável e dentro da carga)
+    # 3. Escudo (quando aplicável ao papel/classe e dentro da carga)
     escudo_id: str | None = None
-    if classe_id in {"combatente", "cavaleiro", "paladino", "clerigo"}:
+    permitir_escudo = True if not papel_classe_obj else bool(papel_classe_obj.get("usar_escudo", True))
+    if permitir_escudo and classe_id in {"combatente", "cavaleiro", "paladino", "clerigo"}:
         escudo_id = _pegar_que_cabe(
             ["escudo_medio_de_aco", "escudo_medio_de_madeira", "broquel"],
             reserva_pc=600,
             eq_atuais=itens_equipados_objs,
             outros_atuais=outros_objs,
         )
-    elif classe_id == "druida":
+    elif permitir_escudo and classe_id == "druida":
         escudo_id = _pegar_que_cabe(
             ["escudo_pequeno_de_madeira", "escudo_medio_de_madeira"],
             reserva_pc=500,
@@ -402,6 +929,11 @@ def montar_kit_equipamentos(
         "ilusionista": (["cajado", "adaga"], ["adaga", "clava"]),
     }
     prim_opcoes, sec_opcoes = armas_por_classe.get(classe_id, (["espada_curta", "adaga"], ["adaga", "clava"]))
+    if papel_classe_obj:
+        if papel_classe_obj.get("armas_primarias"):
+            prim_opcoes = list(papel_classe_obj["armas_primarias"])
+        if papel_classe_obj.get("armas_secundarias"):
+            sec_opcoes = list(papel_classe_obj["armas_secundarias"])
     armas_ids: list[str] = []
 
     arma1 = (
@@ -710,6 +1242,7 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         raise ValueError(f"Método de geração inválido: {metodo_raw!r}. Use um de {list(METODOS_GERACAO)} ou 'aleatorio'")
 
     papel = str(dados_in.get("papel") or "qualquer").strip()
+    papel_classe_raw = str(dados_in.get("papel_classe") or "").strip().lower() or None
     nivel = resolver_nivel_cc(dados_in.get("nivel") if dados_in.get("nivel") is not None else 1, rng)
 
     classe_forcada = str(dados_in.get("classe_id") or "").strip() or None
@@ -730,13 +1263,14 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
     modo_equipamentos = str(dados_in.get("modo_equipamentos") or "procedural").strip().lower()
     modo_feiticos = str(dados_in.get("modo_feiticos") or "procedural").strip().lower()
 
-    # 1. Atributos e Classe
-    classe_id, valores_base, rolagens = _escolher_classe_e_atributos(
+    # 1. Atributos e Classe (+ conceito específico da classe, quando escolhido)
+    classe_id, papel_classe_obj, valores_base, rolagens = _escolher_classe_e_atributos(
         metodo=metodo,
         papel=papel,
         classe_forcada=classe_forcada,
         rng=rng,
         seed_rolagem=seed ^ 0x5A5A5A,
+        papel_classe_id=papel_classe_raw,
     )
 
     # 2. Raça, Linhagem, Classes Combinadas, Nome e Disposição
@@ -784,7 +1318,11 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
                 primarios_obrig.append(ap)
 
     vagas_livres = max(0, total_primarios_raca - len(primarios_obrig))
-    prioridade = PRIORIDADE_ATRIBUTOS_CLASSE[classe_id]
+    prioridade = (
+        tuple(papel_classe_obj["prioridade_atributos"])
+        if papel_classe_obj and papel_classe_obj.get("prioridade_atributos")
+        else PRIORIDADE_ATRIBUTOS_CLASSE[classe_id]
+    )
     candidatos_prim = [a for a in prioridade if a not in primarios_obrig]
     primarios_escolhidos = candidatos_prim[:vagas_livres]
     prims_set = {*primarios_obrig, *primarios_escolhidos}
@@ -807,7 +1345,14 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         modo="rolar",
         seed=seed ^ 0x13579,
     )
-    kit = montar_kit_equipamentos(classe_id, ouro_rol["inicial_pc"], rng, modo=modo_equipamentos, cs_max=cs_efetivo)
+    kit = montar_kit_equipamentos(
+        classe_id,
+        ouro_rol["inicial_pc"],
+        rng,
+        modo=modo_equipamentos,
+        cs_max=cs_efetivo,
+        papel_classe_obj=papel_classe_obj,
+    )
 
     # 5. Feitiços (para todas as conjuradoras da combinação)
     feiticos_escolhidos = _escolher_feiticos_combinados_procedurais(
@@ -856,6 +1401,8 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
     ficha["meta_procedural"] = {
         "seed": seed,
         "papel": papel,
+        "papel_classe": papel_classe_obj["id"] if papel_classe_obj else None,
+        "papel_classe_nome": papel_classe_obj["nome"] if papel_classe_obj else None,
         "metodo_geracao": metodo,
         "rolagens": rolagens,
         "payload_gerado": payload_geracao,

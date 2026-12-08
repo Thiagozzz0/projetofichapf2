@@ -11,13 +11,14 @@ from motor.motor_cc.exportacao import (
 )
 from motor.motor_cc.gerador import gerar_ficha_cc, obter_opcoes_criacao
 from motor.motor_cc.multiclasse import MODOS_CLASSE, rolar_ouro_inicial_combinado
-from motor.motor_cc.procedural import PAPEIS_PROCEDURAIS, gerar_personagem_procedural_cc
+from motor.motor_cc.procedural import PAPEIS_POR_CLASSE, PAPEIS_PROCEDURAIS, gerar_personagem_procedural_cc
 from motor.motor_cc.proficiencias import obter_proficiencias_classe_cc, obter_proficiencias_combinadas_cc
 from motor.motor_cc.progressao import subir_nivel_ficha_cc
 
 __all__ = [
     "METODOS_GERACAO",
     "MODOS_CLASSE",
+    "PAPEIS_POR_CLASSE",
     "PAPEIS_PROCEDURAIS",
     "REGRAS_PV",
     "exportar_ficha_cc_docx",

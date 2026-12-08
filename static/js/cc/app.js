@@ -607,21 +607,53 @@
       });
     }
 
+    const selProcClasse = document.getElementById("cc-proc-classe");
+    const boxProcPapel = document.getElementById("cc-box-proc-papel");
     const selProcPapel = document.getElementById("cc-proc-papel");
-    if (selProcPapel) {
-      selProcPapel.innerHTML = (opcoes.papeis_procedurais || [])
-        .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nome)}</option>`)
-        .join("");
+    const descProcPapel = document.getElementById("cc-proc-papel-desc");
+
+    function atualizarDescPapelProcedural() {
+      if (!descProcPapel || !selProcClasse || !selProcPapel) return;
+      const cid = selProcClasse.value;
+      const pid = selProcPapel.value;
+      const lista = (opcoes.papeis_por_classe || {})[cid] || [];
+      const encontrado = lista.find((p) => p.id === pid);
+      descProcPapel.textContent = encontrado
+        ? encontrado.descricao
+        : "Sorteia automaticamente um dos 4 papéis/conceitos da classe.";
     }
 
-    const selProcClasse = document.getElementById("cc-proc-classe");
+    function atualizarPapeisDaClasseProcedural() {
+      const cid = selProcClasse?.value || "";
+      if (!cid) {
+        boxProcPapel?.classList.add("oculto");
+        if (selProcPapel) selProcPapel.innerHTML = "";
+        if (descProcPapel) descProcPapel.textContent = "";
+        return;
+      }
+      const lista = (opcoes.papeis_por_classe || {})[cid] || [];
+      if (selProcPapel) {
+        selProcPapel.innerHTML =
+          `<option value="aleatorio">Aleatório / Procedural (sortear papel)</option>` +
+          lista
+            .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nome)}</option>`)
+            .join("");
+        selProcPapel.value = "aleatorio";
+      }
+      boxProcPapel?.classList.remove("oculto");
+      atualizarDescPapelProcedural();
+    }
+
     if (selProcClasse) {
       selProcClasse.innerHTML =
-        `<option value="">Aleatória (conforme papel/dados)</option>` +
+        `<option value="">Aleatória (Procedural)</option>` +
         opcoes.classes
           .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.nome)}</option>`)
           .join("");
+      selProcClasse.addEventListener("change", atualizarPapeisDaClasseProcedural);
+      atualizarPapeisDaClasseProcedural();
     }
+    selProcPapel?.addEventListener("change", atualizarDescPapelProcedural);
 
     const selProcRaca = document.getElementById("cc-proc-raca");
     if (selProcRaca) {
@@ -825,10 +857,15 @@
       try {
         const seedTxt = document.getElementById("cc-proc-seed")?.value?.trim();
         const nvProcRaw = document.getElementById("cc-proc-nivel")?.value || "1";
+        const classeEscolhida = document.getElementById("cc-proc-classe")?.value || "";
+        const papelClasseEscolhido = classeEscolhida
+          ? (document.getElementById("cc-proc-papel")?.value || "aleatorio")
+          : null;
         const body = tudoAleatorio
           ? {
               metodo_geracao: "aleatorio",
               papel: "qualquer",
+              papel_classe: "aleatorio",
               classe_id: "aleatorio",
               raca_id: "aleatorio",
               nivel: nvProcRaw.startsWith("aleatorio") ? nvProcRaw : "aleatorio",
@@ -840,8 +877,9 @@
             }
           : {
               metodo_geracao: document.getElementById("cc-proc-metodo")?.value || estado.metodo_geracao,
-              papel: document.getElementById("cc-proc-papel")?.value || "qualquer",
-              classe_id: document.getElementById("cc-proc-classe")?.value || null,
+              papel: "qualquer",
+              papel_classe: papelClasseEscolhido,
+              classe_id: classeEscolhida || null,
               modo_classe: document.getElementById("cc-proc-modo-classe")?.value || "simples",
               raca_id: document.getElementById("cc-proc-raca")?.value || null,
               nivel: nvProcRaw.startsWith("aleatorio") ? nvProcRaw : (parseInt(nvProcRaw, 10) || 1),
