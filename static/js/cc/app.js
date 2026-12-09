@@ -1305,7 +1305,6 @@
       setVal("cc-titulos", pl.titulos);
       setVal("cc-raca", estado.raca_id);
       setVal("cc-classe", estado.classe_id);
-      setVal("cc-conceito-classe", estado.papel_classe);
       setVal("cc-nivel", estado.nivel);
       setVal("cc-disposicao", estado.disposicao_id);
       setVal("cc-regra-pv", estado.regra_pv);
@@ -1419,44 +1418,6 @@
     document.getElementById("btn-cc-aleatorio-total")?.addEventListener("click", () => executarProcedural(true));
     document.getElementById("btn-cc-gerar-aleatorio")?.addEventListener("click", () => executarProcedural(true));
 
-    function renderizarConceitoClasseManual() {
-      const wrap = document.getElementById("cc-box-conceito-classe");
-      const sel = document.getElementById("cc-conceito-classe");
-      const card = document.getElementById("cc-conceito-classe-card");
-      if (!wrap || !sel || !estado.opcoes) return;
-
-      if (estado.classe_id === "aleatorio") {
-        estado.papel_classe = "";
-        wrap.classList.add("oculto");
-        if (card) {
-          card.innerHTML = "";
-          card.classList.add("oculto");
-        }
-        return;
-      }
-
-      wrap.classList.remove("oculto");
-      const lista = (estado.opcoes.papeis_por_classe || {})[estado.classe_id] || [];
-      if (!lista.some((p) => p.id === estado.papel_classe)) {
-        estado.papel_classe = "";
-      }
-      sel.innerHTML =
-        `<option value="">Nenhum / Livre (escolher tudo manualmente)</option>` +
-        lista.map((p) => `<option value="${escapeHtml(p.id)}" ${p.id === estado.papel_classe ? "selected" : ""}>${escapeHtml(p.nome)}</option>`).join("");
-      sel.value = estado.papel_classe || "";
-
-      const selecionado = lista.find((p) => p.id === estado.papel_classe) || null;
-      if (card) {
-        if (selecionado) {
-          card.innerHTML = renderizarCardConceitoHtml(selecionado);
-          card.classList.remove("oculto");
-        } else {
-          card.innerHTML = "";
-          card.classList.add("oculto");
-        }
-      }
-    }
-
     function atualizarCardConceitoCombinado(selectId, cardId, lista) {
       const sel = document.getElementById(selectId);
       const card = document.getElementById(cardId);
@@ -1473,7 +1434,6 @@
 
     function atualizarTudoPorClasseOuRaca() {
       renderizarControlesModoClasse();
-      renderizarConceitoClasseManual();
       renderizarPrimariosSIEGE();
       renderizarControlesMeioElfo();
       atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
@@ -1508,23 +1468,6 @@
       estado.feiticos_escolhidos = {};
       limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
-    });
-
-    document.getElementById("cc-conceito-classe")?.addEventListener("change", (e) => {
-      estado.papel_classe = e.target.value || "";
-      renderizarConceitoClasseManual();
-      const conc = obterConceitoClasseAtual();
-      if (conc && Array.isArray(conc.prioridade_atributos)) {
-        const raca = obterRacaAtual();
-        const obrs = obterAtributosPrincipaisObrigatorios();
-        const totalPrimRaca = Number(raca?.total_atributos_primarios || (1 + Number(raca?.primarios_escolha_jogador || 1)));
-        const qtdLivres = Math.max(0, totalPrimRaca - obrs.length);
-        estado.primariosEscolhidos = conc.prioridade_atributos
-          .filter((a) => !obrs.includes(a))
-          .slice(0, qtdLivres);
-        renderizarPrimariosSIEGE();
-        atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
-      }
     });
 
     selModoClasse?.addEventListener("change", () => {
@@ -1747,7 +1690,6 @@
     // Renderizações iniciais
     atributosUI.renderizarMetodosAtributos();
     renderizarControlesModoClasse();
-    renderizarConceitoClasseManual();
     renderizarPrimariosSIEGE();
     renderizarControlesMeioElfo();
     atualizarVisibilidadeModoEquipamentos();
