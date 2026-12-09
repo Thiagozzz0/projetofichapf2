@@ -10,6 +10,7 @@ from typing import Any
 
 from motor.motor_cc.atributos import ORDEM_ATRIBUTOS
 from motor.motor_cc.dados import RAIZ_PROJETO, mapa_classes, mapa_magias, mapa_racas
+from motor.motor_cc.multiclasse import calcular_nivel_apoio, eh_modo_classe_e_meia
 
 CAMINHO_ICONE_MOCHILA_CC = RAIZ_PROJETO / "static" / "img" / "icone-mochila-cc.png"
 
@@ -65,6 +66,33 @@ def fmt_parcela_des_ca(mod_des: int) -> str:
     if iv < 0:
         return f"- {abs(iv)} (DES)"
     return f"+ {iv} (DES)"
+
+
+def formatar_nivel_cabecalho_cc(cab: dict[str, Any], compacto: bool = False) -> str:
+    """Formata o nível exibido no topo da ficha considerando Multiclasse e Classe-e-Meia."""
+    nivel = int(cab.get("nivel") or 1)
+    modo = str(cab.get("modo_classe") or "simples").strip().lower()
+
+    if modo == "multiclasse":
+        qtd = max(2, len(cab.get("classes_ids") or []))
+        niveis_str = " / ".join([str(nivel)] * qtd)
+        return niveis_str if compacto else f"{niveis_str} (Multiclasse)"
+
+    if eh_modo_classe_e_meia(modo):
+        nv_apoio = cab.get("nivel_apoio")
+        if nv_apoio is None:
+            nv_apoio = calcular_nivel_apoio(nivel, modo, cab.get("nivel_entrada_apoio"))
+        nv_apoio_int = int(nv_apoio)
+        entrada = cab.get("nivel_entrada_apoio")
+        if modo == "classe_e_meia_tardia" and entrada is not None:
+            if compacto:
+                return f"{nivel} / {nv_apoio_int} (Apoio, Nv. {int(entrada)}+)"
+            return f"{nivel} / Apoio {nv_apoio_int} (Classe-e-Meia Tardia, desde Nv. {int(entrada)})"
+        if compacto:
+            return f"{nivel} / {nv_apoio_int} (Apoio)"
+        return f"{nivel} / Apoio {nv_apoio_int} (Classe-e-Meia)"
+
+    return str(nivel)
 
 
 def formatar_entrada_pv(p: dict[str, Any]) -> str:

@@ -17,6 +17,7 @@ from motor.motor_cc.exportacao.comum import (
     fmt_mod,
     fmt_movimento,
     fmt_parcela_des_ca,
+    formatar_nivel_cabecalho_cc,
     formatar_registro_pv,
     formatar_resumo_espaco_recipientes,
 )
@@ -201,10 +202,11 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
     if cab.get("linhagem_meio_elfo"):
         raca_txt += f" ({cab['linhagem_meio_elfo'].capitalize()})"
 
+    nivel_comp = formatar_nivel_cabecalho_cc(cab, compacto=False)
     partes.append(_xml_p(cab["nome"], estilo="TituloPrincipal"))
     partes.append(
         _xml_p(
-            f"Castles & Crusades (1ª Ed. Brasileira) • Nível {cab['nivel']} • {raca_txt} • {cab['classe_nome']}",
+            f"Castles & Crusades (1ª Ed. Brasileira) • Nível {nivel_comp} • {raca_txt} • {cab['classe_nome']}",
             estilo="SubtituloFicha",
         )
     )
@@ -216,7 +218,7 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
         mov_txt += f" (base {fmt_movimento(cab['movimento_base_m'])} — {eq['sobrecarga']['categoria_nome']})"
     info_geral = [
         ["Método de Atributos", cab["rotulo_metodo"], "Títulos", cab.get("titulos") or "—"],
-        ["Estilo de HP", cab.get("rotulo_pv") or "—", "Classe / Nível", f"{cab['classe_nome']} Nv. {cab['nivel']}"],
+        ["Estilo de HP", cab.get("rotulo_pv") or "—", "Classe / Nível", f"{cab['classe_nome']} — Nv. {nivel_comp}"],
         ["Disposição", cab["disposicao_nome"], "Idiomas", ", ".join(cab.get("idiomas", [])) or "Comum"],
         ["Movimento", mov_txt, "Exp / Próx", f"{cab['exp']} / {prox}"],
         ["Jogador", cab.get("jogador") or "—", "BpA", fmt_mod(comb["bpa"])],

@@ -10,6 +10,7 @@ from motor.motor_cc.exportacao.comum import (
     fmt_mod,
     fmt_movimento,
     fmt_parcela_des_ca,
+    formatar_nivel_cabecalho_cc,
     formatar_registro_pv,
     formatar_resumo_espaco_recipientes,
 )
@@ -44,7 +45,7 @@ def exportar_ficha_cc_txt(ficha: dict[str, Any]) -> str:
     if cab.get("linhagem_meio_elfo"):
         raca_txt += f" (Linhagem {cab['linhagem_meio_elfo'].capitalize()})"
     linhas.append(
-        f"Raça: {raca_txt} | Classe: {cab['classe_nome']} | Nível: {cab['nivel']} | Disposição: {cab['disposicao_nome']}"
+        f"Raça: {raca_txt} | Classe: {cab['classe_nome']} | Nível: {formatar_nivel_cabecalho_cc(cab, compacto=False)} | Disposição: {cab['disposicao_nome']}"
     )
     prox = cab["prox_exp"] if cab.get("prox_exp") is not None else "Máx."
     mov_str = fmt_movimento(cab["movimento_m"])

@@ -513,6 +513,117 @@ class TestCCMulticlasseEClasseMeia(unittest.TestCase):
         )
         self.assertEqual(ficha_elfo["cabecalho"]["classes_ids"], ["paladino", "mago"])
 
+    def test_cabecalho_nivel_multiclasse_e_classe_e_meia_todos_exportadores(self) -> None:
+        """Exibe nível do personagem + nível de Multiclasse/Classe-e-Meia (normal e tardia) em TXT, DOCX, TXT-PDF e PDF Oficial."""
+        attrs = self._attrs_base_padrao()
+        cenarios = [
+            (
+                {
+                    "nome": "Multi2",
+                    "raca_id": "elfo",
+                    "classe_id": "combatente",
+                    "modo_classe": "multiclasse",
+                    "classes_secundarias_ids": ["mago"],
+                    "nivel": 3,
+                    "atributos_base": attrs,
+                    "auto_completar_feiticos": True,
+                    "seed": 10,
+                },
+                "3 / 3",
+                "3 / 3 (Multiclasse)",
+            ),
+            (
+                {
+                    "nome": "Multi3",
+                    "raca_id": "humano",
+                    "classe_id": "combatente",
+                    "modo_classe": "multiclasse",
+                    "classes_secundarias_ids": ["clerigo", "trapaceiro"],
+                    "nivel": 2,
+                    "atributos_base": attrs,
+                    "auto_completar_feiticos": True,
+                    "seed": 11,
+                },
+                "2 / 2 / 2",
+                "2 / 2 / 2 (Multiclasse)",
+            ),
+            (
+                {
+                    "nome": "MeiaNv4",
+                    "raca_id": "humano",
+                    "classe_id": "combatente",
+                    "modo_classe": "classe_e_meia",
+                    "classe_apoio_id": "mago",
+                    "nivel": 4,
+                    "atributos_base": attrs,
+                    "auto_completar_feiticos": True,
+                    "seed": 12,
+                },
+                "4 / 2 (Apoio)",
+                "4 / Apoio 2 (Classe-e-Meia)",
+            ),
+            (
+                {
+                    "nome": "MeiaNv1",
+                    "raca_id": "humano",
+                    "classe_id": "combatente",
+                    "modo_classe": "classe_e_meia",
+                    "classe_apoio_id": "mago",
+                    "nivel": 1,
+                    "atributos_base": attrs,
+                    "auto_completar_feiticos": True,
+                    "seed": 13,
+                },
+                "1 / 0 (Apoio)",
+                "1 / Apoio 0 (Classe-e-Meia)",
+            ),
+            (
+                {
+                    "nome": "MeiaTardia",
+                    "raca_id": "humano",
+                    "classe_id": "combatente",
+                    "modo_classe": "classe_e_meia_tardia",
+                    "classe_apoio_id": "mago",
+                    "nivel": 7,
+                    "nivel_entrada_apoio": 4,
+                    "atributos_base": attrs,
+                    "auto_completar_feiticos": True,
+                    "seed": 14,
+                },
+                "7 / 2 (Apoio, Nv. 4+)",
+                "7 / Apoio 2 (Classe-e-Meia Tardia, desde Nv. 4)",
+            ),
+        ]
+
+        for payload, esperado_pdf_oficial, esperado_completo in cenarios:
+            with self.subTest(nome=payload["nome"], modo=payload["modo_classe"]):
+                ficha = gerar_ficha_cc(payload)
+
+                txt = exportar_ficha_cc_txt(ficha)
+                self.assertIn(f"Nível: {esperado_completo}", txt)
+
+                docx_bytes = exportar_ficha_cc_docx(ficha)
+                with zipfile.ZipFile(io.BytesIO(docx_bytes), "r") as zf:
+                    doc_xml = zf.read("word/document.xml").decode("utf-8")
+                self.assertIn(f"Nível {esperado_completo}", doc_xml)
+                self.assertIn(f"Nv. {esperado_completo}", doc_xml)
+
+                txt_pdf_bytes = exportar_ficha_cc_txt_pdf(ficha)
+                doc_tp = pymupdf.open(stream=txt_pdf_bytes, filetype="pdf")
+                try:
+                    self.assertIn(f"Nv. {esperado_completo}", doc_tp[0].get_text("text"))
+                finally:
+                    doc_tp.close()
+
+                pdf_bytes = exportar_ficha_cc_pdf(ficha)
+                doc_of = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+                try:
+                    self.assertIn(esperado_pdf_oficial, doc_of[0].get_text("text"))
+                    if len(doc_of) > 1:
+                        self.assertIn(f"Nv. {esperado_pdf_oficial}", doc_of[1].get_text("text"))
+                finally:
+                    doc_of.close()
+
 
 if __name__ == "__main__":
     unittest.main()

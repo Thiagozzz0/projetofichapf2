@@ -12,6 +12,7 @@ from motor.motor_cc.exportacao.comum import (
     fmt_mod,
     fmt_movimento,
     fmt_parcela_des_ca,
+    formatar_nivel_cabecalho_cc,
     formatar_registro_pv,
     formatar_resumo_espaco_recipientes,
     salvar_pdf_somente_leitura,
@@ -52,7 +53,9 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
         x0, x1 = 30.0, w - 30.0
         largura = x1 - x0
         y_max = h - 32.0
-        rodape_txt = f"Castles & Crusades (1ª Ed. Brasileira) | {cab['nome']} ({cab['classe_nome']} Nv. {cab['nivel']})"
+        nivel_curto = formatar_nivel_cabecalho_cc(cab, compacto=True)
+        nivel_comp = formatar_nivel_cabecalho_cc(cab, compacto=False)
+        rodape_txt = f"Castles & Crusades (1ª Ed. Brasileira) | {cab['nome']} ({cab['classe_nome']} Nv. {nivel_curto})"
 
         num_pag = 0
         page: pymupdf.Page | None = None
@@ -91,7 +94,7 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
                 inserir_texto_alinhado(
                     page,
                     (x0 + 8.0, 56.0, x1 - 8.0, 69.0),
-                    f"{raca_sub} * {cab['classe_nome']} Nv. {cab['nivel']} * {cab['disposicao_nome']}{tit}{jog}",
+                    f"{raca_sub} * {cab['classe_nome']} Nv. {nivel_comp} * {cab['disposicao_nome']}{tit}{jog}",
                     fontsize=8.6,
                     fontname="tiit",
                     align=pymupdf.TEXT_ALIGN_CENTER,
@@ -121,7 +124,7 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
                     page,
                     (x0 + 8.0, 24.0, x1 - 8.0, 42.0),
                     (
-                        f"{cab['nome']} ({cab['raca_nome']} {cab['classe_nome']} Nv. {cab['nivel']}) - "
+                        f"{cab['nome']} ({cab['raca_nome']} {cab['classe_nome']} Nv. {nivel_curto}) - "
                         f"{cab['rotulo_metodo']} | {cab.get('rotulo_pv') or '-'}"
                     ),
                     fontsize=8.4,

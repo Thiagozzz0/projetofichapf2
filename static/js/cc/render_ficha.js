@@ -8,6 +8,27 @@
     return Number.isInteger(n) ? `${n} m` : `${String(n).replace(".", ",")} m`;
   }
 
+  function formatarNivelCabecalho(cab) {
+    const nivel = Number(cab.nivel) || 1;
+    const modo = String(cab.modo_classe || "simples").trim().toLowerCase();
+    if (modo === "multiclasse") {
+      const qtd = Math.max(2, Array.isArray(cab.classes_ids) ? cab.classes_ids.length : 0);
+      return Array(qtd).fill(String(nivel)).join(" / ");
+    }
+    if (modo === "classe_e_meia_tardia") {
+      if (cab.nivel_apoio !== null && cab.nivel_apoio !== undefined) {
+        const desde = cab.nivel_entrada_apoio ? ` (desde Nv. ${cab.nivel_entrada_apoio})` : "";
+        return `${nivel} / Apoio ${cab.nivel_apoio}${desde}`;
+      }
+    }
+    if (modo === "classe_e_meia") {
+      if (cab.nivel_apoio !== null && cab.nivel_apoio !== undefined) {
+        return `${nivel} / Apoio ${cab.nivel_apoio}`;
+      }
+    }
+    return String(nivel);
+  }
+
   function renderizarFichaCC(ficha) {
     const container = document.getElementById("cc-ficha-pronta");
     if (!container || !ficha) return;
@@ -381,7 +402,7 @@
 
       <div class="cc-ficha-id-grid">
         <div class="cc-dado-cell"><small>Raça</small><strong>${escapeHtml(racaTxt)}</strong></div>
-        <div class="cc-dado-cell"><small>Classe &amp; Nível</small><strong>${escapeHtml(cab.classe_nome)} — Nv. ${cab.nivel}</strong></div>
+        <div class="cc-dado-cell"><small>Classe &amp; Nível</small><strong>${escapeHtml(cab.classe_nome)} — Nv. ${escapeHtml(formatarNivelCabecalho(cab))}</strong></div>
         <div class="cc-dado-cell"><small>Disposição</small><strong>${escapeHtml(cab.disposicao_nome)}</strong></div>
         <div class="cc-dado-cell"><small>Movimento</small><strong>${escapeHtml(fmtMov(cab.movimento_m))}</strong>${movAjustadoSub}</div>
         <div class="cc-dado-cell"><small>Exp / Próx. Nível</small><strong>${cab.exp} / ${escapeHtml(String(proxExp))}</strong></div>

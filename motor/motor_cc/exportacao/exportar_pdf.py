@@ -12,6 +12,7 @@ from motor.motor_cc.exportacao.comum import (
     carregar_bytes_icone_mochila_cc,
     fmt_mod,
     fmt_movimento,
+    formatar_nivel_cabecalho_cc,
     formatar_registro_pv,
     salvar_pdf_somente_leitura,
 )
@@ -245,7 +246,8 @@ def _adicionar_paginas_complementares_e_referencia_cc(
     page_h = base_rect.height
     y_max = page_h - 32.0
     cab = ficha["cabecalho"]
-    rodape_txt = f"Castles & Crusades (1ª Ed. BR) | {cab['nome']} ({cab['classe_nome']} Nv. {cab['nivel']})"
+    nivel_curto = formatar_nivel_cabecalho_cc(cab, compacto=True)
+    rodape_txt = f"Castles & Crusades (1ª Ed. BR) | {cab['nome']} ({cab['classe_nome']} Nv. {nivel_curto})"
     tem_anexo = bool(pendencias)
     titulo_topo = (
         "ANEXO & REFERÊNCIA COMPLETA - RAÇA, CLASSE, MAGIAS E PARTICULARIDADES"
@@ -274,7 +276,7 @@ def _adicionar_paginas_complementares_e_referencia_cc(
                 pag,
                 (x0 + 8.0, 42.0, x1 - 8.0, 59.0),
                 (
-                    f"{cab['nome']} | {cab['raca_nome']} {cab['classe_nome']} Nv. {cab['nivel']} | "
+                    f"{cab['nome']} | {cab['raca_nome']} {cab['classe_nome']} Nv. {nivel_curto} | "
                     f"{cab['rotulo_metodo']} | {cab.get('rotulo_pv') or '-'}"
                 ),
                 fontsize=8.2,
@@ -403,7 +405,7 @@ def exportar_ficha_cc_pdf(ficha: dict[str, Any]) -> bytes:
             "titulos": cab.get("titulos") or "",
             "raca": raca_txt,
             "classe": cab["classe_nome"],
-            "nivel": str(cab["nivel"]),
+            "nivel": formatar_nivel_cabecalho_cc(cab, compacto=True),
             "disposicao": disp_curta,
             "idiomas": ", ".join(cab.get("idiomas") or []),
             "movimento": fmt_movimento(cab["movimento_m"]),
