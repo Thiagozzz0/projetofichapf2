@@ -624,6 +624,231 @@ class TestCCMulticlasseEClasseMeia(unittest.TestCase):
                 finally:
                     doc_of.close()
 
+    def _auditar_matematica_grimorio(self, ficha: dict) -> dict:
+        """Garante que os espaços e quantidades de feitiços dos subgrupos batem 100% com o consolidado."""
+        mag = ficha["magias"]
+        sec_mag = next(s for s in ficha["referencia_completa"] if s["id"] == "magias")
+        sub_conjs = mag.get("conjuracoes_por_classe") or []
+
+        for circ, esp in mag["espacos_por_circulo"].items():
+            if sub_conjs:
+                soma_esp = sum(
+                    int((sc.get("espacos_por_circulo") or {}).get(circ, {}).get("total", 0))
+                    for sc in sub_conjs
+                )
+                self.assertEqual(esp["total"], soma_esp, f"Divergência de espaços no círculo {circ}")
+
+        for gr in sec_mag["grupos"]:
+            circ = gr["circulo"]
+            if "subgrupos" in gr:
+                soma_itens = sum(len(sg["itens"]) for sg in gr["subgrupos"])
+                self.assertEqual(soma_itens, len(gr["itens"]))
+                self.assertEqual(soma_itens, len(mag["feiticos_por_circulo"][circ]))
+        return sec_mag
+
+    def test_grimorio_divisoria_por_classe_multiclasse_e_classe_e_meia(self) -> None:
+        """Divide magias por classe dentro de cada círculo do Grimório em Multiclasse, Classe-e-Meia e Tardia."""
+        from motor.motor_cc import subir_nivel_ficha_cc
+
+        attrs = self._attrs_base_padrao()
+        attrs["sabedoria"] = 15
+
+        # 1. Multiclasse 2 conjuradoras: Mago / Clérigo Nv. 3 e Ilusionista / Druida Nv. 3
+        for princ_id, princ_nome, sec_id, sec_nome in (
+            ("mago", "Mago", "clerigo", "Clérigo"),
+            ("ilusionista", "Ilusionista", "druida", "Druida"),
+        ):
+            with self.subTest(par=f"{princ_id}/{sec_id}"):
+                ficha = gerar_ficha_cc(
+                    {
+                        "nome": f"Arcano_{princ_id}",
+                        "raca_id": "humano",
+                        "classe_id": princ_id,
+                        "modo_classe": "multiclasse",
+                        "classes_secundarias_ids": [sec_id],
+                        "nivel": 3,
+                        "atributos_base": attrs,
+                        "auto_completar_feiticos": True,
+                        "seed": 31,
+                    }
+                )
+                sec_mag = self._auditar_matematica_grimorio(ficha)
+                grupos_por_circ = {g["circulo"]: g for g in sec_mag["grupos"]}
+                self.assertIn("0", grupos_por_circ)
+                self.assertIn("1", grupos_por_circ)
+                for c_str in ("0", "1"):
+                    sgs = grupos_por_circ[c_str]["subgrupos"]
+                    self.assertEqual([sg["classe_id"] for sg in sgs], [princ_id, sec_id])
+                    self.assertEqual(sgs[0]["papel"], "Classe Principal")
+                    self.assertEqual(sgs[1]["papel"], "Classe Secundária")
+
+                # Verifica ordem: Truques -> Principal -> Secundária -> 1º Círculo -> Principal -> Secundária
+                txt = exportar_ficha_cc_txt(ficha)
+                i_t0 = txt.index("Truques (Nível 0)")
+                i_m0 = txt.index(f"[{princ_nome} (Classe Principal)", i_t0)
+                i_c0 = txt.index(f"[{sec_nome} (Classe Secundária)", i_m0)
+                i_t1 = txt.index("1º Círculo", i_c0)
+                i_m1 = txt.index(f"[{princ_nome} (Classe Principal)", i_t1)
+                i_c1 = txt.index(f"[{sec_nome} (Classe Secundária)", i_m1)
+                self.assertLess(i_t0, i_m0)
+                self.assertLess(i_m0, i_c0)
+                self.assertLess(i_c0, i_t1)
+                self.assertLess(i_t1, i_m1)
+                self.assertLess(i_m1, i_c1)
+
+                docx_bytes = exportar_ficha_cc_docx(ficha)
+                with zipfile.ZipFile(io.BytesIO(docx_bytes), "r") as zf:
+                    doc_xml = zf.read("word/document.xml").decode("utf-8")
+                self.assertIn(f"▸ {princ_nome} (Classe Principal)", doc_xml)
+                self.assertIn(f"▸ {sec_nome} (Classe Secundária)", doc_xml)
+
+                for pdf_bytes in (exportar_ficha_cc_txt_pdf(ficha), exportar_ficha_cc_pdf(ficha)):
+                    doc = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+                    try:
+                        full = "\n".join(p.get_text("text") for p in doc)
+                    finally:
+                        doc.close()
+                    j_t0 = full.index("TRUQUES (NÍVEL 0)")
+                    j_m0 = full.index(f"{princ_nome} (Classe Principal)", j_t0)
+                    j_c0 = full.index(f"{sec_nome} (Classe Secundária)", j_m0)
+                    j_t1 = full.index("1º CÍRCULO", j_c0)
+                    j_m1 = full.index(f"{princ_nome} (Classe Principal)", j_t1)
+                    j_c1 = full.index(f"{sec_nome} (Classe Secundária)", j_m1)
+                    self.assertLess(j_t0, j_m0)
+                    self.assertLess(j_m0, j_c0)
+                    self.assertLess(j_c0, j_t1)
+                    self.assertLess(j_t1, j_m1)
+                    self.assertLess(j_m1, j_c1)
+
+        # 2. Multiclasse 3 conjuradoras Humano: Mago / Clérigo / Druida Nv. 3
+        ficha_tri = gerar_ficha_cc(
+            {
+                "nome": "Trino",
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["clerigo", "druida"],
+                "nivel": 3,
+                "atributos_base": attrs,
+                "auto_completar_feiticos": True,
+                "seed": 32,
+            }
+        )
+        sec_tri = self._auditar_matematica_grimorio(ficha_tri)
+        for gr in sec_tri["grupos"]:
+            self.assertEqual(
+                [sg["papel"] for sg in gr["subgrupos"]],
+                ["Classe Principal", "Classe Secundária", "Classe Terciária"],
+            )
+
+        # 3. Classe-e-Meia normal (Nv. 1 e Nv. 4) e Tardia (Nv. 7, entrada Nv. 4)
+        f_meia_1 = gerar_ficha_cc(
+            {
+                "nome": "Meia1",
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "modo_classe": "classe_e_meia",
+                "classe_apoio_id": "clerigo",
+                "nivel": 1,
+                "atributos_base": attrs,
+                "auto_completar_feiticos": True,
+                "seed": 33,
+            }
+        )
+        sec_m1 = self._auditar_matematica_grimorio(f_meia_1)
+        g_m1 = {g["circulo"]: g for g in sec_m1["grupos"]}
+        self.assertEqual([sg["papel"] for sg in g_m1["0"]["subgrupos"]], ["Classe Principal", "Classe de Apoio • Nv. 0"])
+        self.assertEqual([sg["papel"] for sg in g_m1["1"]["subgrupos"]], ["Classe Principal"])
+
+        f_meia_4 = gerar_ficha_cc(
+            {
+                "nome": "Meia4",
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "modo_classe": "classe_e_meia",
+                "classe_apoio_id": "clerigo",
+                "nivel": 4,
+                "atributos_base": attrs,
+                "auto_completar_feiticos": True,
+                "seed": 34,
+            }
+        )
+        sec_m4 = self._auditar_matematica_grimorio(f_meia_4)
+        g_m4 = {g["circulo"]: g for g in sec_m4["grupos"]}
+        for c_str in ("0", "1"):
+            self.assertEqual([sg["papel"] for sg in g_m4[c_str]["subgrupos"]], ["Classe Principal", "Classe de Apoio • Nv. 2"])
+        self.assertEqual([sg["papel"] for sg in g_m4["2"]["subgrupos"]], ["Classe Principal"])
+
+        f_tardia = gerar_ficha_cc(
+            {
+                "nome": "Tardia7",
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "modo_classe": "classe_e_meia_tardia",
+                "classe_apoio_id": "clerigo",
+                "nivel": 7,
+                "nivel_entrada_apoio": 4,
+                "atributos_base": attrs,
+                "auto_completar_feiticos": True,
+                "seed": 35,
+            }
+        )
+        sec_t = self._auditar_matematica_grimorio(f_tardia)
+        self.assertEqual(
+            [sg["papel"] for sg in sec_t["grupos"][0]["subgrupos"]],
+            ["Classe Principal", "Classe de Apoio • Nv. 2 (desde Nv. 4)"],
+        )
+        txt_t = exportar_ficha_cc_txt(f_tardia)
+        self.assertIn("Clérigo (Classe de Apoio • Nv. 2 (desde Nv. 4))", txt_t)
+        with zipfile.ZipFile(io.BytesIO(exportar_ficha_cc_docx(f_tardia)), "r") as zf_t:
+            self.assertIn(
+                "▸ Clérigo (Classe de Apoio • Nv. 2 (desde Nv. 4))",
+                zf_t.read("word/document.xml").decode("utf-8"),
+            )
+        for pdf_bytes in (exportar_ficha_cc_txt_pdf(f_tardia), exportar_ficha_cc_pdf(f_tardia)):
+            doc_t = pymupdf.open(stream=pdf_bytes, filetype="pdf")
+            try:
+                full_t = "\n".join(p.get_text("text") for p in doc_t)
+            finally:
+                doc_t.close()
+            self.assertIn("Clérigo (Classe de Apoio * Nv. 2 (desde Nv. 4))", full_t)
+
+        # 4. Classe Única NÃO deve gerar subgrupos
+        f_simples = gerar_ficha_cc(
+            {
+                "nome": "MagoSimples",
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "modo_classe": "simples",
+                "nivel": 3,
+                "atributos_base": attrs,
+                "auto_completar_feiticos": True,
+                "seed": 36,
+            }
+        )
+        sec_s = self._auditar_matematica_grimorio(f_simples)
+        for gr in sec_s["grupos"]:
+            self.assertNotIn("subgrupos", gr)
+
+        # 5. Subir de nível em Mago / Clérigo (Nv. 2 -> Nv. 3) mantém integridade matemática e subgrupos
+        f_nv2 = gerar_ficha_cc(
+            {
+                "nome": "EvolMulti",
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["clerigo"],
+                "nivel": 2,
+                "atributos_base": attrs,
+                "auto_completar_feiticos": True,
+                "seed": 37,
+            }
+        )
+        f_nv3 = subir_nivel_ficha_cc(f_nv2, novo_nivel=3, seed=38)
+        sec_nv3 = self._auditar_matematica_grimorio(f_nv3)
+        for gr in sec_nv3["grupos"]:
+            self.assertEqual([sg["classe_id"] for sg in gr["subgrupos"]], ["mago", "clerigo"])
+
 
 if __name__ == "__main__":
     unittest.main()

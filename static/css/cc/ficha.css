@@ -421,6 +421,28 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   font-size: 0.88rem;
 }
 
+.cc-grimorio-subgrupo {
+  margin-top: 4px;
+}
+
+.cc-grimorio-subgrupo-titulo {
+  margin: 4px 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--cc-border-strong);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cc-text);
+  letter-spacing: 0.02em;
+}
+
+.cc-grimorio-classe-divisoria {
+  border: 0;
+  border-top: 1px solid var(--cc-border-strong);
+  margin: 10px 0 8px;
+  opacity: 0.75;
+}
+
 @media (max-width: 640px) {
   .cc-ficha-pronta {
     padding: 14px 12px;

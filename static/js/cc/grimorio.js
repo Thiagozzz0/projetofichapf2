@@ -222,13 +222,76 @@
     }
   }
 
+  function _rotuloPapelClasseGrimorio(cid, cab) {
+    const classesIds = Array.isArray(cab?.classes_ids) && cab.classes_ids.length
+      ? cab.classes_ids
+      : cab?.classe_id
+        ? [cab.classe_id]
+        : [];
+    const modo = String(cab?.modo_classe || "simples").trim().toLowerCase();
+    const idx = Math.max(0, classesIds.indexOf(cid));
+    if (idx === 0) return "Classe Principal";
+    if (modo === "classe_e_meia" || modo === "classe_e_meia_tardia") {
+      const nvAp = cab?.nivel_apoio !== null && cab?.nivel_apoio !== undefined ? Number(cab.nivel_apoio) : 0;
+      if (modo === "classe_e_meia_tardia" && cab?.nivel_entrada_apoio !== null && cab?.nivel_entrada_apoio !== undefined) {
+        return `Classe de Apoio • Nv. ${nvAp} (desde Nv. ${Number(cab.nivel_entrada_apoio)})`;
+      }
+      return `Classe de Apoio • Nv. ${nvAp}`;
+    }
+    if (idx === 1) return "Classe Secundária";
+    if (idx === 2) return "Classe Terciária";
+    return `${idx + 1}ª Classe`;
+  }
+
+  function _montarItemMagiaGrimorioJs(f, circ) {
+    const revMark = f.reversivel ? "*" : "";
+    const pgM = f.pagina_livro ? ` [p. ${f.pagina_livro}]` : "";
+    const comp = String(f.componentes || "").trim();
+    const compTxt = comp ? `Componentes: ${comp} ` : "";
+    const corpo = String(f.descricao || f.resumo || "").trim();
+    const revTxt = _formatarReversoTexto(f.reverso);
+    const descSemComp = [corpo, revTxt].filter(Boolean).join(" ");
+    const descCompleta = `${compTxt}${descSemComp}`.trim();
+    const nomeF = String(f.nome || "").trim();
+
+    return {
+      itemGrupo: {
+        titulo: `${nomeF}${revMark}${pgM}`,
+        componentes: comp,
+        descricao: descSemComp,
+      },
+      itemPlano: {
+        titulo: `${nomeF}${revMark} (${circ === "0" ? "Truque" : `${circ}º Círculo`})${pgM}`,
+        descricao: descCompleta,
+      },
+    };
+  }
+
   function _sincronizarReferenciaMagiasFicha(ficha) {
     if (!ficha || !Array.isArray(ficha.referencia_completa)) return;
     const secMag = ficha.referencia_completa.find((s) => s && s.id === "magias");
     if (!secMag) return;
+    const cab = ficha.cabecalho || {};
     const magias = ficha.magias || {};
     const espacos = magias.espacos_por_circulo || {};
     const porCirc = magias.feiticos_por_circulo || {};
+    const modoClasse = String(cab.modo_classe || "simples").trim().toLowerCase();
+
+    let fontesConj = [];
+    if (modoClasse !== "simples") {
+      if (Array.isArray(magias.conjuracoes_por_classe) && magias.conjuracoes_por_classe.length) {
+        fontesConj = magias.conjuracoes_por_classe;
+      } else if (magias.classe_conjuradora_id || cab.classe_id) {
+        fontesConj = [
+          {
+            classe_conjuradora_id: magias.classe_conjuradora_id || cab.classe_id,
+            classe_conjuradora_nome: magias.classe_conjuradora_nome || cab.classe_nome || "",
+            espacos_por_circulo: espacos,
+            feiticos_por_circulo: porCirc,
+          },
+        ];
+      }
+    }
 
     const itemRegras = Array.isArray(secMag.itens) && secMag.itens.length
       ? secMag.itens[0]
@@ -255,32 +318,45 @@
         const itensGrupo = [];
 
         listaCirc.forEach((f) => {
-          const revMark = f.reversivel ? "*" : "";
-          const pgM = f.pagina_livro ? ` [p. ${f.pagina_livro}]` : "";
-          const comp = String(f.componentes || "").trim();
-          const compTxt = comp ? `Componentes: ${comp} ` : "";
-          const corpo = String(f.descricao || f.resumo || "").trim();
-          const revTxt = _formatarReversoTexto(f.reverso);
-          const descSemComp = [corpo, revTxt].filter(Boolean).join(" ");
-          const descCompleta = `${compTxt}${descSemComp}`.trim();
-          const nomeF = String(f.nome || "").trim();
-
-          itensGrupo.push({
-            titulo: `${nomeF}${revMark}${pgM}`,
-            componentes: comp,
-            descricao: descSemComp,
-          });
-          itensMagias.push({
-            titulo: `${nomeF}${revMark} (${circ === "0" ? "Truque" : `${circ}º Círculo`})${pgM}`,
-            descricao: descCompleta,
-          });
+          const { itemGrupo, itemPlano } = _montarItemMagiaGrimorioJs(f, String(circ));
+          itensGrupo.push(itemGrupo);
+          itensMagias.push(itemPlano);
         });
 
-        gruposGrimorio.push({
+        const subgruposCirc = [];
+        if (fontesConj.length) {
+          fontesConj.forEach((fonte) => {
+            const listaSub = fonte?.feiticos_por_circulo?.[String(circ)] || [];
+            if (!listaSub.length) return;
+            const cidF = String(fonte.classe_conjuradora_id || "");
+            const cnomeF = String(fonte.classe_conjuradora_nome || cidF);
+            const infoEspSub = fonte?.espacos_por_circulo?.[String(circ)];
+            let espSubTag = "";
+            if (infoEspSub) {
+              const bonusSub = infoEspSub.bonus_atributo ? ` (+${infoEspSub.bonus_atributo} bônus)` : "";
+              espSubTag = ` — ${infoEspSub.total} espaços/dia${bonusSub}`;
+            }
+            const papel = _rotuloPapelClasseGrimorio(cidF, cab);
+            const itensSub = listaSub.map((f) => _montarItemMagiaGrimorioJs(f, String(circ)).itemGrupo);
+            subgruposCirc.push({
+              classe_id: cidF,
+              classe_nome: cnomeF,
+              papel,
+              titulo: `${cnomeF} (${papel})${espSubTag}`,
+              itens: itensSub,
+            });
+          });
+        }
+
+        const grupoObj = {
           circulo: String(circ),
           titulo: tituloGrupo,
           itens: itensGrupo,
-        });
+        };
+        if (subgruposCirc.length) {
+          grupoObj.subgrupos = subgruposCirc;
+        }
+        gruposGrimorio.push(grupoObj);
       });
 
     secMag.grupos = gruposGrimorio;

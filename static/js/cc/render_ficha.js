@@ -258,21 +258,38 @@
                     <h4>${escapeHtml(sec.titulo)}</h4>
                     ${sec.resumo_conjuracao ? `<div class="cc-grimorio-resumo">${escapeHtml(sec.resumo_conjuracao)}</div>` : ""}
                     ${sec.grupos
-                      .map(
-                        (gr) => `
-                        <div class="cc-grimorio-circulo">
-                          <div class="cc-grimorio-circulo-titulo">◆ ${escapeHtml(gr.titulo)}</div>
+                      .map((gr) => {
+                        const renderListaItens = (lista) => `
                           <ul class="cc-ref-lista">
-                            ${(gr.itens || [])
+                            ${(lista || [])
                               .map(
                                 (it) =>
                                   `<li class="cc-ref-item"><strong>${escapeHtml(it.titulo)}:</strong> ${it.componentes ? `<span class="cc-grimorio-comp">(Comp.: ${escapeHtml(it.componentes)})</span> ` : ""}${escapeHtml(it.descricao)}</li>`
                               )
                               .join("")}
                           </ul>
+                        `;
+                        const corpoGrupo =
+                          Array.isArray(gr.subgrupos) && gr.subgrupos.length
+                            ? gr.subgrupos
+                                .map(
+                                  (sg, idxSg) => `
+                                  ${idxSg > 0 ? `<hr class="cc-grimorio-classe-divisoria">` : ""}
+                                  <div class="cc-grimorio-subgrupo">
+                                    <div class="cc-grimorio-subgrupo-titulo">▸ ${escapeHtml(sg.titulo)}</div>
+                                    ${renderListaItens(sg.itens)}
+                                  </div>
+                                `
+                                )
+                                .join("")
+                            : renderListaItens(gr.itens);
+                        return `
+                        <div class="cc-grimorio-circulo">
+                          <div class="cc-grimorio-circulo-titulo">◆ ${escapeHtml(gr.titulo)}</div>
+                          ${corpoGrupo}
                         </div>
-                      `
-                      )
+                      `;
+                      })
                       .join("")}
                   </div>
                 `;

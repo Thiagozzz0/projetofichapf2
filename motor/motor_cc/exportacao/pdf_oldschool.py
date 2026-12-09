@@ -295,6 +295,39 @@ def desenhar_subfaixa_circulo_bw(
     return y + h + 6.0
 
 
+def desenhar_cabecalho_subgrupo_classe_bw(
+    page: pymupdf.Page,
+    x0: float,
+    x1: float,
+    y: float,
+    titulo_subgrupo: str,
+) -> float:
+    """Desenha subtítulo indicativo da classe conjuradora dentro de um círculo do Grimório."""
+    inserir_texto_alinhado(
+        page,
+        (x0 + 4.0, y, x1 - 4.0, y + 12.0),
+        titulo_subgrupo,
+        fontsize=8.4,
+        fontname="tibo",
+        align=pymupdf.TEXT_ALIGN_LEFT,
+        color=PRETO,
+    )
+    page.draw_line(pymupdf.Point(x0 + 4.0, y + 12.5), pymupdf.Point(x1 - 4.0, y + 12.5), color=CINZA_ESCURO, width=0.5)
+    return y + 15.0
+
+
+def desenhar_divisoria_classe_bw(
+    page: pymupdf.Page,
+    x0: float,
+    x1: float,
+    y: float,
+) -> float:
+    """Desenha divisória horizontal simples separando classes conjuradoras dentro do mesmo círculo."""
+    y_line = y + 2.5
+    page.draw_line(pymupdf.Point(x0 + 6.0, y_line), pymupdf.Point(x1 - 6.0, y_line), color=CINZA_ESCURO, width=0.6)
+    return y + 8.0
+
+
 def renderizar_secoes_referencia_bw(
     doc: pymupdf.Document,
     ficha: dict[str, Any],
@@ -417,7 +450,20 @@ def renderizar_secoes_referencia_bw(
                 if y + 48.0 > y_max:
                     page, y, num_pag = nova_pagina_fn()
                 y = desenhar_subfaixa_circulo_bw(page, x0, x1, y, grupo["titulo"])
-                _desenhar_lista_itens(grupo.get("itens") or [], comp_italico=True)
+                subgrupos = grupo.get("subgrupos") or []
+                if subgrupos:
+                    for idx_sg, sg in enumerate(subgrupos):
+                        if idx_sg > 0:
+                            if y + 36.0 > y_max:
+                                page, y, num_pag = nova_pagina_fn()
+                            else:
+                                y = desenhar_divisoria_classe_bw(page, x0, x1, y)
+                        if y + 32.0 > y_max:
+                            page, y, num_pag = nova_pagina_fn()
+                        y = desenhar_cabecalho_subgrupo_classe_bw(page, x0, x1, y, sg["titulo"])
+                        _desenhar_lista_itens(sg.get("itens") or [], comp_italico=True)
+                else:
+                    _desenhar_lista_itens(grupo.get("itens") or [], comp_italico=True)
                 y += 2.0
             continue
 

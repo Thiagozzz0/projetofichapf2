@@ -382,9 +382,8 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
                         '<w:p><w:r><w:rPr><w:i/><w:color w:val="374151"/></w:rPr>'
                         f'<w:t xml:space="preserve">{_limpar_xml(sec["resumo_conjuracao"])}</w:t></w:r></w:p>'
                     )
-                for gr in sec["grupos"]:
-                    partes.append(_xml_p(gr["titulo"], negrito=True, cor="1C3D5A"))
-                    for it in gr.get("itens", []):
+                def _anexar_itens_grimorio_docx(itens_lista: list[dict[str, Any]]) -> None:
+                    for it in itens_lista:
                         comp_xml = (
                             f'<w:r><w:rPr><w:i/><w:color w:val="4A5568"/></w:rPr>'
                             f'<w:t xml:space="preserve">(Comp: {_limpar_xml(it["componentes"])}) </w:t></w:r>'
@@ -397,6 +396,21 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
                             f"{comp_xml}"
                             f'<w:r><w:t xml:space="preserve">{_limpar_xml(it["descricao"])}</w:t></w:r></w:p>'
                         )
+
+                for gr in sec["grupos"]:
+                    partes.append(_xml_p(gr["titulo"], negrito=True, cor="1C3D5A"))
+                    subgrupos = gr.get("subgrupos") or []
+                    if subgrupos:
+                        for idx_sg, sg in enumerate(subgrupos):
+                            if idx_sg > 0:
+                                partes.append(
+                                    '<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="94A3B8"/></w:pBdr>'
+                                    '<w:spacing w:before="40" w:after="60"/></w:pPr></w:p>'
+                                )
+                            partes.append(_xml_p(f"▸ {sg['titulo']}", negrito=True, cor="374151", tam_half_pt=19))
+                            _anexar_itens_grimorio_docx(sg.get("itens", []))
+                    else:
+                        _anexar_itens_grimorio_docx(gr.get("itens", []))
             else:
                 for it in sec.get("itens", []):
                     partes.append(

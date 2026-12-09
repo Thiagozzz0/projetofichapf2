@@ -180,9 +180,19 @@ def exportar_ficha_cc_txt(ficha: dict[str, Any]) -> str:
                 for gr in sec["grupos"]:
                     linhas.append("")
                     linhas.append(f"  >> {gr['titulo']}")
-                    for it in gr.get("itens", []):
-                        comp_t = f" [Comp: {it['componentes']}]" if it.get("componentes") else ""
-                        linhas.append(f"     * {it['titulo']}{comp_t}: {it['descricao']}")
+                    subgrupos = gr.get("subgrupos") or []
+                    if subgrupos:
+                        for idx_sg, sg in enumerate(subgrupos):
+                            if idx_sg > 0:
+                                linhas.append("     " + ("-" * 56))
+                            linhas.append(f"     [{sg['titulo']}]")
+                            for it in sg.get("itens", []):
+                                comp_t = f" [Comp: {it['componentes']}]" if it.get("componentes") else ""
+                                linhas.append(f"     * {it['titulo']}{comp_t}: {it['descricao']}")
+                    else:
+                        for it in gr.get("itens", []):
+                            comp_t = f" [Comp: {it['componentes']}]" if it.get("componentes") else ""
+                            linhas.append(f"     * {it['titulo']}{comp_t}: {it['descricao']}")
             else:
                 for it in sec.get("itens", []):
                     linhas.append(f"  * {it['titulo']}: {it['descricao']}")

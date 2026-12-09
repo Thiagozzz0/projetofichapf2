@@ -155,6 +155,63 @@ def _formatar_texto_reverso(reverso: Any) -> str:
     return ""
 
 
+def _rotulo_papel_classe_grimorio(
+    cid: str,
+    classes_ids: list[str],
+    modo_classe: str,
+    nivel_apoio: int | None,
+    nivel_entrada_apoio: int | None,
+) -> str:
+    """Retorna o rótulo do papel da classe (Principal, Secundária, Terciária ou Apoio) para o Grimório."""
+    try:
+        idx = classes_ids.index(cid)
+    except ValueError:
+        idx = 0
+
+    if idx == 0:
+        return "Classe Principal"
+    if eh_modo_classe_e_meia(modo_classe):
+        nv_ap = int(nivel_apoio) if nivel_apoio is not None else 0
+        if modo_classe == "classe_e_meia_tardia" and nivel_entrada_apoio is not None:
+            return f"Classe de Apoio • Nv. {nv_ap} (desde Nv. {int(nivel_entrada_apoio)})"
+        return f"Classe de Apoio • Nv. {nv_ap}"
+    if idx == 1:
+        return "Classe Secundária"
+    if idx == 2:
+        return "Classe Terciária"
+    return f"{idx + 1}ª Classe"
+
+
+def _montar_item_magia_grimorio(
+    f: dict[str, Any],
+    circ: str,
+    descricoes_mapa: dict[str, Any],
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Formata um feitiço para os grupos do Grimório e para a lista plana de itens."""
+    fid = f.get("id")
+    desc_obj = descricoes_mapa.get(fid, {}) if fid else {}
+    rev_mark = "*" if f.get("reversivel") else ""
+    pg_m = f" [p. {f['pagina_livro']}]" if f.get("pagina_livro") else ""
+    comp = str(f.get("componentes") or desc_obj.get("componentes") or "").strip()
+    comp_txt = f"Componentes: {comp} " if comp else ""
+    corpo = str(f.get("descricao") or desc_obj.get("descricao") or f.get("resumo") or "").strip()
+    rev_txt = _formatar_texto_reverso(f.get("reverso") or desc_obj.get("reverso"))
+    partes_corpo = [p for p in (corpo, rev_txt) if p]
+    desc_sem_comp = " ".join(partes_corpo)
+    desc_completa = f"{comp_txt}{desc_sem_comp}".strip()
+
+    item_grupo = {
+        "titulo": f"{str(f['nome']).title()}{rev_mark}{pg_m}",
+        "componentes": comp,
+        "descricao": desc_sem_comp,
+    }
+    item_plano = {
+        "titulo": f"{str(f['nome']).title()}{rev_mark} ({'Truque' if str(circ) == '0' else f'{circ}º Círculo'}){pg_m}",
+        "descricao": desc_completa,
+    }
+    return item_grupo, item_plano
+
+
 def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]]:
     """Monta o guia ordenado de referência completa para consulta rápida na mesa:
     1. Habilidades da Raça
@@ -315,6 +372,31 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
 
         descricoes_mapa = mapa_magias()
         por_circ = magias.get("feiticos_por_circulo", {})
+
+        fontes_conj: list[dict[str, Any]] = []
+        if modo_classe != "simples":
+            sub_conjs = magias.get("conjuracoes_por_classe")
+            if isinstance(sub_conjs, list) and sub_conjs:
+                fontes_conj = sub_conjs
+            else:
+                cid_unica = str(magias.get("classe_conjuradora_id") or "")
+                cnome_unica = str(magias.get("classe_conjuradora_nome") or "")
+                if not cid_unica:
+                    for c_obj in classes_objs:
+                        if c_obj.get("conjurador"):
+                            cid_unica = str(c_obj.get("id") or "")
+                            cnome_unica = str(c_obj.get("nome") or "")
+                            break
+                if cid_unica:
+                    fontes_conj = [
+                        {
+                            "classe_conjuradora_id": cid_unica,
+                            "classe_conjuradora_nome": cnome_unica or todas_classes.get(cid_unica, {}).get("nome", cid_unica),
+                            "espacos_por_circulo": espacos,
+                            "feiticos_por_circulo": por_circ,
+                        }
+                    ]
+
         for circ in sorted(por_circ.keys(), key=int):
             lista_circ = por_circ.get(circ, [])
             if not lista_circ:
@@ -332,39 +414,59 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
 
             itens_grupo: list[dict[str, str]] = []
             for f in lista_circ:
-                fid = f.get("id")
-                desc_obj = descricoes_mapa.get(fid, {}) if fid else {}
-                rev_mark = "*" if f.get("reversivel") else ""
-                pg_m = f" [p. {f['pagina_livro']}]" if f.get("pagina_livro") else ""
-                comp = str(f.get("componentes") or desc_obj.get("componentes") or "").strip()
-                comp_txt = f"Componentes: {comp} " if comp else ""
-                corpo = str(f.get("descricao") or desc_obj.get("descricao") or f.get("resumo") or "").strip()
-                rev_txt = _formatar_texto_reverso(f.get("reverso") or desc_obj.get("reverso"))
-                partes_corpo = [p for p in (corpo, rev_txt) if p]
-                desc_sem_comp = " ".join(partes_corpo)
-                desc_completa = f"{comp_txt}{desc_sem_comp}".strip()
+                item_g, item_p = _montar_item_magia_grimorio(f, str(circ), descricoes_mapa)
+                itens_grupo.append(item_g)
+                itens_magias.append(item_p)
 
-                itens_grupo.append(
-                    {
-                        "titulo": f"{str(f['nome']).title()}{rev_mark}{pg_m}",
-                        "componentes": comp,
-                        "descricao": desc_sem_comp,
-                    }
-                )
-                itens_magias.append(
-                    {
-                        "titulo": f"{str(f['nome']).title()}{rev_mark} ({'Truque' if str(circ) == '0' else f'{circ}º Círculo'}){pg_m}",
-                        "descricao": desc_completa,
-                    }
-                )
+            subgrupos_circ: list[dict[str, Any]] = []
+            if fontes_conj:
+                for fonte in fontes_conj:
+                    lista_sub = (fonte.get("feiticos_por_circulo") or {}).get(str(circ)) or []
+                    if not lista_sub:
+                        continue
+                    cid_f = str(fonte.get("classe_conjuradora_id") or "")
+                    cnome_f = str(
+                        fonte.get("classe_conjuradora_nome")
+                        or todas_classes.get(cid_f, {}).get("nome", cid_f)
+                    )
+                    info_esp_sub = (fonte.get("espacos_por_circulo") or {}).get(str(circ))
+                    esp_sub_tag = ""
+                    if info_esp_sub:
+                        bonus_sub = (
+                            f" (+{info_esp_sub['bonus_atributo']} bônus)"
+                            if info_esp_sub.get("bonus_atributo")
+                            else ""
+                        )
+                        esp_sub_tag = f" — {info_esp_sub['total']} espaços/dia{bonus_sub}"
+                    papel = _rotulo_papel_classe_grimorio(
+                        cid=cid_f,
+                        classes_ids=classes_ids,
+                        modo_classe=modo_classe,
+                        nivel_apoio=nivel_apoio,
+                        nivel_entrada_apoio=nivel_entrada_apoio,
+                    )
+                    itens_sub = [
+                        _montar_item_magia_grimorio(f, str(circ), descricoes_mapa)[0]
+                        for f in lista_sub
+                    ]
+                    subgrupos_circ.append(
+                        {
+                            "classe_id": cid_f,
+                            "classe_nome": cnome_f,
+                            "papel": papel,
+                            "titulo": f"{cnome_f} ({papel}){esp_sub_tag}",
+                            "itens": itens_sub,
+                        }
+                    )
 
-            grupos_grimorio.append(
-                {
-                    "circulo": str(circ),
-                    "titulo": titulo_grupo,
-                    "itens": itens_grupo,
-                }
-            )
+            grupo_entry: dict[str, Any] = {
+                "circulo": str(circ),
+                "titulo": titulo_grupo,
+                "itens": itens_grupo,
+            }
+            if subgrupos_circ:
+                grupo_entry["subgrupos"] = subgrupos_circ
+            grupos_grimorio.append(grupo_entry)
 
         if itens_magias:
             secoes.append(
