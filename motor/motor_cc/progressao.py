@@ -25,6 +25,7 @@ from motor.motor_cc.habilidades_calculadas import (
 from motor.motor_cc.magias import calcular_conjuracao_combinada
 from motor.motor_cc.multiclasse import (
     MODOS_CLASSE,
+    avaliar_avisos_interacao_equipamentos_classes,
     calcular_bpa_e_ppe_combinados,
     calcular_nivel_apoio,
     coletar_habilidades_combinadas,
@@ -246,17 +247,16 @@ def subir_nivel_ficha_cc(
         cab["nivel_entrada_apoio"] = nivel_entrada_apoio
         cab["nivel_apoio"] = calcular_nivel_apoio(alvo, modo_classe, nivel_entrada_apoio)
 
-        arm_eq = eq.get("armadura")
-        if any(cid in {"mago", "ilusionista"} for cid in classes_ids) and isinstance(arm_eq, dict) and int(arm_eq.get("ca") or 0) > 0:
-            ca_arm = int(arm_eq["ca"])
-            avisos_adocao.append(
-                f"Mago/Ilusionista usando armadura ({arm_eq['nome']}): pode conjurar, "
-                f"mas os alvos ganham +{ca_arm} na Jogada de Proteção (bônus de CA base da armadura)."
+        avisos_adocao.extend(
+            avaliar_avisos_interacao_equipamentos_classes(
+                modo_classe=modo_classe,
+                classes_objs=classes_objs,
+                armadura=eq.get("armadura"),
+                escudo=eq.get("escudo"),
+                nivel=alvo,
+                nivel_entrada_apoio=nivel_entrada_apoio,
             )
-        if apoio_adotar_limpo == "lutador" and (eq.get("armadura") or eq.get("escudo")):
-            avisos_adocao.append(
-                "Lutador usando armadura ou escudo: perde a CA corporal progressiva, Movimento Rápido e ataques desarmados de Combate Corpo a Corpo."
-            )
+        )
 
     # 1. Progressão de Pontos de Vida preservando todo o histórico de 1..nivel_atual
     pv_bloco = comb["pv"]

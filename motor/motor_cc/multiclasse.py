@@ -618,3 +618,100 @@ def formatar_nome_classe_combinada(modo_classe: str, classes_objs: list[dict[str
     if eh_modo_classe_e_meia(modo_classe):
         return f"{classes_objs[0]['nome']} / ½ {classes_objs[1]['nome']}"
     return " / ".join(str(c["nome"]) for c in classes_objs)
+
+
+def avaliar_avisos_interacao_equipamentos_classes(
+    modo_classe: str,
+    classes_objs: list[dict[str, Any]],
+    armadura: dict[str, Any] | None = None,
+    escudo: dict[str, Any] | None = None,
+    nivel: int = 1,
+    nivel_entrada_apoio: int | None = None,
+) -> list[str]:
+    """Avalia conflitos e penalidades cruzadas de armadura/escudo com as classes da ficha."""
+    from motor.motor_cc.proficiencias import obter_proficiencias_classe_cc
+
+    if not classes_objs:
+        return []
+
+    modo = str(modo_classe or "simples").strip().lower()
+    classes_ids = [str(c.get("id") or "") for c in classes_objs]
+    avisos: list[str] = []
+
+    arm_id = str(armadura.get("id") or "") if isinstance(armadura, dict) else ""
+    arm_nome = str(armadura.get("nome") or arm_id) if isinstance(armadura, dict) else ""
+    arm_ca = int(armadura.get("ca") or 0) if isinstance(armadura, dict) else 0
+    esc_id = str(escudo.get("id") or "") if isinstance(escudo, dict) else ""
+    esc_nome = str(escudo.get("nome") or esc_id) if isinstance(escudo, dict) else ""
+
+    # 1. Lutador com armadura ou escudo
+    if "lutador" in classes_ids and (armadura or escudo):
+        como_apoio_lut = eh_modo_classe_e_meia(modo) and len(classes_ids) >= 2 and classes_ids[1] == "lutador"
+        nv_lut = calcular_nivel_apoio(nivel, modo, nivel_entrada_apoio) if como_apoio_lut else int(nivel)
+        if nv_lut >= 1:
+            avisos.append(
+                "Lutador usando armadura ou escudo: perde a CA corporal progressiva, Movimento Rápido e ataques desarmados de Combate Corpo a Corpo."
+            )
+
+    # 2. Mago / Ilusionista com armadura ou escudo
+    if any(cid in {"mago", "ilusionista"} for cid in classes_ids):
+        if armadura and arm_ca > 0:
+            if modo == "simples":
+                avisos.append(
+                    f"Mago/Ilusionista usando armadura ({arm_nome}): qualquer armadura impede o conjurador arcano de lançar feitiços."
+                )
+            else:
+                avisos.append(
+                    f"Mago/Ilusionista usando armadura ({arm_nome}): pode conjurar, "
+                    f"mas os alvos ganham +{arm_ca} na Jogada de Proteção (bônus de CA base da armadura)."
+                )
+        if escudo:
+            avisos.append(
+                f"Mago/Ilusionista usando escudo ({esc_nome}): o uso de escudo impede a conjuração de feitiços arcanos (Mago/Ilusionista)."
+            )
+
+    # 3. Classe-e-Meia: escudo deve respeitar a Classe Principal (p. 85)
+    if eh_modo_classe_e_meia(modo) and escudo:
+        principal = classes_objs[0]
+        escudos_princ = set(obter_proficiencias_classe_cc(principal["id"])["escudos"])
+        if esc_id not in escudos_princ:
+            avisos.append(
+                f"Atenção (Classe-e-Meia): a Classe Principal ({principal['nome']}) não permite o uso de {esc_nome}."
+            )
+
+    # 4. Druida com armadura ou escudo metálico / não natural
+    if "druida" in classes_ids and (armadura or escudo):
+        prof_druida = obter_proficiencias_classe_cc("druida")
+        arm_invalida = bool(armadura and arm_id not in set(prof_druida["armaduras"]))
+        esc_invalido = bool(escudo and esc_id not in set(prof_druida["escudos"]))
+        if arm_invalida or esc_invalido:
+            partes_dr: list[str] = []
+            if arm_invalida:
+                partes_dr.append(f"armadura ({arm_nome})")
+            if esc_invalido:
+                partes_dr.append(f"escudo ({esc_nome})")
+            avisos.append(
+                f"Druida usando {' e '.join(partes_dr)} metálico/não natural: habilidades e conjuração druídica ficam suspensas enquanto equipado."
+            )
+
+    # 5. Trapaceiro / Assassino com armadura ou escudo acima do limite furtivo
+    furtivas_presentes = [c for c in classes_objs if c.get("id") in {"trapaceiro", "assassino"}]
+    if furtivas_presentes and (armadura or escudo):
+        nomes_furt = "/".join(c["nome"] for c in furtivas_presentes)
+        prof_furt = obter_proficiencias_classe_cc(furtivas_presentes[0]["id"])
+        arm_pesada = bool(armadura and arm_id not in set(prof_furt["armaduras"]))
+        esc_pesado = bool(escudo and esc_id not in set(prof_furt["escudos"]))
+        if arm_pesada or esc_pesado:
+            avisos.append(
+                f"{nomes_furt} usando armadura/escudo fora do permitido para furtividade: sofre penalidade de -1 por ponto de CA acima de 12 nas habilidades furtivas (Esconder-se, Mover-se em Silêncio, Escalar, Surrupiar)."
+            )
+
+    # 6. Explorador com armadura pesada fora da lista permitida
+    if "explorador" in classes_ids and armadura:
+        prof_exp = obter_proficiencias_classe_cc("explorador")
+        if arm_id not in set(prof_exp["armaduras"]):
+            avisos.append(
+                f"Explorador usando armadura não permitida ({arm_nome}): perde Combate Devastador e sofre penalidades em Camuflagem e Mover-se em Silêncio."
+            )
+
+    return avisos

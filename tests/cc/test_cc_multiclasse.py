@@ -849,6 +849,142 @@ class TestCCMulticlasseEClasseMeia(unittest.TestCase):
         for gr in sec_nv3["grupos"]:
             self.assertEqual([sg["classe_id"] for sg in gr["subgrupos"]], ["mago", "clerigo"])
 
+    def test_interacoes_cruzadas_equipamentos_e_kit_procedural_multiclasse(self) -> None:
+        """Valida avisos cruzados (Mago/Clérigo, Druida metal, Trapaceiro/Explorador armadura, Escudo em Classe-e-Meia) e kit procedural."""
+        from motor.motor_cc import gerar_personagem_procedural_cc, subir_nivel_ficha_cc
+        from motor.motor_cc.proficiencias import obter_proficiencias_classe_cc
+
+        attrs = self._attrs_base_padrao()
+
+        # 1. Mago / Clérigo com armadura e escudo: avisa +CA na JP e bloqueio de escudo arcano
+        f_mc = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["clerigo"],
+                "nivel": 3,
+                "atributos_base": attrs,
+                "armadura_id": "cota_de_malha_completa",
+                "escudo_id": "escudo_medio_de_aco",
+                "auto_completar_feiticos": True,
+                "seed": 41,
+            }
+        )
+        self.assertTrue(any("Jogada de Proteção" in a for a in f_mc["avisos"]))
+        self.assertTrue(any("uso de escudo impede" in a for a in f_mc["avisos"]))
+
+        # 2. Combatente / Druida com metal -> aviso druídico; procedural escolhe armadura natural e escudo de madeira
+        f_cd = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["druida"],
+                "nivel": 3,
+                "atributos_base": attrs,
+                "armadura_id": "cota_de_malha_completa",
+                "escudo_id": "escudo_medio_de_aco",
+                "auto_completar_feiticos": True,
+                "seed": 42,
+            }
+        )
+        self.assertTrue(any("druídica" in a for a in f_cd["avisos"]))
+
+        fp_cd = gerar_personagem_procedural_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["druida"],
+                "nivel": 3,
+                "seed": 42,
+            }
+        )
+        prof_dr = obter_proficiencias_classe_cc("druida")
+        if fp_cd["equipamentos"]["armadura"]:
+            self.assertIn(fp_cd["equipamentos"]["armadura"]["id"], prof_dr["armaduras"])
+        if fp_cd["equipamentos"]["escudo"]:
+            self.assertIn(fp_cd["equipamentos"]["escudo"]["id"], prof_dr["escudos"])
+
+        # 3. Combatente / Trapaceiro e Combatente / Explorador com Cota de Placas: avisos de furtividade e Combate Devastador
+        f_ct = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["trapaceiro"],
+                "nivel": 3,
+                "atributos_base": attrs,
+                "armadura_id": "cota_de_placas",
+                "seed": 43,
+            }
+        )
+        self.assertTrue(any("habilidades furtivas" in a for a in f_ct["avisos"]))
+
+        f_ce = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["explorador"],
+                "nivel": 3,
+                "atributos_base": attrs,
+                "armadura_id": "cota_de_placas",
+                "armas_ids": ["espada_longa"],
+                "especializacao_arma_id": "espada_longa",
+                "seed": 44,
+            }
+        )
+        self.assertTrue(any("Combate Devastador" in a for a in f_ce["avisos"]))
+        self.assertEqual(f_ce["combate"]["ataques"][0]["especializacao_bonus"], 1)
+
+        # 4. Trapaceiro / ½ Combatente com Escudo Grande: aviso explícito de escudo fora da Classe Principal
+        f_tc = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "trapaceiro",
+                "modo_classe": "classe_e_meia",
+                "classe_apoio_id": "combatente",
+                "nivel": 4,
+                "atributos_base": attrs,
+                "escudo_id": "escudo_grande_de_aco",
+                "seed": 45,
+            }
+        )
+        self.assertTrue(any("Classe-e-Meia" in a and "Escudo" in a for a in f_tc["avisos"]))
+
+        # 5. Adoção tardia de Druida por Combatente usando armadura metálica emite aviso cruzado
+        f_comb1 = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 1,
+                "atributos_base": attrs,
+                "armadura_id": "cota_de_malha_completa",
+                "seed": 46,
+            }
+        )
+        f_comb2 = subir_nivel_ficha_cc(f_comb1, novo_nivel=2, adotar_classe_apoio_id="druida", seed=47)
+        self.assertTrue(any("druídica" in a for a in f_comb2["avisos"]))
+
+        # 6. Procedural Mago / Clérigo evita escudo (para não travar magias arcanas)
+        fp_mc = gerar_personagem_procedural_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["clerigo"],
+                "nivel": 3,
+                "seed": 48,
+            }
+        )
+        self.assertIsNone(fp_mc["equipamentos"]["escudo"])
+
+        # 7. UI /cc contém container de avisos ao vivo na Lojinha
+        html_txt = self.client.get("/cc").get_data(as_text=True)
+        self.assertIn("cc-loja-avisos-interacao", html_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

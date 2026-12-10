@@ -457,7 +457,88 @@
       rolInfoEl.textContent = temDet ? `🎲 ${estado.ouro_rolagem_detalhe}` : "";
     }
 
+    atualizarAvisosInteracaoLoja(mapa);
     return { gastoPc, saldoPc, inicialPc, gestao };
+  }
+
+  function atualizarAvisosInteracaoLoja(mapaItens) {
+    const avisoEl = document.getElementById("cc-loja-avisos-interacao");
+    if (!avisoEl) return;
+
+    const classesAtuais = window.CCApp.obterClassesAtuais?.() || [];
+    const armObj = estado.armadura_id ? mapaItens[estado.armadura_id] : null;
+    const escObj = estado.escudo_id ? mapaItens[estado.escudo_id] : null;
+    if (!classesAtuais.length || (!armObj && !escObj)) {
+      avisoEl.classList.add("oculto");
+      avisoEl.innerHTML = "";
+      return;
+    }
+
+    const idsClasses = classesAtuais.map((c) => c.id);
+    const msgs = [];
+    const temArcano = idsClasses.includes("mago") || idsClasses.includes("ilusionista");
+
+    if (idsClasses.includes("lutador")) {
+      msgs.push(
+        "Lutador com armadura ou escudo: perde a CA corporal progressiva, Movimento Rápido e ataques desarmados de Combate Corpo a Corpo."
+      );
+    }
+    if (temArcano) {
+      if (armObj && Number(armObj.ca || 0) > 0) {
+        msgs.push(
+          `Mago/Ilusionista usando armadura (${armObj.nome}): pode conjurar em Multiclasse/Classe-e-Meia, mas os alvos ganham +${armObj.ca} na Jogada de Proteção.`
+        );
+      }
+      if (escObj) {
+        msgs.push(
+          `Mago/Ilusionista usando escudo (${escObj.nome}): o uso de escudo impede a conjuração de feitiços arcanos.`
+        );
+      }
+    }
+
+    const druidaCls = classesAtuais.find((c) => c.id === "druida");
+    if (druidaCls) {
+      const pDr = druidaCls.proficiencias_ids || {};
+      const armInvalida = armObj && !(pDr.armaduras || []).includes(armObj.id);
+      const escInvalido = escObj && !(pDr.escudos || []).includes(escObj.id);
+      if (armInvalida || escInvalido) {
+        msgs.push(
+          "Druida usando armadura/escudo metálico ou não natural: habilidades e conjuração druídica ficam suspensas enquanto equipado."
+        );
+      }
+    }
+
+    const furtCls = classesAtuais.find((c) => c.id === "trapaceiro" || c.id === "assassino");
+    if (furtCls) {
+      const pFu = furtCls.proficiencias_ids || {};
+      const armPesada = armObj && !(pFu.armaduras || []).includes(armObj.id);
+      const escPesado = escObj && !(pFu.escudos || []).includes(escObj.id);
+      if (armPesada || escPesado) {
+        msgs.push(
+          `${furtCls.nome} usando armadura/escudo acima do limite furtivo: penalidade de -1 por ponto de CA acima de 12 nas habilidades furtivas.`
+        );
+      }
+    }
+
+    const expCls = classesAtuais.find((c) => c.id === "explorador");
+    if (expCls && armObj) {
+      const pEx = expCls.proficiencias_ids || {};
+      if (!(pEx.armaduras || []).includes(armObj.id)) {
+        msgs.push(
+          `Explorador usando armadura não permitida (${armObj.nome}): perde Combate Devastador e sofre penalidades em Camuflagem e Mover-se em Silêncio.`
+        );
+      }
+    }
+
+    if (msgs.length) {
+      avisoEl.innerHTML = `<strong>Atenção (Interação de Classes):</strong><ul class="cc-lista-limpa">${msgs
+        .map((m) => `<li>${escapeHtml(m)}</li>`)
+        .join("")}</ul>`;
+      avisoEl.classList.remove("oculto");
+    } else {
+      avisoEl.classList.add("oculto");
+      avisoEl.innerHTML = "";
+    }
   }
 
   async function rolarOuroInicialLoja() {

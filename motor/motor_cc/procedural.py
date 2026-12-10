@@ -289,12 +289,16 @@ def montar_kit_equipamentos(
         outros_objs.append(catalogo["mochila"])
         restante -= _custo("mochila")
 
-    # 2. Armadura respeitando proficiência, preferências do conceito e mantendo margem de SB e ouro
-    if not prof_armaduras:
+    # 2. Armadura respeitando proficiência, preferências do conceito e interações multiclasse
+    tem_druida = "druida" in cids_efetivos
+    tem_furtivo = bool({"trapaceiro", "assassino"} & set(cids_efetivos))
+    tem_arcano_restrito = bool({"mago", "ilusionista"} & set(cids_efetivos))
+
+    if not prof_armaduras or classe_id == "lutador":
         opcoes_arm: list[str] = []
-    elif classe_id == "druida" and modo_classe == "simples":
-        opcoes_arm = ["armadura_de_couro", "peles", "casaco_de_couro"]
-    elif classe_id in {"trapaceiro", "assassino"} and modo_classe == "simples":
+    elif tem_druida:
+        opcoes_arm = ["armadura_de_couro", "peles", "casaco_de_couro", "couro_cozido", "laminar_de_couro"]
+    elif tem_furtivo and (classe_id in {"trapaceiro", "assassino"} or not papel_classe_obj):
         opcoes_arm = ["armadura_de_couro", "armadura_acolchoada", "casaco_de_couro"]
     elif classe_id == "bardo" and modo_classe == "simples":
         opcoes_arm = ["camisa_de_cota_de_malha", "cota_de_aneis", "armadura_de_couro", "armadura_acolchoada"]
@@ -303,19 +307,29 @@ def montar_kit_equipamentos(
     else:
         opcoes_arm = ["camisa_de_cota_de_malha", "cota_de_escamas", "armadura_de_couro", "armadura_acolchoada"]
 
-    if prof_armaduras and papel_classe_obj and papel_classe_obj.get("armaduras_preferidas"):
-        opcoes_arm = list(dict.fromkeys([*papel_classe_obj["armaduras_preferidas"], *opcoes_arm]))
+    if opcoes_arm and papel_classe_obj and papel_classe_obj.get("armaduras_preferidas"):
+        prefs_arm = list(papel_classe_obj["armaduras_preferidas"])
+        if tem_druida:
+            from motor.motor_cc.proficiencias import obter_proficiencias_classe_cc
+
+            arms_dr = set(obter_proficiencias_classe_cc("druida")["armaduras"])
+            prefs_arm = [a for a in prefs_arm if a in arms_dr]
+        if prefs_arm:
+            opcoes_arm = list(dict.fromkeys([*prefs_arm, *opcoes_arm]))
 
     opcoes_arm = [aid for aid in opcoes_arm if aid in prof_armaduras]
-    if not opcoes_arm and prof_armaduras and modo_classe != "simples":
+    if not opcoes_arm and prof_armaduras and modo_classe != "simples" and classe_id != "lutador":
         opcoes_arm = [
             aid
             for aid in ("armadura_de_couro", "armadura_acolchoada", "peles", "casaco_de_couro")
             if aid in prof_armaduras
         ] or [sorted(prof_armaduras)[0]]
 
-    permitir_escudo = bool(prof_escudos) and (
-        True if not papel_classe_obj else bool(papel_classe_obj.get("usar_escudo", True))
+    permitir_escudo = (
+        bool(prof_escudos)
+        and classe_id != "lutador"
+        and not tem_arcano_restrito
+        and (True if not papel_classe_obj else bool(papel_classe_obj.get("usar_escudo", True)))
     )
     reserva_arma_prio = (_custo(arma_prio_valida) + 200) if arma_prio_valida else 0
     reserva_arm = max(1500 if permitir_escudo else 1000, reserva_arma_prio)
@@ -329,28 +343,30 @@ def montar_kit_equipamentos(
         itens_equipados_objs.append(catalogo[armadura_id])
         restante -= _custo(armadura_id)
 
-    # 3. Escudo (quando aplicável ao papel/classe, porte da raça, proficiência e dentro da carga)
+    # 3. Escudo (quando aplicável ao papel/classe, porte da raça, proficiência, interação multiclasse e carga)
     escudo_id: str | None = None
     if permitir_escudo and (
         classe_id in {"combatente", "cavaleiro", "paladino", "clerigo", "druida"}
         or (papel_classe_obj and papel_classe_obj.get("usar_escudo"))
         or modo_classe != "simples"
     ):
-        if eh_criatura_pequena:
+        if tem_druida:
             opcoes_esc = (
                 ["escudo_pequeno_de_madeira"]
-                if classe_id == "druida" and modo_classe == "simples"
-                else ["escudo_pequeno_de_aco", "escudo_pequeno_de_madeira", "broquel"]
+                if eh_criatura_pequena
+                else ["escudo_pequeno_de_madeira", "escudo_medio_de_madeira"]
             )
+        elif eh_criatura_pequena:
+            opcoes_esc = ["escudo_pequeno_de_aco", "escudo_pequeno_de_madeira", "broquel"]
+        elif tem_furtivo and (classe_id in {"trapaceiro", "assassino"} or not papel_classe_obj):
+            opcoes_esc = ["broquel", "escudo_pequeno_de_aco", "escudo_pequeno_de_madeira"]
         elif papel_classe_obj and papel_classe_obj.get("escudos_preferidos"):
             opcoes_esc = list(papel_classe_obj["escudos_preferidos"])
-        elif classe_id == "druida" and modo_classe == "simples":
-            opcoes_esc = ["escudo_pequeno_de_madeira", "escudo_medio_de_madeira"]
         else:
             opcoes_esc = ["escudo_medio_de_aco", "escudo_medio_de_madeira", "escudo_pequeno_de_aco", "broquel"]
 
         opcoes_esc = [eid for eid in opcoes_esc if eid in prof_escudos]
-        reserva_esc = max(500 if (classe_id == "druida" or eh_criatura_pequena) else 600, reserva_arma_prio)
+        reserva_esc = max(500 if (tem_druida or eh_criatura_pequena) else 600, reserva_arma_prio)
         if opcoes_esc:
             escudo_id = _pegar_que_cabe(
                 opcoes_esc,

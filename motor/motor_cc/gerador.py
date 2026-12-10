@@ -57,6 +57,7 @@ from motor.motor_cc.habilidades_calculadas import (
 from motor.motor_cc.magias import calcular_conjuracao_combinada
 from motor.motor_cc.multiclasse import (
     MODOS_CLASSE,
+    avaliar_avisos_interacao_equipamentos_classes,
     calcular_bpa_e_ppe_combinados,
     calcular_nivel_apoio,
     coletar_habilidades_combinadas,
@@ -520,23 +521,16 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     )
 
     avisos = list(combo.get("avisos", [])) + list(bloco_eq.get("avisos", [])) + list(bloco_magias.get("avisos", []))
-
-    if bloco_lutador and bloco_lutador.get("usando_armadura_ou_escudo") and bloco_lutador.get("nivel_lutador", 0) >= 1:
-        avisos.append(
-            "Lutador usando armadura ou escudo: perde a CA corporal progressiva, Movimento Rápido e ataques desarmados de Combate Corpo a Corpo."
+    avisos.extend(
+        avaliar_avisos_interacao_equipamentos_classes(
+            modo_classe=modo_classe,
+            classes_objs=classes_objs,
+            armadura=bloco_eq.get("armadura"),
+            escudo=bloco_eq.get("escudo"),
+            nivel=nivel,
+            nivel_entrada_apoio=nivel_entrada_apoio,
         )
-
-    if modo_classe != "simples":
-        if any(cid in {"mago", "ilusionista"} for cid in classes_ids) and bloco_eq.get("armadura") and int(bloco_eq["armadura"].get("ca") or 0) > 0:
-            ca_arm = int(bloco_eq["armadura"]["ca"])
-            avisos.append(
-                f"Mago/Ilusionista usando armadura ({bloco_eq['armadura']['nome']}): pode conjurar, "
-                f"mas os alvos ganham +{ca_arm} na Jogada de Proteção (bônus de CA base da armadura)."
-            )
-        if eh_modo_classe_e_meia(modo_classe) and bloco_eq.get("escudo") and bool((classe.get("armaduras") or {}).get("nenhuma")):
-            avisos.append(
-                f"Atenção (Classe-e-Meia): a Classe Principal ({classe['nome']}) não permite o uso de escudos."
-            )
+    )
 
     habilidades_calculadas = calcular_quadros_habilidades_classes(
         modo_classe=modo_classe,
