@@ -1101,6 +1101,42 @@ class TestCCMulticlasseEClasseMeia(unittest.TestCase):
         f_tardia = subir_nivel_ficha_cc(f_base, novo_nivel=2, adotar_classe_apoio_id="assassino", seed=64)
         self.assertTrue(any("Disposição incompatível com Assassino" in a for a in f_tardia["avisos"]))
 
+    def test_feiticos_por_classe_compartilhados_e_previas_ui_manual(self) -> None:
+        """Permite preparar a mesma magia compartilhada em 2 conjuradoras via feiticos_por_classe e valida scripts UI."""
+        attrs = self._attrs_base_padrao()
+        f_mc = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["clerigo"],
+                "nivel": 1,
+                "atributos_base": attrs,
+                "modo_feiticos": "manual",
+                "feiticos_por_classe": {
+                    "mago": {"0": ["luz"]},
+                    "clerigo": {"0": ["luz"]},
+                },
+                "seed": 65,
+            }
+        )
+        por_classe = {c["classe_conjuradora_id"]: c for c in f_mc["magias"]["conjuracoes_por_classe"]}
+        mago_c0 = [f["id"] for f in por_classe["mago"]["feiticos_por_circulo"]["0"]]
+        cler_c0 = [f["id"] for f in por_classe["clerigo"]["feiticos_por_circulo"]["0"]]
+        self.assertIn("luz", mago_c0)
+        self.assertIn("luz", cler_c0)
+
+        from pathlib import Path
+
+        attr_js = Path("static/js/cc/atributos.js").read_text(encoding="utf-8")
+        mag_js = Path("static/js/cc/magias.js").read_text(encoding="utf-8")
+        eq_js = Path("static/js/cc/equipamentos.js").read_text(encoding="utf-8")
+        self.assertIn("obterBonusEpicosAtributosCliente", attr_js)
+        self.assertIn("data-feitico-classe", mag_js)
+        self.assertIn("obterBonusEpicosAtributosCliente", mag_js)
+        self.assertIn("Movimento Rápido", eq_js)
+        self.assertIn("obterBonusEpicosAtributosCliente", eq_js)
+
 
 if __name__ == "__main__":
     unittest.main()

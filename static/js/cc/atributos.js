@@ -47,6 +47,38 @@
     return prims;
   }
 
+  function obterBonusEpicosAtributosCliente() {
+    const bonus = {
+      forca: 0,
+      destreza: 0,
+      constituicao: 0,
+      inteligencia: 0,
+      sabedoria: 0,
+      carisma: 0,
+    };
+    const nv = parseInt(estado.nivel, 10) || 1;
+    const classesAtuais = window.CCApp.obterClassesAtuais?.() || [];
+    const classesIds = classesAtuais.map((c) => c.id);
+    const modo = estado.modo_classe || "simples";
+    const ehMeia = modo === "classe_e_meia" || modo === "classe_e_meia_tardia";
+
+    if (nv >= 15 && classesAtuais.length > 0) {
+      const attr15 = estado.bonus_atributo_nv15 || classesAtuais[0].atributo_principal;
+      if (attr15 && Object.prototype.hasOwnProperty.call(bonus, attr15)) {
+        bonus[attr15] += 1;
+      }
+    }
+    if (
+      nv >= 19 &&
+      classesIds.includes("combatente") &&
+      !(ehMeia && classesIds.length >= 2 && classesIds[1] === "combatente")
+    ) {
+      const attr19 = estado.bonus_atributo_nv19_combatente === "destreza" ? "destreza" : "forca";
+      bonus[attr19] += 1;
+    }
+    return bonus;
+  }
+
   function atualizarResumoAtributos() {
     const resumo = document.getElementById("resumo-cc-atributos");
     const metodos = estado.opcoes?.metodos_atributos || [];
@@ -387,6 +419,7 @@
   window.CCApp.atributosUI = {
     obterAjustesRaciaisAtuais,
     obterPrimariosEfetivos,
+    obterBonusEpicosAtributosCliente,
     renderizarMetodosAtributos,
     renderizarGridAtributos,
     rolarOuInicializarAtributos,

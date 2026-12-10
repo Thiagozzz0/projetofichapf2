@@ -658,6 +658,10 @@
       modo_feiticos: estado.modo_feiticos,
       auto_completar_feiticos: estado.modo_feiticos === "procedural",
       feiticos_escolhidos: estado.modo_feiticos === "manual" ? estado.feiticos_escolhidos : {},
+      feiticos_por_classe:
+        estado.modo_feiticos === "manual" && Object.keys(estado.feiticos_por_classe || {}).length
+          ? estado.feiticos_por_classe
+          : null,
       itens_magicos: parseListaTxt("cc-itens-magicos"),
       pocoes: parseListaTxt("cc-pocoes"),
       anotacoes: document.getElementById("cc-anotacoes")?.value || "",
@@ -1218,6 +1222,16 @@
             mapaFeit[c] = (lista || []).map((f) => f.id).filter(Boolean);
           });
           estado.feiticos_escolhidos = mapaFeit;
+          const mapaPorClasse = {};
+          (dados.magias.conjuracoes_por_classe || []).forEach((blk) => {
+            const cidBlk = blk?.classe_conjuradora_id || blk?.classe_id;
+            if (!cidBlk || !blk.feiticos_por_circulo) return;
+            mapaPorClasse[cidBlk] = {};
+            Object.entries(blk.feiticos_por_circulo).forEach(([c, lista]) => {
+              mapaPorClasse[cidBlk][c] = (lista || []).map((f) => f.id).filter(Boolean);
+            });
+          });
+          estado.feiticos_por_classe = mapaPorClasse;
         }
 
         renderizarControlesModoClasse();
@@ -1356,6 +1370,18 @@
       estado.modo_feiticos = pl.modo_feiticos || "procedural";
       estado.auto_completar_feiticos = estado.modo_feiticos === "procedural";
       estado.feiticos_escolhidos = { ...(pl.feiticos_escolhidos || {}) };
+      const mapaPorClasseProc = {};
+      (ficha.magias?.conjuracoes_por_classe || []).forEach((blk) => {
+        const cidBlk = blk?.classe_conjuradora_id || blk?.classe_id;
+        if (!cidBlk || !blk.feiticos_por_circulo) return;
+        mapaPorClasseProc[cidBlk] = {};
+        Object.entries(blk.feiticos_por_circulo).forEach(([c, lista]) => {
+          mapaPorClasseProc[cidBlk][c] = (lista || []).map((f) => f.id).filter(Boolean);
+        });
+      });
+      estado.feiticos_por_classe = Object.keys(mapaPorClasseProc).length
+        ? mapaPorClasseProc
+        : { ...(pl.feiticos_por_classe || {}) };
 
       const setVal = (id, v) => {
         const el = document.getElementById(id);
@@ -1849,6 +1875,7 @@
       estado.classe_id = selClasse.value;
       estado.papel_classe = "";
       estado.feiticos_escolhidos = {};
+      estado.feiticos_por_classe = {};
       limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
       maybeAbrirPopupEspecializacaoManual();
@@ -1857,6 +1884,7 @@
     selModoClasse?.addEventListener("change", () => {
       estado.modo_classe = selModoClasse.value;
       estado.feiticos_escolhidos = {};
+      estado.feiticos_por_classe = {};
       limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
       maybeAbrirPopupEspecializacaoManual();
@@ -1866,6 +1894,7 @@
       const sec2 = estado.classes_secundarias_ids?.[1] || "";
       estado.classes_secundarias_ids = [e.target.value, sec2].filter((x, i, arr) => x && arr.indexOf(x) === i);
       estado.feiticos_escolhidos = {};
+      estado.feiticos_por_classe = {};
       limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
       maybeAbrirPopupEspecializacaoManual();
@@ -1875,6 +1904,7 @@
       const sec1 = estado.classes_secundarias_ids?.[0] || "";
       estado.classes_secundarias_ids = [sec1, e.target.value].filter(Boolean);
       estado.feiticos_escolhidos = {};
+      estado.feiticos_por_classe = {};
       limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
       maybeAbrirPopupEspecializacaoManual();
@@ -1883,6 +1913,7 @@
     document.getElementById("cc-classe-apoio")?.addEventListener("change", (e) => {
       estado.classe_apoio_id = e.target.value;
       estado.feiticos_escolhidos = {};
+      estado.feiticos_por_classe = {};
       limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
       maybeAbrirPopupEspecializacaoManual();
@@ -1942,16 +1973,20 @@
       }
       renderizarControlesModoClasse();
       renderizarEtapaMagias();
-      window.CCApp._atualizarBoxesEpicosClasse = atualizarBoxesEpicosClasse;
-    atualizarBoxEspecializacaoCombatente();
+      atualizarBoxEspecializacaoCombatente();
+      atualizarResumoEquipamentosAoVivo();
       atualizarResumosEtapas();
     });
 
     document.getElementById("cc-bonus-nv15")?.addEventListener("change", (e) => {
       estado.bonus_atributo_nv15 = e.target.value || "";
+      renderizarEtapaMagias();
+      atualizarResumoEquipamentosAoVivo();
     });
     document.getElementById("cc-bonus-nv19-combatente")?.addEventListener("change", (e) => {
       estado.bonus_atributo_nv19_combatente = e.target.value || "forca";
+      renderizarEtapaMagias();
+      atualizarResumoEquipamentosAoVivo();
     });
     document.getElementById("cc-maestria-arma-lutador")?.addEventListener("change", (e) => {
       estado.maestria_arma_id = e.target.value || "";

@@ -103,6 +103,7 @@
     modo_feiticos: "procedural",
     auto_completar_feiticos: true,
     feiticos_escolhidos: {},
+    feiticos_por_classe: {},
     fichaAtual: null,
   };
 

@@ -290,7 +290,11 @@
     const { sbTotal, recipientes: recs } = gestao;
 
     const modsRaciais = atributosUI.obterAjustesRaciaisAtuais();
-    const forFinal = (Number(estado.valoresBase.forca) || 10) + Number(modsRaciais.forca || 0);
+    const bonusEpicos = atributosUI.obterBonusEpicosAtributosCliente?.() || {};
+    const forFinal =
+      (Number(estado.valoresBase.forca) || 10) +
+      Number(modsRaciais.forca || 0) +
+      Number(bonusEpicos.forca || 0);
     const obrs = window.CCApp.obterAtributosPrincipaisObrigatorios?.() || [window.CCApp.obterClasseAtual?.()?.atributo_principal];
     const prims = new Set([...obrs, ...estado.primariosEscolhidos].filter(Boolean));
     const bonusCS = prims.has("forca") && prims.has("constituicao") ? 6 : prims.has("forca") || prims.has("constituicao") ? 3 : 0;
@@ -298,9 +302,22 @@
 
     const racaAtual = window.CCApp.obterRacaAtual?.();
     const movBaseM = Number(racaAtual?.movimento_m || 9);
+    const classesAtuais = window.CCApp.obterClassesAtuais?.() || [];
+    const classesIds = classesAtuais.map((c) => c.id);
+    const modoCls = estado.modo_classe || "simples";
+    const ehMeiaCls = modoCls === "classe_e_meia" || modoCls === "classe_e_meia_tardia";
+    const nvCls = parseInt(estado.nivel, 10) || 1;
+    const lutadorMovAtivo =
+      classesIds.includes("lutador") &&
+      !(ehMeiaCls && classesIds.length >= 2 && classesIds[1] === "lutador") &&
+      !estado.armadura_id &&
+      !estado.escudo_id;
+    const movLutadorM = nvCls >= 10 ? 15 : nvCls >= 6 ? 13.5 : nvCls >= 3 ? 12 : 10.5;
+    const movBaseEfetivoM = lutadorMovAtivo ? movLutadorM : movBaseM;
+
     let catCarga = "Descarregado";
     let classeCarga = "cc-carga-ok";
-    let movAjustadoM = movBaseM;
+    let movAjustadoM = movBaseEfetivoM;
     let efeitoCarga = "Sem penalidades de carga.";
     if (sbTotal > cs * 3) {
       catCarga = "Sobrecarregado";
@@ -310,7 +327,7 @@
     } else if (sbTotal > cs) {
       catCarga = "Carregado";
       classeCarga = "cc-carga-alerta";
-      movAjustadoM = Math.max(1.5, movBaseM - 3);
+      movAjustadoM = lutadorMovAtivo ? (movBaseM >= 9 ? 9 : Math.max(1.5, movBaseM - 3)) : Math.max(1.5, movBaseM - 3);
       efeitoCarga = "-3 m no Movimento (mín. 1,5 m) e +2 no ND de testes baseados em Destreza.";
     }
 
@@ -346,10 +363,11 @@
       const limiteMaxBarra = Math.max(1, cs * 3);
       const pctBarra = Math.min(100, Math.round((sbTotal / limiteMaxBarra) * 1000) / 10);
       const fmtMov = (m) => `${String(m).replace(".", ",")} m`;
+      const tagRapido = lutadorMovAtivo && catCarga === "Descarregado" ? " <small>(Movimento Rápido)</small>" : "";
       const movTxt =
-        movAjustadoM < movBaseM
-          ? `Movimento: ${fmtMov(movBaseM)} → <strong>${fmtMov(movAjustadoM)}</strong>`
-          : `Movimento: <strong>${fmtMov(movBaseM)}</strong>`;
+        movAjustadoM < movBaseEfetivoM
+          ? `Movimento: ${fmtMov(movBaseEfetivoM)} → <strong>${fmtMov(movAjustadoM)}</strong>`
+          : `Movimento: <strong>${fmtMov(movAjustadoM)}</strong>${tagRapido}`;
 
       const formatarListaAgrupada = (lista) => {
         const grupos = [];

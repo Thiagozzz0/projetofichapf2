@@ -525,6 +525,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         auto_completar=bool(payload.get("auto_completar_feiticos", False)),
         modo_feiticos=str(modo_feiticos) if modo_feiticos else None,
         seed=seed_magias,
+        feiticos_por_classe=payload.get("feiticos_por_classe"),
         nivel_entrada_apoio=nivel_entrada_apoio,
     )
 

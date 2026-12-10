@@ -36,12 +36,3 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 - [ ] **Obra-Prima e Itens Mágicos (`+1` a `+3`) com Efeito Real** *(Backlog)*
   - Suporte mecânico por arma/armadura em `calcular_ataques` / `calcular_ca` e seleção na Lojinha/UI.
-
----
-
-## 5. Inconsistências (Auditoria Multiclasse / Classe-e-Meia / Épico)
-
-- [ ] **Divergências de prévia na UI Manual (`/cc`) para Nv. 15+ e Multiclasse** (`static/js/cc/magias.js`, `static/js/cc/equipamentos.js`)
-  - Considerar o `+1` épico de INT/SAB (Nv. 15+) na prévia de espaços bônus de magia em `_espacosPorClasseCliente`.
-  - Permitir escolher a mesma magia compartilhada separadamente em cada classe conjuradora na Etapa 5 (remover deduplicação global por `id`).
-  - Considerar `+1` FOR épico (Nv. 15/19) no cálculo de `CS` da Lojinha e exibir o *Movimento Rápido* do Lutador na prévia de deslocamento.

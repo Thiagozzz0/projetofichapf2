@@ -23,7 +23,11 @@
     const baseCirc = tabela[chaveNv] || {};
     const attrConj = conj.atributo_conjuracao || cls.atributo_principal;
     const modsRaciais = atributosUI.obterAjustesRaciaisAtuais();
-    const valorAttr = (Number(estado.valoresBase[attrConj]) || 10) + Number(modsRaciais[attrConj] || 0);
+    const bonusEpicos = atributosUI.obterBonusEpicosAtributosCliente?.() || {};
+    const valorAttr =
+      (Number(estado.valoresBase[attrConj]) || 10) +
+      Number(modsRaciais[attrConj] || 0) +
+      Number(bonusEpicos[attrConj] || 0);
 
     const bonusMap = {};
     (conj.feiticos_bonus_por_atributo || []).forEach((r) => {
@@ -105,17 +109,58 @@
       boxLista.innerHTML = `<div class="cc-circulos-grid">${circs
         .map((c) => {
           const info = espacos[c];
-          const disp = [];
-          const idsVistos = new Set();
-          conjuradoras.forEach(({ cls, nvEfetivo }) => {
-            const espCls = _espacosPorClasseCliente(cls, nvEfetivo);
-            if (!espCls[c]) return;
-            ((listas[cls.id] || {})[c] || []).forEach((f) => {
-              if (idsVistos.has(f.id)) return;
-              idsVistos.add(f.id);
-              disp.push({ ...f, _origem: cls.nome });
+          if (multiConj) {
+            if (!estado.feiticos_por_classe || typeof estado.feiticos_por_classe !== "object") {
+              estado.feiticos_por_classe = {};
+            }
+            const secoesHtml = [];
+            let totalSelecionadosCirc = 0;
+            conjuradoras.forEach(({ cls, nvEfetivo }) => {
+              const espCls = _espacosPorClasseCliente(cls, nvEfetivo);
+              const infoCls = espCls[c];
+              if (!infoCls) return;
+              const listaCls = (listas[cls.id] || {})[c] || [];
+              const selsCls = (estado.feiticos_por_classe[cls.id]?.[c] || []).filter((id) =>
+                listaCls.some((f) => f.id === id)
+              );
+              if (!estado.feiticos_por_classe[cls.id]) estado.feiticos_por_classe[cls.id] = {};
+              estado.feiticos_por_classe[cls.id][c] = selsCls;
+              totalSelecionadosCirc += selsCls.length;
+              secoesHtml.push(`
+                <div style="margin-top:6px">
+                  <div class="cc-nota" style="margin:0 0 4px; font-weight:700">${escapeHtml(cls.nome)} (${selsCls.length}/${infoCls.total})</div>
+                  ${listaCls
+                    .map((f) => {
+                      const checked = selsCls.includes(f.id) ? "checked" : "";
+                      return `
+                        <label class="cc-catalogo-item" style="cursor:pointer">
+                          <span><input type="checkbox" data-feitico-classe="${escapeHtml(cls.id)}" data-feitico-circ="${escapeHtml(c)}" value="${escapeHtml(f.id)}" ${checked}> ${escapeHtml(f.nome)}${f.reversivel ? "*" : ""}</span>
+                        </label>
+                      `;
+                    })
+                    .join("")}
+                </div>
+              `);
             });
-          });
+            return `
+              <div class="cc-circulo-box">
+                <h4><span>${c === "0" ? "Truques (Nível 0)" : `Nível ${escapeHtml(c)}`}</span><span>${totalSelecionadosCirc}/${info.total} espaços</span></h4>
+                <div class="cc-catalogo-lista" style="max-height: 220px">
+                  ${secoesHtml.join("")}
+                </div>
+              </div>
+            `;
+          }
+
+          estado.feiticos_por_classe = {};
+          const disp = [];
+          const { cls, nvEfetivo } = conjuradoras[0];
+          const espCls = _espacosPorClasseCliente(cls, nvEfetivo);
+          if (espCls[c]) {
+            ((listas[cls.id] || {})[c] || []).forEach((f) => {
+              disp.push(f);
+            });
+          }
           const sels = estado.feiticos_escolhidos[c] || [];
           return `
             <div class="cc-circulo-box">
@@ -124,10 +169,9 @@
                 ${disp
                   .map((f) => {
                     const checked = sels.includes(f.id) ? "checked" : "";
-                    const origTag = multiConj ? ` <small style="color:var(--cc-text-muted)">[${escapeHtml(f._origem)}]</small>` : "";
                     return `
                       <label class="cc-catalogo-item" style="cursor:pointer">
-                        <span><input type="checkbox" data-feitico-circ="${escapeHtml(c)}" value="${escapeHtml(f.id)}" ${checked}> ${escapeHtml(f.nome)}${f.reversivel ? "*" : ""}${origTag}</span>
+                        <span><input type="checkbox" data-feitico-circ="${escapeHtml(c)}" value="${escapeHtml(f.id)}" ${checked}> ${escapeHtml(f.nome)}${f.reversivel ? "*" : ""}</span>
                       </label>
                     `;
                   })
@@ -141,7 +185,36 @@
       boxLista.querySelectorAll("[data-feitico-circ]").forEach((chk) => {
         chk.addEventListener("change", () => {
           const c = chk.getAttribute("data-feitico-circ");
+          const clsId = chk.getAttribute("data-feitico-classe");
           const fid = chk.value;
+          if (multiConj && clsId) {
+            const par = conjuradoras.find((x) => x.cls.id === clsId);
+            const espCls = par ? _espacosPorClasseCliente(par.cls, par.nvEfetivo) : {};
+            const limCls = espCls[c]?.total || 0;
+            if (!estado.feiticos_por_classe) estado.feiticos_por_classe = {};
+            if (!estado.feiticos_por_classe[clsId]) estado.feiticos_por_classe[clsId] = {};
+            const arrCls = estado.feiticos_por_classe[clsId][c] ? [...estado.feiticos_por_classe[clsId][c]] : [];
+            if (chk.checked) {
+              if (arrCls.length >= limCls) {
+                chk.checked = false;
+                return;
+              }
+              if (!arrCls.includes(fid)) arrCls.push(fid);
+            } else {
+              const idx = arrCls.indexOf(fid);
+              if (idx >= 0) arrCls.splice(idx, 1);
+            }
+            estado.feiticos_por_classe[clsId][c] = arrCls;
+            // Reconstrói lista consolidada por círculo (mantendo duplicidade intencional entre classes)
+            const consolidado = [];
+            conjuradoras.forEach(({ cls }) => {
+              (estado.feiticos_por_classe[cls.id]?.[c] || []).forEach((idSel) => consolidado.push(idSel));
+            });
+            estado.feiticos_escolhidos[c] = consolidado;
+            renderizarEtapaMagias();
+            return;
+          }
+
           const lim = espacos[c]?.total || 0;
           const arr = estado.feiticos_escolhidos[c] ? [...estado.feiticos_escolhidos[c]] : [];
           if (chk.checked) {
