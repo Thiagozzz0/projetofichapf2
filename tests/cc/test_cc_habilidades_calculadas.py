@@ -207,3 +207,140 @@ class TestCCHabilidadesCalculadasEBonusEpicos(unittest.TestCase):
             doc_of.close()
         self.assertIn("QUADROS CALCULADOS DE HABILIDADES-CHAVE", full_of.upper())
         self.assertIn("+6 ataque e dano ×5", full_of)
+
+    def test_recalculo_cs_sobrecarga_movimento_e_ca_ao_subir_niveis_15_e_19(self) -> None:
+        """Subir para Nv. 15/19 com +1 FOR recalcula CS, categoria de sobrecarga, movimento, CA e Lutador."""
+        attrs = self._attrs_15()
+
+        # 1. Combatente FOR 15 (FOR + CON primários => CS inicial 15 + 6 = 21) -> Nv. 15 (CS 22) -> Nv. 19 FOR (CS 23)
+        f14 = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 14,
+                "atributos_base": attrs,
+                "atributos_primarios": ["forca", "constituicao", "destreza"],
+                "modo_equipamentos": "manual",
+                "modo_ouro": "manual",
+                "ouro_manual_po": 5000,
+                "armadura_id": "armadura_completa",       # SB 4
+                "escudo_id": "escudo_grande_de_aco",      # SB 4
+                "armas_ids": ["alabarda", "alabarda", "espada_bastarda"],  # 5 + 5 + 4 = 14 => SB total 22
+                "seed": 50,
+            }
+        )
+        self.assertEqual(f14["equipamentos"]["sobrecarga"]["categoria_sobrecarga_cs"], 21)
+        self.assertEqual(f14["equipamentos"]["sobrecarga"]["sb_total"], 22.0)
+        self.assertEqual(f14["equipamentos"]["sobrecarga"]["categoria_id"], "carregado")
+        self.assertEqual(f14["cabecalho"]["movimento_m"], 6.0)
+        self.assertEqual(f14["equipamentos"]["sobrecarga"]["movimento_ajustado_m"], 6.0)
+
+        f15_prog = subir_nivel_ficha_cc(f14, novo_nivel=15, seed=51)
+        f15_dir = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 15,
+                "atributos_base": attrs,
+                "atributos_primarios": ["forca", "constituicao", "destreza"],
+                "modo_equipamentos": "manual",
+                "modo_ouro": "manual",
+                "ouro_manual_po": 5000,
+                "armadura_id": "armadura_completa",
+                "escudo_id": "escudo_grande_de_aco",
+                "armas_ids": ["alabarda", "alabarda", "espada_bastarda"],
+                "seed": 50,
+            }
+        )
+        # CS deve subir para 22, aliviando Carregado -> Descarregado e restaurando movimento 9.0 m
+        self.assertEqual(f15_prog["atributos"]["atributos"]["forca"]["valor"], 16)
+        self.assertEqual(
+            f15_prog["equipamentos"]["sobrecarga"]["categoria_sobrecarga_cs"],
+            f15_dir["equipamentos"]["sobrecarga"]["categoria_sobrecarga_cs"],
+        )
+        self.assertEqual(f15_prog["equipamentos"]["sobrecarga"]["categoria_sobrecarga_cs"], 22)
+        self.assertEqual(f15_prog["equipamentos"]["sobrecarga"]["categoria_id"], "descarregado")
+        self.assertEqual(f15_prog["cabecalho"]["movimento_m"], 9.0)
+        self.assertEqual(f15_prog["equipamentos"]["sobrecarga"]["movimento_ajustado_m"], 9.0)
+        # Chaves de recipientes/capacidade devem ser preservadas
+        for chave in ("sb_bruta", "sb_mitigada", "itens_em_recipientes", "gestao_recipientes"):
+            self.assertIn(chave, f15_prog["equipamentos"]["sobrecarga"])
+
+        # Subir para Nv. 19 escolhendo +1 FOR deve elevar CS para 23
+        f19_prog = subir_nivel_ficha_cc(f15_prog, novo_nivel=19, bonus_atributo_nv19_combatente="forca", seed=52)
+        self.assertEqual(f19_prog["atributos"]["atributos"]["forca"]["valor"], 17)
+        self.assertEqual(f19_prog["equipamentos"]["sobrecarga"]["categoria_sobrecarga_cs"], 23)
+        self.assertEqual(f19_prog["equipamentos"]["sobrecarga"]["limite_carregado"], 69)
+
+        # 2. Transição Sobrecarregado -> Carregado no limite (sb_total == 64; CS 21->22 => limite 63->66) com DES 16 (+2)
+        attrs_des16 = dict(attrs, destreza=16)
+        f14_sobre = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 14,
+                "atributos_base": attrs_des16,
+                "atributos_primarios": ["forca", "constituicao", "destreza"],
+                "modo_equipamentos": "manual",
+                "modo_ouro": "manual",
+                "ouro_manual_po": 5000,
+                "armadura_id": "armadura_completa",  # SB 4
+                "armas_ids": ["alabarda"] * 12,      # SB 60 => total 64
+                "seed": 53,
+            }
+        )
+        self.assertEqual(f14_sobre["equipamentos"]["sobrecarga"]["categoria_id"], "sobrecarregado")
+        self.assertTrue(f14_sobre["equipamentos"]["sobrecarga"]["perde_bonus_des_ca"])
+        ca_antes = f14_sobre["combate"]["ca"]["total"]
+
+        f15_carregado = subir_nivel_ficha_cc(f14_sobre, novo_nivel=15, seed=54)
+        self.assertEqual(f15_carregado["equipamentos"]["sobrecarga"]["categoria_sobrecarga_cs"], 22)
+        self.assertEqual(f15_carregado["equipamentos"]["sobrecarga"]["categoria_id"], "carregado")
+        self.assertFalse(f15_carregado["equipamentos"]["sobrecarga"]["perde_bonus_des_ca"])
+        self.assertEqual(f15_carregado["cabecalho"]["movimento_m"], 6.0)
+        self.assertEqual(f15_carregado["combate"]["ca"]["total"], ca_antes + 2)
+
+        # 3. Multiclasse Combatente / Lutador Nv. 14 -> 15 com SB 22 (FOR/CON primários => CS 21 -> 22)
+        f_lut14 = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["lutador"],
+                "nivel": 14,
+                "atributos_base": attrs,
+                "atributos_primarios": ["forca", "constituicao", "destreza"],
+                "modo_equipamentos": "manual",
+                "modo_ouro": "manual",
+                "ouro_manual_po": 5000,
+                "armas_ids": ["cajado"] * 5 + ["clava"],  # 5*4 + 2 = 22 SB, sem armadura/escudo
+                "seed": 55,
+            }
+        )
+        self.assertEqual(f_lut14["equipamentos"]["sobrecarga"]["categoria_id"], "carregado")
+        self.assertEqual(f_lut14["cabecalho"]["movimento_m"], 9.0)
+
+        f_lut15_prog = subir_nivel_ficha_cc(f_lut14, novo_nivel=15, seed=56)
+        f_lut15_dir = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["lutador"],
+                "nivel": 15,
+                "atributos_base": attrs,
+                "atributos_primarios": ["forca", "constituicao", "destreza"],
+                "modo_equipamentos": "manual",
+                "modo_ouro": "manual",
+                "ouro_manual_po": 5000,
+                "armas_ids": ["cajado"] * 5 + ["clava"],
+                "seed": 55,
+            }
+        )
+        self.assertEqual(f_lut15_prog["equipamentos"]["sobrecarga"]["categoria_id"], "descarregado")
+        self.assertGreater(f_lut15_prog["cabecalho"]["movimento_m"], 9.0)
+        self.assertEqual(f_lut15_prog["cabecalho"]["movimento_m"], f_lut15_dir["cabecalho"]["movimento_m"])
+        self.assertEqual(
+            f_lut15_prog["equipamentos"]["sobrecarga"]["movimento_ajustado_m"],
+            f_lut15_dir["equipamentos"]["sobrecarga"]["movimento_ajustado_m"],
+        )

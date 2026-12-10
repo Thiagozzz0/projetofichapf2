@@ -17,6 +17,7 @@ from motor.motor_cc.combate import (
     resolver_mecanicas_lutador,
 )
 from motor.motor_cc.dados import carregar_listas_magias, mapa_classes, mapa_racas
+from motor.motor_cc.equipamentos import calcular_categoria_sobrecarga, classificar_sobrecarga
 from motor.motor_cc.exportacao.comum import coletar_referencia_completa_cc
 from motor.motor_cc.habilidades_calculadas import (
     aplicar_bonus_atributos_epicos,
@@ -378,6 +379,25 @@ def subir_nivel_ficha_cc(
     if "combatente" in classes_ids and not (eh_modo_classe_e_meia(modo_classe) and len(classes_ids) >= 2 and classes_ids[1] == "combatente") and alvo >= 19:
         cab["bonus_atributo_nv19_combatente"] = bonus_attr_nv19
 
+    sobrecarga_alterada = False
+    sb_ant = eq.get("sobrecarga")
+    if isinstance(sb_ant, dict):
+        mov_base_raca = float(cab.get("movimento_base_m") or raca["movimento_m"])
+        cs_novo = calcular_categoria_sobrecarga(
+            valor_forca=int(attrs["forca"]["valor"]),
+            forca_primario=bool(attrs["forca"].get("primario")),
+            constituicao_primario=bool(attrs["constituicao"].get("primario")),
+        )
+        if cs_novo != sb_ant.get("categoria_sobrecarga_cs"):
+            sb_total_atual = float(sb_ant.get("sb_total") or 0.0)
+            sb_recalc = classificar_sobrecarga(sb_total_atual, cs_novo, mov_base_raca)
+            for chave_extra in ("sb_bruta", "sb_mitigada", "itens_em_recipientes", "gestao_recipientes"):
+                if chave_extra in sb_ant:
+                    sb_recalc[chave_extra] = sb_ant[chave_extra]
+            eq["sobrecarga"] = sb_recalc
+            cab["movimento_m"] = float(sb_recalc["movimento_ajustado_m"])
+            sobrecarga_alterada = True
+
     lut_ant = comb.get("lutador") or {}
     maestria_in = (
         str(maestria_arma_id).strip()
@@ -406,7 +426,7 @@ def subir_nivel_ficha_cc(
             if isinstance(eq.get("sobrecarga"), dict):
                 eq["sobrecarga"]["movimento_ajustado_m"] = mov_novo
 
-    if bloco_lutador is not None or des_alterada:
+    if bloco_lutador is not None or des_alterada or sobrecarga_alterada:
         ca_ant = comb.get("ca") or {}
         var_sem_lutador = int(ca_ant.get("var") or 0) - int(ca_ant.get("bonus_lutador") or 0)
         comb["ca"] = calcular_ca(
