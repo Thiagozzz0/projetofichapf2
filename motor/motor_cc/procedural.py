@@ -1066,6 +1066,16 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         if compradas_lut:
             maestria_arma_id = compradas_lut[0]
 
+    treinamento_arma_elfo_id = dados_in.get("treinamento_arma_elfo_id")
+    if raca_id == "elfo" and not treinamento_arma_elfo_id:
+        from motor.motor_cc.combate import ARMAS_TREINAMENTO_ELFO
+
+        eleg_elfo = set(ARMAS_TREINAMENTO_ELFO)
+        treinamento_arma_elfo_id = next(
+            (aid for aid in kit["armas_ids"] if aid in eleg_elfo),
+            "espada_longa",
+        )
+
     # 5. Feitiços (para todas as conjuradoras da combinação)
     feiticos_escolhidos = _escolher_feiticos_combinados_procedurais(
         modo_classe=modo_classe,
@@ -1106,6 +1116,7 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         "especializacao_arma_id": especializacao_arma_id,
         "especializacao_arma_avancada_id": especializacao_arma_avancada_id,
         "maestria_arma_id": maestria_arma_id,
+        "treinamento_arma_elfo_id": treinamento_arma_elfo_id if raca_id == "elfo" else None,
         "bonus_atributo_nv15": (classes_objs[0]["atributo_principal"] if nivel >= 15 else None),
         "modo_equipamentos": modo_equipamentos,
         "modo_feiticos": modo_feiticos,

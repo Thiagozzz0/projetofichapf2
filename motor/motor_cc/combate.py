@@ -141,14 +141,16 @@ def calcular_ca(
     sobrecarregado: bool = False,
     bonus_lutador: int = 0,
     bonus_espaco_batalha: int = 0,
+    bonus_proeza_marcial: int = 0,
 ) -> dict[str, Any]:
-    """Calcula CA oficial de C&C: 10 + Armadura + Escudo + Mod DES + Magia + Var (+ bônus corporal do Lutador / Espaço de Batalha)."""
+    """Calcula CA oficial de C&C: 10 + Armadura + Escudo + Mod DES + Magia + Var (+ bônus de classe/raça)."""
     bonus_arm = int(armadura.get("ca", 0)) if armadura else 0
     bonus_esc = int(escudo.get("ca", 0)) if escudo else 0
     mod_des_efetivo = 0 if (sobrecarregado and mod_des > 0) else mod_des
     b_lut = max(0, int(bonus_lutador or 0))
     b_esp = max(0, int(bonus_espaco_batalha or 0))
-    var_total = int(bonus_var) + b_lut + b_esp
+    b_pm = max(0, int(bonus_proeza_marcial or 0))
+    var_total = int(bonus_var) + b_lut + b_esp + b_pm
 
     total = 10 + bonus_arm + bonus_esc + mod_des_efetivo + int(bonus_magia) + var_total
     return {
@@ -161,11 +163,66 @@ def calcular_ca(
         "var": var_total,
         "bonus_lutador": b_lut,
         "bonus_espaco_batalha": b_esp,
+        "bonus_proeza_marcial": b_pm,
         "ca_base_lutador": (10 + b_lut) if b_lut > 0 else None,
         "armadura_nome": armadura["nome"] if armadura else "Nenhuma",
         "escudo_nome": escudo["nome"] if escudo else "Nenhum",
         "elmo_nome": elmo["nome"] if elmo else "Nenhum",
         "perdeu_des_por_sobrecarga": bool(sobrecarregado and mod_des > 0),
+    }
+
+
+def resolver_bonus_proeza_marcial_meio_orc(
+    raca_id: str,
+    armadura: dict[str, Any] | None = None,
+) -> int:
+    """Retorna +1 CA de Proeza Marcial (Meio-Orc) sempre que não estiver usando armadura."""
+    if str(raca_id or "").strip().lower() != "meio_orc":
+        return 0
+    return 1 if armadura is None else 0
+
+
+ARMAS_TREINAMENTO_ELFO: tuple[str, ...] = (
+    "arco_longo_composto",
+    "arco_curto_composto",
+    "arco_longo",
+    "arco_curto",
+    "espada_longa",
+    "espada_curta",
+)
+
+
+def resolver_treinamento_armas_elfo(
+    raca_id: str,
+    arma_id: str | None = None,
+    armas_equipadas_ids: list[str] | None = None,
+) -> dict[str, Any] | None:
+    """Resolve Treinamento com Armas do Elfo (+1 ataque com 1 arma elegível escolhida)."""
+    if str(raca_id or "").strip().lower() != "elfo":
+        return None
+
+    from motor.motor_cc.dados import mapa_todos_equipamentos
+
+    catalogo = mapa_todos_equipamentos()
+    elegiveis = set(ARMAS_TREINAMENTO_ELFO)
+    limpo = str(arma_id or "").strip()
+    if limpo:
+        if limpo not in elegiveis:
+            raise ValueError(
+                f"Arma inválida para Treinamento com Armas do Elfo: {limpo!r}. "
+                f"Escolha uma de {list(ARMAS_TREINAMENTO_ELFO)}."
+            )
+        escolhida = limpo
+    else:
+        eq_ids = [str(x or "").strip() for x in (armas_equipadas_ids or [])]
+        escolhida = next((x for x in eq_ids if x in elegiveis), "espada_longa")
+
+    nome = catalogo[escolhida]["nome"] if escolhida in catalogo else escolhida
+    return {
+        "arma_id": escolhida,
+        "arma_nome": nome,
+        "bonus_ataque": 1,
+        "resumo": f"{nome}: +1 nas jogadas de ataque (Treinamento com Armas Élfico).",
     }
 
 
@@ -177,6 +234,7 @@ def calcular_ataques(
     bonus_magia: int = 0,
     bonus_var: int = 0,
     bonus_por_arma: dict[str, int] | None = None,
+    bonus_ataque_por_arma: dict[str, int] | None = None,
 ) -> list[dict[str, Any]]:
     """Monta os blocos de ataque e dano para cada arma equipada, agrupando unidades repetidas."""
     grupos: dict[str, dict[str, Any]] = {}
@@ -196,7 +254,8 @@ def calcular_ataques(
         # Armas de arremesso / corpo a corpo somam FOR no dano; projéteis (arcos/bestas) não somam FOR
         mod_dano = 0 if is_projetil else mod_for
         bonus_esp = int((bonus_por_arma or {}).get(arma["id"], 0))
-        var_atq_total = int(bonus_var) + bonus_esp
+        bonus_atq_extra = int((bonus_ataque_por_arma or {}).get(arma["id"], 0))
+        var_atq_total = int(bonus_var) + bonus_esp + bonus_atq_extra
         var_dano_total = int(bonus_var) + bonus_esp
         total_atq = int(bpa) + mod_atq + var_atq_total + int(bonus_magia)
 
@@ -228,6 +287,7 @@ def calcular_ataques(
                 "magia_dano": int(bonus_magia),
                 "total_dano": total_dano,
                 "especializacao_bonus": bonus_esp,
+                "treinamento_elfo_bonus": bonus_atq_extra,
                 "alcance": arma.get("distancia") or arma.get("alcance") or "Corpo a corpo",
             }
         )

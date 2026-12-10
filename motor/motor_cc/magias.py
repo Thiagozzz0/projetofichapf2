@@ -428,3 +428,40 @@ def calcular_conjuracao_combinada(
         "conjuracoes_por_classe": resultados_parciais,
         "avisos": avisos_comb,
     }
+
+
+FEITICOS_INATOS_GNOMO_IDS: tuple[str, ...] = (
+    "orbes_dancantes",
+    "som_fantasma",
+    "prestidigitacao",
+)
+
+
+def obter_feiticos_inatos_raciais(raca_id: str) -> list[dict[str, Any]]:
+    """Retorna os feitiços raciais inatos do Gnomo (1x/dia cada, Nv. Conjurador 1), ou lista vazia."""
+    if str(raca_id or "").strip().lower() != "gnomo":
+        return []
+
+    mapa = mapa_magias()
+    inatos: list[dict[str, Any]] = []
+    for mid in FEITICOS_INATOS_GNOMO_IDS:
+        m = mapa.get(mid)
+        if not m:
+            continue
+        inatos.append(
+            {
+                "id": mid,
+                "nome": m.get("nome", mid),
+                "circulo": 0,
+                "usos": "1x/dia",
+                "nivel_conjurador": 1,
+                "origem_racial": "Gnomo",
+                "componentes": m.get("componentes", ""),
+                "resumo": m.get("resumo", ""),
+                "descricao": m.get("descricao", ""),
+                "pagina_livro": m.get("pagina_livro"),
+                "reversivel": bool(m.get("reversivel")),
+                "reverso": m.get("reverso"),
+            }
+        )
+    return inatos

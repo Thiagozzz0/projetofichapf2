@@ -133,7 +133,11 @@
                 ${comb.ataques
                   .map((atq) => {
                     const espB = Number(atq.especializacao_bonus || 0);
-                    const espBadge = espB > 0 ? `<span class="cc-badge">+${espB}/+${espB}</span>` : "—";
+                    const elfB = Number(atq.treinamento_elfo_bonus || 0);
+                    const badges = [];
+                    if (espB > 0) badges.push(`<span class="cc-badge">+${espB}/+${espB}</span>`);
+                    if (elfB > 0) badges.push(`<span class="cc-badge">+${elfB} atq (Elfo)</span>`);
+                    const espBadge = badges.length ? badges.join(" ") : "—";
                     return `
                     <tr>
                       <td><strong>${escapeHtml(atq.nome)}</strong></td>
@@ -262,6 +266,19 @@
               <tbody>${linhasMag}</tbody>
             </table>
           </div>
+        </div>
+      `;
+    }
+
+    const inatosRaciais = Array.isArray(magias?.feiticos_inatos_raciais) ? magias.feiticos_inatos_raciais : [];
+    if (inatosRaciais.length) {
+      const chipsInatos = inatosRaciais
+        .map((f) => `<strong>${escapeHtml(f.nome || f.id)}</strong> <small>(1x/dia)</small>`)
+        .join(" • ");
+      magiasHtml += `
+        <div class="cc-secao-box">
+          <h3 style="margin:0 0 6px">Feitiços Inatos (Gnomo — Nv. Conjurador 1)</h3>
+          <p class="cc-nota" style="margin:0">${chipsInatos}</p>
         </div>
       `;
     }

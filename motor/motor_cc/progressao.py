@@ -14,8 +14,10 @@ from motor.motor_cc.combate import (
     montar_ataques_desarmados_lutador,
     obter_armas_elegiveis_especializacao,
     resolver_bonus_espaco_batalha_combatente,
+    resolver_bonus_proeza_marcial_meio_orc,
     resolver_especializacao_armas_combatente,
     resolver_mecanicas_lutador,
+    resolver_treinamento_armas_elfo,
 )
 from motor.motor_cc.dados import carregar_listas_magias, mapa_classes, mapa_racas
 from motor.motor_cc.equipamentos import calcular_categoria_sobrecarga, classificar_sobrecarga
@@ -24,7 +26,7 @@ from motor.motor_cc.habilidades_calculadas import (
     aplicar_bonus_atributos_epicos,
     calcular_quadros_habilidades_classes,
 )
-from motor.motor_cc.magias import calcular_conjuracao_combinada
+from motor.motor_cc.magias import calcular_conjuracao_combinada, obter_feiticos_inatos_raciais
 from motor.motor_cc.multiclasse import (
     MODOS_CLASSE,
     avaliar_avisos_disposicao_classes,
@@ -475,14 +477,20 @@ def subir_nivel_ficha_cc(
         nivel=alvo,
         armas=list(eq.get("armas") or []),
     )
+    bonus_proeza_marcial = resolver_bonus_proeza_marcial_meio_orc(
+        raca_id=raca_id,
+        armadura=eq.get("armadura"),
+    )
     ca_ant = comb.get("ca") or {}
     esp_batalha_alterado = bonus_espaco_batalha != int(ca_ant.get("bonus_espaco_batalha") or 0)
+    proeza_alterada = bonus_proeza_marcial != int(ca_ant.get("bonus_proeza_marcial") or 0)
 
-    if bloco_lutador is not None or des_alterada or sobrecarga_alterada or esp_batalha_alterado:
+    if bloco_lutador is not None or des_alterada or sobrecarga_alterada or esp_batalha_alterado or proeza_alterada:
         var_base = (
             int(ca_ant.get("var") or 0)
             - int(ca_ant.get("bonus_lutador") or 0)
             - int(ca_ant.get("bonus_espaco_batalha") or 0)
+            - int(ca_ant.get("bonus_proeza_marcial") or 0)
         )
         comb["ca"] = calcular_ca(
             mod_des=int(attrs["destreza"]["modificador"]),
@@ -494,6 +502,7 @@ def subir_nivel_ficha_cc(
             sobrecarregado=bool((eq.get("sobrecarga") or {}).get("perde_bonus_des_ca")),
             bonus_lutador=int(bloco_lutador["bonus_ca"]) if bloco_lutador is not None else 0,
             bonus_espaco_batalha=bonus_espaco_batalha,
+            bonus_proeza_marcial=bonus_proeza_marcial,
         )
 
     comb["habilidades_calculadas"] = calcular_quadros_habilidades_classes(
@@ -504,6 +513,18 @@ def subir_nivel_ficha_cc(
         nivel_entrada_apoio=nivel_entrada_apoio,
     )
 
+    armas_eq_objs = list(eq.get("armas") or [])
+    armas_eq_ids_prog = [str(a.get("id") or "") for a in armas_eq_objs if isinstance(a, dict)]
+    elfo_ant = comb.get("treinamento_armas_elfo") or {}
+    treinamento_elfo_in = cab.get("treinamento_arma_elfo_id") or elfo_ant.get("arma_id")
+    bloco_elfo = resolver_treinamento_armas_elfo(
+        raca_id=raca_id,
+        arma_id=treinamento_elfo_in,
+        armas_equipadas_ids=armas_eq_ids_prog,
+    )
+    comb["treinamento_armas_elfo"] = bloco_elfo
+    cab["treinamento_arma_elfo_id"] = bloco_elfo["arma_id"] if bloco_elfo else None
+
     bonus_por_arma_total: dict[str, int] = {}
     if bloco_esp:
         for aid, bv in bloco_esp.get("bonus_por_arma", {}).items():
@@ -511,6 +532,7 @@ def subir_nivel_ficha_cc(
     if bloco_lutador:
         for aid, bv in bloco_lutador.get("bonus_por_arma", {}).items():
             bonus_por_arma_total[aid] = bonus_por_arma_total.get(aid, 0) + int(bv)
+    bonus_atq_elfo = {bloco_elfo["arma_id"]: int(bloco_elfo["bonus_ataque"])} if bloco_elfo else None
 
     ataques_desarmados = montar_ataques_desarmados_lutador(
         bloco_lutador=bloco_lutador,
@@ -518,11 +540,12 @@ def subir_nivel_ficha_cc(
         mod_for=int(attrs["forca"]["modificador"]),
     )
     comb["ataques"] = ataques_desarmados + calcular_ataques(
-        armas=list(eq.get("armas") or []),
+        armas=armas_eq_objs,
         bpa=bpa_novo,
         mod_for=int(attrs["forca"]["modificador"]),
         mod_des=int(attrs["destreza"]["modificador"]),
         bonus_por_arma=bonus_por_arma_total or None,
+        bonus_ataque_por_arma=bonus_atq_elfo,
     )
 
     # 3. Habilidades da Raça e da(s) Classe(s)
@@ -535,6 +558,11 @@ def subir_nivel_ficha_cc(
         nivel_entrada_apoio=nivel_entrada_apoio,
     )
     aplicar_especializacao_nas_habilidades(habs_novas, bloco_esp)
+    if bloco_elfo:
+        for h in habs_novas.get("raca", []):
+            if str(h.get("nome") or "").strip().lower() == "treinamento com armas":
+                desc_ant = str(h.get("descricao") or "").strip()
+                h["descricao"] = f"{bloco_elfo['resumo']} ({desc_ant})" if desc_ant else bloco_elfo["resumo"]
     chaves_habs_ant = {
         (h.get("classe_origem_id") or classes_ids[0], str(h.get("nome") or "").lower(), int(h.get("nivel") or 1))
         for h in habs_ant.get("classe", [])
@@ -584,6 +612,7 @@ def subir_nivel_ficha_cc(
                 seed=seed_magias,
                 nivel_entrada_apoio=nivel_entrada_apoio,
             )
+    bloco_mag["feiticos_inatos_raciais"] = obter_feiticos_inatos_raciais(raca_id)
     nova["magias"] = bloco_mag
 
     espacos_novos = bloco_mag.get("espacos_por_circulo") or {}

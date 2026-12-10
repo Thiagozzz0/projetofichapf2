@@ -336,137 +336,157 @@ def coletar_referencia_completa_cc(ficha: dict[str, Any]) -> list[dict[str, Any]
     if itens_classe:
         secoes.append({"id": "classe", "titulo": "Habilidades e Poderes da Classe", "itens": itens_classe})
 
-    # 3. Grimório — Magias e Feitiços (agrupados: Truques Nível 0 -> 1º Círculo -> 2º Círculo...)
-    if magias.get("conjurador"):
+    # 3. Grimório — Magias e Feitiços (agrupados: Truques Nível 0 -> 1º Círculo -> 2º Círculo... + Inatos Raciais)
+    inatos_raciais = list(magias.get("feiticos_inatos_raciais") or [])
+    if magias.get("conjurador") or inatos_raciais:
         itens_magias: list[dict[str, str]] = []
         grupos_grimorio: list[dict[str, Any]] = []
-        espacos = magias.get("espacos_por_circulo", {})
-        resumo_esp = ", ".join(
-            ("Truques (N0)" if str(c) == "0" else f"{c}º círc.") + f": {espacos[c]['total']}/dia"
-            for c in sorted(espacos.keys(), key=int)
-        )
-        prep = magias.get("preparacao")
-        mapa_prep = {
-            "grimorio": "Preparação: Grimório",
-            "oracao": "Preparação: Oração/Prece",
-            "meditacao": "Preparação: Meditação",
-        }
-        if isinstance(prep, dict):
-            prep_txt = str(prep.get("descricao") or prep.get("resumo") or "").strip()
-        elif isinstance(prep, str) and prep.strip():
-            prep_txt = mapa_prep.get(prep.strip().lower(), f"Preparação: {prep.strip()}")
-        else:
-            prep_txt = ""
-
-        partes_resumo = [
-            f"Tradição: {str(magias.get('tradicao') or '').capitalize()}",
-            f"Atributo-chave: {str(magias.get('atributo_conjuracao') or '').upper()} ({magias.get('valor_atributo_conjuracao', '')})",
-        ]
-        if prep_txt:
-            partes_resumo.append(prep_txt.rstrip("."))
-        if resumo_esp:
-            partes_resumo.append(f"Espaços diários: {resumo_esp}")
-        resumo_conjuracao = " | ".join(partes_resumo)
-
-        itens_magias.append({"titulo": "Regras de Conjuração da Classe", "descricao": resumo_conjuracao + "."})
-
         descricoes_mapa = mapa_magias()
-        por_circ = magias.get("feiticos_por_circulo", {})
+        resumo_conjuracao = ""
 
-        fontes_conj: list[dict[str, Any]] = []
-        if modo_classe != "simples":
-            sub_conjs = magias.get("conjuracoes_por_classe")
-            if isinstance(sub_conjs, list) and sub_conjs:
-                fontes_conj = sub_conjs
-            else:
-                cid_unica = str(magias.get("classe_conjuradora_id") or "")
-                cnome_unica = str(magias.get("classe_conjuradora_nome") or "")
-                if not cid_unica:
-                    for c_obj in classes_objs:
-                        if c_obj.get("conjurador"):
-                            cid_unica = str(c_obj.get("id") or "")
-                            cnome_unica = str(c_obj.get("nome") or "")
-                            break
-                if cid_unica:
-                    fontes_conj = [
-                        {
-                            "classe_conjuradora_id": cid_unica,
-                            "classe_conjuradora_nome": cnome_unica or todas_classes.get(cid_unica, {}).get("nome", cid_unica),
-                            "espacos_por_circulo": espacos,
-                            "feiticos_por_circulo": por_circ,
-                        }
-                    ]
-
-        for circ in sorted(por_circ.keys(), key=int):
-            lista_circ = por_circ.get(circ, [])
-            if not lista_circ:
-                continue
-            info_esp = espacos.get(str(circ))
-            esp_tag = ""
-            if info_esp:
-                bonus_tag = f" (+{info_esp['bonus_atributo']} bônus)" if info_esp.get("bonus_atributo") else ""
-                esp_tag = f" — {info_esp['total']} espaços/dia{bonus_tag}"
-            titulo_grupo = (
-                f"Truques (Nível 0){esp_tag}"
-                if str(circ) == "0"
-                else f"{circ}º Círculo{esp_tag}"
+        if magias.get("conjurador"):
+            espacos = magias.get("espacos_por_circulo", {})
+            resumo_esp = ", ".join(
+                ("Truques (N0)" if str(c) == "0" else f"{c}º círc.") + f": {espacos[c]['total']}/dia"
+                for c in sorted(espacos.keys(), key=int)
             )
-
-            itens_grupo: list[dict[str, str]] = []
-            for f in lista_circ:
-                item_g, item_p = _montar_item_magia_grimorio(f, str(circ), descricoes_mapa)
-                itens_grupo.append(item_g)
-                itens_magias.append(item_p)
-
-            subgrupos_circ: list[dict[str, Any]] = []
-            if fontes_conj:
-                for fonte in fontes_conj:
-                    lista_sub = (fonte.get("feiticos_por_circulo") or {}).get(str(circ)) or []
-                    if not lista_sub:
-                        continue
-                    cid_f = str(fonte.get("classe_conjuradora_id") or "")
-                    cnome_f = str(
-                        fonte.get("classe_conjuradora_nome")
-                        or todas_classes.get(cid_f, {}).get("nome", cid_f)
-                    )
-                    info_esp_sub = (fonte.get("espacos_por_circulo") or {}).get(str(circ))
-                    esp_sub_tag = ""
-                    if info_esp_sub:
-                        bonus_sub = (
-                            f" (+{info_esp_sub['bonus_atributo']} bônus)"
-                            if info_esp_sub.get("bonus_atributo")
-                            else ""
-                        )
-                        esp_sub_tag = f" — {info_esp_sub['total']} espaços/dia{bonus_sub}"
-                    papel = _rotulo_papel_classe_grimorio(
-                        cid=cid_f,
-                        classes_ids=classes_ids,
-                        modo_classe=modo_classe,
-                        nivel_apoio=nivel_apoio,
-                        nivel_entrada_apoio=nivel_entrada_apoio,
-                    )
-                    itens_sub = [
-                        _montar_item_magia_grimorio(f, str(circ), descricoes_mapa)[0]
-                        for f in lista_sub
-                    ]
-                    subgrupos_circ.append(
-                        {
-                            "classe_id": cid_f,
-                            "classe_nome": cnome_f,
-                            "papel": papel,
-                            "titulo": f"{cnome_f} ({papel}){esp_sub_tag}",
-                            "itens": itens_sub,
-                        }
-                    )
-
-            grupo_entry: dict[str, Any] = {
-                "circulo": str(circ),
-                "titulo": titulo_grupo,
-                "itens": itens_grupo,
+            prep = magias.get("preparacao")
+            mapa_prep = {
+                "grimorio": "Preparação: Grimório",
+                "oracao": "Preparação: Oração/Prece",
+                "meditacao": "Preparação: Meditação",
             }
-            if subgrupos_circ:
-                grupo_entry["subgrupos"] = subgrupos_circ
-            grupos_grimorio.append(grupo_entry)
+            if isinstance(prep, dict):
+                prep_txt = str(prep.get("descricao") or prep.get("resumo") or "").strip()
+            elif isinstance(prep, str) and prep.strip():
+                prep_txt = mapa_prep.get(prep.strip().lower(), f"Preparação: {prep.strip()}")
+            else:
+                prep_txt = ""
+
+            partes_resumo = [
+                f"Tradição: {str(magias.get('tradicao') or '').capitalize()}",
+                f"Atributo-chave: {str(magias.get('atributo_conjuracao') or '').upper()} ({magias.get('valor_atributo_conjuracao', '')})",
+            ]
+            if prep_txt:
+                partes_resumo.append(prep_txt.rstrip("."))
+            if resumo_esp:
+                partes_resumo.append(f"Espaços diários: {resumo_esp}")
+            resumo_conjuracao = " | ".join(partes_resumo)
+
+            itens_magias.append({"titulo": "Regras de Conjuração da Classe", "descricao": resumo_conjuracao + "."})
+
+            por_circ = magias.get("feiticos_por_circulo", {})
+
+            fontes_conj: list[dict[str, Any]] = []
+            if modo_classe != "simples":
+                sub_conjs = magias.get("conjuracoes_por_classe")
+                if isinstance(sub_conjs, list) and sub_conjs:
+                    fontes_conj = sub_conjs
+                else:
+                    cid_unica = str(magias.get("classe_conjuradora_id") or "")
+                    cnome_unica = str(magias.get("classe_conjuradora_nome") or "")
+                    if not cid_unica:
+                        for c_obj in classes_objs:
+                            if c_obj.get("conjurador"):
+                                cid_unica = str(c_obj.get("id") or "")
+                                cnome_unica = str(c_obj.get("nome") or "")
+                                break
+                    if cid_unica:
+                        fontes_conj = [
+                            {
+                                "classe_conjuradora_id": cid_unica,
+                                "classe_conjuradora_nome": cnome_unica or todas_classes.get(cid_unica, {}).get("nome", cid_unica),
+                                "espacos_por_circulo": espacos,
+                                "feiticos_por_circulo": por_circ,
+                            }
+                        ]
+
+            for circ in sorted(por_circ.keys(), key=int):
+                lista_circ = por_circ.get(circ, [])
+                if not lista_circ:
+                    continue
+                info_esp = espacos.get(str(circ))
+                esp_tag = ""
+                if info_esp:
+                    bonus_tag = f" (+{info_esp['bonus_atributo']} bônus)" if info_esp.get("bonus_atributo") else ""
+                    esp_tag = f" — {info_esp['total']} espaços/dia{bonus_tag}"
+                titulo_grupo = (
+                    f"Truques (Nível 0){esp_tag}"
+                    if str(circ) == "0"
+                    else f"{circ}º Círculo{esp_tag}"
+                )
+
+                itens_grupo: list[dict[str, str]] = []
+                for f in lista_circ:
+                    item_g, item_p = _montar_item_magia_grimorio(f, str(circ), descricoes_mapa)
+                    itens_grupo.append(item_g)
+                    itens_magias.append(item_p)
+
+                subgrupos_circ: list[dict[str, Any]] = []
+                if fontes_conj:
+                    for fonte in fontes_conj:
+                        lista_sub = (fonte.get("feiticos_por_circulo") or {}).get(str(circ)) or []
+                        if not lista_sub:
+                            continue
+                        cid_f = str(fonte.get("classe_conjuradora_id") or "")
+                        cnome_f = str(
+                            fonte.get("classe_conjuradora_nome")
+                            or todas_classes.get(cid_f, {}).get("nome", cid_f)
+                        )
+                        info_esp_sub = (fonte.get("espacos_por_circulo") or {}).get(str(circ))
+                        esp_sub_tag = ""
+                        if info_esp_sub:
+                            bonus_sub = (
+                                f" (+{info_esp_sub['bonus_atributo']} bônus)"
+                                if info_esp_sub.get("bonus_atributo")
+                                else ""
+                            )
+                            esp_sub_tag = f" — {info_esp_sub['total']} espaços/dia{bonus_sub}"
+                        papel = _rotulo_papel_classe_grimorio(
+                            cid=cid_f,
+                            classes_ids=classes_ids,
+                            modo_classe=modo_classe,
+                            nivel_apoio=nivel_apoio,
+                            nivel_entrada_apoio=nivel_entrada_apoio,
+                        )
+                        itens_sub = [
+                            _montar_item_magia_grimorio(f, str(circ), descricoes_mapa)[0]
+                            for f in lista_sub
+                        ]
+                        subgrupos_circ.append(
+                            {
+                                "classe_id": cid_f,
+                                "classe_nome": cnome_f,
+                                "papel": papel,
+                                "titulo": f"{cnome_f} ({papel}){esp_sub_tag}",
+                                "itens": itens_sub,
+                            }
+                        )
+
+                grupo_entry: dict[str, Any] = {
+                    "circulo": str(circ),
+                    "titulo": titulo_grupo,
+                    "itens": itens_grupo,
+                }
+                if subgrupos_circ:
+                    grupo_entry["subgrupos"] = subgrupos_circ
+                grupos_grimorio.append(grupo_entry)
+
+        if inatos_raciais:
+            itens_inatos_g: list[dict[str, str]] = []
+            for f in inatos_raciais:
+                item_g, item_p = _montar_item_magia_grimorio(f, "0", descricoes_mapa)
+                itens_inatos_g.append(item_g)
+                itens_magias.append(item_p)
+            grupos_grimorio.append(
+                {
+                    "circulo": "inatos",
+                    "titulo": "Feitiços Inatos (Gnomo — 1x/dia, Nv. Conjurador 1)",
+                    "itens": itens_inatos_g,
+                }
+            )
+            if not resumo_conjuracao:
+                resumo_conjuracao = "Feitiços Inatos (Gnomo): conjurados 1x/dia como conjurador de nível 1."
 
         if itens_magias:
             secoes.append(

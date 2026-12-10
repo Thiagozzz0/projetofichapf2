@@ -632,6 +632,7 @@
       especializacao_arma_id: estado.especializacao_arma_id || null,
       especializacao_arma_avancada_id: estado.especializacao_arma_avancada_id || null,
       maestria_arma_id: estado.maestria_arma_id || null,
+      treinamento_arma_elfo_id: estado.raca_id === "elfo" ? (estado.treinamento_arma_elfo_id || null) : null,
       bonus_atributo_nv15: Number(estado.nivel || 1) >= 15 ? (estado.bonus_atributo_nv15 || null) : null,
       bonus_atributo_nv19_combatente: estado.bonus_atributo_nv19_combatente || "forca",
       modo_classe: estado.modo_classe,
@@ -1208,6 +1209,7 @@
         estado.especializacao_arma_id = dados.cabecalho?.especializacao_arma_id || "";
         estado.especializacao_arma_avancada_id = dados.cabecalho?.especializacao_arma_avancada_id || "";
         estado.maestria_arma_id = dados.cabecalho?.maestria_arma_id || "";
+        estado.treinamento_arma_elfo_id = dados.cabecalho?.treinamento_arma_elfo_id || "";
         estado.bonus_atributo_nv15 = dados.cabecalho?.bonus_atributo_nv15 || estado.bonus_atributo_nv15 || "";
         estado.bonus_atributo_nv19_combatente = dados.cabecalho?.bonus_atributo_nv19_combatente || estado.bonus_atributo_nv19_combatente || "forca";
         if (dados.cabecalho?.nivel_entrada_apoio) {
@@ -1362,6 +1364,7 @@
       estado.especializacao_arma_id = pl.especializacao_arma_id || ficha.cabecalho?.especializacao_arma_id || "";
       estado.especializacao_arma_avancada_id = pl.especializacao_arma_avancada_id || ficha.cabecalho?.especializacao_arma_avancada_id || "";
       estado.maestria_arma_id = pl.maestria_arma_id || ficha.cabecalho?.maestria_arma_id || "";
+      estado.treinamento_arma_elfo_id = pl.treinamento_arma_elfo_id || ficha.cabecalho?.treinamento_arma_elfo_id || "";
       estado.bonus_atributo_nv15 = pl.bonus_atributo_nv15 || ficha.cabecalho?.bonus_atributo_nv15 || "";
       estado.bonus_atributo_nv19_combatente = pl.bonus_atributo_nv19_combatente || ficha.cabecalho?.bonus_atributo_nv19_combatente || "forca";
       estado.modo_ouro = pl.modo_ouro || "manual";
@@ -1678,6 +1681,17 @@
           selLut.value = estado.maestria_arma_id || "";
         }
       }
+
+      const boxElfo = document.getElementById("cc-box-treinamento-elfo");
+      const selElfo = document.getElementById("cc-treinamento-arma-elfo");
+      const ehElfo = estado.raca_id === "elfo";
+      if (boxElfo) boxElfo.classList.toggle("oculto", !ehElfo);
+      if (selElfo) {
+        if (!ehElfo) {
+          estado.treinamento_arma_elfo_id = "";
+        }
+        selElfo.value = estado.treinamento_arma_elfo_id || "";
+      }
     }
 
     function atualizarBoxEspecializacaoCombatente() {
@@ -1990,6 +2004,9 @@
     });
     document.getElementById("cc-maestria-arma-lutador")?.addEventListener("change", (e) => {
       estado.maestria_arma_id = e.target.value || "";
+    });
+    document.getElementById("cc-treinamento-arma-elfo")?.addEventListener("change", (e) => {
+      estado.treinamento_arma_elfo_id = e.target.value || "";
     });
     document.getElementById("btn-cc-escolher-especializacao")?.addEventListener("click", () => {
       abrirModalEspecializacao({ origem: "manual" });

@@ -19,8 +19,10 @@ from motor.motor_cc.combate import (
     montar_ataques_desarmados_lutador,
     obter_armas_elegiveis_especializacao,
     resolver_bonus_espaco_batalha_combatente,
+    resolver_bonus_proeza_marcial_meio_orc,
     resolver_especializacao_armas_combatente,
     resolver_mecanicas_lutador,
+    resolver_treinamento_armas_elfo,
 )
 from motor.motor_cc.dados import (
     CATEGORIAS_EQUIPAMENTOS,
@@ -55,7 +57,7 @@ from motor.motor_cc.habilidades_calculadas import (
     aplicar_bonus_atributos_epicos,
     calcular_quadros_habilidades_classes,
 )
-from motor.motor_cc.magias import calcular_conjuracao_combinada
+from motor.motor_cc.magias import calcular_conjuracao_combinada, obter_feiticos_inatos_raciais
 from motor.motor_cc.multiclasse import (
     MODOS_CLASSE,
     avaliar_avisos_disposicao_classes,
@@ -460,6 +462,10 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         nivel=nivel,
         armas=bloco_eq["armas"],
     )
+    bonus_proeza_marcial = resolver_bonus_proeza_marcial_meio_orc(
+        raca_id=raca_id,
+        armadura=bloco_eq["armadura"],
+    )
     bloco_ca = calcular_ca(
         mod_des=attrs["destreza"]["modificador"],
         armadura=bloco_eq["armadura"],
@@ -470,6 +476,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         sobrecarregado=bloco_eq["sobrecarga"]["perde_bonus_des_ca"],
         bonus_lutador=(bloco_lutador["bonus_ca"] if bloco_lutador else 0),
         bonus_espaco_batalha=bonus_espaco_batalha,
+        bonus_proeza_marcial=bonus_proeza_marcial,
     )
 
     bloco_esp = resolver_especializacao_armas_combatente(
@@ -481,6 +488,11 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         nivel_entrada_apoio=nivel_entrada_apoio,
         armas_equipadas_ids=[a["id"] for a in bloco_eq["armas"]],
     )
+    bloco_elfo = resolver_treinamento_armas_elfo(
+        raca_id=raca_id,
+        arma_id=payload.get("treinamento_arma_elfo_id"),
+        armas_equipadas_ids=[a["id"] for a in bloco_eq["armas"]],
+    )
 
     bonus_por_arma_total: dict[str, int] = {}
     if bloco_esp:
@@ -489,6 +501,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     if bloco_lutador:
         for aid, bv in bloco_lutador.get("bonus_por_arma", {}).items():
             bonus_por_arma_total[aid] = bonus_por_arma_total.get(aid, 0) + int(bv)
+    bonus_atq_elfo = {bloco_elfo["arma_id"]: int(bloco_elfo["bonus_ataque"])} if bloco_elfo else None
 
     ataques_desarmados = montar_ataques_desarmados_lutador(
         bloco_lutador=bloco_lutador,
@@ -501,6 +514,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         mod_for=attrs["forca"]["modificador"],
         mod_des=attrs["destreza"]["modificador"],
         bonus_por_arma=bonus_por_arma_total or None,
+        bonus_ataque_por_arma=bonus_atq_elfo,
     )
 
     # 5. Habilidades (Raça e Classes)
@@ -513,6 +527,11 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         nivel_entrada_apoio=nivel_entrada_apoio,
     )
     aplicar_especializacao_nas_habilidades(habilidades, bloco_esp)
+    if bloco_elfo:
+        for h in habilidades.get("raca", []):
+            if str(h.get("nome") or "").strip().lower() == "treinamento com armas":
+                desc_ant = str(h.get("descricao") or "").strip()
+                h["descricao"] = f"{bloco_elfo['resumo']} ({desc_ant})" if desc_ant else bloco_elfo["resumo"]
 
     # 6. Conjuração / Magias
     modo_feiticos = payload.get("modo_feiticos")
@@ -528,6 +547,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         feiticos_por_classe=payload.get("feiticos_por_classe"),
         nivel_entrada_apoio=nivel_entrada_apoio,
     )
+    bloco_magias["feiticos_inatos_raciais"] = obter_feiticos_inatos_raciais(raca_id)
 
     # 7. Disposição, Nome e Idiomas
     disp_raw = str(payload.get("disposicao_id", "neutro")).strip()
@@ -589,6 +609,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             "especializacao_arma_id": bloco_esp["arma_id"] if bloco_esp else None,
             "especializacao_arma_avancada_id": bloco_esp["arma_avancada_id"] if bloco_esp else None,
             "maestria_arma_id": bloco_lutador["maestria_arma_id"] if bloco_lutador else None,
+            "treinamento_arma_elfo_id": bloco_elfo["arma_id"] if bloco_elfo else None,
             "bonus_atributo_nv15": bonus_attr_nv15_efetivo,
             "bonus_atributo_nv19_combatente": (
                 str(bonus_attr_nv19_comb).strip().lower()
@@ -615,6 +636,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             "ca": bloco_ca,
             "ataques": ataques,
             "especializacao_armas": bloco_esp,
+            "treinamento_armas_elfo": bloco_elfo,
             "lutador": bloco_lutador,
             "habilidades_calculadas": habilidades_calculadas,
             "ferimentos_e_condicoes": str(payload.get("ferimentos_e_condicoes") or "").strip(),

@@ -147,27 +147,32 @@ def exportar_ficha_cc_txt(ficha: dict[str, Any]) -> str:
     if notas.get("anotacoes"):
         linhas.append("Anotações: " + notas["anotacoes"])
 
-    if magias.get("conjurador"):
+    inatos_raciais = list(magias.get("feiticos_inatos_raciais") or [])
+    if magias.get("conjurador") or inatos_raciais:
         linhas.append("")
         linhas.append("[ MAGIAS E FEITIÇOS ]")
         linhas.append(subsep)
-        linhas.append(
-            f"Tradição: {str(magias['tradicao']).capitalize()} | Atributo: {str(magias['atributo_conjuracao']).upper()} "
-            f"({magias.get('valor_atributo_conjuracao')})"
-        )
-        espacos = magias.get("espacos_por_circulo", {})
-        lista_feit = magias.get("feiticos_por_circulo", {})
-        for circ in sorted(espacos.keys(), key=int):
-            info = espacos[circ]
-            bonus_txt = f" (+{info['bonus_atributo']} bônus)" if info["bonus_atributo"] else ""
-            linhas.append(f"  Nível {circ} [{info['total']} espaços/dia{bonus_txt}]:")
-            feitos = lista_feit.get(circ, [])
-            if feitos:
-                for f in feitos:
-                    rev = "*" if f.get("reversivel") else ""
-                    linhas.append(f"    - {f['nome']}{rev}: {f.get('resumo', '')}")
-            else:
-                linhas.append("    - (Nenhum feitiço selecionado)")
+        if magias.get("conjurador"):
+            linhas.append(
+                f"Tradição: {str(magias['tradicao']).capitalize()} | Atributo: {str(magias['atributo_conjuracao']).upper()} "
+                f"({magias.get('valor_atributo_conjuracao')})"
+            )
+            espacos = magias.get("espacos_por_circulo", {})
+            lista_feit = magias.get("feiticos_por_circulo", {})
+            for circ in sorted(espacos.keys(), key=int):
+                info = espacos[circ]
+                bonus_txt = f" (+{info['bonus_atributo']} bônus)" if info["bonus_atributo"] else ""
+                linhas.append(f"  Nível {circ} [{info['total']} espaços/dia{bonus_txt}]:")
+                feitos = lista_feit.get(circ, [])
+                if feitos:
+                    for f in feitos:
+                        rev = "*" if f.get("reversivel") else ""
+                        linhas.append(f"    - {f['nome']}{rev}: {f.get('resumo', '')}")
+                else:
+                    linhas.append("    - (Nenhum feitiço selecionado)")
+        if inatos_raciais:
+            nomes_inatos = ", ".join(str(f.get("nome") or f.get("id")) for f in inatos_raciais)
+            linhas.append(f"  Feitiços Inatos (Gnomo — 1x/dia, Nv. 1): {nomes_inatos}")
 
     if avisos:
         linhas.append("")
