@@ -57,6 +57,7 @@ from motor.motor_cc.habilidades_calculadas import (
 from motor.motor_cc.magias import calcular_conjuracao_combinada
 from motor.motor_cc.multiclasse import (
     MODOS_CLASSE,
+    avaliar_avisos_disposicao_classes,
     avaliar_avisos_interacao_equipamentos_classes,
     calcular_bpa_e_ppe_combinados,
     calcular_nivel_apoio,
@@ -505,7 +506,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
 
     # 7. Disposição, Nome e Idiomas
     disp_raw = str(payload.get("disposicao_id", "neutro")).strip()
-    disp_id = escolher_disposicao_cc(classe_id, "aleatorio", rng) if eh_aleatorio(disp_raw) else disp_raw
+    disp_id = escolher_disposicao_cc(classe_id, "aleatorio", rng, classes_ids=classes_ids) if eh_aleatorio(disp_raw) else disp_raw
     disp_obj = disposicoes.get(disp_id)
     disp_nome = disp_obj["nome"] if disp_obj else disp_id
 
@@ -531,6 +532,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             nivel_entrada_apoio=nivel_entrada_apoio,
         )
     )
+    avisos.extend(avaliar_avisos_disposicao_classes(disp_id, classes_objs))
 
     habilidades_calculadas = calcular_quadros_habilidades_classes(
         modo_classe=modo_classe,

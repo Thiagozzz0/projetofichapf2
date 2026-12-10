@@ -41,9 +41,6 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 ## 5. Inconsistências (Auditoria Multiclasse / Classe-e-Meia / Épico)
 
-- [ ] **Disposição conflitante em Multiclasse/Classe-e-Meia e sorteio aleatório ignorando 2ª/3ª classe** (`motor/motor_cc/gerador.py`)
-  - Validar a disposição escolhida contra restrições de todas as classes da combinação (Paladino, Druida, Assassino) e gerar aviso em conflitos.
-  - No sorteio `disposicao_id="aleatorio"`, considerar a interseção de disposições válidas de todas as `classes_ids` em vez de apenas `classe_id`.
 - [ ] **Lutador Nv. 20+ em `modo_equipamentos="procedural"` sem `maestria_arma_id` + seletores manuais épicos** (`motor/motor_cc/gerador.py`, UI `/cc`)
   - Selecionar automaticamente `maestria_arma_id` quando `gerar_ficha_cc` usa `modo_equipamentos="procedural"` para Lutador Nv. 20+.
   - Adicionar na criação manual seletores para *Maestria em Armas (Nv. 20+)* do Lutador e *Bônus de Atributo Nv. 19+* (`FOR`/`DES`) do Combatente.

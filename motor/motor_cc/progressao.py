@@ -26,6 +26,7 @@ from motor.motor_cc.habilidades_calculadas import (
 from motor.motor_cc.magias import calcular_conjuracao_combinada
 from motor.motor_cc.multiclasse import (
     MODOS_CLASSE,
+    avaliar_avisos_disposicao_classes,
     avaliar_avisos_interacao_equipamentos_classes,
     calcular_bpa_e_ppe_combinados,
     calcular_nivel_apoio,
@@ -256,6 +257,12 @@ def subir_nivel_ficha_cc(
                 escudo=eq.get("escudo"),
                 nivel=alvo,
                 nivel_entrada_apoio=nivel_entrada_apoio,
+            )
+        )
+        avisos_adocao.extend(
+            avaliar_avisos_disposicao_classes(
+                str(cab.get("disposicao_id") or ""),
+                classes_objs,
             )
         )
 

@@ -10,7 +10,13 @@ from motor.motor_cc.combate import (
     obter_linha_progressao,
     obter_proximo_ppe,
 )
-from motor.motor_cc.dados import carregar_multiclasse, mapa_classes, mapa_racas
+from motor.motor_cc.dados import (
+    carregar_multiclasse,
+    listar_disposicoes,
+    mapa_classes,
+    mapa_disposicoes,
+    mapa_racas,
+)
 from motor.motor_cc.equipamentos import converter_pc_em_moedas, obter_ouro_inicial, rolar_ouro_detalhado
 
 MODOS_CLASSE: dict[str, dict[str, Any]] = {
@@ -72,6 +78,60 @@ def calcular_nivel_apoio(
 
 def _eh_disposicao_neutra(disp: str) -> bool:
     return "neutr" in disp.lower()
+
+
+_DISPOSICOES_PALADINO: frozenset[str] = frozenset({"lei_bem"})
+_DISPOSICOES_DRUIDA: frozenset[str] = frozenset(
+    {"neutro", "lei_neutro", "neutro_bem", "neutro_mal", "caos_neutro"}
+)
+_DISPOSICOES_ASSASSINO: frozenset[str] = frozenset(
+    {"lei_neutro", "lei_mal", "neutro", "neutro_mal", "caos_neutro", "caos_mal"}
+)
+
+_REGRAS_DISPOSICAO_CLASSE: dict[str, tuple[frozenset[str], str]] = {
+    "paladino": (_DISPOSICOES_PALADINO, "Lei/Bem"),
+    "druida": (_DISPOSICOES_DRUIDA, "disposição Neutra (em pelo menos um eixo)"),
+    "assassino": (_DISPOSICOES_ASSASSINO, "disposição não-Boa"),
+}
+
+
+def obter_disposicoes_permitidas_classes(classes_ids: list[str]) -> list[str]:
+    """Retorna os IDs de disposição que atendem à interseção de todas as classes combinadas."""
+    ordenadas = [d["id"] for d in listar_disposicoes()]
+    permitidas = set(ordenadas)
+    for cid in classes_ids:
+        regra = _REGRAS_DISPOSICAO_CLASSE.get(str(cid or "").strip())
+        if regra:
+            permitidas &= regra[0]
+    return [did for did in ordenadas if did in permitidas]
+
+
+def avaliar_avisos_disposicao_classes(
+    disposicao_id: str,
+    classes_objs: list[dict[str, Any]],
+) -> list[str]:
+    """Gera avisos quando a disposição escolhida viola restrições de alguma classe da combinação."""
+    disp_id = str(disposicao_id or "").strip()
+    if not disp_id:
+        return []
+    disposicoes = mapa_disposicoes()
+    disp_nome = disposicoes[disp_id]["nome"] if disp_id in disposicoes else disp_id
+
+    avisos: list[str] = []
+    for cls in classes_objs:
+        cid = str(cls.get("id") or "").strip()
+        regra = _REGRAS_DISPOSICAO_CLASSE.get(cid)
+        if not regra:
+            continue
+        permitidas, exigencia = regra
+        if disp_id not in permitidas:
+            msg = (
+                f"Disposição incompatível com {cls['nome']}: a disposição escolhida ({disp_nome}) "
+                f"viola a exigência de {exigencia} (sujeito à liberação do GC)."
+            )
+            if msg not in avisos:
+                avisos.append(msg)
+    return avisos
 
 
 def _checar_conflito_disposicoes(classes_objs: list[dict[str, Any]]) -> list[str]:

@@ -51,6 +51,7 @@ from motor.motor_cc.multiclasse import (
     MODOS_CLASSE,
     calcular_nivel_apoio,
     eh_modo_classe_e_meia,
+    obter_disposicoes_permitidas_classes,
     obter_ouro_inicial_combinado,
     validar_combinacao_classes,
     verificar_incompatibilidade_par_classes,
@@ -192,19 +193,22 @@ def escolher_raca_cc(
     return rng.choice(pesos)
 
 
-def escolher_disposicao_cc(classe_id: str, disposicao_forcada: str | None, rng: random.Random) -> str:
+def escolher_disposicao_cc(
+    classe_id: str,
+    disposicao_forcada: str | None,
+    rng: random.Random,
+    classes_ids: list[str] | None = None,
+) -> str:
     validos = {d["id"] for d in listar_disposicoes()}
     if disposicao_forcada and not eh_aleatorio(disposicao_forcada):
         if disposicao_forcada not in validos:
             raise ValueError(f"Disposição inválida: {disposicao_forcada!r}")
         return disposicao_forcada
 
-    if classe_id == "paladino":
-        return "lei_bem"
-    if classe_id == "druida":
-        return rng.choice(["neutro", "lei_neutro", "neutro_bem", "neutro_mal", "caos_neutro"])
-    if classe_id == "assassino":
-        return rng.choice(["lei_neutro", "lei_mal", "neutro", "neutro_mal", "caos_neutro", "caos_mal"])
+    ids_alvo = [str(cid).strip() for cid in (classes_ids or [classe_id]) if str(cid).strip()]
+    permitidas = obter_disposicoes_permitidas_classes(ids_alvo)
+    if permitidas:
+        return rng.choice(permitidas)
     return rng.choice(sorted(validos))
 
 
@@ -969,8 +973,7 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
     if not nome:
         nome = rng.choice(NOMES_POR_RACA.get(raca_id, NOMES_POR_RACA["humano"]))
 
-    cls_disp_ref = next((cid for cid in ("paladino", "druida", "assassino") if cid in classes_ids), classe_id)
-    disposicao_id = escolher_disposicao_cc(cls_disp_ref, disp_forcada, rng)
+    disposicao_id = escolher_disposicao_cc(classe_id, disp_forcada, rng, classes_ids=classes_ids)
 
     # 3. Primários livres coerentes com a prioridade da classe e obrigatórios do modo
     raca_obj = mapa_racas()[raca_id]

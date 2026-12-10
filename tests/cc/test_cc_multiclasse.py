@@ -15,6 +15,8 @@ from motor.motor_cc import (
     exportar_ficha_cc_txt,
     exportar_ficha_cc_txt_pdf,
     gerar_ficha_cc,
+    gerar_personagem_procedural_cc,
+    subir_nivel_ficha_cc,
 )
 from motor.motor_cc.combate import obter_linha_progressao
 from motor.motor_cc.dados import mapa_classes
@@ -984,6 +986,120 @@ class TestCCMulticlasseEClasseMeia(unittest.TestCase):
         # 7. UI /cc contém container de avisos ao vivo na Lojinha
         html_txt = self.client.get("/cc").get_data(as_text=True)
         self.assertIn("cc-loja-avisos-interacao", html_txt)
+
+    def test_validacao_e_sorteio_aleatorio_disposicao_em_combinacoes(self) -> None:
+        """Valida avisos de disposição incompatível e sorteio aleatório pela interseção das classes."""
+        attrs = self._attrs_base_padrao()
+
+        # 1. Combatente / Paladino com Caos/Mal gera aviso de Paladino (Lei/Bem)
+        f_cp = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["paladino"],
+                "nivel": 2,
+                "atributos_base": attrs,
+                "disposicao_id": "caos_mal",
+                "seed": 60,
+            }
+        )
+        self.assertTrue(any("Paladino" in a and "Lei/Bem" in a for a in f_cp["avisos"]))
+
+        # 2. Clérigo / Druida com Caos/Mal gera aviso de Druida (Neutra)
+        f_cd = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "clerigo",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["druida"],
+                "nivel": 2,
+                "atributos_base": attrs,
+                "disposicao_id": "caos_mal",
+                "auto_completar_feiticos": True,
+                "seed": 61,
+            }
+        )
+        self.assertTrue(any("Druida" in a and "Neutra" in a for a in f_cd["avisos"]))
+
+        # 3. Combatente / ½ Assassino com Lei/Bem gera aviso de Assassino (não-Boa)
+        f_ca = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "classe_e_meia",
+                "classe_apoio_id": "assassino",
+                "nivel": 2,
+                "atributos_base": attrs,
+                "disposicao_id": "lei_bem",
+                "seed": 62,
+            }
+        )
+        self.assertTrue(any("Assassino" in a and "não-Boa" in a for a in f_ca["avisos"]))
+
+        # 4. Sorteio 'aleatorio' em gerar_ficha_cc respeita interseção de todas as classes
+        for s in range(1, 10):
+            f_pal_ale = gerar_ficha_cc(
+                {
+                    "raca_id": "humano",
+                    "classe_id": "combatente",
+                    "modo_classe": "multiclasse",
+                    "classes_secundarias_ids": ["paladino"],
+                    "nivel": 2,
+                    "atributos_base": attrs,
+                    "disposicao_id": "aleatorio",
+                    "seed": 100 + s,
+                }
+            )
+            self.assertEqual(f_pal_ale["cabecalho"]["disposicao_id"], "lei_bem")
+            self.assertFalse(any("Disposição incompatível" in a for a in f_pal_ale["avisos"]))
+
+        intersecao_druida_assassino = {"lei_neutro", "neutro", "neutro_mal", "caos_neutro"}
+        for s in range(1, 21):
+            f_da = gerar_ficha_cc(
+                {
+                    "raca_id": "humano",
+                    "classe_id": "druida",
+                    "modo_classe": "multiclasse",
+                    "classes_secundarias_ids": ["assassino"],
+                    "nivel": 2,
+                    "atributos_base": attrs,
+                    "disposicao_id": "aleatorio",
+                    "auto_completar_feiticos": True,
+                    "seed": 200 + s,
+                }
+            )
+            self.assertIn(f_da["cabecalho"]["disposicao_id"], intersecao_druida_assassino)
+            self.assertFalse(any("Disposição incompatível" in a for a in f_da["avisos"]))
+
+        # 5. Procedural Druida / Assassino sorteia dentro da interseção válida sem aviso
+        for s in range(1, 15):
+            fp_da = gerar_personagem_procedural_cc(
+                {
+                    "raca_id": "humano",
+                    "classe_id": "druida",
+                    "modo_classe": "multiclasse",
+                    "classes_secundarias_ids": ["assassino"],
+                    "nivel": 2,
+                    "seed": 300 + s,
+                }
+            )
+            self.assertIn(fp_da["cabecalho"]["disposicao_id"], intersecao_druida_assassino)
+            self.assertFalse(any("Disposição incompatível" in a for a in fp_da["avisos"]))
+
+        # 6. Classe-e-Meia Tardia: Combatente Lei/Bem adotando Assassino recebe aviso de disposição incompatível
+        f_base = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 1,
+                "atributos_base": attrs,
+                "disposicao_id": "lei_bem",
+                "seed": 63,
+            }
+        )
+        f_tardia = subir_nivel_ficha_cc(f_base, novo_nivel=2, adotar_classe_apoio_id="assassino", seed=64)
+        self.assertTrue(any("Disposição incompatível com Assassino" in a for a in f_tardia["avisos"]))
 
 
 if __name__ == "__main__":
