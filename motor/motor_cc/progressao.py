@@ -6,7 +6,17 @@ import copy
 import random
 from typing import Any
 
-from motor.motor_cc.combate import _faces_dado, calcular_ataques
+from motor.motor_cc.atributos import calcular_modificador
+from motor.motor_cc.combate import (
+    _faces_dado,
+    aplicar_especializacao_nas_habilidades,
+    calcular_ataques,
+    calcular_ca,
+    montar_ataques_desarmados_lutador,
+    obter_armas_elegiveis_especializacao,
+    resolver_especializacao_armas_combatente,
+    resolver_mecanicas_lutador,
+)
 from motor.motor_cc.dados import carregar_listas_magias, mapa_classes, mapa_racas
 from motor.motor_cc.exportacao.comum import coletar_referencia_completa_cc
 from motor.motor_cc.magias import calcular_conjuracao_combinada
@@ -148,6 +158,9 @@ def subir_nivel_ficha_cc(
     seed: int | None = None,
     auto_completar_novos_feiticos: bool = True,
     adotar_classe_apoio_id: str | None = None,
+    especializacao_arma_id: str | None = None,
+    especializacao_arma_avancada_id: str | None = None,
+    maestria_arma_id: str | None = None,
 ) -> dict[str, Any]:
     """Evolui uma ficha C&C existente do nível atual até `novo_nivel` (ou nível + 1), até o 24º nível.
 
@@ -236,6 +249,10 @@ def subir_nivel_ficha_cc(
                 f"Mago/Ilusionista usando armadura ({arm_eq['nome']}): pode conjurar, "
                 f"mas os alvos ganham +{ca_arm} na Jogada de Proteção (bônus de CA base da armadura)."
             )
+        if apoio_adotar_limpo == "lutador" and (eq.get("armadura") or eq.get("escudo")):
+            avisos_adocao.append(
+                "Lutador usando armadura ou escudo: perde a CA corporal progressiva, Movimento Rápido e ataques desarmados de Combate Corpo a Corpo."
+            )
 
     # 1. Progressão de Pontos de Vida preservando todo o histórico de 1..nivel_atual
     pv_bloco = comb["pv"]
@@ -309,12 +326,106 @@ def subir_nivel_ficha_cc(
     if eh_modo_classe_e_meia(modo_classe):
         cab["nivel_apoio"] = nivel_apoio_novo
 
+    esp_ant = comb.get("especializacao_armas") or {}
+    arma_esp_1 = (
+        str(especializacao_arma_id).strip()
+        if especializacao_arma_id and str(especializacao_arma_id).strip()
+        else (cab.get("especializacao_arma_id") or esp_ant.get("arma_id"))
+    )
+    if adotou_classe_apoio_nome is not None and apoio_adotar_limpo == "combatente" and not arma_esp_1:
+        eleg_ad = obter_armas_elegiveis_especializacao(modo_classe, classes_ids)
+        eleg_ad_set = set(eleg_ad)
+        armas_eq_ids = [str(a.get("id") or "") for a in (eq.get("armas") or []) if isinstance(a, dict)]
+        arma_esp_1 = next((aid for aid in armas_eq_ids if aid in eleg_ad_set), None) or (eleg_ad[0] if eleg_ad else None)
+
+    arma_esp_2 = (
+        str(especializacao_arma_avancada_id).strip()
+        if especializacao_arma_avancada_id and str(especializacao_arma_avancada_id).strip()
+        else (cab.get("especializacao_arma_avancada_id") or esp_ant.get("arma_avancada_id"))
+    )
+
+    bloco_esp = resolver_especializacao_armas_combatente(
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
+        nivel=alvo,
+        especializacao_arma_id=arma_esp_1,
+        especializacao_arma_avancada_id=arma_esp_2,
+        nivel_entrada_apoio=nivel_entrada_apoio,
+        armas_equipadas_ids=[str(a.get("id") or "") for a in (eq.get("armas") or []) if isinstance(a, dict)],
+    )
+    cab["especializacao_arma_id"] = bloco_esp["arma_id"] if bloco_esp else None
+    cab["especializacao_arma_avancada_id"] = bloco_esp["arma_avancada_id"] if bloco_esp else None
+
     comb["bpa"] = bpa_novo
-    comb["ataques"] = calcular_ataques(
+    comb["especializacao_armas"] = bloco_esp
+
+    como_apoio_lutador = (
+        eh_modo_classe_e_meia(modo_classe) and len(classes_ids) >= 2 and classes_ids[1] == "lutador"
+    )
+    if "lutador" in classes_ids and not como_apoio_lutador and alvo >= 15 and not attrs["constituicao"].get("ajuste_classe_lutador_nv15"):
+        attrs["constituicao"]["valor"] = int(attrs["constituicao"]["valor"]) + 1
+        attrs["constituicao"]["modificador"] = calcular_modificador(int(attrs["constituicao"]["valor"]))
+        attrs["constituicao"]["ajuste_classe_lutador_nv15"] = 1
+
+    lut_ant = comb.get("lutador") or {}
+    maestria_in = (
+        str(maestria_arma_id).strip()
+        if maestria_arma_id and str(maestria_arma_id).strip()
+        else (cab.get("maestria_arma_id") or lut_ant.get("maestria_arma_id"))
+    )
+    bloco_lutador = resolver_mecanicas_lutador(
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
+        nivel=alvo,
+        armadura=eq.get("armadura"),
+        escudo=eq.get("escudo"),
+        movimento_base_raca_m=float(cab.get("movimento_base_m") or raca["movimento_m"]),
+        categoria_sobrecarga_id=str((eq.get("sobrecarga") or {}).get("categoria_id") or "descarregado"),
+        nivel_entrada_apoio=nivel_entrada_apoio,
+        maestria_arma_id=maestria_in,
+    )
+    comb["lutador"] = bloco_lutador
+    cab["maestria_arma_id"] = bloco_lutador["maestria_arma_id"] if bloco_lutador else None
+
+    if bloco_lutador is not None:
+        if bloco_lutador.get("movimento_rapido_ativo") and bloco_lutador.get("movimento_m") is not None:
+            mov_novo = float(bloco_lutador["movimento_m"])
+            cab["movimento_m"] = mov_novo
+            if isinstance(eq.get("sobrecarga"), dict):
+                eq["sobrecarga"]["movimento_ajustado_m"] = mov_novo
+
+        ca_ant = comb.get("ca") or {}
+        var_sem_lutador = int(ca_ant.get("var") or 0) - int(ca_ant.get("bonus_lutador") or 0)
+        comb["ca"] = calcular_ca(
+            mod_des=int(attrs["destreza"]["modificador"]),
+            armadura=eq.get("armadura"),
+            escudo=eq.get("escudo"),
+            elmo=eq.get("elmo"),
+            bonus_magia=int(ca_ant.get("magia") or 0),
+            bonus_var=var_sem_lutador,
+            sobrecarregado=bool((eq.get("sobrecarga") or {}).get("perde_bonus_des_ca")),
+            bonus_lutador=int(bloco_lutador["bonus_ca"]),
+        )
+
+    bonus_por_arma_total: dict[str, int] = {}
+    if bloco_esp:
+        for aid, bv in bloco_esp.get("bonus_por_arma", {}).items():
+            bonus_por_arma_total[aid] = bonus_por_arma_total.get(aid, 0) + int(bv)
+    if bloco_lutador:
+        for aid, bv in bloco_lutador.get("bonus_por_arma", {}).items():
+            bonus_por_arma_total[aid] = bonus_por_arma_total.get(aid, 0) + int(bv)
+
+    ataques_desarmados = montar_ataques_desarmados_lutador(
+        bloco_lutador=bloco_lutador,
+        bpa=bpa_novo,
+        mod_for=int(attrs["forca"]["modificador"]),
+    )
+    comb["ataques"] = ataques_desarmados + calcular_ataques(
         armas=list(eq.get("armas") or []),
         bpa=bpa_novo,
         mod_for=int(attrs["forca"]["modificador"]),
         mod_des=int(attrs["destreza"]["modificador"]),
+        bonus_por_arma=bonus_por_arma_total or None,
     )
 
     # 3. Habilidades da Raça e da(s) Classe(s)
@@ -326,6 +437,7 @@ def subir_nivel_ficha_cc(
         linhagem_meio_elfo=linhagem_meio_elfo,
         nivel_entrada_apoio=nivel_entrada_apoio,
     )
+    aplicar_especializacao_nas_habilidades(habs_novas, bloco_esp)
     chaves_habs_ant = {
         (h.get("classe_origem_id") or classes_ids[0], str(h.get("nome") or "").lower(), int(h.get("nivel") or 1))
         for h in habs_ant.get("classe", [])

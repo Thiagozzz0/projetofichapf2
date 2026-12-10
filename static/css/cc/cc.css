@@ -1964,3 +1964,138 @@ html[data-theme="dark"] .cc-ico-mochila-img {
 .cc-conceito-meta strong {
   color: var(--cc-text);
 }
+
+/* Especialização em Armas (Combatente) + Modal Mobile-First */
+.cc-esp-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--cc-bg-soft);
+  border: 1.5px solid var(--cc-border-strong);
+  border-left: 4px solid var(--cc-accent);
+}
+
+.cc-esp-box-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cc-esp-box-titulo {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--cc-text);
+}
+
+.cc-esp-modal-card {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cc-esp-slot-tabs,
+.cc-esp-cat-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cc-esp-acumular-box {
+  padding: 6px 0;
+}
+
+.cc-esp-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.cc-esp-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 8px;
+  max-height: 46dvh;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.cc-esp-arma-card {
+  min-height: 52px;
+  padding: 8px 10px;
+  background: var(--cc-bg-card);
+  border: 1.5px solid var(--cc-border-strong);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  color: var(--cc-text);
+}
+
+.cc-esp-arma-card:hover {
+  background: var(--cc-bg-soft);
+}
+
+.cc-esp-arma-card.ativo {
+  background: var(--cc-accent);
+  color: var(--cc-ink-inverse);
+}
+
+.cc-esp-arma-card.ativo small {
+  color: var(--cc-ink-inverse);
+  opacity: 0.9;
+}
+
+.cc-esp-modal-rodape {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--cc-border);
+}
+
+@media (max-width: 640px) {
+  .cc-esp-box-topo {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #btn-cc-escolher-especializacao {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .cc-esp-modal-card {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  #cc-esp-busca {
+    font-size: 16px;
+  }
+
+  .cc-esp-lista {
+    grid-template-columns: 1fr;
+    max-height: none;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .cc-esp-modal-rodape {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #btn-cc-confirmar-esp-modal {
+    width: 100%;
+  }
+}

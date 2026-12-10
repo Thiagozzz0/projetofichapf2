@@ -285,6 +285,18 @@
                 <p id="cc-classe-meia-info" class="cc-nota" style="grid-column: 1 / -1; margin: 4px 0 0"></p>
               </div>
 
+              <div id="cc-box-especializacao-combatente" class="cc-esp-box oculto" aria-live="polite">
+                <div class="cc-esp-box-topo">
+                  <div>
+                    <div class="cc-esp-box-titulo">⚔️ Especialização em Armas (Combatente)</div>
+                    <p id="cc-esp-resumo-texto" class="cc-nota" style="margin: 2px 0 0"></p>
+                  </div>
+                  <button type="button" id="btn-cc-escolher-especializacao" class="cc-btn cc-btn-primario cc-btn-mini">
+                    ⚔️ Escolher / Alterar Arma
+                  </button>
+                </div>
+              </div>
+
               <div id="cc-box-meio-elfo" class="cc-grid-2 oculto" style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--cc-border)">
                 <div class="cc-campo">
                   <label for="cc-meio-elfo-linhagem">Linhagem do Meio-Elfo</label>
@@ -567,6 +579,48 @@
       <div class="cc-grimorio-layout">
         <div id="cc-grimorio-lista" class="cc-grimorio-lista" role="listbox" aria-label="Lista de feitiços"></div>
         <div id="cc-grimorio-detalhe" class="cc-grimorio-detalhe"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cc-modal-especializacao" class="cc-modal-backdrop oculto nao-imprimir" role="dialog" aria-modal="true" aria-labelledby="cc-esp-modal-titulo" hidden>
+    <div class="cc-modal-card cc-esp-modal-card">
+      <div class="cc-modal-header">
+        <div>
+          <h2 id="cc-esp-modal-titulo">⚔️ Especialização em Armas — Combatente</h2>
+          <p id="cc-esp-modal-subtitulo" class="cc-nota" style="margin: 2px 0 0">Selecione a arma de melhoria do Combatente (+1/+1 no Nv. 1–6, +2/+2 no Nv. 7–18, +3/+3 no Nv. 19+).</p>
+        </div>
+        <button type="button" id="btn-cc-fechar-esp-modal" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar seleção de Especialização">✕ Fechar</button>
+      </div>
+
+      <div id="cc-esp-modal-avancada-tabs" class="cc-esp-slot-tabs oculto" role="tablist" aria-label="Etapa de Especialização">
+        <button type="button" class="cc-loja-tab ativo" data-esp-slot="1" role="tab" aria-selected="true">1ª Especialização (Nv. 1+)</button>
+        <button type="button" class="cc-loja-tab" data-esp-slot="2" role="tab" aria-selected="false">Especialização Avançada (Nv. 13+)</button>
+      </div>
+
+      <div id="cc-esp-avancada-acumular-box" class="cc-esp-acumular-box oculto">
+        <button type="button" id="btn-cc-esp-acumular" class="cc-btn cc-btn-primario" style="width: 100%">
+          ⚡ Acumular na 1ª Arma (+3/+3 no Nv. 13 • +5/+5 no Nv. 19)
+        </button>
+      </div>
+
+      <div class="cc-esp-filtros">
+        <div class="cc-campo" style="flex: 1; min-width: 180px">
+          <label for="cc-esp-busca">Buscar arma permitida</label>
+          <input type="text" id="cc-esp-busca" placeholder="Ex.: Espada Longa, Arco Longo, Machado...">
+        </div>
+        <div id="cc-esp-cat-tabs" class="cc-esp-cat-tabs" role="group" aria-label="Filtrar categoria de arma">
+          <button type="button" class="cc-loja-tab ativo" data-esp-cat="todas">Todas</button>
+          <button type="button" class="cc-loja-tab" data-esp-cat="armas_corpo_a_corpo">Corpo a Corpo</button>
+          <button type="button" class="cc-loja-tab" data-esp-cat="armas_projeteis">À Distância</button>
+        </div>
+      </div>
+
+      <div id="cc-esp-lista" class="cc-esp-lista" role="listbox" aria-label="Armas elegíveis para especialização"></div>
+
+      <div class="cc-esp-modal-rodape">
+        <span id="cc-esp-selecao-atual" class="cc-nota" style="margin: 0"></span>
+        <button type="button" id="btn-cc-confirmar-esp-modal" class="cc-btn cc-btn-primario">✓ Confirmar Especialização</button>
       </div>
     </div>
   </div>

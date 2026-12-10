@@ -266,20 +266,30 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
         ["Registro de HP (por Nível)", pv_detalhe],
         ["Ferimentos e Condições", comb.get("ferimentos_e_condicoes") or "—"],
     ]
+    esp_armas = comb.get("especializacao_armas")
+    if isinstance(esp_armas, dict) and esp_armas.get("resumo"):
+        comb_rows.append(["Especialização em Armas", esp_armas["resumo"]])
+    lut_info = comb.get("lutador")
+    if isinstance(lut_info, dict) and lut_info.get("resumo"):
+        comb_rows.append(["Artes Marciais (Lutador)", lut_info["resumo"]])
     partes.append(_xml_tabela(["Estatística", "Detalhamento"], comb_rows, [2600, 7866]))
 
     if comb.get("ataques"):
         partes.append(_xml_p("Armas e Ataques", estilo="SubsecaoTitulo"))
-        armas_rows = [
-            [
-                atq["nome"],
-                fmt_mod(atq["total_ataque"]),
-                f"BpA {atq['bpa']} + Mod {fmt_mod(atq['mod_ataque'])}",
-                atq["total_dano"],
-                atq["alcance"],
-            ]
-            for atq in comb["ataques"]
-        ]
+        armas_rows = []
+        for atq in comb["ataques"]:
+            esp_b = int(atq.get("especializacao_bonus") or 0)
+            esp_txt = f" + Esp. +{esp_b}" if esp_b > 0 else ""
+            nome_arma = f"{atq['nome']} [Esp. +{esp_b}/+{esp_b}]" if esp_b > 0 else atq["nome"]
+            armas_rows.append(
+                [
+                    nome_arma,
+                    fmt_mod(atq["total_ataque"]),
+                    f"BpA {atq['bpa']} + Mod {fmt_mod(atq['mod_ataque'])}{esp_txt}",
+                    atq["total_dano"],
+                    atq["alcance"],
+                ]
+            )
         partes.append(_xml_tabela(["Arma", "Total", "Cálculo", "Dano", "Alcance"], armas_rows, [2800, 1000, 2666, 1800, 2200]))
 
     # Habilidades

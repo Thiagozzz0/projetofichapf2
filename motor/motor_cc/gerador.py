@@ -7,14 +7,20 @@ from typing import Any
 from motor.motor_cc.atributos import (
     METODOS_GERACAO,
     ORDEM_ATRIBUTOS,
+    calcular_modificador,
     resolver_atributos_personagem,
     rolar_atributos,
 )
 from motor.motor_cc.combate import (
     REGRAS_PV,
+    aplicar_especializacao_nas_habilidades,
     calcular_ataques,
     calcular_ca,
     calcular_pv,
+    montar_ataques_desarmados_lutador,
+    obter_armas_elegiveis_especializacao,
+    resolver_especializacao_armas_combatente,
+    resolver_mecanicas_lutador,
 )
 from motor.motor_cc.dados import (
     CATEGORIAS_EQUIPAMENTOS,
@@ -281,6 +287,14 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     )
     attrs = bloco_attr["atributos"]
 
+    como_apoio_lutador = (
+        eh_modo_classe_e_meia(modo_classe) and len(classes_ids) >= 2 and classes_ids[1] == "lutador"
+    )
+    if "lutador" in classes_ids and not como_apoio_lutador and nivel >= 15:
+        attrs["constituicao"]["valor"] = int(attrs["constituicao"]["valor"]) + 1
+        attrs["constituicao"]["modificador"] = calcular_modificador(int(attrs["constituicao"]["valor"]))
+        attrs["constituicao"]["ajuste_classe_lutador_nv15"] = 1
+
     # 2. Progressão da(s) classe(s) (BpA, PPE, Próximo PPE) e Dado de Vida combinado
     bpa, ppe_base, prox_ppe = calcular_bpa_e_ppe_combinados(
         modo_classe,
@@ -310,6 +324,9 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     )
 
     tem_equip_manual = bool(armadura_in or escudo_in or elmo_in or armas_in or itens_in)
+    esp_arma_in = payload.get("especializacao_arma_id")
+    esp_avancada_in = payload.get("especializacao_arma_avancada_id")
+
     if modo_equip in {"procedural", "aleatorio", "aleatoria"} and not tem_equip_manual:
         cs_est = calcular_categoria_sobrecarga(
             valor_forca=attrs["forca"]["valor"],
@@ -323,6 +340,18 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             ouro_manual_po=ouro_manual_in,
             seed=seed_ouro,
         )
+        if "combatente" in classes_ids and not esp_arma_in:
+            from motor.motor_cc.procedural import _escolher_arma_especializacao_procedural
+
+            esp_arma_in = _escolher_arma_especializacao_procedural(
+                classe_id=classe_id,
+                modo_classe=modo_classe,
+                classes_ids=classes_ids,
+                papel_classe_obj=papel_classe_obj,
+                raca_id=raca_id,
+                rng=rng,
+            )
+
         kit_auto = montar_kit_equipamentos(
             classe_id,
             ouro_tmp["inicial_pc"],
@@ -333,12 +362,19 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             raca_id=raca_id,
             modo_classe=modo_classe,
             classes_ids=classes_ids,
+            arma_prioritaria_id=esp_arma_in,
         )
         armadura_in = kit_auto["armadura_id"]
         escudo_in = kit_auto["escudo_id"]
         elmo_in = kit_auto["elmo_id"]
         armas_in = kit_auto["armas_ids"]
         itens_in = kit_auto["itens_ids"]
+
+        if "combatente" in classes_ids:
+            elegiveis_esp = set(obter_armas_elegiveis_especializacao(modo_classe, classes_ids))
+            armas_eleg_kit = [aid for aid in armas_in if aid in elegiveis_esp]
+            if armas_eleg_kit and esp_arma_in not in armas_eleg_kit:
+                esp_arma_in = armas_eleg_kit[0]
 
     bloco_eq = processar_equipamentos(
         classe_id=classe_id,
@@ -380,6 +416,21 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             pv_apos_nivel_10_override=pv_pos_10_combinado,
         )
 
+    bloco_lutador = resolver_mecanicas_lutador(
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
+        nivel=nivel,
+        armadura=bloco_eq["armadura"],
+        escudo=bloco_eq["escudo"],
+        movimento_base_raca_m=float(raca["movimento_m"]),
+        categoria_sobrecarga_id=bloco_eq["sobrecarga"]["categoria_id"],
+        nivel_entrada_apoio=nivel_entrada_apoio,
+        maestria_arma_id=payload.get("maestria_arma_id"),
+    )
+
+    if bloco_lutador and bloco_lutador.get("movimento_rapido_ativo") and bloco_lutador.get("movimento_m") is not None:
+        bloco_eq["sobrecarga"]["movimento_ajustado_m"] = float(bloco_lutador["movimento_m"])
+
     bloco_ca = calcular_ca(
         mod_des=attrs["destreza"]["modificador"],
         armadura=bloco_eq["armadura"],
@@ -388,13 +439,38 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         bonus_magia=int(payload.get("ca_bonus_magia", 0)),
         bonus_var=int(payload.get("ca_bonus_var", 0)),
         sobrecarregado=bloco_eq["sobrecarga"]["perde_bonus_des_ca"],
+        bonus_lutador=(bloco_lutador["bonus_ca"] if bloco_lutador else 0),
     )
 
-    ataques = calcular_ataques(
+    bloco_esp = resolver_especializacao_armas_combatente(
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
+        nivel=nivel,
+        especializacao_arma_id=esp_arma_in,
+        especializacao_arma_avancada_id=esp_avancada_in,
+        nivel_entrada_apoio=nivel_entrada_apoio,
+        armas_equipadas_ids=[a["id"] for a in bloco_eq["armas"]],
+    )
+
+    bonus_por_arma_total: dict[str, int] = {}
+    if bloco_esp:
+        for aid, bv in bloco_esp.get("bonus_por_arma", {}).items():
+            bonus_por_arma_total[aid] = bonus_por_arma_total.get(aid, 0) + int(bv)
+    if bloco_lutador:
+        for aid, bv in bloco_lutador.get("bonus_por_arma", {}).items():
+            bonus_por_arma_total[aid] = bonus_por_arma_total.get(aid, 0) + int(bv)
+
+    ataques_desarmados = montar_ataques_desarmados_lutador(
+        bloco_lutador=bloco_lutador,
+        bpa=bpa,
+        mod_for=attrs["forca"]["modificador"],
+    )
+    ataques = ataques_desarmados + calcular_ataques(
         armas=bloco_eq["armas"],
         bpa=bpa,
         mod_for=attrs["forca"]["modificador"],
         mod_des=attrs["destreza"]["modificador"],
+        bonus_por_arma=bonus_por_arma_total or None,
     )
 
     # 5. Habilidades (Raça e Classes)
@@ -406,6 +482,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         linhagem_meio_elfo=bloco_attr["linhagem_meio_elfo"],
         nivel_entrada_apoio=nivel_entrada_apoio,
     )
+    aplicar_especializacao_nas_habilidades(habilidades, bloco_esp)
 
     # 6. Conjuração / Magias
     modo_feiticos = payload.get("modo_feiticos")
@@ -440,6 +517,11 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
 
     avisos = list(combo.get("avisos", [])) + list(bloco_eq.get("avisos", [])) + list(bloco_magias.get("avisos", []))
 
+    if bloco_lutador and bloco_lutador.get("usando_armadura_ou_escudo") and bloco_lutador.get("nivel_lutador", 0) >= 1:
+        avisos.append(
+            "Lutador usando armadura ou escudo: perde a CA corporal progressiva, Movimento Rápido e ataques desarmados de Combate Corpo a Corpo."
+        )
+
     if modo_classe != "simples":
         if any(cid in {"mago", "ilusionista"} for cid in classes_ids) and bloco_eq.get("armadura") and int(bloco_eq["armadura"].get("ca") or 0) > 0:
             ca_arm = int(bloco_eq["armadura"]["ca"])
@@ -471,6 +553,9 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             "classe_apoio_id": classe_apoio_id,
             "nivel_apoio": nivel_apoio,
             "nivel_entrada_apoio": nivel_entrada_apoio,
+            "especializacao_arma_id": bloco_esp["arma_id"] if bloco_esp else None,
+            "especializacao_arma_avancada_id": bloco_esp["arma_avancada_id"] if bloco_esp else None,
+            "maestria_arma_id": bloco_lutador["maestria_arma_id"] if bloco_lutador else None,
             "nivel": nivel,
             "disposicao_id": disp_id,
             "disposicao_nome": disp_nome,
@@ -490,6 +575,8 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             "pv": bloco_pv,
             "ca": bloco_ca,
             "ataques": ataques,
+            "especializacao_armas": bloco_esp,
+            "lutador": bloco_lutador,
             "ferimentos_e_condicoes": str(payload.get("ferimentos_e_condicoes") or "").strip(),
         },
         "habilidades": habilidades,

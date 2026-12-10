@@ -100,34 +100,50 @@
       )
       .join(" ");
 
+    const espArmas = comb.especializacao_armas;
+    const espResumoHtml =
+      espArmas && espArmas.resumo
+        ? `<div class="cc-nota" style="margin-top:6px"><strong>⚔️ Especialização em Armas:</strong> ${escapeHtml(espArmas.resumo)}</div>`
+        : "";
+    const lutInfo = comb.lutador;
+    const lutResumoHtml =
+      lutInfo && lutInfo.resumo
+        ? `<div class="cc-nota" style="margin-top:6px"><strong>🥋 Artes Marciais (Lutador):</strong> ${escapeHtml(lutInfo.resumo)}</div>`
+        : "";
+
     const ataquesHtml =
       comb.ataques && comb.ataques.length
         ? `
           <div class="cc-tabela-wrap">
             <table class="cc-tabela">
               <thead>
-                <tr><th>Arma</th><th>BpA</th><th>Mod</th><th>Total</th><th>Dano</th><th>Alcance</th></tr>
+                <tr><th>Arma</th><th>BpA</th><th>Mod</th><th>Esp.</th><th>Total</th><th>Dano</th><th>Alcance</th></tr>
               </thead>
               <tbody>
                 ${comb.ataques
-                  .map(
-                    (atq) => `
+                  .map((atq) => {
+                    const espB = Number(atq.especializacao_bonus || 0);
+                    const espBadge = espB > 0 ? `<span class="cc-badge">+${espB}/+${espB}</span>` : "—";
+                    return `
                     <tr>
                       <td><strong>${escapeHtml(atq.nome)}</strong></td>
                       <td>${fmtMod(atq.bpa)}</td>
                       <td>${fmtMod(atq.mod_ataque)}</td>
+                      <td>${espBadge}</td>
                       <td><strong>${fmtMod(atq.total_ataque)}</strong></td>
                       <td><strong>${escapeHtml(atq.total_dano)}</strong></td>
                       <td>${escapeHtml(atq.alcance)}</td>
                     </tr>
-                  `
-                  )
+                  `;
+                  })
                   .join("")}
               </tbody>
             </table>
           </div>
+          ${espResumoHtml}
+          ${lutResumoHtml}
         `
-        : `<p class="cc-nota">Nenhuma arma equipada.</p>`;
+        : `<p class="cc-nota">Nenhuma arma equipada.</p>${espResumoHtml}${lutResumoHtml}`;
 
     const habRacaHtml = (habs.raca || []).length
       ? `<ul class="cc-lista-limpa">${habs.raca
@@ -469,7 +485,7 @@
               <div class="cc-dado-cell">
                 <small>Classe de Armadura (CA)</small>
                 <strong>${ca.total}</strong>
-                <small style="text-transform:none">(10 + Arm ${ca.armadura} + Esc ${ca.escudo} ${Number(ca.mod_destreza) < 0 ? `- ${Math.abs(Number(ca.mod_destreza))}` : `+ ${Number(ca.mod_destreza)}`} (DES))</small>
+                <small style="text-transform:none">(10 + Arm ${ca.armadura} + Esc ${ca.escudo} ${Number(ca.mod_destreza) < 0 ? `- ${Math.abs(Number(ca.mod_destreza))}` : `+ ${Number(ca.mod_destreza)}`} (DES)${Number(ca.bonus_lutador || 0) > 0 ? ` + ${Number(ca.bonus_lutador)} Lutador` : ""})</small>
               </div>
               <div class="cc-dado-cell">
                 <small>Pontos de Vida (PV)</small>

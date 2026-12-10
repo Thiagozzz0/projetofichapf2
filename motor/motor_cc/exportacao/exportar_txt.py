@@ -81,14 +81,22 @@ def exportar_ficha_cc_txt(ficha: dict[str, Any]) -> str:
     )
     linhas.append(f"PV Total: {pv['total']} ({pv['dado_vida']}) | BpA: {fmt_mod(comb['bpa'])}")
     linhas.append(f"Registro de HP (PV por Nível): {formatar_registro_pv(pv)}")
+    esp_armas = comb.get("especializacao_armas")
+    if isinstance(esp_armas, dict) and esp_armas.get("resumo"):
+        linhas.append(f"Especialização em Armas: {esp_armas['resumo']}")
+    lut_info = comb.get("lutador")
+    if isinstance(lut_info, dict) and lut_info.get("resumo"):
+        linhas.append(f"Artes Marciais (Lutador): {lut_info['resumo']}")
     if comb.get("ferimentos_e_condicoes"):
         linhas.append(f"Ferimentos e Condições: {comb['ferimentos_e_condicoes']}")
 
     if comb.get("ataques"):
         linhas.append("Armas:")
         for atq in comb["ataques"]:
+            esp_b = int(atq.get("especializacao_bonus") or 0)
+            esp_tag = f" [Esp. +{esp_b}/+{esp_b}]" if esp_b > 0 else ""
             linhas.append(
-                f"  - {atq['nome']} | Ataque: {fmt_mod(atq['total_ataque'])} "
+                f"  - {atq['nome']}{esp_tag} | Ataque: {fmt_mod(atq['total_ataque'])} "
                 f"(BpA {atq['bpa']} + Mod {fmt_mod(atq['mod_ataque'])}) | Dano: {atq['total_dano']} | Alcance: {atq['alcance']}"
             )
     else:

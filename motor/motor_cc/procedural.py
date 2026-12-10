@@ -218,6 +218,7 @@ def montar_kit_equipamentos(
     raca_id: str | None = None,
     modo_classe: str = "simples",
     classes_ids: list[str] | None = None,
+    arma_prioritaria_id: str | None = None,
 ) -> dict[str, Any]:
     """Seleciona armadura, escudo, armas e itens dentro das proficiências, porte da raça, orçamento e sobrecarga."""
     catalogo = mapa_todos_equipamentos()
@@ -230,6 +231,12 @@ def montar_kit_equipamentos(
     prof_armaduras = set(prof["armaduras"])
     prof_escudos = set(prof["escudos"])
     prof_armas = set(prof["armas"])
+
+    arma_prio_valida = (
+        str(arma_prioritaria_id).strip()
+        if arma_prioritaria_id and str(arma_prioritaria_id).strip() in prof_armas and str(arma_prioritaria_id).strip() in catalogo
+        else None
+    )
 
     # Anão é exceção de combate e usa equipamentos normalmente como raças médias
     eh_criatura_pequena = raca_id in {"pequenino", "gnomo"}
@@ -310,7 +317,8 @@ def montar_kit_equipamentos(
     permitir_escudo = bool(prof_escudos) and (
         True if not papel_classe_obj else bool(papel_classe_obj.get("usar_escudo", True))
     )
-    reserva_arm = 1500 if permitir_escudo else 1000
+    reserva_arma_prio = (_custo(arma_prio_valida) + 200) if arma_prio_valida else 0
+    reserva_arm = max(1500 if permitir_escudo else 1000, reserva_arma_prio)
     armadura_id = _pegar_que_cabe(
         opcoes_arm,
         reserva_pc=reserva_arm,
@@ -342,7 +350,7 @@ def montar_kit_equipamentos(
             opcoes_esc = ["escudo_medio_de_aco", "escudo_medio_de_madeira", "escudo_pequeno_de_aco", "broquel"]
 
         opcoes_esc = [eid for eid in opcoes_esc if eid in prof_escudos]
-        reserva_esc = 500 if (classe_id == "druida" or eh_criatura_pequena) else 600
+        reserva_esc = max(500 if (classe_id == "druida" or eh_criatura_pequena) else 600, reserva_arma_prio)
         if opcoes_esc:
             escudo_id = _pegar_que_cabe(
                 opcoes_esc,
@@ -424,12 +432,20 @@ def montar_kit_equipamentos(
 
     armas_ids: list[str] = []
     fallback_armas = [a for a in ("adaga", "clava", "cajado") if a in prof_armas]
+    if arma_prio_valida:
+        prim_opcoes = list(dict.fromkeys([arma_prio_valida, *prim_opcoes]))
 
-    arma1 = (
-        _pegar_que_cabe(prim_opcoes, reserva_pc=200, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
-        or _pegar_que_cabe(prim_opcoes, reserva_pc=0, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
-        or _pegar_que_cabe(fallback_armas, reserva_pc=0, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
-    )
+    arma1: str | None = None
+    if arma_prio_valida and _cabe_no_orcamento_e_carga(
+        arma_prio_valida, 0, itens_equipados_objs, outros_objs
+    ):
+        arma1 = arma_prio_valida
+    else:
+        arma1 = (
+            _pegar_que_cabe(prim_opcoes, reserva_pc=200, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
+            or _pegar_que_cabe(prim_opcoes, reserva_pc=0, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
+            or _pegar_que_cabe(fallback_armas, reserva_pc=0, eq_atuais=itens_equipados_objs, outros_atuais=outros_objs)
+        )
     if arma1:
         armas_ids.append(arma1)
         itens_equipados_objs.append(catalogo[arma1])
@@ -517,6 +533,60 @@ def montar_kit_equipamentos(
         "armas_ids": armas_ids,
         "itens_ids": itens_ids,
     }
+
+
+def _escolher_arma_especializacao_procedural(
+    classe_id: str,
+    modo_classe: str,
+    classes_ids: list[str],
+    papel_classe_obj: dict[str, Any] | None,
+    raca_id: str | None,
+    rng: random.Random,
+) -> str | None:
+    """Escolhe uma arma de Especialização condizente com o conceito, porte da raça e regras do modo de classe."""
+    if "combatente" not in classes_ids:
+        return None
+
+    from motor.motor_cc.combate import obter_armas_elegiveis_especializacao
+
+    elegiveis = obter_armas_elegiveis_especializacao(modo_classe, classes_ids)
+    elegiveis_set = set(elegiveis)
+    if not elegiveis:
+        return None
+
+    catalogo = mapa_todos_equipamentos()
+    eh_criatura_pequena = raca_id in {"pequenino", "gnomo"}
+
+    candidatas: list[str] = []
+    if papel_classe_obj and papel_classe_obj.get("armas_primarias"):
+        candidatas = list(papel_classe_obj["armas_primarias"])
+    else:
+        padrao_comb = ["espada_longa", "machado_de_batalha", "espada_curta", "lanca", "arco_longo", "adaga"]
+        if len(classes_ids) >= 2 and classes_ids[1] == "combatente":
+            p_princ = PAPEIS_POR_CLASSE.get(classe_id, [])
+            armas_conceitos = [a for p in p_princ for a in p.get("armas_primarias", [])]
+            candidatas = list(dict.fromkeys([*armas_conceitos, *padrao_comb]))
+        else:
+            candidatas = padrao_comb
+
+    viaveis = [a for a in candidatas if a in elegiveis_set and a in catalogo]
+    if eh_criatura_pequena:
+        nao_grandes = [a for a in viaveis if not _eh_arma_grande_para_pequeno(catalogo[a])]
+        if nao_grandes:
+            viaveis = nao_grandes
+        else:
+            compactas = [
+                a for a in ("espada_curta", "espada_rapieira", "arco_curto", "adaga", "clava")
+                if a in elegiveis_set and a in catalogo and not _eh_arma_grande_para_pequeno(catalogo[a])
+            ]
+            if compactas:
+                viaveis = compactas
+
+    if not viaveis:
+        viaveis = [a for a in elegiveis if a in catalogo]
+    if not viaveis:
+        return None
+    return rng.choice(viaveis)
 
 
 def _escolher_feiticos_procedurais(
@@ -928,6 +998,17 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         modo="rolar",
         seed=seed ^ 0x13579,
     )
+    especializacao_arma_id = dados_in.get("especializacao_arma_id")
+    if not especializacao_arma_id and "combatente" in classes_ids:
+        especializacao_arma_id = _escolher_arma_especializacao_procedural(
+            classe_id=classe_id,
+            modo_classe=modo_classe,
+            classes_ids=classes_ids,
+            papel_classe_obj=papel_classe_obj,
+            raca_id=raca_id,
+            rng=rng,
+        )
+
     kit = montar_kit_equipamentos(
         classe_id,
         ouro_rol["inicial_pc"],
@@ -938,7 +1019,33 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         raca_id=raca_id,
         modo_classe=modo_classe,
         classes_ids=classes_ids,
+        arma_prioritaria_id=especializacao_arma_id,
     )
+
+    if "combatente" in classes_ids:
+        from motor.motor_cc.combate import obter_armas_elegiveis_especializacao
+
+        elegiveis_esp = set(obter_armas_elegiveis_especializacao(modo_classe, classes_ids))
+        armas_compradas_eleg = [aid for aid in kit["armas_ids"] if aid in elegiveis_esp]
+        if armas_compradas_eleg and especializacao_arma_id not in armas_compradas_eleg:
+            especializacao_arma_id = armas_compradas_eleg[0]
+
+    como_apoio_comb = modo_classe in {"classe_e_meia", "classe_e_meia_tardia"} and len(classes_ids) >= 2 and classes_ids[1] == "combatente"
+    especializacao_arma_avancada_id = dados_in.get("especializacao_arma_avancada_id")
+    if not especializacao_arma_avancada_id and "combatente" in classes_ids and not como_apoio_comb and nivel >= 13:
+        especializacao_arma_avancada_id = especializacao_arma_id
+
+    como_apoio_lut = modo_classe in {"classe_e_meia", "classe_e_meia_tardia"} and len(classes_ids) >= 2 and classes_ids[1] == "lutador"
+    maestria_arma_id = dados_in.get("maestria_arma_id")
+    if not maestria_arma_id and "lutador" in classes_ids and not como_apoio_lut and nivel >= 20:
+        from motor.motor_cc.proficiencias import obter_proficiencias_classe_cc
+
+        armas_lut_set = {
+            aid for aid in obter_proficiencias_classe_cc("lutador")["armas"] if aid not in {"flecha", "flecha_prata", "virote"}
+        }
+        compradas_lut = [aid for aid in kit["armas_ids"] if aid in armas_lut_set]
+        if compradas_lut:
+            maestria_arma_id = compradas_lut[0]
 
     # 5. Feitiços (para todas as conjuradoras da combinação)
     feiticos_escolhidos = _escolher_feiticos_combinados_procedurais(
@@ -977,6 +1084,9 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         "elmo_id": kit["elmo_id"],
         "armas_ids": kit["armas_ids"],
         "itens_ids": kit["itens_ids"],
+        "especializacao_arma_id": especializacao_arma_id,
+        "especializacao_arma_avancada_id": especializacao_arma_avancada_id,
+        "maestria_arma_id": maestria_arma_id,
         "modo_equipamentos": modo_equipamentos,
         "modo_feiticos": modo_feiticos,
         "modo_ouro": "manual",

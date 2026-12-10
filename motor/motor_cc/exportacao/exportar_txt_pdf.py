@@ -234,13 +234,21 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
         y += box_h + 7.0
 
         _escrever_bloco_serif(formatar_registro_pv(pv), bold_prefix="Registro de HP (PV por Nível):")
+        esp_armas = comb.get("especializacao_armas")
+        if isinstance(esp_armas, dict) and esp_armas.get("resumo"):
+            _escrever_bloco_serif(esp_armas["resumo"], bold_prefix="Especialização em Armas:")
+        lut_info = comb.get("lutador")
+        if isinstance(lut_info, dict) and lut_info.get("resumo"):
+            _escrever_bloco_serif(lut_info["resumo"], bold_prefix="Artes Marciais (Lutador):")
         _escrever_bloco_serif(f"Armadura: {ca['armadura_nome']} | Escudo: {ca['escudo_nome']} | Elmo: {ca['elmo_nome']}", bold_prefix="Proteções:")
         if comb.get("ferimentos_e_condicoes"):
             _escrever_bloco_serif(comb["ferimentos_e_condicoes"], bold_prefix="Ferimentos/Condições:")
         if comb.get("ataques"):
             for atq in comb["ataques"]:
+                esp_b = int(atq.get("especializacao_bonus") or 0)
+                esp_tag = f" [Esp. +{esp_b}/+{esp_b}]" if esp_b > 0 else ""
                 _escrever_bloco_serif(
-                    f"{atq['nome']} | Ataque: {fmt_mod(atq['total_ataque'])} (BpA {atq['bpa']} + Mod {fmt_mod(atq['mod_ataque'])}) | Dano: {atq['total_dano']} | Alcance: {atq['alcance']}",
+                    f"{atq['nome']}{esp_tag} | Ataque: {fmt_mod(atq['total_ataque'])} (BpA {atq['bpa']} + Mod {fmt_mod(atq['mod_ataque'])}) | Dano: {atq['total_dano']} | Alcance: {atq['alcance']}",
                     bold_prefix="Arma:",
                 )
         else:

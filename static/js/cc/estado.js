@@ -73,6 +73,8 @@
     atributo_secundario_meio_elfo: "",
     classe_id: "combatente",
     papel_classe: "",
+    especializacao_arma_id: "",
+    especializacao_arma_avancada_id: "",
     modo_classe: "simples",
     classes_secundarias_ids: [],
     classe_apoio_id: "",

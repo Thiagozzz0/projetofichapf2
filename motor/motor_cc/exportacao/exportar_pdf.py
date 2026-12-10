@@ -318,8 +318,10 @@ def _adicionar_paginas_complementares_e_referencia_cc(
             page, y, num_pag = _nova_pagina_cont()
         y = desenhar_faixa_secao_bw(page, x0, x1, y, "Armas Adicionais")
         for a in pendencias["armas_extra"]:
+            esp_b = int(a.get("especializacao_bonus") or 0)
+            esp_tag = f" [Esp. +{esp_b}/+{esp_b}]" if esp_b > 0 else ""
             linha_a = (
-                f"* {a['nome']} - Ataque: {fmt_mod(a['total_ataque'])} "
+                f"* {a['nome']}{esp_tag} - Ataque: {fmt_mod(a['total_ataque'])} "
                 f"(BpA {a['bpa']} + Mod {fmt_mod(a['mod_ataque'])}) | Dano: {a['total_dano']} | Alcance: {a['alcance']}"
             )
             for ln in quebrar_linhas_serif(linha_a, largura - 8.0, 9.0):
@@ -327,6 +329,30 @@ def _adicionar_paginas_complementares_e_referencia_cc(
                     page, y, num_pag = _nova_pagina_cont()
                 page.insert_text(pymupdf.Point(x0 + 4.0, y + 7.5), ln, fontsize=9.0, fontname="tiro", color=PRETO)
                 y += 12.0
+        y += 6.0
+
+    esp_armas = ficha.get("combate", {}).get("especializacao_armas")
+    if isinstance(esp_armas, dict) and esp_armas.get("resumo"):
+        if y + 36.0 > y_max:
+            page, y, num_pag = _nova_pagina_cont()
+        y = desenhar_faixa_secao_bw(page, x0, x1, y, "Especialização em Armas (Combatente)")
+        for ln in quebrar_linhas_serif(str(esp_armas["resumo"]), largura - 8.0, 9.0):
+            if y + 12.0 > y_max:
+                page, y, num_pag = _nova_pagina_cont()
+            page.insert_text(pymupdf.Point(x0 + 4.0, y + 7.5), ln, fontsize=9.0, fontname="tiro", color=PRETO)
+            y += 12.0
+        y += 6.0
+
+    lut_info = ficha.get("combate", {}).get("lutador")
+    if isinstance(lut_info, dict) and lut_info.get("resumo"):
+        if y + 36.0 > y_max:
+            page, y, num_pag = _nova_pagina_cont()
+        y = desenhar_faixa_secao_bw(page, x0, x1, y, "Artes Marciais (Lutador)")
+        for ln in quebrar_linhas_serif(str(lut_info["resumo"]), largura - 8.0, 9.0):
+            if y + 12.0 > y_max:
+                page, y, num_pag = _nova_pagina_cont()
+            page.insert_text(pymupdf.Point(x0 + 4.0, y + 7.5), ln, fontsize=9.0, fontname="tiro", color=PRETO)
+            y += 12.0
         y += 6.0
 
     if pendencias.get("feiticos_extra"):

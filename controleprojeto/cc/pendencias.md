@@ -29,3 +29,14 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 - [ ] **Gerador Rápido de Lacaios, NPCs e Monstros** *(Backlog)*
   - Ferramenta de 1 clique para o Mestre gerar guardas, bandidos, cultistas ou NPCs comuns com estatísticas SIEGE, armas e PV prontos para combate.
+
+---
+
+## 4. Fidelidade Mecânica de Classe & Equipamentos
+
+- [ ] **Quadros Calculados de Habilidades-Chave e Níveis Épicos (13–24)** *(Backlog)*
+  - Exibir valores prontos para o nível atual em *Afastar Mortos-Vivos* (Clérigo/Paladino), *Ataque pelas Costas* (Trapaceiro), *Ataque Furtivo* (Assassino) e aplicar *Bônus de Atributo* nos níveis épicos (13–24).
+- [ ] **Obra-Prima e Itens Mágicos (`+1` a `+3`) com Efeito Real** *(Backlog)*
+  - Suporte mecânico por arma/armadura em `calcular_ataques` / `calcular_ca` e seleção na Lojinha/UI.
+- [ ] **Refino de Avisos em Multiclasse/Classe-e-Meia** *(Backlog)*
+  - Validar escudo contra `obter_proficiencias_combinadas_cc` (cobrindo restrições parciais de Trapaceiro, Assassino, Druida, Bardo e Explorador) e alertar sobre penalidade de armadura em habilidades furtivas.
