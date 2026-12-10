@@ -6,7 +6,6 @@ import copy
 import random
 from typing import Any
 
-from motor.motor_cc.atributos import calcular_modificador
 from motor.motor_cc.combate import (
     _faces_dado,
     aplicar_especializacao_nas_habilidades,
@@ -19,6 +18,10 @@ from motor.motor_cc.combate import (
 )
 from motor.motor_cc.dados import carregar_listas_magias, mapa_classes, mapa_racas
 from motor.motor_cc.exportacao.comum import coletar_referencia_completa_cc
+from motor.motor_cc.habilidades_calculadas import (
+    aplicar_bonus_atributos_epicos,
+    calcular_quadros_habilidades_classes,
+)
 from motor.motor_cc.magias import calcular_conjuracao_combinada
 from motor.motor_cc.multiclasse import (
     MODOS_CLASSE,
@@ -161,6 +164,7 @@ def subir_nivel_ficha_cc(
     especializacao_arma_id: str | None = None,
     especializacao_arma_avancada_id: str | None = None,
     maestria_arma_id: str | None = None,
+    bonus_atributo_nv19_combatente: str | None = None,
 ) -> dict[str, Any]:
     """Evolui uma ficha C&C existente do nível atual até `novo_nivel` (ou nível + 1), até o 24º nível.
 
@@ -359,13 +363,20 @@ def subir_nivel_ficha_cc(
     comb["bpa"] = bpa_novo
     comb["especializacao_armas"] = bloco_esp
 
-    como_apoio_lutador = (
-        eh_modo_classe_e_meia(modo_classe) and len(classes_ids) >= 2 and classes_ids[1] == "lutador"
+    bonus_attr_nv19 = (
+        str(bonus_atributo_nv19_combatente).strip().lower()
+        if bonus_atributo_nv19_combatente and str(bonus_atributo_nv19_combatente).strip()
+        else (cab.get("bonus_atributo_nv19_combatente") or "forca")
     )
-    if "lutador" in classes_ids and not como_apoio_lutador and alvo >= 15 and not attrs["constituicao"].get("ajuste_classe_lutador_nv15"):
-        attrs["constituicao"]["valor"] = int(attrs["constituicao"]["valor"]) + 1
-        attrs["constituicao"]["modificador"] = calcular_modificador(int(attrs["constituicao"]["valor"]))
-        attrs["constituicao"]["ajuste_classe_lutador_nv15"] = 1
+    bonus_epicos_novos = aplicar_bonus_atributos_epicos(
+        attrs=attrs,
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
+        nivel=alvo,
+        bonus_atributo_nv19_combatente=bonus_attr_nv19,
+    )
+    if "combatente" in classes_ids and not (eh_modo_classe_e_meia(modo_classe) and len(classes_ids) >= 2 and classes_ids[1] == "combatente") and alvo >= 19:
+        cab["bonus_atributo_nv19_combatente"] = bonus_attr_nv19
 
     lut_ant = comb.get("lutador") or {}
     maestria_in = (
@@ -387,6 +398,7 @@ def subir_nivel_ficha_cc(
     comb["lutador"] = bloco_lutador
     cab["maestria_arma_id"] = bloco_lutador["maestria_arma_id"] if bloco_lutador else None
 
+    des_alterada = any(ev.get("atributo") == "destreza" for ev in bonus_epicos_novos)
     if bloco_lutador is not None:
         if bloco_lutador.get("movimento_rapido_ativo") and bloco_lutador.get("movimento_m") is not None:
             mov_novo = float(bloco_lutador["movimento_m"])
@@ -394,6 +406,7 @@ def subir_nivel_ficha_cc(
             if isinstance(eq.get("sobrecarga"), dict):
                 eq["sobrecarga"]["movimento_ajustado_m"] = mov_novo
 
+    if bloco_lutador is not None or des_alterada:
         ca_ant = comb.get("ca") or {}
         var_sem_lutador = int(ca_ant.get("var") or 0) - int(ca_ant.get("bonus_lutador") or 0)
         comb["ca"] = calcular_ca(
@@ -404,8 +417,16 @@ def subir_nivel_ficha_cc(
             bonus_magia=int(ca_ant.get("magia") or 0),
             bonus_var=var_sem_lutador,
             sobrecarregado=bool((eq.get("sobrecarga") or {}).get("perde_bonus_des_ca")),
-            bonus_lutador=int(bloco_lutador["bonus_ca"]),
+            bonus_lutador=int(bloco_lutador["bonus_ca"]) if bloco_lutador is not None else 0,
         )
+
+    comb["habilidades_calculadas"] = calcular_quadros_habilidades_classes(
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
+        nivel=alvo,
+        attrs=attrs,
+        nivel_entrada_apoio=nivel_entrada_apoio,
+    )
 
     bonus_por_arma_total: dict[str, int] = {}
     if bloco_esp:
@@ -522,5 +543,6 @@ def subir_nivel_ficha_cc(
         "nivel_entrada_apoio": nivel_entrada_apoio if adotou_classe_apoio_nome else None,
         "habilidades_novas": habilidades_novas_lista,
         "novos_espacos_magia": novos_espacos_magia,
+        "bonus_atributos_epicos": bonus_epicos_novos,
     }
     return nova

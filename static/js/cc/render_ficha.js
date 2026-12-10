@@ -55,6 +55,7 @@
     const attrHtml = ORDEM_ATRIBUTOS.map((k) => {
       const a = attrs[k];
       const bonusMe = a.bonus_extra_teste ? ` • +${a.bonus_extra_teste} teste` : "";
+      const bonusEp = a.bonus_classe_epico ? ` • +${a.bonus_classe_epico} épico` : "";
       return `
         <div class="cc-attr-linha-ficha">
           <span class="cc-bolinha${a.primario ? " cheia" : ""}" title="${a.primario ? "Atributo Primário (CB 12)" : "Atributo Secundário (CB 18)"}"></span>
@@ -62,7 +63,7 @@
           <span><strong>${a.valor}</strong></span>
           <span>(${fmtMod(a.modificador)})</span>
           <small class="cc-attr-jp-texto">
-            CB ${a.classe_base_siege}${escapeHtml(bonusMe)} — JP: ${escapeHtml((a.jogadas_protecao || []).join(", "))}
+            CB ${a.classe_base_siege}${escapeHtml(bonusMe)}${escapeHtml(bonusEp)} — JP: ${escapeHtml((a.jogadas_protecao || []).join(", "))}
           </small>
         </div>
       `;
@@ -110,6 +111,15 @@
       lutInfo && lutInfo.resumo
         ? `<div class="cc-nota" style="margin-top:6px"><strong>🥋 Artes Marciais (Lutador):</strong> ${escapeHtml(lutInfo.resumo)}</div>`
         : "";
+    const habsCalcLista = Array.isArray(comb.habilidades_calculadas) ? comb.habilidades_calculadas : [];
+    const habsCalcHtml = habsCalcLista.length
+      ? habsCalcLista
+          .map(
+            (q) =>
+              `<div class="cc-nota" style="margin-top:6px"><strong>📊 Habilidades Calculadas — ${escapeHtml(q.rotulo || q.classe_nome)}:</strong> ${escapeHtml(q.resumo)}</div>`
+          )
+          .join("")
+        : "";
 
     const ataquesHtml =
       comb.ataques && comb.ataques.length
@@ -142,8 +152,9 @@
           </div>
           ${espResumoHtml}
           ${lutResumoHtml}
+          ${habsCalcHtml}
         `
-        : `<p class="cc-nota">Nenhuma arma equipada.</p>${espResumoHtml}${lutResumoHtml}`;
+        : `<p class="cc-nota">Nenhuma arma equipada.</p>${espResumoHtml}${lutResumoHtml}${habsCalcHtml}`;
 
     const habRacaHtml = (habs.raca || []).length
       ? `<ul class="cc-lista-limpa">${habs.raca
@@ -386,6 +397,12 @@
             .map(([c, q]) => `${c === "0" ? "Truques (N0)" : `${escapeHtml(c)}º Círculo`} (+${q})`)
             .join(", ")}</div>`
         : "";
+      const epicosTxt =
+        Array.isArray(av.bonus_atributos_epicos) && av.bonus_atributos_epicos.length
+          ? `<div class="cc-avanco-linha">🌟 <strong>Bônus Épico de Classe:</strong> ${av.bonus_atributos_epicos
+              .map((b) => `+1 ${escapeHtml(b.atributo_nome)} (${b.valor_anterior} → ${b.valor_novo})`)
+              .join(", ")}</div>`
+          : "";
       avancoBannerHtml = `
         <div id="cc-avanco-nivel-banner" class="cc-avanco-nivel-banner nao-imprimir" role="status">
           <div class="cc-avanco-topo">
@@ -396,6 +413,7 @@
           <div class="cc-avanco-linha">
             <strong>+${av.pv_ganho} PV</strong> (${escapeHtml(novPvTxt)}) • ${bpaTxt}${apoioTxt}
           </div>
+          ${epicosTxt}
           ${habsTxt}
           ${magTxt}
         </div>

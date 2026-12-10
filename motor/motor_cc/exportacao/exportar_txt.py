@@ -87,6 +87,9 @@ def exportar_ficha_cc_txt(ficha: dict[str, Any]) -> str:
     lut_info = comb.get("lutador")
     if isinstance(lut_info, dict) and lut_info.get("resumo"):
         linhas.append(f"Artes Marciais (Lutador): {lut_info['resumo']}")
+    for q in comb.get("habilidades_calculadas") or []:
+        if isinstance(q, dict) and q.get("resumo"):
+            linhas.append(f"Habilidades Calculadas ({q.get('rotulo') or q.get('classe_nome')}): {q['resumo']}")
     if comb.get("ferimentos_e_condicoes"):
         linhas.append(f"Ferimentos e Condições: {comb['ferimentos_e_condicoes']}")
 

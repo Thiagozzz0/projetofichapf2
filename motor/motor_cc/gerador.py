@@ -7,7 +7,6 @@ from typing import Any
 from motor.motor_cc.atributos import (
     METODOS_GERACAO,
     ORDEM_ATRIBUTOS,
-    calcular_modificador,
     resolver_atributos_personagem,
     rolar_atributos,
 )
@@ -51,6 +50,10 @@ from motor.motor_cc.equipamentos import (
     processar_equipamentos,
 )
 from motor.motor_cc.exportacao.comum import coletar_referencia_completa_cc
+from motor.motor_cc.habilidades_calculadas import (
+    aplicar_bonus_atributos_epicos,
+    calcular_quadros_habilidades_classes,
+)
 from motor.motor_cc.magias import calcular_conjuracao_combinada
 from motor.motor_cc.multiclasse import (
     MODOS_CLASSE,
@@ -287,13 +290,14 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     )
     attrs = bloco_attr["atributos"]
 
-    como_apoio_lutador = (
-        eh_modo_classe_e_meia(modo_classe) and len(classes_ids) >= 2 and classes_ids[1] == "lutador"
+    bonus_attr_nv19_comb = payload.get("bonus_atributo_nv19_combatente") or "forca"
+    aplicar_bonus_atributos_epicos(
+        attrs=attrs,
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
+        nivel=nivel,
+        bonus_atributo_nv19_combatente=str(bonus_attr_nv19_comb),
     )
-    if "lutador" in classes_ids and not como_apoio_lutador and nivel >= 15:
-        attrs["constituicao"]["valor"] = int(attrs["constituicao"]["valor"]) + 1
-        attrs["constituicao"]["modificador"] = calcular_modificador(int(attrs["constituicao"]["valor"]))
-        attrs["constituicao"]["ajuste_classe_lutador_nv15"] = 1
 
     # 2. Progressão da(s) classe(s) (BpA, PPE, Próximo PPE) e Dado de Vida combinado
     bpa, ppe_base, prox_ppe = calcular_bpa_e_ppe_combinados(
@@ -534,6 +538,14 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
                 f"Atenção (Classe-e-Meia): a Classe Principal ({classe['nome']}) não permite o uso de escudos."
             )
 
+    habilidades_calculadas = calcular_quadros_habilidades_classes(
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
+        nivel=nivel,
+        attrs=attrs,
+        nivel_entrada_apoio=nivel_entrada_apoio,
+    )
+
     ficha_montada: dict[str, Any] = {
         "sistema": "Castles & Crusades (1ª Edição Brasileira)",
         "cabecalho": {
@@ -556,6 +568,11 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             "especializacao_arma_id": bloco_esp["arma_id"] if bloco_esp else None,
             "especializacao_arma_avancada_id": bloco_esp["arma_avancada_id"] if bloco_esp else None,
             "maestria_arma_id": bloco_lutador["maestria_arma_id"] if bloco_lutador else None,
+            "bonus_atributo_nv19_combatente": (
+                str(bonus_attr_nv19_comb).strip().lower()
+                if ("combatente" in classes_ids and not (eh_modo_classe_e_meia(modo_classe) and len(classes_ids) >= 2 and classes_ids[1] == "combatente") and nivel >= 19)
+                else None
+            ),
             "nivel": nivel,
             "disposicao_id": disp_id,
             "disposicao_nome": disp_nome,
@@ -577,6 +594,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             "ataques": ataques,
             "especializacao_armas": bloco_esp,
             "lutador": bloco_lutador,
+            "habilidades_calculadas": habilidades_calculadas,
             "ferimentos_e_condicoes": str(payload.get("ferimentos_e_condicoes") or "").strip(),
         },
         "habilidades": habilidades,

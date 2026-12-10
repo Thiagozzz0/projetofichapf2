@@ -40,15 +40,15 @@ class TestCCCombatenteEspecializacao(unittest.TestCase):
         attrs = self._attrs()
         # Espada Longa (1d8) e Arco Longo (1d8)
         esperados_acum = {
-            1: (1, 1, 1 + 2 + 1, "1d8+3"),
-            6: (1, 1, 6 + 2 + 1, "1d8+3"),
-            7: (2, 2, 7 + 2 + 2, "1d8+4"),
-            13: (3, 3, 13 + 2 + 3, "1d8+5"),
-            18: (3, 3, 18 + 2 + 3, "1d8+5"),
-            19: (5, 5, 19 + 2 + 5, "1d8+7"),
-            24: (5, 5, 24 + 2 + 5, "1d8+7"),
+            1: (1, 1, 1 + 2 + 1, "1d8+3", 2),
+            6: (1, 1, 6 + 2 + 1, "1d8+3", 2),
+            7: (2, 2, 7 + 2 + 2, "1d8+4", 2),
+            13: (3, 3, 13 + 2 + 3, "1d8+5", 2),
+            18: (3, 3, 18 + 2 + 3, "1d8+5", 2),
+            19: (5, 5, 19 + 3 + 5, "1d8+8", 3),
+            24: (5, 5, 24 + 3 + 5, "1d8+8", 3),
         }
-        for nv, (b_esp, b_var, atq_esp, dano_esp) in esperados_acum.items():
+        for nv, (b_esp, b_var, atq_esp, dano_esp, mod_for_esp) in esperados_acum.items():
             with self.subTest(modo="acumulada", nivel=nv):
                 f = gerar_ficha_cc(
                     {
@@ -68,10 +68,10 @@ class TestCCCombatenteEspecializacao(unittest.TestCase):
                 self.assertEqual(atq_el["total_ataque"], atq_esp)
                 self.assertEqual(atq_el["total_dano"], dano_esp)
                 self.assertEqual(atq_ad["especializacao_bonus"], 0)
-                self.assertEqual(atq_ad["total_ataque"], nv + 2)
+                self.assertEqual(atq_ad["total_ataque"], nv + mod_for_esp)
 
         # Duas armas distintas no Nv. 13 (+2/+2 na 1ª, +1/+1 na 2ª) e no Nv. 19 (+3/+3 na 1ª, +2/+2 na 2ª)
-        for nv, b1, b2 in ((13, 2, 1), (19, 3, 2)):
+        for nv, b1, b2, mod_for_esp in ((13, 2, 1, 2), (19, 3, 2, 3)):
             with self.subTest(modo="duas_armas", nivel=nv):
                 f2 = gerar_ficha_cc(
                     {
@@ -88,8 +88,8 @@ class TestCCCombatenteEspecializacao(unittest.TestCase):
                 esp_el = next(a for a in f2["combate"]["ataques"] if a["id"] == "espada_longa")
                 esp_al = next(a for a in f2["combate"]["ataques"] if a["id"] == "arco_longo")
                 self.assertEqual(esp_el["especializacao_bonus"], b1)
-                self.assertEqual(esp_el["total_ataque"], nv + 2 + b1)
-                self.assertEqual(esp_el["total_dano"], f"1d8+{2 + b1}")
+                self.assertEqual(esp_el["total_ataque"], nv + mod_for_esp + b1)
+                self.assertEqual(esp_el["total_dano"], f"1d8+{mod_for_esp + b1}")
                 self.assertEqual(esp_al["especializacao_bonus"], b2)
                 self.assertEqual(esp_al["total_ataque"], nv + 1 + b2)
                 self.assertEqual(esp_al["total_dano"], f"{esp_al['dano_base']}+{b2}")
@@ -214,7 +214,7 @@ class TestCCCombatenteEspecializacao(unittest.TestCase):
 
         f19 = subir_nivel_ficha_cc(f13, novo_nivel=19, seed=83)
         self.assertEqual(f19["combate"]["ataques"][0]["especializacao_bonus"], 5)
-        self.assertEqual(f19["combate"]["ataques"][0]["total_dano"], "1d8+7")
+        self.assertEqual(f19["combate"]["ataques"][0]["total_dano"], "1d8+8")
 
         # Adoção tardia de Combatente como apoio no Nv. 4 via endpoint /api/cc/subir-nivel
         f_exp3 = gerar_ficha_cc(

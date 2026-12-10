@@ -272,6 +272,9 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
     lut_info = comb.get("lutador")
     if isinstance(lut_info, dict) and lut_info.get("resumo"):
         comb_rows.append(["Artes Marciais (Lutador)", lut_info["resumo"]])
+    for q in comb.get("habilidades_calculadas") or []:
+        if isinstance(q, dict) and q.get("resumo"):
+            comb_rows.append([f"Habilidades ({q.get('rotulo') or q.get('classe_nome')})", q["resumo"]])
     partes.append(_xml_tabela(["Estatística", "Detalhamento"], comb_rows, [2600, 7866]))
 
     if comb.get("ataques"):

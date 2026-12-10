@@ -240,6 +240,9 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
         lut_info = comb.get("lutador")
         if isinstance(lut_info, dict) and lut_info.get("resumo"):
             _escrever_bloco_serif(lut_info["resumo"], bold_prefix="Artes Marciais (Lutador):")
+        for q in comb.get("habilidades_calculadas") or []:
+            if isinstance(q, dict) and q.get("resumo"):
+                _escrever_bloco_serif(q["resumo"], bold_prefix=f"Habilidades Calculadas ({q.get('rotulo') or q.get('classe_nome')}):")
         _escrever_bloco_serif(f"Armadura: {ca['armadura_nome']} | Escudo: {ca['escudo_nome']} | Elmo: {ca['elmo_nome']}", bold_prefix="Proteções:")
         if comb.get("ferimentos_e_condicoes"):
             _escrever_bloco_serif(comb["ferimentos_e_condicoes"], bold_prefix="Ferimentos/Condições:")

@@ -355,6 +355,23 @@ def _adicionar_paginas_complementares_e_referencia_cc(
             y += 12.0
         y += 6.0
 
+    habs_calc = ficha.get("combate", {}).get("habilidades_calculadas") or []
+    if habs_calc:
+        if y + 36.0 > y_max:
+            page, y, num_pag = _nova_pagina_cont()
+        y = desenhar_faixa_secao_bw(page, x0, x1, y, "Quadros Calculados de Habilidades-Chave")
+        for q in habs_calc:
+            if not isinstance(q, dict) or not q.get("resumo"):
+                continue
+            linha_q = f"{q.get('rotulo') or q.get('classe_nome')}: {q['resumo']}"
+            for ln in quebrar_linhas_serif(linha_q, largura - 8.0, 9.0):
+                if y + 12.0 > y_max:
+                    page, y, num_pag = _nova_pagina_cont()
+                page.insert_text(pymupdf.Point(x0 + 4.0, y + 7.5), ln, fontsize=9.0, fontname="tiro", color=PRETO)
+                y += 12.0
+            y += 2.0
+        y += 4.0
+
     if pendencias.get("feiticos_extra"):
         if y + 40.0 > y_max:
             page, y, num_pag = _nova_pagina_cont()
