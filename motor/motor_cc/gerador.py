@@ -293,13 +293,19 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     )
     attrs = bloco_attr["atributos"]
 
+    bonus_attr_nv15_in = payload.get("bonus_atributo_nv15")
     bonus_attr_nv19_comb = payload.get("bonus_atributo_nv19_combatente") or "forca"
-    aplicar_bonus_atributos_epicos(
+    bonus_epicos = aplicar_bonus_atributos_epicos(
         attrs=attrs,
         modo_classe=modo_classe,
         classes_ids=classes_ids,
         nivel=nivel,
         bonus_atributo_nv19_combatente=str(bonus_attr_nv19_comb),
+        bonus_atributo_nv15=str(bonus_attr_nv15_in) if bonus_attr_nv15_in else None,
+    )
+    bonus_attr_nv15_efetivo = next(
+        (ev["atributo"] for ev in bonus_epicos if ev.get("nivel") == 15),
+        (str(bonus_attr_nv15_in).strip().lower() if bonus_attr_nv15_in and nivel >= 15 else None),
     )
 
     # 2. Progressão da(s) classe(s) (BpA, PPE, Próximo PPE) e Dado de Vida combinado
@@ -582,6 +588,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             "especializacao_arma_id": bloco_esp["arma_id"] if bloco_esp else None,
             "especializacao_arma_avancada_id": bloco_esp["arma_avancada_id"] if bloco_esp else None,
             "maestria_arma_id": bloco_lutador["maestria_arma_id"] if bloco_lutador else None,
+            "bonus_atributo_nv15": bonus_attr_nv15_efetivo,
             "bonus_atributo_nv19_combatente": (
                 str(bonus_attr_nv19_comb).strip().lower()
                 if ("combatente" in classes_ids and not (eh_modo_classe_e_meia(modo_classe) and len(classes_ids) >= 2 and classes_ids[1] == "combatente") and nivel >= 19)

@@ -1106,6 +1106,7 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         "especializacao_arma_id": especializacao_arma_id,
         "especializacao_arma_avancada_id": especializacao_arma_avancada_id,
         "maestria_arma_id": maestria_arma_id,
+        "bonus_atributo_nv15": (classes_objs[0]["atributo_principal"] if nivel >= 15 else None),
         "modo_equipamentos": modo_equipamentos,
         "modo_feiticos": modo_feiticos,
         "modo_ouro": "manual",

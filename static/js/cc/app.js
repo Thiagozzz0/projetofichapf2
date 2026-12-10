@@ -596,6 +596,7 @@
         atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
         renderizarControlesMeioElfo();
         atualizarResumoEquipamentosAoVivo();
+        window.CCApp._atualizarBoxesEpicosClasse?.();
         atualizarResumosEtapas();
       });
     });
@@ -631,6 +632,7 @@
       especializacao_arma_id: estado.especializacao_arma_id || null,
       especializacao_arma_avancada_id: estado.especializacao_arma_avancada_id || null,
       maestria_arma_id: estado.maestria_arma_id || null,
+      bonus_atributo_nv15: Number(estado.nivel || 1) >= 15 ? (estado.bonus_atributo_nv15 || null) : null,
       bonus_atributo_nv19_combatente: estado.bonus_atributo_nv19_combatente || "forca",
       modo_classe: estado.modo_classe,
       classes_secundarias_ids: estado.modo_classe === "multiclasse" ? [...estado.classes_secundarias_ids] : [],
@@ -1202,6 +1204,7 @@
         estado.especializacao_arma_id = dados.cabecalho?.especializacao_arma_id || "";
         estado.especializacao_arma_avancada_id = dados.cabecalho?.especializacao_arma_avancada_id || "";
         estado.maestria_arma_id = dados.cabecalho?.maestria_arma_id || "";
+        estado.bonus_atributo_nv15 = dados.cabecalho?.bonus_atributo_nv15 || estado.bonus_atributo_nv15 || "";
         estado.bonus_atributo_nv19_combatente = dados.cabecalho?.bonus_atributo_nv19_combatente || estado.bonus_atributo_nv19_combatente || "forca";
         if (dados.cabecalho?.nivel_entrada_apoio) {
           estado.nivel_entrada_apoio = Number(dados.cabecalho.nivel_entrada_apoio);
@@ -1345,6 +1348,7 @@
       estado.especializacao_arma_id = pl.especializacao_arma_id || ficha.cabecalho?.especializacao_arma_id || "";
       estado.especializacao_arma_avancada_id = pl.especializacao_arma_avancada_id || ficha.cabecalho?.especializacao_arma_avancada_id || "";
       estado.maestria_arma_id = pl.maestria_arma_id || ficha.cabecalho?.maestria_arma_id || "";
+      estado.bonus_atributo_nv15 = pl.bonus_atributo_nv15 || ficha.cabecalho?.bonus_atributo_nv15 || "";
       estado.bonus_atributo_nv19_combatente = pl.bonus_atributo_nv19_combatente || ficha.cabecalho?.bonus_atributo_nv19_combatente || "forca";
       estado.modo_ouro = pl.modo_ouro || "manual";
       estado.ouro_manual_po = pl.ouro_manual_po ?? null;
@@ -1382,7 +1386,8 @@
       renderizarControlesModoClasse();
       renderizarPrimariosSIEGE();
       renderizarControlesMeioElfo();
-      atualizarBoxEspecializacaoCombatente();
+      window.CCApp._atualizarBoxesEpicosClasse = atualizarBoxesEpicosClasse;
+    atualizarBoxEspecializacaoCombatente();
       renderizarEquipamentosUI();
       renderizarEtapaMagias();
       atualizarResumosEtapas();
@@ -1496,7 +1501,8 @@
       atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
       renderizarEtapaMagias();
       renderizarEquipamentosUI();
-      atualizarBoxEspecializacaoCombatente();
+      window.CCApp._atualizarBoxesEpicosClasse = atualizarBoxesEpicosClasse;
+    atualizarBoxEspecializacaoCombatente();
       atualizarResumosEtapas();
     }
 
@@ -1571,9 +1577,36 @@
 
     function atualizarBoxesEpicosClasse() {
       const modo = estado.modo_classe || "simples";
-      const classesIds = obterClassesAtuais().map((c) => c.id);
+      const classesAtuais = obterClassesAtuais();
+      const classesIds = classesAtuais.map((c) => c.id);
       const ehMeia = modo === "classe_e_meia" || modo === "classe_e_meia_tardia";
       const nv = parseInt(estado.nivel, 10) || 1;
+
+      const boxNv15 = document.getElementById("cc-box-bonus-nv15");
+      const selNv15 = document.getElementById("cc-bonus-nv15");
+      const ativoNv15 = nv >= 15 && classesAtuais.length > 0;
+      if (boxNv15) boxNv15.classList.toggle("oculto", !ativoNv15);
+      if (selNv15) {
+        if (!ativoNv15) {
+          estado.bonus_atributo_nv15 = "";
+          selNv15.innerHTML = "";
+        } else {
+          const primarios = window.CCApp.atributosUI?.obterPrimariosEfetivos?.() || [];
+          const attrPrinc = classesAtuais[0]?.atributo_principal || primarios[0] || "forca";
+          const listaOpts = primarios.length ? primarios : [attrPrinc];
+          selNv15.innerHTML = listaOpts
+            .map((aid) => {
+              const nomeAttr = NOMES_ATRIBUTOS[aid] || aid;
+              const tag = aid === attrPrinc ? " (+1 permanente — padrão da classe)" : " (+1 permanente)";
+              return `<option value="${escapeHtml(aid)}">${escapeHtml(nomeAttr)}${tag}</option>`;
+            })
+            .join("");
+          if (!estado.bonus_atributo_nv15 || !listaOpts.includes(estado.bonus_atributo_nv15)) {
+            estado.bonus_atributo_nv15 = listaOpts.includes(attrPrinc) ? attrPrinc : listaOpts[0];
+          }
+          selNv15.value = estado.bonus_atributo_nv15;
+        }
+      }
 
       const boxNv19 = document.getElementById("cc-box-bonus-nv19-combatente");
       const selNv19 = document.getElementById("cc-bonus-nv19-combatente");
@@ -1860,7 +1893,8 @@
       estado.feiticos_escolhidos = {};
       renderizarControlesModoClasse();
       renderizarEtapaMagias();
-      atualizarBoxEspecializacaoCombatente();
+      window.CCApp._atualizarBoxesEpicosClasse = atualizarBoxesEpicosClasse;
+    atualizarBoxEspecializacaoCombatente();
       atualizarResumosEtapas();
     });
 
@@ -1908,10 +1942,14 @@
       }
       renderizarControlesModoClasse();
       renderizarEtapaMagias();
-      atualizarBoxEspecializacaoCombatente();
+      window.CCApp._atualizarBoxesEpicosClasse = atualizarBoxesEpicosClasse;
+    atualizarBoxEspecializacaoCombatente();
       atualizarResumosEtapas();
     });
 
+    document.getElementById("cc-bonus-nv15")?.addEventListener("change", (e) => {
+      estado.bonus_atributo_nv15 = e.target.value || "";
+    });
     document.getElementById("cc-bonus-nv19-combatente")?.addEventListener("change", (e) => {
       estado.bonus_atributo_nv19_combatente = e.target.value || "forca";
     });
@@ -1971,7 +2009,8 @@
       if (!cb) {
         estado.especializacao_arma_id = a1;
         estado.especializacao_arma_avancada_id = a2;
-        atualizarBoxEspecializacaoCombatente();
+        window.CCApp._atualizarBoxesEpicosClasse = atualizarBoxesEpicosClasse;
+    atualizarBoxEspecializacaoCombatente();
       }
       fecharModalEspecializacao();
       if (cb) cb(a1 || null, a2 || null);
@@ -2116,6 +2155,7 @@
     renderizarControlesModoClasse();
     renderizarPrimariosSIEGE();
     renderizarControlesMeioElfo();
+    window.CCApp._atualizarBoxesEpicosClasse = atualizarBoxesEpicosClasse;
     atualizarBoxEspecializacaoCombatente();
     atualizarVisibilidadeModoEquipamentos();
     renderizarEquipamentosUI();

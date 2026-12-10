@@ -41,8 +41,6 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 ## 5. Inconsistências (Auditoria Multiclasse / Classe-e-Meia / Épico)
 
-- [ ] **Regra de empilhamento do Bônus Épico de Atributo Nv. 15 em Multiclasse** (`motor/motor_cc/habilidades_calculadas.py`)
-  - Definir e aplicar o limite quando duas ou mais classes de uma Multiclasse compartilham o mesmo atributo principal (ex.: `Combatente / Explorador` acumulando `+2` FOR no Nv. 15).
 - [ ] **Divergências de prévia na UI Manual (`/cc`) para Nv. 15+ e Multiclasse** (`static/js/cc/magias.js`, `static/js/cc/equipamentos.js`)
   - Considerar o `+1` épico de INT/SAB (Nv. 15+) na prévia de espaços bônus de magia em `_espacosPorClasseCliente`.
   - Permitir escolher a mesma magia compartilhada separadamente em cada classe conjuradora na Etapa 5 (remover deduplicação global por `id`).

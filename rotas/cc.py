@@ -201,6 +201,7 @@ def api_cc_subir_nivel():
     esp_avancada_id = payload.get("especializacao_arma_avancada_id")
     maestria_arma_id = payload.get("maestria_arma_id")
     bonus_nv19 = payload.get("bonus_atributo_nv19_combatente")
+    bonus_nv15 = payload.get("bonus_atributo_nv15")
     try:
         ficha_evoluida = subir_nivel_ficha_cc(
             ficha_in,
@@ -212,6 +213,7 @@ def api_cc_subir_nivel():
             especializacao_arma_avancada_id=esp_avancada_id,
             maestria_arma_id=maestria_arma_id,
             bonus_atributo_nv19_combatente=bonus_nv19,
+            bonus_atributo_nv15=bonus_nv15,
         )
     except (ValueError, KeyError, TypeError) as exc:
         return jsonify({"erro": str(exc)}), 400

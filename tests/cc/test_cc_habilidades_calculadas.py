@@ -15,6 +15,7 @@ from motor.motor_cc import (
     exportar_ficha_cc_txt,
     exportar_ficha_cc_txt_pdf,
     gerar_ficha_cc,
+    gerar_personagem_procedural_cc,
     subir_nivel_ficha_cc,
 )
 from motor.motor_cc.dados import listar_classes
@@ -88,7 +89,7 @@ class TestCCHabilidadesCalculadasEBonusEpicos(unittest.TestCase):
         self.assertEqual(f_comb19["atributos"]["atributos"]["destreza"]["valor"], 16)
         self.assertEqual(f_comb19["combate"]["ca"]["mod_destreza"], 2)
 
-        # Multiclasse 2 classes no Nv. 15 aplica +1 em ambos os atributos principais
+        # Multiclasse 2 classes no Nv. 15 concede exatamente 1 melhoria (priorizando a classe principal por padrão, ou outro Primário no manual)
         f_multi15 = gerar_ficha_cc(
             {
                 "raca_id": "humano",
@@ -101,8 +102,89 @@ class TestCCHabilidadesCalculadasEBonusEpicos(unittest.TestCase):
                 "seed": 21,
             }
         )
+        self.assertEqual(f_multi15["cabecalho"]["bonus_atributo_nv15"], "sabedoria")
         self.assertEqual(f_multi15["atributos"]["atributos"]["sabedoria"]["valor"], 16)
-        self.assertEqual(f_multi15["atributos"]["atributos"]["inteligencia"]["valor"], 16)
+        self.assertEqual(f_multi15["atributos"]["atributos"]["inteligencia"]["valor"], 15)
+
+        f_multi15_int = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "clerigo",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["mago"],
+                "nivel": 15,
+                "atributos_base": attrs,
+                "bonus_atributo_nv15": "inteligencia",
+                "auto_completar_feiticos": True,
+                "seed": 21,
+            }
+        )
+        self.assertEqual(f_multi15_int["cabecalho"]["bonus_atributo_nv15"], "inteligencia")
+        self.assertEqual(f_multi15_int["atributos"]["atributos"]["inteligencia"]["valor"], 16)
+        self.assertEqual(f_multi15_int["atributos"]["atributos"]["sabedoria"]["valor"], 15)
+
+        # Combatente / Explorador no Nv. 15 NÃO empilha +2 FOR (apenas +1, ou outro Primário como CON)
+        f_ce_nv15 = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["explorador"],
+                "nivel": 15,
+                "atributos_base": attrs,
+                "seed": 23,
+            }
+        )
+        self.assertEqual(f_ce_nv15["atributos"]["atributos"]["forca"]["valor"], 16)
+        self.assertEqual(f_ce_nv15["atributos"]["atributos"]["forca"]["bonus_classe_epico"], 1)
+
+        f_ce_nv15_con = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["explorador"],
+                "nivel": 15,
+                "atributos_base": attrs,
+                "primarios_escolhidos": ["constituicao"],
+                "bonus_atributo_nv15": "constituicao",
+                "seed": 24,
+            }
+        )
+        self.assertEqual(f_ce_nv15_con["atributos"]["atributos"]["constituicao"]["valor"], 16)
+        self.assertEqual(f_ce_nv15_con["atributos"]["atributos"]["forca"]["valor"], 15)
+
+        # Tentar alocar Nv. 15 em atributo Secundário deve falhar
+        with self.assertRaises(ValueError):
+            gerar_ficha_cc(
+                {
+                    "raca_id": "humano",
+                    "classe_id": "combatente",
+                    "nivel": 15,
+                    "atributos_base": attrs,
+                    "primarios_escolhidos": ["constituicao"],
+                    "bonus_atributo_nv15": "carisma",
+                    "seed": 25,
+                }
+            )
+
+        # Procedural Mago / Clérigo Nv. 15 prioriza classe principal (Mago -> INT)
+        fp_mc15 = gerar_personagem_procedural_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["clerigo"],
+                "nivel": 15,
+                "seed": 26,
+            }
+        )
+        self.assertEqual(fp_mc15["cabecalho"]["bonus_atributo_nv15"], "inteligencia")
+
+        # UI /cc contém seletor de melhoria de atributo Nv. 15
+        html_cc = self.client.get("/cc").get_data(as_text=True)
+        self.assertIn("cc-box-bonus-nv15", html_cc)
+        self.assertIn("cc-bonus-nv15", html_cc)
 
         # Classe-e-Meia no Nv. 15 NÃO aplica +1 épico para a classe de apoio
         f_meia15 = gerar_ficha_cc(

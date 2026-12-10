@@ -169,6 +169,7 @@ def subir_nivel_ficha_cc(
     especializacao_arma_avancada_id: str | None = None,
     maestria_arma_id: str | None = None,
     bonus_atributo_nv19_combatente: str | None = None,
+    bonus_atributo_nv15: str | None = None,
 ) -> dict[str, Any]:
     """Evolui uma ficha C&C existente do nível atual até `novo_nivel` (ou nível + 1), até o 24º nível.
 
@@ -372,6 +373,11 @@ def subir_nivel_ficha_cc(
     comb["bpa"] = bpa_novo
     comb["especializacao_armas"] = bloco_esp
 
+    bonus_attr_nv15 = (
+        str(bonus_atributo_nv15).strip().lower()
+        if bonus_atributo_nv15 and str(bonus_atributo_nv15).strip()
+        else cab.get("bonus_atributo_nv15")
+    )
     bonus_attr_nv19 = (
         str(bonus_atributo_nv19_combatente).strip().lower()
         if bonus_atributo_nv19_combatente and str(bonus_atributo_nv19_combatente).strip()
@@ -383,7 +389,26 @@ def subir_nivel_ficha_cc(
         classes_ids=classes_ids,
         nivel=alvo,
         bonus_atributo_nv19_combatente=bonus_attr_nv19,
+        bonus_atributo_nv15=str(bonus_attr_nv15) if bonus_attr_nv15 else None,
     )
+    ev_nv15 = next((ev for ev in bonus_epicos_novos if ev.get("nivel") == 15), None)
+    if ev_nv15:
+        cab["bonus_atributo_nv15"] = ev_nv15["atributo"]
+    elif alvo >= 15 and not cab.get("bonus_atributo_nv15"):
+        attr_exist = next(
+            (
+                aid
+                for aid, bl in attrs.items()
+                if isinstance(bl, dict)
+                and (
+                    any(str(c).endswith(":nv15") for c in (bl.get("bonus_classe_chaves") or []))
+                    or bool(bl.get("ajuste_classe_lutador_nv15"))
+                )
+            ),
+            None,
+        )
+        if attr_exist:
+            cab["bonus_atributo_nv15"] = attr_exist
     if "combatente" in classes_ids and not (eh_modo_classe_e_meia(modo_classe) and len(classes_ids) >= 2 and classes_ids[1] == "combatente") and alvo >= 19:
         cab["bonus_atributo_nv19_combatente"] = bonus_attr_nv19
 

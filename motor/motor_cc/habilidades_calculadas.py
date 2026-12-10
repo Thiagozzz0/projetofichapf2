@@ -27,8 +27,9 @@ def aplicar_bonus_atributos_epicos(
     classes_ids: list[str],
     nivel: int,
     bonus_atributo_nv19_combatente: str | None = "forca",
+    bonus_atributo_nv15: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Aplica bônus permanentes de atributo nos níveis 15 (+1 principal) e 19 (+1 FOR/DES Combatente) de forma idempotente."""
+    """Aplica melhoria única do Nv. 15 (entre Primários; padrão classe principal) e +1 FOR/DES no Nv. 19 do Combatente."""
     nv = int(nivel)
     if nv < 15 or not classes_ids:
         return []
@@ -50,12 +51,6 @@ def aplicar_bonus_atributos_epicos(
         if not isinstance(bloco, dict):
             return
         chaves: list[str] = list(bloco.get("bonus_classe_chaves") or [])
-        # Compatibilidade com fichas legadas que gravaram apenas ajuste_classe_lutador_nv15
-        if chave == "lutador:nv15" and bloco.get("ajuste_classe_lutador_nv15") and chave not in chaves:
-            chaves.append(chave)
-            bloco["bonus_classe_chaves"] = chaves
-            bloco["bonus_classe_epico"] = int(bloco.get("bonus_classe_epico") or 0) + 1
-            return
         if chave in chaves:
             return
 
@@ -69,7 +64,7 @@ def aplicar_bonus_atributos_epicos(
         bloco["modificador"] = mod_novo
         bloco["bonus_classe_chaves"] = chaves
         bloco["bonus_classe_epico"] = int(bloco.get("bonus_classe_epico") or 0) + 1
-        if chave == "lutador:nv15":
+        if marco_nv == 15 and cid == "lutador" and attr_id == "constituicao":
             bloco["ajuste_classe_lutador_nv15"] = 1
 
         aplicados.append(
@@ -87,15 +82,36 @@ def aplicar_bonus_atributos_epicos(
             }
         )
 
+    ja_tem_nv15 = any(
+        isinstance(bl, dict)
+        and (
+            any(str(c).endswith(":nv15") for c in (bl.get("bonus_classe_chaves") or []))
+            or bool(bl.get("ajuste_classe_lutador_nv15"))
+        )
+        for bl in attrs.values()
+    )
+
+    if nv >= 15 and not ja_tem_nv15:
+        cid_princ = classes_ids[0]
+        cls_princ = classes_map.get(cid_princ)
+        attr_padrao = str(cls_princ.get("atributo_principal") or "") if cls_princ else ""
+        attr_nv15_raw = str(bonus_atributo_nv15 or "").strip().lower()
+        if attr_nv15_raw:
+            bloco_esc = attrs.get(attr_nv15_raw)
+            if not isinstance(bloco_esc, dict):
+                raise ValueError(f"Atributo para Melhoria Épica do Nv. 15 inválido: {bonus_atributo_nv15!r}.")
+            if not bool(bloco_esc.get("primario")):
+                raise ValueError("O bônus épico de atributo do Nv. 15 deve ser alocado em um Atributo Primário do personagem.")
+            attr_alvo_nv15 = attr_nv15_raw
+        else:
+            attr_alvo_nv15 = attr_padrao
+
+        if attr_alvo_nv15:
+            _aplicar_uma_vez("epico:nv15", cid_princ, 15, attr_alvo_nv15)
+
     for idx, cid in enumerate(classes_ids):
         if eh_meia and idx == 1:
             continue
-        cls = classes_map.get(cid)
-        if not cls:
-            continue
-        attr_princ = cls.get("atributo_principal")
-        if nv >= 15 and attr_princ:
-            _aplicar_uma_vez(f"{cid}:nv15", cid, 15, attr_princ)
         if cid == "combatente" and nv >= 19:
             _aplicar_uma_vez("combatente:nv19", cid, 19, attr_nv19_raw)
 

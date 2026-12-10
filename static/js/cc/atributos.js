@@ -386,6 +386,7 @@
 
   window.CCApp.atributosUI = {
     obterAjustesRaciaisAtuais,
+    obterPrimariosEfetivos,
     renderizarMetodosAtributos,
     renderizarGridAtributos,
     rolarOuInicializarAtributos,
