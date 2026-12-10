@@ -332,6 +332,8 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     tem_equip_manual = bool(armadura_in or escudo_in or elmo_in or armas_in or itens_in)
     esp_arma_in = payload.get("especializacao_arma_id")
     esp_avancada_in = payload.get("especializacao_arma_avancada_id")
+    maestria_arma_in = payload.get("maestria_arma_id")
+    como_apoio_lut = eh_modo_classe_e_meia(modo_classe) and len(classes_ids) >= 2 and classes_ids[1] == "lutador"
 
     if modo_equip in {"procedural", "aleatorio", "aleatoria"} and not tem_equip_manual:
         cs_est = calcular_categoria_sobrecarga(
@@ -368,7 +370,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             raca_id=raca_id,
             modo_classe=modo_classe,
             classes_ids=classes_ids,
-            arma_prioritaria_id=esp_arma_in,
+            arma_prioritaria_id=esp_arma_in or maestria_arma_in,
         )
         armadura_in = kit_auto["armadura_id"]
         escudo_in = kit_auto["escudo_id"]
@@ -381,6 +383,14 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
             armas_eleg_kit = [aid for aid in armas_in if aid in elegiveis_esp]
             if armas_eleg_kit and esp_arma_in not in armas_eleg_kit:
                 esp_arma_in = armas_eleg_kit[0]
+
+        if "lutador" in classes_ids and not como_apoio_lut and nivel >= 20 and not maestria_arma_in:
+            armas_lut_set = {
+                aid for aid in obter_proficiencias_classe_cc("lutador")["armas"]
+                if aid not in {"flecha", "flecha_prata", "virote"}
+            }
+            compradas_lut = [aid for aid in armas_in if aid in armas_lut_set]
+            maestria_arma_in = compradas_lut[0] if compradas_lut else (sorted(armas_lut_set)[0] if armas_lut_set else None)
 
     bloco_eq = processar_equipamentos(
         classe_id=classe_id,
@@ -431,7 +441,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         movimento_base_raca_m=float(raca["movimento_m"]),
         categoria_sobrecarga_id=bloco_eq["sobrecarga"]["categoria_id"],
         nivel_entrada_apoio=nivel_entrada_apoio,
-        maestria_arma_id=payload.get("maestria_arma_id"),
+        maestria_arma_id=maestria_arma_in,
     )
 
     if bloco_lutador and bloco_lutador.get("movimento_rapido_ativo") and bloco_lutador.get("movimento_m") is not None:

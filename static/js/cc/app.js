@@ -630,6 +630,8 @@
       papel_classe: estado.classe_id !== "aleatorio" ? (estado.papel_classe || null) : null,
       especializacao_arma_id: estado.especializacao_arma_id || null,
       especializacao_arma_avancada_id: estado.especializacao_arma_avancada_id || null,
+      maestria_arma_id: estado.maestria_arma_id || null,
+      bonus_atributo_nv19_combatente: estado.bonus_atributo_nv19_combatente || "forca",
       modo_classe: estado.modo_classe,
       classes_secundarias_ids: estado.modo_classe === "multiclasse" ? [...estado.classes_secundarias_ids] : [],
       classe_apoio_id:
@@ -1199,6 +1201,8 @@
         estado.classe_apoio_id = dados.cabecalho?.classe_apoio_id || "";
         estado.especializacao_arma_id = dados.cabecalho?.especializacao_arma_id || "";
         estado.especializacao_arma_avancada_id = dados.cabecalho?.especializacao_arma_avancada_id || "";
+        estado.maestria_arma_id = dados.cabecalho?.maestria_arma_id || "";
+        estado.bonus_atributo_nv19_combatente = dados.cabecalho?.bonus_atributo_nv19_combatente || estado.bonus_atributo_nv19_combatente || "forca";
         if (dados.cabecalho?.nivel_entrada_apoio) {
           estado.nivel_entrada_apoio = Number(dados.cabecalho.nivel_entrada_apoio);
         }
@@ -1340,6 +1344,8 @@
       estado.itens_ids = [...(pl.itens_ids || [])];
       estado.especializacao_arma_id = pl.especializacao_arma_id || ficha.cabecalho?.especializacao_arma_id || "";
       estado.especializacao_arma_avancada_id = pl.especializacao_arma_avancada_id || ficha.cabecalho?.especializacao_arma_avancada_id || "";
+      estado.maestria_arma_id = pl.maestria_arma_id || ficha.cabecalho?.maestria_arma_id || "";
+      estado.bonus_atributo_nv19_combatente = pl.bonus_atributo_nv19_combatente || ficha.cabecalho?.bonus_atributo_nv19_combatente || "forca";
       estado.modo_ouro = pl.modo_ouro || "manual";
       estado.ouro_manual_po = pl.ouro_manual_po ?? null;
       estado.modo_equipamentos = pl.modo_equipamentos || "procedural";
@@ -1563,7 +1569,60 @@
       return { bonus1, bonus2 };
     }
 
+    function atualizarBoxesEpicosClasse() {
+      const modo = estado.modo_classe || "simples";
+      const classesIds = obterClassesAtuais().map((c) => c.id);
+      const ehMeia = modo === "classe_e_meia" || modo === "classe_e_meia_tardia";
+      const nv = parseInt(estado.nivel, 10) || 1;
+
+      const boxNv19 = document.getElementById("cc-box-bonus-nv19-combatente");
+      const selNv19 = document.getElementById("cc-bonus-nv19-combatente");
+      const combAtivoNv19 =
+        classesIds.includes("combatente") &&
+        !(ehMeia && classesIds.length >= 2 && classesIds[1] === "combatente") &&
+        nv >= 19;
+      if (boxNv19) boxNv19.classList.toggle("oculto", !combAtivoNv19);
+      if (selNv19) {
+        if (!combAtivoNv19) {
+          estado.bonus_atributo_nv19_combatente = "forca";
+        }
+        selNv19.value = estado.bonus_atributo_nv19_combatente || "forca";
+      }
+
+      const boxLut = document.getElementById("cc-box-maestria-lutador");
+      const selLut = document.getElementById("cc-maestria-arma-lutador");
+      const lutAtivoNv20 =
+        classesIds.includes("lutador") &&
+        !(ehMeia && classesIds.length >= 2 && classesIds[1] === "lutador") &&
+        nv >= 20;
+      if (boxLut) boxLut.classList.toggle("oculto", !lutAtivoNv20);
+      if (selLut) {
+        if (!lutAtivoNv20) {
+          estado.maestria_arma_id = "";
+        } else if (estado.opcoes) {
+          const clsLut = (estado.opcoes.classes || []).find((c) => c.id === "lutador");
+          const armasPermitidas = new Set(
+            (clsLut?.proficiencias_ids?.armas || []).filter((id) => !_IDS_MUNICAO_SEM_ESP.has(id))
+          );
+          const eq = estado.opcoes.equipamentos || {};
+          const armasLista = [...(eq.armas_corpo_a_corpo || []), ...(eq.armas_projeteis || [])]
+            .filter((a) => armasPermitidas.has(a.id))
+            .sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
+          selLut.innerHTML =
+            '<option value="">Automática (arma equipada / padrão)</option>' +
+            armasLista
+              .map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.nome)}</option>`)
+              .join("");
+          if (estado.maestria_arma_id && !armasPermitidas.has(estado.maestria_arma_id)) {
+            estado.maestria_arma_id = "";
+          }
+          selLut.value = estado.maestria_arma_id || "";
+        }
+      }
+    }
+
     function atualizarBoxEspecializacaoCombatente() {
+      atualizarBoxesEpicosClasse();
       const box = document.getElementById("cc-box-especializacao-combatente");
       const texto = document.getElementById("cc-esp-resumo-texto");
       if (!box || !texto) return;
@@ -1853,6 +1912,12 @@
       atualizarResumosEtapas();
     });
 
+    document.getElementById("cc-bonus-nv19-combatente")?.addEventListener("change", (e) => {
+      estado.bonus_atributo_nv19_combatente = e.target.value || "forca";
+    });
+    document.getElementById("cc-maestria-arma-lutador")?.addEventListener("change", (e) => {
+      estado.maestria_arma_id = e.target.value || "";
+    });
     document.getElementById("btn-cc-escolher-especializacao")?.addEventListener("click", () => {
       abrirModalEspecializacao({ origem: "manual" });
     });

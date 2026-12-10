@@ -41,9 +41,6 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 ## 5. Inconsistências (Auditoria Multiclasse / Classe-e-Meia / Épico)
 
-- [ ] **Lutador Nv. 20+ em `modo_equipamentos="procedural"` sem `maestria_arma_id` + seletores manuais épicos** (`motor/motor_cc/gerador.py`, UI `/cc`)
-  - Selecionar automaticamente `maestria_arma_id` quando `gerar_ficha_cc` usa `modo_equipamentos="procedural"` para Lutador Nv. 20+.
-  - Adicionar na criação manual seletores para *Maestria em Armas (Nv. 20+)* do Lutador e *Bônus de Atributo Nv. 19+* (`FOR`/`DES`) do Combatente.
 - [ ] **`Espaço de Batalha` (Combatente Nv. 13+) aplicado na CA** (`motor/motor_cc/gerador.py`, `motor/motor_cc/progressao.py`)
   - Aplicar efetivamente `+1` em `combate.ca` quando o Combatente (Simples, Multiclasse ou Principal em Classe-e-Meia) atingir Nv. 13+ e não estiver usando arma de duas mãos.
 - [ ] **Regra de empilhamento do Bônus Épico de Atributo Nv. 15 em Multiclasse** (`motor/motor_cc/habilidades_calculadas.py`)

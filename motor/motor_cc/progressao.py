@@ -411,6 +411,16 @@ def subir_nivel_ficha_cc(
         if maestria_arma_id and str(maestria_arma_id).strip()
         else (cab.get("maestria_arma_id") or lut_ant.get("maestria_arma_id"))
     )
+    como_apoio_lut = eh_modo_classe_e_meia(modo_classe) and len(classes_ids) >= 2 and classes_ids[1] == "lutador"
+    if not maestria_in and "lutador" in classes_ids and not como_apoio_lut and alvo >= 20:
+        from motor.motor_cc.proficiencias import obter_proficiencias_classe_cc
+
+        armas_lut_set = {
+            aid for aid in obter_proficiencias_classe_cc("lutador")["armas"]
+            if aid not in {"flecha", "flecha_prata", "virote"}
+        }
+        armas_eq_ids = [str(a.get("id") or "") for a in (eq.get("armas") or []) if isinstance(a, dict)]
+        maestria_in = next((aid for aid in armas_eq_ids if aid in armas_lut_set), None)
     bloco_lutador = resolver_mecanicas_lutador(
         modo_classe=modo_classe,
         classes_ids=classes_ids,

@@ -75,6 +75,8 @@
     papel_classe: "",
     especializacao_arma_id: "",
     especializacao_arma_avancada_id: "",
+    maestria_arma_id: "",
+    bonus_atributo_nv19_combatente: "forca",
     modo_classe: "simples",
     classes_secundarias_ids: [],
     classe_apoio_id: "",

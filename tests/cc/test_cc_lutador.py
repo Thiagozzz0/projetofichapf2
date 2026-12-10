@@ -279,3 +279,75 @@ class TestCCLutadorCompleto(unittest.TestCase):
         finally:
             doc_of.close()
         self.assertIn("ARTES MARCIAIS (LUTADOR)", full_of.upper())
+
+    def test_maestria_automatica_procedural_progressao_e_seletores_ui(self) -> None:
+        """Lutador Nv. 20+ em modo_equipamentos='procedural' e subida 19->20 preenchem maestria_arma_id; /cc expõe seletores épicos."""
+        attrs = self._attrs()
+
+        # 1. gerar_ficha_cc com modo_equipamentos="procedural" para Lutador Nv. 20 seleciona Maestria automaticamente
+        f_proc = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "lutador",
+                "nivel": 20,
+                "atributos_base": attrs,
+                "modo_equipamentos": "procedural",
+                "seed": 410,
+            }
+        )
+        maestria_id = f_proc["cabecalho"]["maestria_arma_id"]
+        self.assertIsNotNone(maestria_id)
+        armas_eq = [a["id"] for a in f_proc["equipamentos"]["armas"]]
+        self.assertIn(maestria_id, armas_eq)
+        atq_m = next(a for a in f_proc["combate"]["ataques"] if a["id"] == maestria_id)
+        self.assertEqual(atq_m["var_ataque"], 1)
+        self.assertEqual(atq_m["var_dano"], 1)
+
+        # 2. Combatente / Lutador Nv. 20 com modo_equipamentos="procedural" e maestria_arma_id="cajado"
+        f_mc = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["lutador"],
+                "nivel": 20,
+                "atributos_base": attrs,
+                "modo_equipamentos": "procedural",
+                "especializacao_arma_id": "cajado",
+                "maestria_arma_id": "cajado",
+                "seed": 411,
+            }
+        )
+        self.assertEqual(f_mc["cabecalho"]["maestria_arma_id"], "cajado")
+        self.assertIn("cajado", [a["id"] for a in f_mc["equipamentos"]["armas"]])
+        caj_mc = next(a for a in f_mc["combate"]["ataques"] if a["id"] == "cajado")
+        self.assertGreaterEqual(caj_mc["var_ataque"], 1)
+
+        # 3. Subir Lutador Nv. 19 -> 20 sem passar maestria_arma_id preenche automaticamente pela arma equipada
+        f19 = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "lutador",
+                "nivel": 19,
+                "atributos_base": attrs,
+                "modo_equipamentos": "manual",
+                "armas_ids": ["cajado"],
+                "seed": 412,
+            }
+        )
+        self.assertIsNone(f19["cabecalho"]["maestria_arma_id"])
+        f20 = subir_nivel_ficha_cc(f19, novo_nivel=20, seed=413)
+        self.assertEqual(f20["cabecalho"]["maestria_arma_id"], "cajado")
+        caj_20 = next(a for a in f20["combate"]["ataques"] if a["id"] == "cajado")
+        self.assertEqual(caj_20["var_ataque"], 1)
+        self.assertEqual(caj_20["var_dano"], 1)
+
+        # 4. GET /cc contém seletores manuais de Maestria (Lutador Nv. 20+) e Bônus Épico (Combatente Nv. 19+)
+        html = self.client.get("/cc").get_data(as_text=True)
+        for id_el in (
+            "cc-box-maestria-lutador",
+            "cc-maestria-arma-lutador",
+            "cc-box-bonus-nv19-combatente",
+            "cc-bonus-nv19-combatente",
+        ):
+            self.assertIn(id_el, html)
