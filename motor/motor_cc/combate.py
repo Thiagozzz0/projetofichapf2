@@ -140,13 +140,15 @@ def calcular_ca(
     bonus_var: int = 0,
     sobrecarregado: bool = False,
     bonus_lutador: int = 0,
+    bonus_espaco_batalha: int = 0,
 ) -> dict[str, Any]:
-    """Calcula CA oficial de C&C: 10 + Armadura + Escudo + Mod DES + Magia + Var (+ bônus corporal do Lutador)."""
+    """Calcula CA oficial de C&C: 10 + Armadura + Escudo + Mod DES + Magia + Var (+ bônus corporal do Lutador / Espaço de Batalha)."""
     bonus_arm = int(armadura.get("ca", 0)) if armadura else 0
     bonus_esc = int(escudo.get("ca", 0)) if escudo else 0
     mod_des_efetivo = 0 if (sobrecarregado and mod_des > 0) else mod_des
     b_lut = max(0, int(bonus_lutador or 0))
-    var_total = int(bonus_var) + b_lut
+    b_esp = max(0, int(bonus_espaco_batalha or 0))
+    var_total = int(bonus_var) + b_lut + b_esp
 
     total = 10 + bonus_arm + bonus_esc + mod_des_efetivo + int(bonus_magia) + var_total
     return {
@@ -158,6 +160,7 @@ def calcular_ca(
         "magia": int(bonus_magia),
         "var": var_total,
         "bonus_lutador": b_lut,
+        "bonus_espaco_batalha": b_esp,
         "ca_base_lutador": (10 + b_lut) if b_lut > 0 else None,
         "armadura_nome": armadura["nome"] if armadura else "Nenhuma",
         "escudo_nome": escudo["nome"] if escudo else "Nenhum",
@@ -396,6 +399,30 @@ def aplicar_especializacao_nas_habilidades(
                     )
                 else:
                     h["resumo"] = f"2ª arma ({arma_av_nome}): +{bonus_av} em ataque e +{bonus_av} em dano."
+
+
+def resolver_bonus_espaco_batalha_combatente(
+    modo_classe: str,
+    classes_ids: list[str],
+    nivel: int,
+    armas: list[dict[str, Any]] | None = None,
+) -> int:
+    """Retorna +1 CA de Espaço de Batalha (Combatente Nv. 13+ fora de Classe-e-Meia apoio) se não usar arma de 2 mãos."""
+    if "combatente" not in classes_ids or int(nivel) < 13:
+        return 0
+    from motor.motor_cc.multiclasse import eh_modo_classe_e_meia
+
+    modo = str(modo_classe or "simples").strip().lower()
+    if eh_modo_classe_e_meia(modo) and len(classes_ids) >= 2 and classes_ids[1] == "combatente":
+        return 0
+    armas_lista = list(armas or [])
+    armas_cac = [
+        a for a in armas_lista
+        if isinstance(a, dict) and (a.get("categoria") == "armas_corpo_a_corpo" or "duas_maos" in a)
+    ]
+    if armas_cac and bool(armas_cac[0].get("duas_maos")):
+        return 0
+    return 1
 
 
 def _valor_escala_lutador(nivel: int, faixas: tuple[tuple[int, Any], ...], padrao: Any = 0) -> Any:

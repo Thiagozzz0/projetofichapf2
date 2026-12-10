@@ -13,6 +13,7 @@ from motor.motor_cc.combate import (
     calcular_ca,
     montar_ataques_desarmados_lutador,
     obter_armas_elegiveis_especializacao,
+    resolver_bonus_espaco_batalha_combatente,
     resolver_especializacao_armas_combatente,
     resolver_mecanicas_lutador,
 )
@@ -443,18 +444,31 @@ def subir_nivel_ficha_cc(
             if isinstance(eq.get("sobrecarga"), dict):
                 eq["sobrecarga"]["movimento_ajustado_m"] = mov_novo
 
-    if bloco_lutador is not None or des_alterada or sobrecarga_alterada:
-        ca_ant = comb.get("ca") or {}
-        var_sem_lutador = int(ca_ant.get("var") or 0) - int(ca_ant.get("bonus_lutador") or 0)
+    bonus_espaco_batalha = resolver_bonus_espaco_batalha_combatente(
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
+        nivel=alvo,
+        armas=list(eq.get("armas") or []),
+    )
+    ca_ant = comb.get("ca") or {}
+    esp_batalha_alterado = bonus_espaco_batalha != int(ca_ant.get("bonus_espaco_batalha") or 0)
+
+    if bloco_lutador is not None or des_alterada or sobrecarga_alterada or esp_batalha_alterado:
+        var_base = (
+            int(ca_ant.get("var") or 0)
+            - int(ca_ant.get("bonus_lutador") or 0)
+            - int(ca_ant.get("bonus_espaco_batalha") or 0)
+        )
         comb["ca"] = calcular_ca(
             mod_des=int(attrs["destreza"]["modificador"]),
             armadura=eq.get("armadura"),
             escudo=eq.get("escudo"),
             elmo=eq.get("elmo"),
             bonus_magia=int(ca_ant.get("magia") or 0),
-            bonus_var=var_sem_lutador,
+            bonus_var=var_base,
             sobrecarregado=bool((eq.get("sobrecarga") or {}).get("perde_bonus_des_ca")),
             bonus_lutador=int(bloco_lutador["bonus_ca"]) if bloco_lutador is not None else 0,
+            bonus_espaco_batalha=bonus_espaco_batalha,
         )
 
     comb["habilidades_calculadas"] = calcular_quadros_habilidades_classes(

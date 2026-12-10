@@ -292,3 +292,98 @@ class TestCCCombatenteEspecializacao(unittest.TestCase):
             doc_of.close()
         self.assertIn("ESPECIALIZAÇÃO EM ARMAS (COMBATENTE)", full_of.upper())
         self.assertIn("Espada, Longa: +2 ataque / +2 dano", full_of)
+
+    def test_espaco_de_batalha_combatente_nv13_aplica_bonus_ca(self) -> None:
+        """Espaço de Batalha (Combatente Nv. 13+) aplica +1 CA sem arma de 2 mãos e respeita progressão e combinações."""
+        attrs = dict(self._attrs(), destreza=15)  # DES +1
+
+        # 1. Combatente Nv. 13 com espada_longa (1 mão), sem armadura: 10 + 1 DES + 1 Espaço de Batalha = 12
+        f13_1m = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 13,
+                "atributos_base": attrs,
+                "modo_equipamentos": "manual",
+                "armas_ids": ["espada_longa"],
+                "especializacao_arma_id": "espada_longa",
+                "seed": 91,
+            }
+        )
+        self.assertEqual(f13_1m["combate"]["ca"]["bonus_espaco_batalha"], 1)
+        self.assertEqual(f13_1m["combate"]["ca"]["total"], 12)
+
+        # 2. Combatente Nv. 13 com espada_duas_maos: bônus não se aplica (CA 11)
+        f13_2m = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 13,
+                "atributos_base": attrs,
+                "modo_equipamentos": "manual",
+                "armas_ids": ["espada_duas_maos"],
+                "especializacao_arma_id": "espada_duas_maos",
+                "seed": 92,
+            }
+        )
+        self.assertEqual(f13_2m["combate"]["ca"]["bonus_espaco_batalha"], 0)
+        self.assertEqual(f13_2m["combate"]["ca"]["total"], 11)
+
+        # 3. Subida Nv. 12 -> 13 -> 14 ativa +1 CA no Nv. 13 e não duplica no Nv. 14
+        f12 = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 12,
+                "atributos_base": attrs,
+                "modo_equipamentos": "manual",
+                "armas_ids": ["espada_longa"],
+                "especializacao_arma_id": "espada_longa",
+                "seed": 93,
+            }
+        )
+        self.assertEqual(f12["combate"]["ca"]["bonus_espaco_batalha"], 0)
+        self.assertEqual(f12["combate"]["ca"]["total"], 11)
+
+        f13_prog = subir_nivel_ficha_cc(f12, novo_nivel=13, seed=94)
+        self.assertEqual(f13_prog["combate"]["ca"]["bonus_espaco_batalha"], 1)
+        self.assertEqual(f13_prog["combate"]["ca"]["total"], 12)
+
+        f14_prog = subir_nivel_ficha_cc(f13_prog, novo_nivel=14, seed=95)
+        self.assertEqual(f14_prog["combate"]["ca"]["bonus_espaco_batalha"], 1)
+        self.assertEqual(f14_prog["combate"]["ca"]["total"], 12)
+
+        # 4. Multiclasse Combatente / Explorador Nv. 13 ganha +1 CA; Classe-e-Meia Mago / ½ Combatente Nv. 26 (apoio Nv. 13) NÃO ganha
+        f_mc = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "modo_classe": "multiclasse",
+                "classes_secundarias_ids": ["explorador"],
+                "nivel": 13,
+                "atributos_base": attrs,
+                "modo_equipamentos": "manual",
+                "armas_ids": ["espada_longa"],
+                "especializacao_arma_id": "espada_longa",
+                "seed": 96,
+            }
+        )
+        self.assertEqual(f_mc["combate"]["ca"]["bonus_espaco_batalha"], 1)
+        self.assertEqual(f_mc["combate"]["ca"]["total"], 12)
+
+        f_ap = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "mago",
+                "modo_classe": "classe_e_meia",
+                "classe_apoio_id": "combatente",
+                "nivel": 24,  # máximo permitido (apoio Nv. 12) - também garante que apoio não ativa
+                "atributos_base": attrs,
+                "modo_equipamentos": "manual",
+                "armas_ids": ["cajado"],
+                "especializacao_arma_id": "cajado",
+                "auto_completar_feiticos": True,
+                "seed": 97,
+            }
+        )
+        self.assertEqual(f_ap["combate"]["ca"]["bonus_espaco_batalha"], 0)

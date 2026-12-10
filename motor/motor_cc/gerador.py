@@ -18,6 +18,7 @@ from motor.motor_cc.combate import (
     calcular_pv,
     montar_ataques_desarmados_lutador,
     obter_armas_elegiveis_especializacao,
+    resolver_bonus_espaco_batalha_combatente,
     resolver_especializacao_armas_combatente,
     resolver_mecanicas_lutador,
 )
@@ -447,6 +448,12 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     if bloco_lutador and bloco_lutador.get("movimento_rapido_ativo") and bloco_lutador.get("movimento_m") is not None:
         bloco_eq["sobrecarga"]["movimento_ajustado_m"] = float(bloco_lutador["movimento_m"])
 
+    bonus_espaco_batalha = resolver_bonus_espaco_batalha_combatente(
+        modo_classe=modo_classe,
+        classes_ids=classes_ids,
+        nivel=nivel,
+        armas=bloco_eq["armas"],
+    )
     bloco_ca = calcular_ca(
         mod_des=attrs["destreza"]["modificador"],
         armadura=bloco_eq["armadura"],
@@ -456,6 +463,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         bonus_var=int(payload.get("ca_bonus_var", 0)),
         sobrecarregado=bloco_eq["sobrecarga"]["perde_bonus_des_ca"],
         bonus_lutador=(bloco_lutador["bonus_ca"] if bloco_lutador else 0),
+        bonus_espaco_batalha=bonus_espaco_batalha,
     )
 
     bloco_esp = resolver_especializacao_armas_combatente(
