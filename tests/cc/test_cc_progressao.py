@@ -443,6 +443,89 @@ class TestCCProgressaoNivel(unittest.TestCase):
         with self.assertRaises(ValueError):
             subir_nivel_ficha_cc(barbaro, adotar_classe_apoio_id="mago")
 
+    def test_subir_nivel_escolhas_epicas_nv15_19_20_e_modal_ui(self) -> None:
+        """Valida endpoint POST /api/cc/subir-nivel com escolhas épicas (Nv. 15, 19, 20) e presença do modal na UI."""
+        # 1. Combatente Humano Nv. 14 -> 15 escolhendo Primário alternativo (constituicao)
+        comb14 = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 14,
+                "metodo_geracao": "distribuido_62",
+                "atributos_base": {
+                    "forca": 16,
+                    "destreza": 14,
+                    "constituicao": 12,
+                    "inteligencia": 8,
+                    "sabedoria": 6,
+                    "carisma": 6,
+                },
+                "primarios_escolhidos": ["constituicao", "destreza"],
+                "seed": 31,
+            }
+        )
+        con_antes = int(comb14["atributos"]["atributos"]["constituicao"]["valor"])
+        r15 = self.client.post(
+            "/api/cc/subir-nivel",
+            json={"ficha": comb14, "bonus_atributo_nv15": "constituicao", "seed": 32},
+        )
+        self.assertEqual(r15.status_code, 200)
+        comb15 = r15.get_json()
+        self.assertEqual(comb15["cabecalho"]["bonus_atributo_nv15"], "constituicao")
+        self.assertEqual(int(comb15["atributos"]["atributos"]["constituicao"]["valor"]), con_antes + 1)
+
+        # 2. Combatente Nv. 18 -> 19 escolhendo Destreza (+1 permanente)
+        comb18 = subir_nivel_ficha_cc(comb15, novo_nivel=18, seed=33)
+        des_antes = int(comb18["atributos"]["atributos"]["destreza"]["valor"])
+        r19 = self.client.post(
+            "/api/cc/subir-nivel",
+            json={"ficha": comb18, "bonus_atributo_nv19_combatente": "destreza", "seed": 34},
+        )
+        self.assertEqual(r19.status_code, 200)
+        comb19 = r19.get_json()
+        self.assertEqual(comb19["cabecalho"]["bonus_atributo_nv19_combatente"], "destreza")
+        self.assertEqual(int(comb19["atributos"]["atributos"]["destreza"]["valor"]), des_antes + 1)
+
+        # 3. Lutador Nv. 19 -> 20 escolhendo arma de Maestria em Armas (cajado)
+        lut19 = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "lutador",
+                "nivel": 19,
+                "armas_ids": ["cajado"],
+                "seed": 41,
+            }
+        )
+        r20 = self.client.post(
+            "/api/cc/subir-nivel",
+            json={"ficha": lut19, "maestria_arma_id": "cajado", "seed": 42},
+        )
+        self.assertEqual(r20.status_code, 200)
+        lut20 = r20.get_json()
+        self.assertEqual(lut20["cabecalho"]["maestria_arma_id"], "cajado")
+        self.assertEqual(lut20["combate"]["lutador"]["maestria_arma_id"], "cajado")
+        atq_cajado = next(a for a in lut20["combate"]["ataques"] if a["id"] == "cajado")
+        self.assertEqual(atq_cajado["especializacao_bonus"], 1)
+
+        # 4. Presença do modal e fluxo JS na UI /cc
+        with self.client.get("/cc") as r_html:
+            self.assertEqual(r_html.status_code, 200)
+            html_txt = r_html.get_data(as_text=True)
+        for id_el in (
+            "cc-modal-epico-nivel",
+            "cc-epico-select-nv15",
+            "cc-epico-select-nv19",
+            "cc-epico-select-nv20",
+            "btn-cc-confirmar-epico-modal",
+        ):
+            self.assertIn(id_el, html_txt)
+
+        with self.client.get("/static/js/cc/app.js") as r_js:
+            self.assertEqual(r_js.status_code, 200)
+            js_txt = r_js.get_data(as_text=True)
+        self.assertIn("abrirModalEscolhasEpicasNivel", js_txt)
+        self.assertIn("continuarSubirNivelComEscolhasEpicas", js_txt)
+
 
 if __name__ == "__main__":
     unittest.main()

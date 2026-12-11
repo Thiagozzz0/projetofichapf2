@@ -1134,6 +1134,46 @@
       });
     });
 
+    function continuarSubirNivelComEscolhasEpicas(
+      adotarClasseApoioId = null,
+      espArmaIdOverride = null,
+      espAvancadaIdOverride = null
+    ) {
+      const ficha = estado.fichaAtual;
+      if (!ficha) return;
+      const cab = ficha.cabecalho || {};
+      const nvAtual = Number(cab.nivel) || 1;
+      const proxNv = nvAtual + 1;
+      const modoAtual = adotarClasseApoioId ? "classe_e_meia_tardia" : (cab.modo_classe || "simples");
+      const cidsAtual = adotarClasseApoioId
+        ? [cab.classe_id, adotarClasseApoioId]
+        : (cab.classes_ids || [cab.classe_id]);
+      const ehMeia = modoAtual === "classe_e_meia" || modoAtual === "classe_e_meia_tardia";
+      const comoApoioComb = ehMeia && cidsAtual.length >= 2 && cidsAtual[1] === "combatente";
+      const comoApoioLut = ehMeia && cidsAtual.length >= 2 && cidsAtual[1] === "lutador";
+
+      const precisaNv15 = nvAtual < 15 && proxNv >= 15 && !cab.bonus_atributo_nv15;
+      const precisaNv19Comb =
+        cidsAtual.includes("combatente") && !comoApoioComb && nvAtual < 19 && proxNv >= 19;
+      const precisaNv20Lut =
+        cidsAtual.includes("lutador") && !comoApoioLut && nvAtual < 20 && proxNv >= 20 && !cab.maestria_arma_id;
+
+      if (precisaNv15 || precisaNv19Comb || precisaNv20Lut) {
+        abrirModalEscolhasEpicasNivel({
+          ficha,
+          proxNv,
+          cidsAtual,
+          precisaNv15,
+          precisaNv19Comb,
+          precisaNv20Lut,
+          aoConfirmar: (escolhasEpicas) =>
+            executarSubirNivel(adotarClasseApoioId, espArmaIdOverride, espAvancadaIdOverride, escolhasEpicas),
+        });
+        return;
+      }
+      executarSubirNivel(adotarClasseApoioId, espArmaIdOverride, espAvancadaIdOverride, null);
+    }
+
     function executarSubirNivelComEspecializacao(adotarClasseApoioId = null) {
       if (!estado.fichaAtual) return;
       const cab = estado.fichaAtual.cabecalho || {};
@@ -1165,14 +1205,19 @@
           slotInicial: precisaEscolherAvancada ? 2 : 1,
           arma1Inicial: cab.especializacao_arma_id || "",
           arma2Inicial: cab.especializacao_arma_avancada_id || cab.especializacao_arma_id || "",
-          aoConfirmar: (a1, a2) => executarSubirNivel(adotarClasseApoioId, a1, a2),
+          aoConfirmar: (a1, a2) => continuarSubirNivelComEscolhasEpicas(adotarClasseApoioId, a1, a2),
         });
         return;
       }
-      executarSubirNivel(adotarClasseApoioId);
+      continuarSubirNivelComEscolhasEpicas(adotarClasseApoioId);
     }
 
-    async function executarSubirNivel(adotarClasseApoioId = null, espArmaIdOverride = null, espAvancadaIdOverride = null) {
+    async function executarSubirNivel(
+      adotarClasseApoioId = null,
+      espArmaIdOverride = null,
+      espAvancadaIdOverride = null,
+      escolhasEpicas = null
+    ) {
       if (!estado.fichaAtual) return;
       const btnSubir = document.getElementById("btn-cc-subir-nivel");
       const btnConfirmarApoio = document.getElementById("btn-cc-confirmar-adotar-apoio");
@@ -1193,6 +1238,15 @@
         }
         if (espAvancadaIdOverride) {
           bodyReq.especializacao_arma_avancada_id = espAvancadaIdOverride;
+        }
+        if (escolhasEpicas && escolhasEpicas.bonus_atributo_nv15) {
+          bodyReq.bonus_atributo_nv15 = escolhasEpicas.bonus_atributo_nv15;
+        }
+        if (escolhasEpicas && escolhasEpicas.bonus_atributo_nv19_combatente) {
+          bodyReq.bonus_atributo_nv19_combatente = escolhasEpicas.bonus_atributo_nv19_combatente;
+        }
+        if (escolhasEpicas && escolhasEpicas.maestria_arma_id) {
+          bodyReq.maestria_arma_id = escolhasEpicas.maestria_arma_id;
         }
         const resp = await fetch("/api/cc/subir-nivel", {
           method: "POST",
@@ -1537,6 +1591,7 @@
 
     const _IDS_MUNICAO_SEM_ESP = new Set(["flecha", "flecha_prata", "virote"]);
     let _espModalContexto = null;
+    let _epicoModalContexto = null;
 
     function obterContextoCombatente(override = null) {
       const modo = override?.modo_classe || estado.modo_classe || "simples";
@@ -1855,6 +1910,101 @@
       _espModalContexto = null;
     }
 
+    function abrirModalEscolhasEpicasNivel(opcoes = {}) {
+      const modal = document.getElementById("cc-modal-epico-nivel");
+      const tituloEl = document.getElementById("cc-epico-modal-titulo");
+      const secNv15 = document.getElementById("cc-epico-sec-nv15");
+      const selNv15 = document.getElementById("cc-epico-select-nv15");
+      const secNv19 = document.getElementById("cc-epico-sec-nv19");
+      const selNv19 = document.getElementById("cc-epico-select-nv19");
+      const secNv20 = document.getElementById("cc-epico-sec-nv20");
+      const selNv20 = document.getElementById("cc-epico-select-nv20");
+      if (!modal) {
+        if (typeof opcoes.aoConfirmar === "function") opcoes.aoConfirmar(null);
+        return;
+      }
+
+      const ficha = opcoes.ficha || estado.fichaAtual || {};
+      const attrsMapa = ficha.atributos?.atributos || {};
+      const precisaNv15 = Boolean(opcoes.precisaNv15);
+      const precisaNv19Comb = Boolean(opcoes.precisaNv19Comb);
+      const precisaNv20Lut = Boolean(opcoes.precisaNv20Lut);
+
+      if (tituloEl) {
+        tituloEl.textContent = `★ Escolha Épica — Nível ${Number(opcoes.proxNv) || ""}`;
+      }
+
+      if (secNv15) secNv15.classList.toggle("oculto", !precisaNv15);
+      if (precisaNv15 && selNv15) {
+        const primarios = ORDEM_ATRIBUTOS.filter((aid) => Boolean(attrsMapa[aid]?.primario));
+        const cidPrinc = opcoes.cidsAtual?.[0] || ficha.cabecalho?.classe_id;
+        const clsPrinc = (estado.opcoes?.classes || []).find((c) => c.id === cidPrinc);
+        const attrPrinc = clsPrinc?.atributo_principal || primarios[0] || "forca";
+        const optsNv15 = primarios.length ? primarios : [attrPrinc];
+        selNv15.innerHTML = optsNv15
+          .map((aid) => {
+            const nomeAttr = NOMES_ATRIBUTOS[aid] || aid;
+            const valAtual = Number(attrsMapa[aid]?.valor ?? 10);
+            const tag = aid === attrPrinc ? " — padrão da classe" : "";
+            return `<option value="${escapeHtml(aid)}">${escapeHtml(nomeAttr)} (${valAtual} → ${valAtual + 1}, +1 permanente${tag})</option>`;
+          })
+          .join("");
+        selNv15.value = optsNv15.includes(attrPrinc) ? attrPrinc : optsNv15[0];
+      }
+
+      if (secNv19) secNv19.classList.toggle("oculto", !precisaNv19Comb);
+      if (precisaNv19Comb && selNv19) {
+        selNv19.innerHTML = ["forca", "destreza"]
+          .map((aid) => {
+            const nomeAttr = NOMES_ATRIBUTOS[aid] || aid;
+            const valAtual = Number(attrsMapa[aid]?.valor ?? 10);
+            return `<option value="${escapeHtml(aid)}">${escapeHtml(nomeAttr)} (${valAtual} → ${valAtual + 1}, +1 permanente)</option>`;
+          })
+          .join("");
+        selNv19.value = "forca";
+      }
+
+      if (secNv20) secNv20.classList.toggle("oculto", !precisaNv20Lut);
+      if (precisaNv20Lut && selNv20) {
+        const clsLut = (estado.opcoes?.classes || []).find((c) => c.id === "lutador");
+        const armasPermitidas = new Set(
+          (clsLut?.proficiencias_ids?.armas || []).filter((id) => !_IDS_MUNICAO_SEM_ESP.has(id))
+        );
+        const eq = estado.opcoes?.equipamentos || {};
+        const armasLista = [...(eq.armas_corpo_a_corpo || []), ...(eq.armas_projeteis || [])]
+          .filter((a) => armasPermitidas.has(a.id))
+          .sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
+        selNv20.innerHTML =
+          '<option value="">Automática (arma equipada / padrão)</option>' +
+          armasLista
+            .map((a) => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.nome)}</option>`)
+            .join("");
+        const eqArmas = ficha.equipamentos?.armas || [];
+        const armaEq = eqArmas.find((a) => a && armasPermitidas.has(a.id));
+        selNv20.value = armaEq ? armaEq.id : "";
+      }
+
+      _epicoModalContexto = {
+        precisaNv15,
+        precisaNv19Comb,
+        precisaNv20Lut,
+        aoConfirmar: typeof opcoes.aoConfirmar === "function" ? opcoes.aoConfirmar : null,
+      };
+
+      modal.hidden = false;
+      modal.classList.remove("oculto");
+      const primeiroFoco = precisaNv15 ? selNv15 : precisaNv19Comb ? selNv19 : selNv20;
+      primeiroFoco?.focus();
+    }
+
+    function fecharModalEscolhasEpicasNivel() {
+      const modal = document.getElementById("cc-modal-epico-nivel");
+      if (!modal) return;
+      modal.classList.add("oculto");
+      modal.hidden = true;
+      _epicoModalContexto = null;
+    }
+
     function maybeAbrirPopupEspecializacaoManual() {
       const formManual = document.getElementById("form-cc-gerador");
       if (!formManual || formManual.classList.contains("oculto")) return;
@@ -2066,6 +2216,37 @@
       }
       fecharModalEspecializacao();
       if (cb) cb(a1 || null, a2 || null);
+    });
+
+    document.getElementById("btn-cc-fechar-epico-modal")?.addEventListener("click", fecharModalEscolhasEpicasNivel);
+    document.getElementById("btn-cc-cancelar-epico-modal")?.addEventListener("click", fecharModalEscolhasEpicasNivel);
+    document.getElementById("cc-modal-epico-nivel")?.addEventListener("click", (e) => {
+      if (e.target && e.target.id === "cc-modal-epico-nivel") fecharModalEscolhasEpicasNivel();
+    });
+    document.getElementById("btn-cc-confirmar-epico-modal")?.addEventListener("click", () => {
+      if (!_epicoModalContexto) return;
+      const ctx = _epicoModalContexto;
+      const escolhas = {};
+      if (ctx.precisaNv15) {
+        const val15 = document.getElementById("cc-epico-select-nv15")?.value || "";
+        if (val15) escolhas.bonus_atributo_nv15 = val15;
+      }
+      if (ctx.precisaNv19Comb) {
+        const val19 = document.getElementById("cc-epico-select-nv19")?.value || "forca";
+        escolhas.bonus_atributo_nv19_combatente = val19;
+      }
+      if (ctx.precisaNv20Lut) {
+        const val20 = document.getElementById("cc-epico-select-nv20")?.value || "";
+        if (val20) escolhas.maestria_arma_id = val20;
+      }
+      const cb = ctx.aoConfirmar;
+      fecharModalEscolhasEpicasNivel();
+      if (cb) cb(escolhas);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && _epicoModalContexto) {
+        fecharModalEscolhasEpicasNivel();
+      }
     });
 
     selDisp?.addEventListener("change", () => {

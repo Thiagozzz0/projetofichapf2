@@ -2099,3 +2099,29 @@ html[data-theme="dark"] .cc-ico-mochila-img {
     width: 100%;
   }
 }
+
+.cc-epico-modal-card {
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cc-epico-modal-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .cc-epico-modal-card .cc-campo select {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  #btn-cc-cancelar-epico-modal,
+  #btn-cc-confirmar-epico-modal {
+    width: 100%;
+    min-height: 44px;
+  }
+}

@@ -29,10 +29,3 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 - [ ] **Gerador Rápido de Lacaios, NPCs e Monstros** *(Backlog)*
   - Ferramenta de 1 clique para o Mestre gerar guardas, bandidos, cultistas ou NPCs comuns com estatísticas SIEGE, armas e PV prontos para combate.
-
----
-
-## 4. Inconsistências (Auditoria Raças, Combate & Progressão)
-
-- [ ] **Botão "+ Subir de Nível" da ficha pronta sem prompts de escolhas épicas (Nv. 15, 19 e 20)** (`static/js/cc/app.js`)
-  - Permitir escolher na evolução direta pela ficha pronta: qual Atributo Primário recebe `+1` no Nv. 15, `FOR`/`DES` no Nv. 19 (Combatente) e arma de *Maestria em Armas* no Nv. 20 (Lutador).

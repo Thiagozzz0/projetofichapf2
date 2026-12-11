@@ -675,6 +675,43 @@
     </div>
   </div>
 
+  <div id="cc-modal-epico-nivel" class="cc-modal-backdrop oculto nao-imprimir" role="dialog" aria-modal="true" aria-labelledby="cc-epico-modal-titulo" hidden>
+    <div class="cc-modal-card cc-epico-modal-card">
+      <div class="cc-modal-header">
+        <div>
+          <h2 id="cc-epico-modal-titulo">★ Escolha Épica — Evolução de Nível</h2>
+          <p id="cc-epico-modal-subtitulo" class="cc-nota" style="margin: 2px 0 0">Defina os bônus permanentes desbloqueados neste marco de nível antes de concluir a evolução.</p>
+        </div>
+        <button type="button" id="btn-cc-fechar-epico-modal" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar escolhas épicas">✕ Fechar</button>
+      </div>
+
+      <div class="cc-epico-modal-corpo">
+        <div id="cc-epico-sec-nv15" class="cc-campo oculto">
+          <label for="cc-epico-select-nv15">Melhoria Épica de Atributo (Nv. 15 — +1 permanente)</label>
+          <select id="cc-epico-select-nv15"></select>
+          <p class="cc-nota">Concedida uma única vez no 15º nível, obrigatoriamente em um Atributo Primário da ficha.</p>
+        </div>
+
+        <div id="cc-epico-sec-nv19" class="cc-campo oculto">
+          <label for="cc-epico-select-nv19">Bônus de Atributo do Combatente (Nv. 19 — +1 permanente)</label>
+          <select id="cc-epico-select-nv19"></select>
+          <p class="cc-nota">Combatente no 19º nível recebe +1 permanente em Força ou Destreza (acumula com o Nv. 15).</p>
+        </div>
+
+        <div id="cc-epico-sec-nv20" class="cc-campo oculto">
+          <label for="cc-epico-select-nv20">Maestria em Armas do Lutador (Nv. 20 — +1 ataque / +1 dano)</label>
+          <select id="cc-epico-select-nv20"></select>
+          <p class="cc-nota">Escolha a arma favorita do Lutador para receber +1 permanente nas jogadas de ataque e dano.</p>
+        </div>
+      </div>
+
+      <div class="cc-esp-modal-rodape">
+        <button type="button" id="btn-cc-cancelar-epico-modal" class="cc-btn cc-btn-secundario">Cancelar</button>
+        <button type="button" id="btn-cc-confirmar-epico-modal" class="cc-btn cc-btn-primario">✓ Confirmar e Subir de Nível</button>
+      </div>
+    </div>
+  </div>
+
   <script src="{{ url_for('static', filename='js/shared/tema.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/estado.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/atributos.js') }}?v={{ asset_v }}"></script>
