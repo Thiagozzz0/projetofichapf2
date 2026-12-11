@@ -228,6 +228,19 @@ def resolver_treinamento_armas_elfo(
 
 IDS_MUNICAO: frozenset[str] = frozenset({"flecha", "flecha_prata", "virote"})
 _IDS_MUNICAO_SEM_ESPECIALIZACAO: frozenset[str] = IDS_MUNICAO
+IDS_PROJETEIS_SEM_FOR_DANO: frozenset[str] = frozenset(
+    {
+        "arco_longo",
+        "arco_longo_composto",
+        "arco_curto",
+        "arco_curto_composto",
+        "besta_leve",
+        "besta_de_mao",
+        "besta_pesada",
+        "funda",
+        "zarabatana",
+    }
+)
 
 
 def calcular_ataques(
@@ -257,8 +270,8 @@ def calcular_ataques(
         cat = arma.get("categoria", "")
         is_projetil = cat == "armas_projeteis"
         mod_atq = mod_des if is_projetil else mod_for
-        # Armas de arremesso / corpo a corpo somam FOR no dano; projéteis (arcos/bestas) não somam FOR
-        mod_dano = 0 if is_projetil else mod_for
+        # Armas de arremesso / corpo a corpo somam FOR no dano; projéteis mecânicos/sopro não somam FOR
+        mod_dano = 0 if arma["id"] in IDS_PROJETEIS_SEM_FOR_DANO else mod_for
         bonus_esp = int((bonus_por_arma or {}).get(arma["id"], 0))
         bonus_atq_extra = int((bonus_ataque_por_arma or {}).get(arma["id"], 0))
         var_atq_total = int(bonus_var) + bonus_esp + bonus_atq_extra

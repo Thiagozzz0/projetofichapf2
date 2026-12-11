@@ -673,6 +673,80 @@ class TestMotorCC(unittest.TestCase):
             ["arco_longo", "besta_leve"],
         )
 
+    def test_calcular_ataques_armas_arremesso_aplicam_for_no_dano(self) -> None:
+        from motor.motor_cc.combate import calcular_ataques
+
+        catalogo = mapa_todos_equipamentos()
+        arremesso_ids = ("dardo", "arpao", "aclis", "boleadeira", "azagaia", "pedra")
+        mecanicos_ids = (
+            "arco_longo",
+            "arco_longo_composto",
+            "arco_curto",
+            "arco_curto_composto",
+            "besta_leve",
+            "besta_de_mao",
+            "besta_pesada",
+            "funda",
+            "zarabatana",
+        )
+
+        # 1. Arremesso com FOR positiva (+2) e DES (+1)
+        armas_arremesso = [catalogo[aid] for aid in arremesso_ids]
+        atqs_pos = {a["id"]: a for a in calcular_ataques(armas=armas_arremesso, bpa=1, mod_for=2, mod_des=1)}
+        for aid in arremesso_ids:
+            a = atqs_pos[aid]
+            self.assertEqual(a["tipo"], "distancia")
+            self.assertEqual(a["mod_ataque"], 1)
+            self.assertEqual(a["mod_dano"], 2)
+            self.assertEqual(a["total_dano"], f"{catalogo[aid]['dano']}+2")
+
+        # 2. Arremesso com FOR negativa (-1) e DES (+2)
+        atqs_neg = {a["id"]: a for a in calcular_ataques(armas=armas_arremesso, bpa=1, mod_for=-1, mod_des=2)}
+        for aid in arremesso_ids:
+            a = atqs_neg[aid]
+            self.assertEqual(a["tipo"], "distancia")
+            self.assertEqual(a["mod_ataque"], 2)
+            self.assertEqual(a["mod_dano"], -1)
+            self.assertEqual(a["total_dano"], f"{catalogo[aid]['dano']}-1")
+
+        # 3. Projéteis mecânicos e de sopro continuam com mod_dano = 0
+        armas_mec = [catalogo[aid] for aid in mecanicos_ids]
+        atqs_mec = {a["id"]: a for a in calcular_ataques(armas=armas_mec, bpa=1, mod_for=3, mod_des=2)}
+        for aid in mecanicos_ids:
+            a = atqs_mec[aid]
+            self.assertEqual(a["tipo"], "distancia")
+            self.assertEqual(a["mod_ataque"], 2)
+            self.assertEqual(a["mod_dano"], 0)
+            self.assertEqual(a["total_dano"], str(catalogo[aid]["dano"]))
+
+        # 4. Integração em gerar_ficha_cc com FOR +2 (16)
+        ficha = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 1,
+                "metodo_geracao": "distribuido_62",
+                "atributos_base": {
+                    "forca": 16,
+                    "destreza": 14,
+                    "constituicao": 10,
+                    "inteligencia": 8,
+                    "sabedoria": 7,
+                    "carisma": 7,
+                },
+                "ouro_manual_po": 200,
+                "armas_ids": ["arpao", "dardo", "arco_longo"],
+                "seed": 99,
+            }
+        )
+        por_id = {a["id"]: a for a in ficha["combate"]["ataques"]}
+        self.assertEqual(por_id["arpao"]["mod_dano"], 2)
+        self.assertEqual(por_id["arpao"]["total_dano"], "1d6+2")
+        self.assertEqual(por_id["dardo"]["mod_dano"], 2)
+        self.assertEqual(por_id["dardo"]["total_dano"], "1d3+2")
+        self.assertEqual(por_id["arco_longo"]["mod_dano"], 0)
+        self.assertEqual(por_id["arco_longo"]["total_dano"], "1d6")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -34,7 +34,5 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 ## 4. Inconsistências (Auditoria Raças, Combate & Progressão)
 
-- [ ] **Armas de arremesso em `armas_projeteis` (`dardo`, `arpao`, `aclis`, `boleadeira`) zerando FOR no dano** (`motor/motor_cc/combate.py`)
-  - Aplicar o modificador de `Força` no dano de armas de arremesso, mantendo `mod_dano = 0` apenas para projéteis mecânicos/sopro (arcos, bestas, funda, zarabatana).
 - [ ] **Botão "+ Subir de Nível" da ficha pronta sem prompts de escolhas épicas (Nv. 15, 19 e 20)** (`static/js/cc/app.js`)
   - Permitir escolher na evolução direta pela ficha pronta: qual Atributo Primário recebe `+1` no Nv. 15, `FOR`/`DES` no Nv. 19 (Combatente) e arma de *Maestria em Armas* no Nv. 20 (Lutador).
