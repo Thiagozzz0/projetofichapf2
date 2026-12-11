@@ -226,6 +226,10 @@ def resolver_treinamento_armas_elfo(
     }
 
 
+IDS_MUNICAO: frozenset[str] = frozenset({"flecha", "flecha_prata", "virote"})
+_IDS_MUNICAO_SEM_ESPECIALIZACAO: frozenset[str] = IDS_MUNICAO
+
+
 def calcular_ataques(
     armas: list[dict[str, Any]],
     bpa: int,
@@ -240,6 +244,8 @@ def calcular_ataques(
     grupos: dict[str, dict[str, Any]] = {}
     for arma in armas:
         aid = arma["id"]
+        if aid in IDS_MUNICAO:
+            continue
         if aid not in grupos:
             grupos[aid] = {"arma": arma, "qtd": 0}
         grupos[aid]["qtd"] += 1
@@ -292,9 +298,6 @@ def calcular_ataques(
             }
         )
     return resultado
-
-
-_IDS_MUNICAO_SEM_ESPECIALIZACAO: frozenset[str] = frozenset({"flecha", "flecha_prata", "virote"})
 
 
 def obter_armas_elegiveis_especializacao(

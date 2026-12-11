@@ -493,6 +493,8 @@ class TestMotorCC(unittest.TestCase):
         # Arco Curto (30 po = 3000 pc) + 20 Flechas (200 pc) + 5 Rações (250 pc) + 3 Tochas (3 pc) = 3453 pc
         self.assertEqual(eq["custo_total_pc"], 3453)
         self.assertEqual(eq["moedas_restantes"]["total_pc"], 1000 - 3453)
+        # Ataques da ficha com arco e flechas listam apenas o arco (sem flecha)
+        self.assertEqual([a["id"] for a in ficha["combate"]["ataques"]], ["arco_curto"])
 
         # Apenas 5 rações + 3 tochas sem arco para validar saldo positivo exato
         ficha_saldo = gerar_ficha_cc(
@@ -519,11 +521,9 @@ class TestMotorCC(unittest.TestCase):
         self.assertEqual(resumo_por_id["flecha"]["nome"], "Flecha: 20")
         self.assertEqual(resumo_por_id["flecha"]["quantidade"], 20)
 
-        # Ataques agrupam flechas em uma única entrada
+        # Munições isoladas não entram na tabela de ataques, permanecendo apenas no inventário
         atqs = ficha_saldo["combate"]["ataques"]
-        self.assertEqual(len(atqs), 1)
-        self.assertEqual(atqs[0]["nome"], "Flecha: 20")
-        self.assertEqual(atqs[0]["quantidade"], 20)
+        self.assertEqual(atqs, [])
 
         # Exportadores exibem o formato agrupado "Ração de Viagem: 5" e "Tocha: 3"
         txt = exportar_ficha_cc_txt(ficha_saldo)
@@ -618,6 +618,60 @@ class TestMotorCC(unittest.TestCase):
         ouro = obter_ouro_inicial("combatente", modo="rolar", seed=None)
         self.assertGreaterEqual(ouro["inicial_po"], 30)
         self.assertLessEqual(ouro["inicial_po"], 240)
+
+    def test_calcular_ataques_filtra_municoes_e_agrupa_armas(self) -> None:
+        from motor.motor_cc.combate import calcular_ataques
+        from motor.motor_cc.exportacao import exportar_ficha_cc_txt
+        from motor.motor_cc.progressao import subir_nivel_ficha_cc
+
+        catalogo = mapa_todos_equipamentos()
+        armas_entrada = [
+            catalogo["adaga"],
+            catalogo["adaga"],
+            catalogo["arco_longo"],
+            catalogo["flecha"],
+            catalogo["flecha_prata"],
+            catalogo["virote"],
+        ]
+        ataques_dir = calcular_ataques(armas=armas_entrada, bpa=2, mod_for=1, mod_des=2)
+        self.assertEqual([a["id"] for a in ataques_dir], ["adaga", "arco_longo"])
+        self.assertEqual(ataques_dir[0]["nome"], "Adaga: 2")
+        self.assertEqual(ataques_dir[0]["quantidade"], 2)
+
+        ficha = gerar_ficha_cc(
+            {
+                "raca_id": "humano",
+                "classe_id": "combatente",
+                "nivel": 1,
+                "ouro_manual_po": 200,
+                "armas_ids": [
+                    {"id": "arco_longo", "quantidade": 1},
+                    {"id": "besta_leve", "quantidade": 1},
+                    {"id": "flecha", "quantidade": 20},
+                    {"id": "flecha_prata", "quantidade": 2},
+                    {"id": "virote", "quantidade": 12},
+                ],
+                "seed": 77,
+            }
+        )
+        ids_ataques = [a["id"] for a in ficha["combate"]["ataques"]]
+        self.assertEqual(ids_ataques, ["arco_longo", "besta_leve"])
+        for mid in ("flecha", "flecha_prata", "virote"):
+            self.assertNotIn(mid, ids_ataques)
+
+        resumo_ids = {it["id"] for it in ficha["equipamentos"]["todos_itens_resumo"]}
+        self.assertTrue({"flecha", "flecha_prata", "virote"}.issubset(resumo_ids))
+
+        txt = exportar_ficha_cc_txt(ficha)
+        self.assertIn("Flecha: 20", txt)
+        self.assertNotIn("como Arco", txt)
+        self.assertNotIn("como Besta", txt)
+
+        ficha_nv2 = subir_nivel_ficha_cc(ficha, seed=78)
+        self.assertEqual(
+            [a["id"] for a in ficha_nv2["combate"]["ataques"]],
+            ["arco_longo", "besta_leve"],
+        )
 
 
 if __name__ == "__main__":
