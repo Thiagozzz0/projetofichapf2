@@ -29,6 +29,7 @@ from motor.motor_cc.dados import (
     carregar_equipamentos,
     carregar_listas_magias,
     carregar_multiclasse,
+    carregar_nomes_titulos,
     listar_classes,
     listar_disposicoes,
     listar_racas,
@@ -44,6 +45,8 @@ from motor.motor_cc.conceitos import (
     PAPEIS_PROCEDURAIS,
     formatar_resumo_conceito_cc,
     obter_papel_classe,
+    sortear_nome_cc,
+    sortear_titulo_cc,
 )
 from motor.motor_cc.equipamentos import (
     IDS_CORPO_CINTO,
@@ -141,6 +144,7 @@ def obter_opcoes_criacao() -> dict[str, Any]:
         "disposicoes": list(listar_disposicoes()),
         "equipamentos": equipamentos_por_categoria,
         "listas_magias": carregar_listas_magias(),
+        "nomes_titulos": carregar_nomes_titulos(),
     }
 
 
@@ -556,7 +560,13 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     disp_nome = disp_obj["nome"] if disp_obj else disp_id
 
     nome_raw = str(payload.get("nome") or "").strip()
-    nome_final = nome_raw or rng.choice(NOMES_POR_RACA.get(raca_id, NOMES_POR_RACA["humano"]))
+    if not nome_raw or eh_aleatorio(nome_raw):
+        nome_final = sortear_nome_cc(classe_id, rng)
+    else:
+        nome_final = nome_raw
+
+    titulos_raw = str(payload.get("titulos") or "").strip()
+    titulos_final = sortear_titulo_cc(classe_id, rng) if eh_aleatorio(titulos_raw) else titulos_raw
 
     idiomas = _resolver_idiomas(
         raca=raca,
@@ -591,7 +601,7 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         "sistema": "Castles & Crusades (1ª Edição Brasileira)",
         "cabecalho": {
             "nome": nome_final,
-            "titulos": str(payload.get("titulos") or "").strip(),
+            "titulos": titulos_final,
             "jogador": str(payload.get("jogador") or "").strip(),
             "raca_id": raca_id,
             "raca_nome": raca["nome"],

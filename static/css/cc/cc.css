@@ -526,6 +526,29 @@ h1, h2, h3, .cc-titulo-serif {
   font-size: 1rem;
 }
 
+.cc-input-com-dado {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.cc-input-com-dado input[type="text"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.cc-btn-dado-inline {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 10px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
 /* Métodos de atributos */
 .cc-metodos-grid {
   display: grid;

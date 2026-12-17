@@ -105,6 +105,8 @@
     auto_completar_feiticos: true,
     feiticos_escolhidos: {},
     feiticos_por_classe: {},
+    nomeEditadoManualmente: false,
+    tituloEditadoManualmente: false,
     fichaAtual: null,
   };
 

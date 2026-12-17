@@ -48,6 +48,10 @@ def carregar_estrutura_ficha() -> dict[str, Any]:
     return _ler_json("estrutura_ficha.json")
 
 
+def carregar_nomes_titulos() -> dict[str, Any]:
+    return _ler_json("nomes_titulos.json")
+
+
 @lru_cache(maxsize=1)
 def listar_classes() -> tuple[dict[str, Any], ...]:
     classes: list[dict[str, Any]] = []

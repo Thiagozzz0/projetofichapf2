@@ -44,6 +44,71 @@
     });
   }
 
+  function filtrarEntradasIdentidadePorClasse(chave, classeId) {
+    const catalogo = estado.opcoes?.nomes_titulos?.[chave] || [];
+    if (!catalogo.length) return [];
+    const cid = String(classeId || "").trim().toLowerCase();
+    const filtrados =
+      cid && cid !== "aleatorio"
+        ? catalogo
+            .filter(
+              (item) =>
+                item &&
+                item.texto &&
+                Array.isArray(item.classes) &&
+                item.classes.some((c) => String(c).trim().toLowerCase() === cid)
+            )
+            .map((item) => item.texto)
+        : [];
+    if (filtrados.length) return filtrados;
+    return catalogo.map((item) => item?.texto).filter(Boolean);
+  }
+
+  function sortearSemRepetir(lista, atual) {
+    if (!lista || !lista.length) return "";
+    const atualNorm = String(atual || "").trim();
+    const candidatas = lista.length > 1 ? lista.filter((x) => x !== atualNorm) : lista;
+    const pool = candidatas.length ? candidatas : lista;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function sortearNomeParaClasse(classeId, atual = "") {
+    const nomes = filtrarEntradasIdentidadePorClasse("nomes", classeId);
+    const sobrenomes = filtrarEntradasIdentidadePorClasse("sobrenomes", classeId);
+    if (!nomes.length && !sobrenomes.length) return "Aldric de Castelhano";
+    const atualStr = String(atual || "").trim();
+    for (let tentativa = 0; tentativa < 6; tentativa += 1) {
+      const pNome = nomes.length ? nomes[Math.floor(Math.random() * nomes.length)] : "Aldric";
+      const pSobre = sobrenomes.length ? sobrenomes[Math.floor(Math.random() * sobrenomes.length)] : "da Fronteira";
+      const completo = `${pNome} ${pSobre}`.trim();
+      if (!atualStr || completo !== atualStr || (nomes.length <= 1 && sobrenomes.length <= 1)) {
+        return completo;
+      }
+    }
+    const pNome = sortearSemRepetir(nomes, "");
+    const pSobre = sortearSemRepetir(sobrenomes, "");
+    return `${pNome || "Aldric"} ${pSobre || "da Fronteira"}`.trim();
+  }
+
+  function sortearTituloParaClasse(classeId, atual = "") {
+    const titulos = filtrarEntradasIdentidadePorClasse("titulos", classeId);
+    if (!titulos.length) return "";
+    return sortearSemRepetir(titulos, atual);
+  }
+
+  function aplicarIdentidadeAleatoriaParaClasse(classeId, { forcarNome = false, forcarTitulo = false } = {}) {
+    const inputNome = document.getElementById("cc-nome");
+    const inputTitulos = document.getElementById("cc-titulos");
+    if (inputNome && (forcarNome || !estado.nomeEditadoManualmente)) {
+      inputNome.value = sortearNomeParaClasse(classeId, forcarNome ? inputNome.value : "");
+      if (forcarNome) estado.nomeEditadoManualmente = false;
+    }
+    if (inputTitulos && (forcarTitulo || !estado.tituloEditadoManualmente)) {
+      inputTitulos.value = sortearTituloParaClasse(classeId, forcarTitulo ? inputTitulos.value : "");
+      if (forcarTitulo) estado.tituloEditadoManualmente = false;
+    }
+  }
+
   function obterClasseAtual() {
     return (estado.opcoes?.classes || []).find((c) => c.id === estado.classe_id) || null;
   }
@@ -618,8 +683,8 @@
           : null;
 
     return {
-      nome: document.getElementById("cc-nome")?.value || "Herói de C&C",
-      titulos: document.getElementById("cc-titulos")?.value || "",
+      nome: (document.getElementById("cc-nome")?.value || "").trim(),
+      titulos: (document.getElementById("cc-titulos")?.value || "").trim(),
       jogador: document.getElementById("cc-jogador")?.value || "",
       raca_id: estado.raca_id,
       linhagem_meio_elfo: estado.raca_id === "meio_elfo" ? estado.linhagem_meio_elfo : null,
@@ -1446,6 +1511,8 @@
       };
       setVal("cc-nome", pl.nome);
       setVal("cc-titulos", pl.titulos);
+      estado.nomeEditadoManualmente = false;
+      estado.tituloEditadoManualmente = false;
       setVal("cc-raca", estado.raca_id);
       setVal("cc-classe", estado.classe_id);
       setVal("cc-nivel", estado.nivel);
@@ -2035,6 +2102,28 @@
       estado.atributo_secundario_meio_elfo = e.target.value;
     });
 
+    document.getElementById("cc-nome")?.addEventListener("input", () => {
+      estado.nomeEditadoManualmente = true;
+    });
+
+    document.getElementById("cc-titulos")?.addEventListener("input", () => {
+      estado.tituloEditadoManualmente = true;
+    });
+
+    document.getElementById("btn-cc-sortear-nome")?.addEventListener("click", () => {
+      const inputNome = document.getElementById("cc-nome");
+      if (!inputNome) return;
+      inputNome.value = sortearNomeParaClasse(estado.classe_id, inputNome.value);
+      estado.nomeEditadoManualmente = false;
+    });
+
+    document.getElementById("btn-cc-sortear-titulo")?.addEventListener("click", () => {
+      const inputTitulos = document.getElementById("cc-titulos");
+      if (!inputTitulos) return;
+      inputTitulos.value = sortearTituloParaClasse(estado.classe_id, inputTitulos.value);
+      estado.tituloEditadoManualmente = false;
+    });
+
     selClasse?.addEventListener("change", () => {
       estado.classe_id = selClasse.value;
       estado.papel_classe = "";
@@ -2042,6 +2131,7 @@
       estado.feiticos_por_classe = {};
       limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
+      aplicarIdentidadeAleatoriaParaClasse(estado.classe_id, { forcarNome: false, forcarTitulo: false });
       maybeAbrirPopupEspecializacaoManual();
     });
 
@@ -2384,6 +2474,7 @@
     });
 
     // Renderizações iniciais
+    aplicarIdentidadeAleatoriaParaClasse(estado.classe_id, { forcarNome: true, forcarTitulo: true });
     atributosUI.renderizarMetodosAtributos();
     renderizarControlesModoClasse();
     renderizarPrimariosSIEGE();

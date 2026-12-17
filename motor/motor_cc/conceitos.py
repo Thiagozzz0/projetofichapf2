@@ -6,6 +6,7 @@ import random
 from typing import Any
 
 from motor.motor_cc.atributos import SIGLAS_ATRIBUTOS
+from motor.motor_cc.dados import carregar_nomes_titulos
 
 _VALORES_ALEATORIO = {"aleatorio", "aleatoria"}
 
@@ -946,6 +947,65 @@ NOMES_POR_RACA: dict[str, list[str]] = {
     "pequenino": ["Milo Pé-Leve", "Rosie Chá-Quente", "Cade Bolso-Fundo", "Lidda Sombra-Curta", "Perrin Colina-Verde", "Garret"],
     "humano": ["Aldric de Castelhano", "Rowan da Fronteira", "Elena Lâmina-Cinza", "Gareth Escudo-Fiel", "Valeria Corvo-Negro", "Cedric do Forte"],
 }
+
+
+def _filtrar_entradas_classe(chave: str, classe_id: str) -> list[str]:
+    """Filtra textos do catálogo `nomes_titulos.json` vinculados à classe (com fallback geral)."""
+    dados = carregar_nomes_titulos()
+    entradas = dados.get(chave) or []
+    cid = str(classe_id or "").strip().lower()
+    filtrados = [
+        str(item.get("texto") or "").strip()
+        for item in entradas
+        if isinstance(item, dict)
+        and str(item.get("texto") or "").strip()
+        and cid in {str(c).strip().lower() for c in (item.get("classes") or [])}
+    ]
+    if filtrados:
+        return filtrados
+    return [
+        str(item.get("texto") or "").strip()
+        for item in entradas
+        if isinstance(item, dict) and str(item.get("texto") or "").strip()
+    ]
+
+
+def listar_nomes_por_classe(classe_id: str) -> list[str]:
+    """Retorna os primeiros nomes vinculados à classe informada."""
+    return _filtrar_entradas_classe("nomes", classe_id)
+
+
+def listar_sobrenomes_por_classe(classe_id: str) -> list[str]:
+    """Retorna os sobrenomes vinculados à classe informada."""
+    return _filtrar_entradas_classe("sobrenomes", classe_id)
+
+
+def listar_titulos_por_classe(classe_id: str) -> list[str]:
+    """Retorna os títulos vinculados à classe informada."""
+    return _filtrar_entradas_classe("titulos", classe_id)
+
+
+def sortear_nome_cc(classe_id: str, rng: random.Random | None = None) -> str:
+    """Sorteia nome + sobrenome temáticos para a classe informada."""
+    r = rng or random.SystemRandom()
+    nomes = listar_nomes_por_classe(classe_id)
+    sobrenomes = listar_sobrenomes_por_classe(classe_id)
+    nome = r.choice(nomes) if nomes else "Aldric"
+    sobrenome = r.choice(sobrenomes) if sobrenomes else "da Fronteira"
+    return f"{nome} {sobrenome}"
+
+
+def sortear_titulo_cc(classe_id: str, rng: random.Random | None = None) -> str:
+    """Sorteia um título temático para a classe informada."""
+    r = rng or random.SystemRandom()
+    titulos = listar_titulos_por_classe(classe_id)
+    return r.choice(titulos) if titulos else "Aventureiro da Fronteira"
+
+
+def sortear_identidade_cc(classe_id: str, rng: random.Random | None = None) -> tuple[str, str]:
+    """Sorteia `(nome_completo, titulo)` temáticos para a classe informada."""
+    r = rng or random.SystemRandom()
+    return sortear_nome_cc(classe_id, r), sortear_titulo_cc(classe_id, r)
 
 _CLASSES_TIPICAS_MAPA: dict[str, str] = {
     "bárbaro": "barbaro",

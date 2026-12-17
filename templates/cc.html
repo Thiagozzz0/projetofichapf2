@@ -210,11 +210,17 @@
               <div class="cc-grid-3" style="margin-bottom: 12px">
                 <div class="cc-campo">
                   <label for="cc-nome">Nome do Personagem</label>
-                  <input type="text" id="cc-nome" value="Aldric de Castelhano" placeholder="Ex.: Sir Roland">
+                  <div class="cc-input-com-dado">
+                    <input type="text" id="cc-nome" value="" placeholder="Ex.: Aldric de Castelhano">
+                    <button type="button" id="btn-cc-sortear-nome" class="cc-btn cc-btn-secundario cc-btn-dado-inline" title="Sortear nome para a classe" aria-label="Sortear novo nome">🎲</button>
+                  </div>
                 </div>
                 <div class="cc-campo">
                   <label for="cc-titulos">Títulos</label>
-                  <input type="text" id="cc-titulos" placeholder="Ex.: Campeão da Fronteira">
+                  <div class="cc-input-com-dado">
+                    <input type="text" id="cc-titulos" value="" placeholder="Ex.: Campeão da Fronteira">
+                    <button type="button" id="btn-cc-sortear-titulo" class="cc-btn cc-btn-secundario cc-btn-dado-inline" title="Sortear título para a classe" aria-label="Sortear novo título">🎲</button>
+                  </div>
                 </div>
                 <div class="cc-campo">
                   <label for="cc-jogador">Jogador</label>

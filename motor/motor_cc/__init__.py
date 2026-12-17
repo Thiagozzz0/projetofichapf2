@@ -2,6 +2,7 @@
 
 from motor.motor_cc.atributos import METODOS_GERACAO, rolar_atributos
 from motor.motor_cc.combate import REGRAS_PV
+from motor.motor_cc.conceitos import sortear_identidade_cc, sortear_nome_cc, sortear_titulo_cc
 from motor.motor_cc.exportacao import (
     exportar_ficha_cc_docx,
     exportar_ficha_cc_pdf,
@@ -38,5 +39,8 @@ __all__ = [
     "obter_proficiencias_combinadas_cc",
     "rolar_atributos",
     "rolar_ouro_inicial_combinado",
+    "sortear_identidade_cc",
+    "sortear_nome_cc",
+    "sortear_titulo_cc",
     "subir_nivel_ficha_cc",
 ]
