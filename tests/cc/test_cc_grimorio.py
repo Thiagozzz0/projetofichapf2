@@ -205,6 +205,31 @@ class TestCCGrimorioInterativo(unittest.TestCase):
         avisos_excesso = [a for a in ficha_nv2.get("avisos", []) if "limite diário" in a]
         self.assertEqual(avisos_excesso, [])
 
+    def test_rota_cc_expoe_indice_magias_e_popup_detalhe(self) -> None:
+        """GET /cc deve expor o botão lateral livro-aberto, o Índice por classe e o pop-up com Voltar."""
+        resp = self.client.get("/cc")
+        self.assertEqual(resp.status_code, 200)
+        html = resp.get_data(as_text=True)
+
+        self.assertIn('id="btn-cc-indice-magias"', html)
+        self.assertIn("<svg", html)
+        self.assertIn('id="cc-modal-indice-magias"', html)
+        self.assertIn('id="cc-indice-classes-tabs"', html)
+        for cls_id in ("clerigo", "druida", "mago", "ilusionista"):
+            self.assertIn(f'data-ind-classe="{cls_id}"', html)
+        self.assertIn('id="cc-popup-magia-detalhe"', html)
+        self.assertIn('id="btn-cc-popup-magia-voltar"', html)
+        self.assertIn("indice_magias.js", html)
+
+        for cls_id in ("clerigo", "druida", "mago", "ilusionista"):
+            r_cls = self.client.get(f"/api/cc/magias?classe={cls_id}")
+            self.assertEqual(r_cls.status_code, 200)
+            dados_cls = r_cls.get_json()
+            self.assertGreater(dados_cls["total"], 30)
+            for mag in dados_cls["magias"]:
+                self.assertTrue(str(mag.get("nome") or "").strip())
+                self.assertTrue(str(mag.get("descricao") or "").strip())
+
 
 if __name__ == "__main__":
     unittest.main()
