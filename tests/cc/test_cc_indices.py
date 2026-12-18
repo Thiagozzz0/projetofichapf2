@@ -1,0 +1,56 @@
+"""Testes dos índices de consulta rápida (Classes e Dock Lateral/Mobile) em Castles & Crusades."""
+
+from __future__ import annotations
+
+import unittest
+
+from app import app
+
+
+class TestCCIndicesConsulta(unittest.TestCase):
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_api_cc_classes_retorna_13_classes_ordenadas_e_completas(self) -> None:
+        """GET /api/cc/classes deve retornar todas as 13 classes ordenadas com dados completos."""
+        resp = self.client.get("/api/cc/classes")
+        self.assertEqual(resp.status_code, 200)
+        dados = resp.get_json()
+        self.assertEqual(dados["total"], 13)
+        classes = dados["classes"]
+        self.assertEqual(len(classes), 13)
+
+        nomes = [c["nome"] for c in classes]
+        self.assertEqual(nomes, sorted(nomes, key=str.lower))
+
+        for cls in classes:
+            self.assertTrue(str(cls.get("id") or "").strip())
+            self.assertTrue(str(cls.get("nome") or "").strip())
+            self.assertTrue(str(cls.get("descricao") or "").strip())
+            self.assertIsInstance(cls.get("habilidades"), list)
+            self.assertIsInstance(cls.get("progressao"), list)
+            self.assertEqual(len(cls["progressao"]), 24)
+            self.assertIsInstance(cls.get("armas"), dict)
+            self.assertIsInstance(cls.get("armaduras"), dict)
+            self.assertIsInstance(cls.get("ouro_inicial"), dict)
+
+    def test_rota_cc_expoe_dock_e_indice_classes_com_popup_voltar(self) -> None:
+        """GET /cc deve expor o dock de índices, o botão de classes, o modal e o pop-up com Voltar."""
+        resp = self.client.get("/cc")
+        self.assertEqual(resp.status_code, 200)
+        html = resp.get_data(as_text=True)
+
+        self.assertIn('id="cc-indices-dock"', html)
+        self.assertIn('id="btn-cc-indice-magias"', html)
+        self.assertIn('id="btn-cc-indice-classes"', html)
+        self.assertIn('id="cc-modal-indice-classes"', html)
+        self.assertIn('id="cc-indice-classes-filtros"', html)
+        for grupo in ("todas", "marcial", "conjurador", "versatil"):
+            self.assertIn(f'data-ind-cls-grupo="{grupo}"', html)
+        self.assertIn('id="cc-popup-classe-detalhe"', html)
+        self.assertIn('id="btn-cc-popup-classe-voltar"', html)
+        self.assertIn("indice_classes.js", html)
+
+
+if __name__ == "__main__":
+    unittest.main()

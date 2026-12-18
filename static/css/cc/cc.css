@@ -2149,10 +2149,17 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 }
 
-/* Botão lateral (desktop) / flutuante (mobile) do Índice de Magias */
-.cc-indice-magias-fab {
+/* Dock lateral (desktop) / flutuante (mobile) de Índices */
+.cc-indices-dock {
   position: fixed;
   z-index: 950;
+  display: flex;
+  gap: 10px;
+}
+
+.cc-indice-fab,
+.cc-indice-magias-fab {
+  position: static;
   background: var(--cc-bg-card);
   color: var(--cc-text);
   border: 2px solid var(--cc-border-strong);
@@ -2171,20 +2178,28 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
 }
 
+.cc-indice-fab:hover,
 .cc-indice-magias-fab:hover {
   background: var(--cc-accent);
   color: var(--cc-ink-inverse);
 }
 
+.cc-indice-fab .cc-icone-grimorio,
 .cc-indice-magias-fab .cc-icone-grimorio {
   flex-shrink: 0;
 }
 
 @media (min-width: 1320px) {
-  .cc-indice-magias-fab {
+  .cc-indices-dock {
     top: 112px;
     right: max(18px, calc((100vw - 1180px) / 2 - 112px));
+    flex-direction: column;
     width: 94px;
+  }
+
+  .cc-indice-fab,
+  .cc-indice-magias-fab {
+    width: 100%;
     padding: 12px 8px;
     flex-direction: column;
     gap: 6px;
@@ -2195,19 +2210,39 @@ html[data-theme="dark"] .cc-ico-mochila-img {
 }
 
 @media (max-width: 1319px) {
-  .cc-indice-magias-fab {
+  .cc-indices-dock {
     right: 14px;
     bottom: calc(14px + env(safe-area-inset-bottom));
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100vw - 28px);
+    gap: 8px;
+  }
+
+  .cc-indice-fab,
+  .cc-indice-magias-fab {
     min-width: 48px;
     min-height: 48px;
-    padding: 10px 14px;
+    padding: 10px 12px;
     flex-direction: row;
-    gap: 8px;
-    font-size: 0.76rem;
+    gap: 7px;
+    font-size: 0.74rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .cc-indice-fab,
+  .cc-indice-magias-fab {
+    padding: 8px 10px;
+    font-size: 0.68rem;
+    gap: 5px;
   }
 }
 
 @media print {
+  .cc-indices-dock,
+  .cc-indice-fab,
   .cc-indice-magias-fab {
     display: none !important;
   }
@@ -2430,7 +2465,8 @@ html[data-theme="dark"] .cc-ico-mochila-img {
     display: none;
   }
 
-  #cc-indice-busca {
+  #cc-indice-busca,
+  #cc-indice-classes-busca {
     font-size: 16px;
   }
 
@@ -2456,11 +2492,93 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 
   #btn-cc-popup-magia-voltar,
-  #btn-cc-popup-magia-voltar-rodape {
+  #btn-cc-popup-magia-voltar-rodape,
+  #btn-cc-popup-classe-voltar,
+  #btn-cc-popup-classe-voltar-rodape {
     min-height: 44px;
   }
 
-  #btn-cc-popup-magia-voltar-rodape {
+  #btn-cc-popup-magia-voltar-rodape,
+  #btn-cc-popup-classe-voltar-rodape {
     width: 100%;
   }
+}
+
+/* Detalhes do Índice de Classes */
+.cc-classe-resumo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--cc-border);
+}
+
+.cc-classe-stat-box {
+  padding: 7px 9px;
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-bg-card);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cc-classe-stat-box span {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--cc-text-muted);
+}
+
+.cc-classe-stat-box strong {
+  font-size: 0.92rem;
+  color: var(--cc-text);
+}
+
+.cc-classe-secao-titulo {
+  margin: 14px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--cc-border-strong);
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.86rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cc-classe-hab-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cc-classe-hab-card {
+  padding: 8px 10px;
+  border: 1px solid var(--cc-border);
+  background: var(--cc-bg-card);
+  font-size: 0.92rem;
+}
+
+.cc-classe-hab-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cc-classe-prog-details {
+  margin-top: 12px;
+  border: 1px solid var(--cc-border-strong);
+  background: var(--cc-bg-card);
+  padding: 8px 10px;
+}
+
+.cc-classe-prog-details summary {
+  cursor: pointer;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
 }

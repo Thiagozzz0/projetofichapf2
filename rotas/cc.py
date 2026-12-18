@@ -19,7 +19,7 @@ from motor.motor_cc import (
     rolar_ouro_inicial_combinado,
     subir_nivel_ficha_cc,
 )
-from motor.motor_cc.dados import listar_magias
+from motor.motor_cc.dados import carregar_equipamentos, listar_classes, listar_magias
 from .comum import criar_resposta_download, extrair_payload
 
 bp_cc = Blueprint("cc", __name__)
@@ -59,6 +59,19 @@ def cc_index():
 def api_cc_opcoes():
     """Retorna todas as opções de criação de personagens de Castles & Crusades."""
     return jsonify(obter_opcoes_criacao())
+
+
+@bp_cc.get("/api/cc/classes")
+def api_cc_classes():
+    """Retorna o catálogo completo das 13 classes de C&C (descrição, proficiências, habilidades e progressão)."""
+    ouro_mapa = carregar_equipamentos().get("moedas", {}).get("ouro_inicial_por_classe", {})
+    classes_lista: list[dict[str, Any]] = []
+    for cls in listar_classes():
+        copia = dict(cls)
+        copia["ouro_inicial"] = ouro_mapa.get(cls["id"])
+        classes_lista.append(copia)
+    classes_lista.sort(key=lambda c: str(c.get("nome") or "").lower())
+    return jsonify({"total": len(classes_lista), "classes": classes_lista}), 200
 
 
 @bp_cc.get("/api/cc/magias")

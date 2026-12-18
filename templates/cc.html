@@ -566,20 +566,36 @@
     <section id="cc-ficha-pronta" class="cc-ficha-pronta oculto" aria-live="polite"></section>
   </main>
 
-  <button
-    type="button"
-    id="btn-cc-indice-magias"
-    class="cc-indice-magias-fab nao-imprimir"
-    title="Abrir Índice de Magias por Classe"
-    aria-label="Abrir Índice de Magias de Castles &amp; Crusades"
-  >
-    <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v16.5H4.5A2.5 2.5 0 0 0 2 21V5.5z" />
-      <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v16.5h7.5A2.5 2.5 0 0 1 22 21V5.5z" />
-      <path d="M5.5 7.5h3.5M5.5 11h3.5M5.5 14.5h2.5M15 7.5h3.5M15 11h3.5M15 14.5h2.5" />
-    </svg>
-    <span>Índice de Magias</span>
-  </button>
+  <div id="cc-indices-dock" class="cc-indices-dock nao-imprimir" aria-label="Índices de Consulta Rápida">
+    <button
+      type="button"
+      id="btn-cc-indice-magias"
+      class="cc-indice-fab cc-indice-magias-fab"
+      title="Abrir Índice de Magias por Classe"
+      aria-label="Abrir Índice de Magias de Castles &amp; Crusades"
+    >
+      <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v16.5H4.5A2.5 2.5 0 0 0 2 21V5.5z" />
+        <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v16.5h7.5A2.5 2.5 0 0 1 22 21V5.5z" />
+        <path d="M5.5 7.5h3.5M5.5 11h3.5M5.5 14.5h2.5M15 7.5h3.5M15 11h3.5M15 14.5h2.5" />
+      </svg>
+      <span>Índice de Magias</span>
+    </button>
+
+    <button
+      type="button"
+      id="btn-cc-indice-classes"
+      class="cc-indice-fab"
+      title="Abrir Índice de Classes (13 classes oficiais)"
+      aria-label="Abrir Índice de Classes de Castles &amp; Crusades"
+    >
+      <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2.5L4.5 5.5v6c0 5.1 3.2 8.9 7.5 10 4.3-1.1 7.5-4.9 7.5-10v-6L12 2.5z" />
+        <path d="M12 6.5v10M8.5 10.5h7" />
+      </svg>
+      <span>Índice de Classes</span>
+    </button>
+  </div>
 
   <div id="cc-modal-indice-magias" class="cc-modal-backdrop oculto nao-imprimir" role="dialog" aria-modal="true" aria-labelledby="cc-indice-magias-titulo" hidden>
     <div class="cc-modal-card cc-indice-modal-card">
@@ -641,6 +657,55 @@
       <div id="cc-popup-magia-corpo" class="cc-popup-magia-corpo"></div>
       <div class="cc-esp-modal-rodape">
         <button type="button" id="btn-cc-popup-magia-voltar-rodape" class="cc-btn cc-btn-primario">← Voltar ao Índice</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cc-modal-indice-classes" class="cc-modal-backdrop oculto nao-imprimir" role="dialog" aria-modal="true" aria-labelledby="cc-indice-classes-titulo" hidden>
+    <div class="cc-modal-card cc-indice-modal-card">
+      <div class="cc-modal-header">
+        <div class="cc-indice-modal-titulo-wrap">
+          <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.5L4.5 5.5v6c0 5.1 3.2 8.9 7.5 10 4.3-1.1 7.5-4.9 7.5-10v-6L12 2.5z" />
+            <path d="M12 6.5v10M8.5 10.5h7" />
+          </svg>
+          <div>
+            <h2 id="cc-indice-classes-titulo">Índice de Classes — Castles &amp; Crusades</h2>
+            <p class="cc-nota cc-indice-subtitulo" style="margin: 2px 0 0">Consulte todas as 13 classes do Livro do Jogador. Toque em uma classe para ver habilidades, proficiências e progressão.</p>
+          </div>
+        </div>
+        <button type="button" id="btn-cc-fechar-indice-classes" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar Índice de Classes">✕ Fechar</button>
+      </div>
+
+      <div id="cc-indice-classes-filtros" class="cc-indice-classes-tabs" role="tablist" aria-label="Filtrar classes por arquétipo">
+        <button type="button" class="cc-loja-tab ativo" role="tab" aria-selected="true" data-ind-cls-grupo="todas">Todas (13)</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-cls-grupo="marcial">Marciais</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-cls-grupo="conjurador">Conjuradores</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-cls-grupo="versatil">Furtivos &amp; Versáteis</button>
+      </div>
+
+      <div class="cc-indice-filtros">
+        <div class="cc-campo" style="flex: 1; min-width: 200px">
+          <label for="cc-indice-classes-busca">Pesquisar Classe ou Habilidade</label>
+          <input type="text" id="cc-indice-classes-busca" placeholder="Ex.: Paladino, Fúria, Furtividade, Mago...">
+        </div>
+      </div>
+
+      <div id="cc-indice-classes-contagem" class="cc-nota" style="margin: 6px 0 0"></div>
+      <div id="cc-indice-classes-lista" class="cc-indice-lista" role="list" aria-label="Lista de classes de Castles &amp; Crusades"></div>
+    </div>
+  </div>
+
+  <div id="cc-popup-classe-detalhe" class="cc-modal-backdrop cc-popup-magia-backdrop oculto nao-imprimir" role="dialog" aria-modal="true" aria-labelledby="cc-popup-classe-titulo" hidden>
+    <div class="cc-modal-card cc-popup-magia-card">
+      <div class="cc-modal-header cc-popup-magia-header">
+        <button type="button" id="btn-cc-popup-classe-voltar" class="cc-btn cc-btn-secundario cc-btn-mini">← Voltar ao Índice</button>
+        <h2 id="cc-popup-classe-titulo" class="cc-popup-magia-titulo-txt">Detalhes da Classe</h2>
+        <button type="button" id="btn-cc-popup-classe-fechar" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar detalhes da classe">✕</button>
+      </div>
+      <div id="cc-popup-classe-corpo" class="cc-popup-magia-corpo"></div>
+      <div class="cc-esp-modal-rodape">
+        <button type="button" id="btn-cc-popup-classe-voltar-rodape" class="cc-btn cc-btn-primario">← Voltar ao Índice</button>
       </div>
     </div>
   </div>
@@ -804,6 +869,7 @@
   <script src="{{ url_for('static', filename='js/cc/magias.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/grimorio.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/indice_magias.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/indice_classes.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/exportacao.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/render_ficha.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/app.js') }}?v={{ asset_v }}"></script>
