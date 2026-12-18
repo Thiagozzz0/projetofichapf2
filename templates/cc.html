@@ -567,49 +567,86 @@
   </main>
 
   <div id="cc-indices-dock" class="cc-indices-dock nao-imprimir" aria-label="Índices de Consulta Rápida">
+    <div id="cc-indices-dock-itens" class="cc-indices-dock-itens">
+      <button
+        type="button"
+        id="btn-cc-indice-magias"
+        class="cc-indice-fab cc-indice-magias-fab"
+        title="Abrir Índice de Magias por Classe"
+        aria-label="Abrir Índice de Magias de Castles &amp; Crusades"
+      >
+        <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v16.5H4.5A2.5 2.5 0 0 0 2 21V5.5z" />
+          <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v16.5h7.5A2.5 2.5 0 0 1 22 21V5.5z" />
+          <path d="M5.5 7.5h3.5M5.5 11h3.5M5.5 14.5h2.5M15 7.5h3.5M15 11h3.5M15 14.5h2.5" />
+        </svg>
+        <span>Índice de Magias</span>
+      </button>
+
+      <button
+        type="button"
+        id="btn-cc-indice-classes"
+        class="cc-indice-fab"
+        title="Abrir Índice de Classes (13 classes oficiais)"
+        aria-label="Abrir Índice de Classes de Castles &amp; Crusades"
+      >
+        <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.5L4.5 5.5v6c0 5.1 3.2 8.9 7.5 10 4.3-1.1 7.5-4.9 7.5-10v-6L12 2.5z" />
+          <path d="M12 6.5v10M8.5 10.5h7" />
+        </svg>
+        <span>Índice de Classes</span>
+      </button>
+
+      <button
+        type="button"
+        id="btn-cc-indice-racas"
+        class="cc-indice-fab"
+        title="Abrir Índice de Raças (7 raças oficiais)"
+        aria-label="Abrir Índice de Raças de Castles &amp; Crusades"
+      >
+        <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="9" cy="8" r="3.2" />
+          <path d="M3.5 19.5c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2" />
+          <circle cx="16.5" cy="9.2" r="2.5" />
+          <path d="M15.2 14.8c2.7.2 4.8 2.1 4.8 4.7" />
+        </svg>
+        <span>Índice de Raças</span>
+      </button>
+
+      <button
+        type="button"
+        id="btn-cc-indice-equipamentos"
+        class="cc-indice-fab"
+        title="Abrir Índice de Armas &amp; Equipamentos"
+        aria-label="Abrir Índice de Armas e Equipamentos de Castles &amp; Crusades"
+      >
+        <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M14.5 17.5L3 6V3h3l11.5 11.5" />
+          <path d="M13 19l6-6" />
+          <path d="M16 16l4 4" />
+          <path d="M19 21l2-2" />
+          <path d="M14.5 6.5L18 3h3v3l-3.5 3.5" />
+          <path d="M5 14l4 4" />
+          <path d="M7 17l-3 3" />
+          <path d="M3 19l2 2" />
+        </svg>
+        <span>Armas &amp; Equip.</span>
+      </button>
+    </div>
+
     <button
       type="button"
-      id="btn-cc-indice-magias"
-      class="cc-indice-fab cc-indice-magias-fab"
-      title="Abrir Índice de Magias por Classe"
-      aria-label="Abrir Índice de Magias de Castles &amp; Crusades"
+      id="btn-cc-indices-toggle-mobile"
+      class="cc-indice-fab cc-indices-toggle-mobile"
+      aria-expanded="false"
+      aria-controls="cc-indices-dock-itens"
+      aria-label="Abrir menu de Índices de Castles &amp; Crusades"
     >
-      <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v16.5H4.5A2.5 2.5 0 0 0 2 21V5.5z" />
         <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v16.5h7.5A2.5 2.5 0 0 1 22 21V5.5z" />
-        <path d="M5.5 7.5h3.5M5.5 11h3.5M5.5 14.5h2.5M15 7.5h3.5M15 11h3.5M15 14.5h2.5" />
       </svg>
-      <span>Índice de Magias</span>
-    </button>
-
-    <button
-      type="button"
-      id="btn-cc-indice-classes"
-      class="cc-indice-fab"
-      title="Abrir Índice de Classes (13 classes oficiais)"
-      aria-label="Abrir Índice de Classes de Castles &amp; Crusades"
-    >
-      <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 2.5L4.5 5.5v6c0 5.1 3.2 8.9 7.5 10 4.3-1.1 7.5-4.9 7.5-10v-6L12 2.5z" />
-        <path d="M12 6.5v10M8.5 10.5h7" />
-      </svg>
-      <span>Índice de Classes</span>
-    </button>
-
-    <button
-      type="button"
-      id="btn-cc-indice-racas"
-      class="cc-indice-fab"
-      title="Abrir Índice de Raças (7 raças oficiais)"
-      aria-label="Abrir Índice de Raças de Castles &amp; Crusades"
-    >
-      <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="9" cy="8" r="3.2" />
-        <path d="M3.5 19.5c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2" />
-        <circle cx="16.5" cy="9.2" r="2.5" />
-        <path d="M15.2 14.8c2.7.2 4.8 2.1 4.8 4.7" />
-      </svg>
-      <span>Índice de Raças</span>
+      <span>Índices</span>
     </button>
   </div>
 
@@ -776,6 +813,67 @@
     </div>
   </div>
 
+  <div id="cc-modal-indice-equipamentos" class="cc-modal-backdrop oculto nao-imprimir" role="dialog" aria-modal="true" aria-labelledby="cc-indice-equipamentos-titulo" hidden>
+    <div class="cc-modal-card cc-indice-modal-card">
+      <div class="cc-modal-header">
+        <div class="cc-indice-modal-titulo-wrap">
+          <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 17.5L3 6V3h3l11.5 11.5" />
+            <path d="M13 19l6-6" />
+            <path d="M16 16l4 4" />
+            <path d="M19 21l2-2" />
+            <path d="M14.5 6.5L18 3h3v3l-3.5 3.5" />
+            <path d="M5 14l4 4" />
+            <path d="M7 17l-3 3" />
+            <path d="M3 19l2 2" />
+          </svg>
+          <div>
+            <h2 id="cc-indice-equipamentos-titulo">Índice de Armas &amp; Equipamentos — Castles &amp; Crusades</h2>
+            <p class="cc-nota cc-indice-subtitulo" style="margin: 2px 0 0">Consulte armas, armaduras, escudos, elmos e equipamentos por categoria. Toque em um item para ver preço, peso, SB e notas.</p>
+          </div>
+        </div>
+        <button type="button" id="btn-cc-fechar-indice-equipamentos" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar Índice de Armas e Equipamentos">✕ Fechar</button>
+      </div>
+
+      <div id="cc-indice-equip-cats" class="cc-indice-classes-tabs" role="tablist" aria-label="Categorias de armas e equipamentos">
+        <button type="button" class="cc-loja-tab ativo" role="tab" aria-selected="true" data-ind-equip-cat="todas">Todas</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-equip-cat="armas_corpo_a_corpo">Armas Corpo a Corpo</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-equip-cat="armas_projeteis">Projéteis</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-equip-cat="armaduras">Armaduras</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-equip-cat="escudos">Escudos</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-equip-cat="elmos">Elmos</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-equip-cat="equipamento_geral">Equip. Geral</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-equip-cat="roupas">Roupas</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-equip-cat="provisoes_e_alojamento">Provisões</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-equip-cat="transporte_e_arreios">Transporte</button>
+      </div>
+
+      <div class="cc-indice-filtros">
+        <div class="cc-campo" style="flex: 1; min-width: 200px">
+          <label for="cc-indice-equip-busca">Pesquisar Arma, Armadura ou Item</label>
+          <input type="text" id="cc-indice-equip-busca" placeholder="Ex.: Espada Longa, Cota de Malha, Arco, Mochila, 1d8...">
+        </div>
+      </div>
+
+      <div id="cc-indice-equip-contagem" class="cc-nota" style="margin: 6px 0 0"></div>
+      <div id="cc-indice-equip-lista" class="cc-indice-lista" role="list" aria-label="Lista de armas e equipamentos"></div>
+    </div>
+  </div>
+
+  <div id="cc-popup-equipamento-detalhe" class="cc-modal-backdrop cc-popup-magia-backdrop oculto nao-imprimir" role="dialog" aria-modal="true" aria-labelledby="cc-popup-equip-titulo" hidden>
+    <div class="cc-modal-card cc-popup-magia-card">
+      <div class="cc-modal-header cc-popup-magia-header">
+        <button type="button" id="btn-cc-popup-equip-voltar" class="cc-btn cc-btn-secundario cc-btn-mini">← Voltar ao Índice</button>
+        <h2 id="cc-popup-equip-titulo" class="cc-popup-magia-titulo-txt">Detalhes do Item</h2>
+        <button type="button" id="btn-cc-popup-equip-fechar" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar detalhes do item">✕</button>
+      </div>
+      <div id="cc-popup-equip-corpo" class="cc-popup-magia-corpo"></div>
+      <div class="cc-esp-modal-rodape">
+        <button type="button" id="btn-cc-popup-equip-voltar-rodape" class="cc-btn cc-btn-primario">← Voltar ao Índice</button>
+      </div>
+    </div>
+  </div>
+
   <div id="cc-overlay-download" class="cc-overlay-download oculto nao-imprimir" role="status" aria-live="polite" aria-busy="true" hidden>
     <div class="cc-overlay-download-card">
       <div class="cc-overlay-spinner-wrap">
@@ -937,6 +1035,7 @@
   <script src="{{ url_for('static', filename='js/cc/indice_magias.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/indice_classes.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/indice_racas.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/indice_equipamentos.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/exportacao.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/render_ficha.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/app.js') }}?v={{ asset_v }}"></script>

@@ -2197,6 +2197,16 @@ html[data-theme="dark"] .cc-ico-mochila-img {
     width: 94px;
   }
 
+  .cc-indices-toggle-mobile {
+    display: none;
+  }
+
+  .cc-indices-dock-itens {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
   .cc-indice-fab,
   .cc-indice-magias-fab {
     width: 100%;
@@ -2213,21 +2223,32 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   .cc-indices-dock {
     right: 14px;
     bottom: calc(14px + env(safe-area-inset-bottom));
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: flex-end;
     max-width: calc(100vw - 28px);
     gap: 8px;
+  }
+
+  .cc-indices-dock-itens {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .cc-indices-dock.aberto .cc-indices-dock-itens {
+    display: flex;
   }
 
   .cc-indice-fab,
   .cc-indice-magias-fab {
     min-width: 48px;
     min-height: 48px;
-    padding: 10px 12px;
+    padding: 10px 14px;
     flex-direction: row;
-    gap: 7px;
-    font-size: 0.74rem;
+    justify-content: flex-start;
+    gap: 8px;
+    font-size: 0.76rem;
   }
 }
 
@@ -2467,7 +2488,8 @@ html[data-theme="dark"] .cc-ico-mochila-img {
 
   #cc-indice-busca,
   #cc-indice-classes-busca,
-  #cc-indice-racas-busca {
+  #cc-indice-racas-busca,
+  #cc-indice-equip-busca {
     font-size: 16px;
   }
 
@@ -2497,13 +2519,16 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   #btn-cc-popup-classe-voltar,
   #btn-cc-popup-classe-voltar-rodape,
   #btn-cc-popup-raca-voltar,
-  #btn-cc-popup-raca-voltar-rodape {
+  #btn-cc-popup-raca-voltar-rodape,
+  #btn-cc-popup-equip-voltar,
+  #btn-cc-popup-equip-voltar-rodape {
     min-height: 44px;
   }
 
   #btn-cc-popup-magia-voltar-rodape,
   #btn-cc-popup-classe-voltar-rodape,
-  #btn-cc-popup-raca-voltar-rodape {
+  #btn-cc-popup-raca-voltar-rodape,
+  #btn-cc-popup-equip-voltar-rodape {
     width: 100%;
   }
 }

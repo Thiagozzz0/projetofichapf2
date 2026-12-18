@@ -19,7 +19,13 @@ from motor.motor_cc import (
     rolar_ouro_inicial_combinado,
     subir_nivel_ficha_cc,
 )
-from motor.motor_cc.dados import carregar_equipamentos, listar_classes, listar_magias, listar_racas
+from motor.motor_cc.dados import (
+    CATEGORIAS_EQUIPAMENTOS,
+    carregar_equipamentos,
+    listar_classes,
+    listar_magias,
+    listar_racas,
+)
 from .comum import criar_resposta_download, extrair_payload
 
 bp_cc = Blueprint("cc", __name__)
@@ -80,6 +86,81 @@ def api_cc_racas():
     racas_lista = [dict(r) for r in listar_racas()]
     racas_lista.sort(key=lambda r: str(r.get("nome") or "").lower())
     return jsonify({"total": len(racas_lista), "racas": racas_lista}), 200
+
+
+_ROTULOS_CATEGORIAS_EQUIP_CC: dict[str, str] = {
+    "armas_corpo_a_corpo": "Armas Corpo a Corpo",
+    "armas_projeteis": "Armas de Projéteis",
+    "armaduras": "Armaduras",
+    "escudos": "Escudos",
+    "elmos": "Elmos",
+    "equipamento_geral": "Equipamento Geral",
+    "roupas": "Roupas",
+    "provisoes_e_alojamento": "Provisões & Alojamento",
+    "transporte_e_arreios": "Transporte & Arreios",
+}
+
+_ORDEM_CATEGORIAS_EQUIP_INDICE: tuple[str, ...] = (
+    "armas_corpo_a_corpo",
+    "armas_projeteis",
+    "armaduras",
+    "escudos",
+    "elmos",
+    "equipamento_geral",
+    "roupas",
+    "provisoes_e_alojamento",
+    "transporte_e_arreios",
+)
+
+
+@bp_cc.get("/api/cc/equipamentos")
+def api_cc_equipamentos():
+    """Retorna o catálogo completo de armas, armaduras e equipamentos de C&C com notas resolvidas."""
+    eq = carregar_equipamentos()
+    notas_tabelas = eq.get("notas_tabelas") or {}
+    categorias_resumo: list[dict[str, Any]] = []
+    itens_saida: list[dict[str, Any]] = []
+
+    for cat in _ORDEM_CATEGORIAS_EQUIP_INDICE:
+        if cat not in CATEGORIAS_EQUIPAMENTOS:
+            continue
+        lista_cat = eq.get(cat) or []
+        cat_nome = _ROTULOS_CATEGORIAS_EQUIP_CC.get(cat, cat)
+        categorias_resumo.append({"id": cat, "nome": cat_nome, "total": len(lista_cat)})
+
+        nt_cat = notas_tabelas.get(cat)
+        for item in lista_cat:
+            copia = dict(item)
+            copia["categoria"] = cat
+            copia["categoria_nome"] = cat_nome
+            notas_res: list[str] = []
+
+            if isinstance(nt_cat, dict):
+                for codigo in (item.get("notas") or []):
+                    txt_nota = nt_cat.get(str(codigo))
+                    if txt_nota and txt_nota not in notas_res:
+                        notas_res.append(str(txt_nota))
+                if cat == "equipamento_geral" and item.get("sb_texto") == "*" and nt_cat.get("*"):
+                    txt_star = str(nt_cat["*"])
+                    if txt_star not in notas_res:
+                        notas_res.append(txt_star)
+            elif cat == "elmos" and isinstance(nt_cat, str) and nt_cat.strip():
+                notas_res.append(nt_cat.strip())
+
+            if cat == "transporte_e_arreios" and "cota" in str(item.get("id") or "") and notas_tabelas.get("cota_montaria_ponei"):
+                notas_res.append(str(notas_tabelas["cota_montaria_ponei"]))
+
+            copia["notas_resolvidas"] = notas_res
+            itens_saida.append(copia)
+
+    return jsonify(
+        {
+            "total": len(itens_saida),
+            "categorias": categorias_resumo,
+            "itens": itens_saida,
+            "notas_tabelas": notas_tabelas,
+        }
+    ), 200
 
 
 @bp_cc.get("/api/cc/magias")

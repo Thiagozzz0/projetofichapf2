@@ -87,6 +87,39 @@ class TestCCIndicesConsulta(unittest.TestCase):
         self.assertIn('id="btn-cc-popup-raca-voltar"', html)
         self.assertIn("indice_racas.js", html)
 
+    def test_api_cc_equipamentos_retorna_catalogo_completo_com_notas(self) -> None:
+        """GET /api/cc/equipamentos deve retornar os 326 itens nas 9 categorias com notas resolvidas."""
+        resp = self.client.get("/api/cc/equipamentos")
+        self.assertEqual(resp.status_code, 200)
+        dados = resp.get_json()
+        self.assertEqual(dados["total"], 326)
+        self.assertEqual(len(dados["categorias"]), 9)
+        self.assertEqual(len(dados["itens"]), 326)
+
+        por_id = {(it["categoria"], it["id"]): it for it in dados["itens"]}
+        adaga = por_id[("armas_corpo_a_corpo", "adaga")]
+        self.assertEqual(adaga["categoria_nome"], "Armas Corpo a Corpo")
+        self.assertTrue(any("arremesso" in n.lower() for n in adaga["notas_resolvidas"]))
+
+        elmos = [it for it in dados["itens"] if it["categoria"] == "elmos"]
+        self.assertTrue(elmos)
+        self.assertTrue(all(len(it["notas_resolvidas"]) >= 1 for it in elmos))
+
+    def test_rota_cc_expoe_indice_equipamentos_e_toggle_mobile(self) -> None:
+        """GET /cc deve expor o botão de Armas & Equipamentos, toggle mobile e pop-up com Voltar."""
+        resp = self.client.get("/cc")
+        self.assertEqual(resp.status_code, 200)
+        html = resp.get_data(as_text=True)
+
+        self.assertIn('id="btn-cc-indice-equipamentos"', html)
+        self.assertIn('id="btn-cc-indices-toggle-mobile"', html)
+        self.assertIn('id="cc-indices-dock-itens"', html)
+        self.assertIn('id="cc-modal-indice-equipamentos"', html)
+        self.assertIn('id="cc-indice-equip-cats"', html)
+        self.assertIn('id="cc-popup-equipamento-detalhe"', html)
+        self.assertIn('id="btn-cc-popup-equip-voltar"', html)
+        self.assertIn("indice_equipamentos.js", html)
+
 
 if __name__ == "__main__":
     unittest.main()
