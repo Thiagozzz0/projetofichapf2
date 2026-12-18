@@ -2274,6 +2274,7 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   border-bottom: 1px solid var(--cc-border-strong);
+  flex-shrink: 0;
 }
 
 .cc-indice-item {
@@ -2282,6 +2283,8 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   align-items: stretch;
   gap: 4px;
   width: 100%;
+  flex-shrink: 0;
+  height: auto;
   min-height: 48px;
   padding: 10px 12px;
   border: none;
@@ -2335,6 +2338,7 @@ html[data-theme="dark"] .cc-ico-mochila-img {
 }
 
 .cc-indice-item-resumo {
+  display: block;
   font-size: 0.88rem;
   color: var(--cc-text-muted);
   line-height: 1.35;
