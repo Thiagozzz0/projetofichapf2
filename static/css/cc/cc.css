@@ -2466,7 +2466,8 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 
   #cc-indice-busca,
-  #cc-indice-classes-busca {
+  #cc-indice-classes-busca,
+  #cc-indice-racas-busca {
     font-size: 16px;
   }
 
@@ -2494,12 +2495,15 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   #btn-cc-popup-magia-voltar,
   #btn-cc-popup-magia-voltar-rodape,
   #btn-cc-popup-classe-voltar,
-  #btn-cc-popup-classe-voltar-rodape {
+  #btn-cc-popup-classe-voltar-rodape,
+  #btn-cc-popup-raca-voltar,
+  #btn-cc-popup-raca-voltar-rodape {
     min-height: 44px;
   }
 
   #btn-cc-popup-magia-voltar-rodape,
-  #btn-cc-popup-classe-voltar-rodape {
+  #btn-cc-popup-classe-voltar-rodape,
+  #btn-cc-popup-raca-voltar-rodape {
     width: 100%;
   }
 }

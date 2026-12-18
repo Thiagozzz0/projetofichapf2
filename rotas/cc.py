@@ -19,7 +19,7 @@ from motor.motor_cc import (
     rolar_ouro_inicial_combinado,
     subir_nivel_ficha_cc,
 )
-from motor.motor_cc.dados import carregar_equipamentos, listar_classes, listar_magias
+from motor.motor_cc.dados import carregar_equipamentos, listar_classes, listar_magias, listar_racas
 from .comum import criar_resposta_download, extrair_payload
 
 bp_cc = Blueprint("cc", __name__)
@@ -72,6 +72,14 @@ def api_cc_classes():
         classes_lista.append(copia)
     classes_lista.sort(key=lambda c: str(c.get("nome") or "").lower())
     return jsonify({"total": len(classes_lista), "classes": classes_lista}), 200
+
+
+@bp_cc.get("/api/cc/racas")
+def api_cc_racas():
+    """Retorna o catálogo completo das 7 raças oficiais de C&C (ignorando disposições)."""
+    racas_lista = [dict(r) for r in listar_racas()]
+    racas_lista.sort(key=lambda r: str(r.get("nome") or "").lower())
+    return jsonify({"total": len(racas_lista), "racas": racas_lista}), 200
 
 
 @bp_cc.get("/api/cc/magias")

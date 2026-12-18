@@ -51,6 +51,42 @@ class TestCCIndicesConsulta(unittest.TestCase):
         self.assertIn('id="btn-cc-popup-classe-voltar"', html)
         self.assertIn("indice_classes.js", html)
 
+    def test_api_cc_racas_retorna_7_racas_ordenadas_sem_disposicoes(self) -> None:
+        """GET /api/cc/racas deve retornar todas as 7 raças ordenadas sem incluir disposições."""
+        resp = self.client.get("/api/cc/racas")
+        self.assertEqual(resp.status_code, 200)
+        dados = resp.get_json()
+        self.assertEqual(dados["total"], 7)
+        self.assertNotIn("disposicoes", dados)
+        racas = dados["racas"]
+        self.assertEqual(len(racas), 7)
+
+        nomes = [r["nome"] for r in racas]
+        self.assertEqual(nomes, sorted(nomes, key=str.lower))
+
+        for raca in racas:
+            self.assertTrue(str(raca.get("id") or "").strip())
+            self.assertTrue(str(raca.get("nome") or "").strip())
+            self.assertTrue(str(raca.get("descricao") or "").strip())
+            self.assertIsInstance(raca.get("tracos"), list)
+            self.assertIsInstance(raca.get("idiomas"), list)
+            self.assertIsInstance(raca.get("modificadores_atributos"), dict)
+
+    def test_rota_cc_expoe_indice_racas_com_popup_voltar(self) -> None:
+        """GET /cc deve expor o botão de raças, o modal de raças e o pop-up com Voltar."""
+        resp = self.client.get("/cc")
+        self.assertEqual(resp.status_code, 200)
+        html = resp.get_data(as_text=True)
+
+        self.assertIn('id="btn-cc-indice-racas"', html)
+        self.assertIn('id="cc-modal-indice-racas"', html)
+        self.assertIn('id="cc-indice-racas-filtros"', html)
+        for porte in ("todas", "medio", "pequeno"):
+            self.assertIn(f'data-ind-raca-porte="{porte}"', html)
+        self.assertIn('id="cc-popup-raca-detalhe"', html)
+        self.assertIn('id="btn-cc-popup-raca-voltar"', html)
+        self.assertIn("indice_racas.js", html)
+
 
 if __name__ == "__main__":
     unittest.main()

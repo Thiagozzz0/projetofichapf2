@@ -595,6 +595,22 @@
       </svg>
       <span>Índice de Classes</span>
     </button>
+
+    <button
+      type="button"
+      id="btn-cc-indice-racas"
+      class="cc-indice-fab"
+      title="Abrir Índice de Raças (7 raças oficiais)"
+      aria-label="Abrir Índice de Raças de Castles &amp; Crusades"
+    >
+      <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="8" r="3.2" />
+        <path d="M3.5 19.5c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2" />
+        <circle cx="16.5" cy="9.2" r="2.5" />
+        <path d="M15.2 14.8c2.7.2 4.8 2.1 4.8 4.7" />
+      </svg>
+      <span>Índice de Raças</span>
+    </button>
   </div>
 
   <div id="cc-modal-indice-magias" class="cc-modal-backdrop oculto nao-imprimir" role="dialog" aria-modal="true" aria-labelledby="cc-indice-magias-titulo" hidden>
@@ -706,6 +722,56 @@
       <div id="cc-popup-classe-corpo" class="cc-popup-magia-corpo"></div>
       <div class="cc-esp-modal-rodape">
         <button type="button" id="btn-cc-popup-classe-voltar-rodape" class="cc-btn cc-btn-primario">← Voltar ao Índice</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cc-modal-indice-racas" class="cc-modal-backdrop oculto nao-imprimir" role="dialog" aria-modal="true" aria-labelledby="cc-indice-racas-titulo" hidden>
+    <div class="cc-modal-card cc-indice-modal-card">
+      <div class="cc-modal-header">
+        <div class="cc-indice-modal-titulo-wrap">
+          <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="8" r="3.2" />
+            <path d="M3.5 19.5c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2" />
+            <circle cx="16.5" cy="9.2" r="2.5" />
+            <path d="M15.2 14.8c2.7.2 4.8 2.1 4.8 4.7" />
+          </svg>
+          <div>
+            <h2 id="cc-indice-racas-titulo">Índice de Raças — Castles &amp; Crusades</h2>
+            <p class="cc-nota cc-indice-subtitulo" style="margin: 2px 0 0">Consulte as 7 raças do Livro do Jogador. Toque em uma raça para ver modificadores, traços raciais, idiomas e linhagens.</p>
+          </div>
+        </div>
+        <button type="button" id="btn-cc-fechar-indice-racas" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar Índice de Raças">✕ Fechar</button>
+      </div>
+
+      <div id="cc-indice-racas-filtros" class="cc-indice-classes-tabs" role="tablist" aria-label="Filtrar raças por porte">
+        <button type="button" class="cc-loja-tab ativo" role="tab" aria-selected="true" data-ind-raca-porte="todas">Todas (7)</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-raca-porte="medio">Porte Médio</button>
+        <button type="button" class="cc-loja-tab" role="tab" aria-selected="false" data-ind-raca-porte="pequeno">Porte Pequeno</button>
+      </div>
+
+      <div class="cc-indice-filtros">
+        <div class="cc-campo" style="flex: 1; min-width: 200px">
+          <label for="cc-indice-racas-busca">Pesquisar Raça, Traço ou Idioma</label>
+          <input type="text" id="cc-indice-racas-busca" placeholder="Ex.: Elfo, Visão no Escuro, Linhagem, Pântano...">
+        </div>
+      </div>
+
+      <div id="cc-indice-racas-contagem" class="cc-nota" style="margin: 6px 0 0"></div>
+      <div id="cc-indice-racas-lista" class="cc-indice-lista" role="list" aria-label="Lista de raças de Castles &amp; Crusades"></div>
+    </div>
+  </div>
+
+  <div id="cc-popup-raca-detalhe" class="cc-modal-backdrop cc-popup-magia-backdrop oculto nao-imprimir" role="dialog" aria-modal="true" aria-labelledby="cc-popup-raca-titulo" hidden>
+    <div class="cc-modal-card cc-popup-magia-card">
+      <div class="cc-modal-header cc-popup-magia-header">
+        <button type="button" id="btn-cc-popup-raca-voltar" class="cc-btn cc-btn-secundario cc-btn-mini">← Voltar ao Índice</button>
+        <h2 id="cc-popup-raca-titulo" class="cc-popup-magia-titulo-txt">Detalhes da Raça</h2>
+        <button type="button" id="btn-cc-popup-raca-fechar" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar detalhes da raça">✕</button>
+      </div>
+      <div id="cc-popup-raca-corpo" class="cc-popup-magia-corpo"></div>
+      <div class="cc-esp-modal-rodape">
+        <button type="button" id="btn-cc-popup-raca-voltar-rodape" class="cc-btn cc-btn-primario">← Voltar ao Índice</button>
       </div>
     </div>
   </div>
@@ -870,6 +936,7 @@
   <script src="{{ url_for('static', filename='js/cc/grimorio.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/indice_magias.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/indice_classes.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/indice_racas.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/exportacao.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/render_ficha.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/app.js') }}?v={{ asset_v }}"></script>
