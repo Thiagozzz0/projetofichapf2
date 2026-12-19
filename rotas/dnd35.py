@@ -357,6 +357,8 @@ def api_dnd35_procedural():
             nome=nome,
             nivel=niv,
             regra_pv=regra_pv,
+            valores_rolados_forcados=payload.get("valores_rolados"),
+            atributos_em_ordem_forcados=payload.get("atributos_em_ordem"),
         )
     except (ValueError, TypeError, KeyError) as exc:
         return jsonify({"erro": str(exc)}), 400

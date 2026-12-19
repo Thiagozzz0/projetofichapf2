@@ -39,6 +39,6 @@ O sistema deve cobrir desde a **definição de Atributos (Primários e Secundár
 
 ---
 
-## 4. Regras Operacionais e Versionamento Git Automático
+## 4. Regras Operacionais
 
 - **Atributos e Rastreabilidade:** Os 4 modos de geração de atributos (`Old School: 3d6 em ordem`, `Clássico: 3d6`, `Heróico: 4d6` e `Distribuído: 62 pontos`) governam também o **Gerador Procedural** (`/api/cc/procedural` e painel em `/cc`) com rolagens 100% aleatórias (sem viés) e sempre imprimem o método utilizado no cabeçalho da ficha gerada (Web, `.txt`, `.docx` e `.pdf`).

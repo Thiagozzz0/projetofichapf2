@@ -808,6 +808,8 @@ def gerar_personagem_procedural_dnd35(
     nome: str | None = None,
     nivel: int = 1,
     regra_pv: str = "dado_cheio",
+    valores_rolados_forcados: list[int] | None = None,
+    atributos_em_ordem_forcados: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     """Gera um personagem completo pronto para jogo (níveis 1 a 5) de forma reproduzível."""
     niv = int(nivel)
@@ -827,26 +829,68 @@ def gerar_personagem_procedural_dnd35(
     nome_final = nome or _escolher_nome_sugerido(rid, rng)
     seed_sub = rng.randint(1, 10_000_000)
 
-    rolagem = rolar_atributos_dnd35(
-        metodo=metodo_atributos,
-        seed=seed_sub,
-        orcamento_pontos=orcamento_pontos,
-    )
-    categoria = rolagem["categoria"]
-
-    if categoria == "compra_pontos":
-        pb = sugerir_point_buy(
-            perfil["prioridades_atributos"],
-            pontos_disponiveis=int(rolagem["pontos_disponiveis"]),
-        )
-        atributos_base = pb["atributos"]
-    elif "atributos_em_ordem" in rolagem:
-        atributos_base = dict(rolagem["atributos_em_ordem"])
-    else:
+    ordem_attrs = ("forca", "destreza", "constituicao", "inteligencia", "sabedoria", "carisma")
+    meta_metodo = mapa_metodos_atributos().get(metodo_atributos)
+    if meta_metodo and meta_metodo.get("categoria") == "rolagem" and atributos_em_ordem_forcados is not None:
+        if not isinstance(atributos_em_ordem_forcados, dict) or not all(k in atributos_em_ordem_forcados for k in ordem_attrs):
+            raise ValueError("atributos_em_ordem inválido: informe os 6 atributos.")
+        if not meta_metodo.get("ordem_fixa"):
+            raise ValueError(f"Método {metodo_atributos!r} não usa ordem fixa.")
+        atributos_base = {}
+        for k in ordem_attrs:
+            val = int(atributos_em_ordem_forcados[k])
+            if val < 3 or val > 18:
+                raise ValueError(f"Atributo {k!r} fora da faixa (3–18): {val}")
+            atributos_base[k] = val
+        rolagem = {
+            "metodo": metodo_atributos,
+            "categoria": "rolagem",
+            "atributos_em_ordem": dict(atributos_base),
+            "valores": [atributos_base[k] for k in ordem_attrs],
+            "pre_rolado": True,
+        }
+        categoria = "rolagem"
+    elif meta_metodo and meta_metodo.get("categoria") == "rolagem" and valores_rolados_forcados is not None:
+        if not isinstance(valores_rolados_forcados, list) or len(valores_rolados_forcados) != 6:
+            raise ValueError("valores_rolados inválido: informe uma lista com 6 valores.")
+        valores_int: list[int] = []
+        for v in valores_rolados_forcados:
+            vi = int(v)
+            if vi < 3 or vi > 18:
+                raise ValueError(f"Valor rolado fora da faixa (3–18): {vi}")
+            valores_int.append(vi)
+        rolagem = {
+            "metodo": metodo_atributos,
+            "categoria": "rolagem",
+            "valores": list(valores_int),
+            "pre_rolado": True,
+        }
+        categoria = "rolagem"
         atributos_base = sugerir_alocacao_atributos(
-            rolagem["valores"],
+            valores_int,
             perfil["prioridades_atributos"],
         )
+    else:
+        rolagem = rolar_atributos_dnd35(
+            metodo=metodo_atributos,
+            seed=seed_sub,
+            orcamento_pontos=orcamento_pontos,
+        )
+        categoria = rolagem["categoria"]
+
+        if categoria == "compra_pontos":
+            pb = sugerir_point_buy(
+                perfil["prioridades_atributos"],
+                pontos_disponiveis=int(rolagem["pontos_disponiveis"]),
+            )
+            atributos_base = pb["atributos"]
+        elif "atributos_em_ordem" in rolagem:
+            atributos_base = dict(rolagem["atributos_em_ordem"])
+        else:
+            atributos_base = sugerir_alocacao_atributos(
+                rolagem["valores"],
+                perfil["prioridades_atributos"],
+            )
 
     ficha = gerar_ficha_dnd35(
         {

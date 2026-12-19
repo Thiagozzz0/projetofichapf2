@@ -736,6 +736,46 @@ class TestCCProcedural(unittest.TestCase):
         self.assertLess(html.index('id="cc-proc-metodo"'), html.index('id="cc-proc-box-old-school"'))
         self.assertLess(html.index('id="cc-proc-box-old-school"'), html.index('id="cc-proc-classe"'))
 
+    def test_classico_e_heroico_preservam_atributos_pre_rolados(self) -> None:
+        attrs_pre = {
+            "forca": 10,
+            "destreza": 12,
+            "constituicao": 15,
+            "inteligencia": 17,
+            "sabedoria": 11,
+            "carisma": 9,
+        }
+        esperado_ordenado = sorted(attrs_pre.values(), reverse=True)
+        for metodo in ("classico_3d6_livre", "heroico_4d6"):
+            resp = self.client.post(
+                "/api/cc/procedural",
+                json={
+                    "metodo_geracao": metodo,
+                    "classe_id": "mago",
+                    "raca_id": "humano",
+                    "nivel": 1,
+                    "atributos_base": attrs_pre,
+                    "seed": 99,
+                },
+            )
+            self.assertEqual(resp.status_code, 200)
+            ficha = resp.get_json()
+            base_gerado = ficha["meta_procedural"]["payload_gerado"]["atributos_base"]
+            self.assertEqual(sorted(base_gerado.values(), reverse=True), esperado_ordenado)
+            # Para Mago, o maior valor (17) deve ser alocado em Inteligência
+            self.assertEqual(base_gerado["inteligencia"], 17)
+
+        # Valor fora da faixa 3..18 retorna 400
+        resp_inv = self.client.post(
+            "/api/cc/procedural",
+            json={
+                "metodo_geracao": "heroico_4d6",
+                "classe_id": "mago",
+                "atributos_base": dict(attrs_pre, inteligencia=22),
+            },
+        )
+        self.assertEqual(resp_inv.status_code, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

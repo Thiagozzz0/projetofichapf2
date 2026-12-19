@@ -2,14 +2,10 @@
 
 Este arquivo é carregado automaticamente em toda execução no workspace. Siga estas regras em todas as tarefas:
 
-## 1. Versionamento Git Automático (Obrigatório)
+## 1. Versionamento Git (Manual)
 
-- Sempre que realizar qualquer alteração no projeto (criar, editar, corrigir ou remover arquivos), após validar/testar as mudanças:
-  1. Verifique `git status --short` (garantindo que arquivos ignorados/PDFs fonte não estejam expostos).
-  2. Execute automaticamente `git add .`.
-  3. Faça o `git commit -m "<mensagem>"` com um nome claro e descritivo em português (`pt-BR`) que faça sentido com exatamente o que foi criado, atualizado ou alterado.
-  4. Execute `git push` para sincronizar com o repositório remoto.
-- Não pergunte antes de commitar ou dar push — essa automação faz parte do fluxo padrão do projeto.
+- **Não** execute `git add`, `git commit` ou `git push` automaticamente ao finalizar tarefas — o versionamento é feito manualmente pelo usuário.
+- Apenas execute comandos Git de escrita quando o usuário pedir explicitamente.
 
 ## 2. Isolamento Multi-Sistema (PF2e, Castles & Crusades e D&D 3.5)
 

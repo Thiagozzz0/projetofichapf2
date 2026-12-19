@@ -13,6 +13,29 @@
 
   let atributoSelecionadoTroca = null;
 
+  const METODOS_ROLAGEM_ALEATORIA = new Set([
+    "old_school_3d6_ordem",
+    "classico_3d6_livre",
+    "heroico_4d6",
+  ]);
+
+  function ehMetodoRolagemAleatoria(metodo) {
+    return METODOS_ROLAGEM_ALEATORIA.has(metodo);
+  }
+
+  function metodoJaRolado(metodo) {
+    return Boolean(estado.rolagensTravadas && estado.rolagensTravadas[metodo]);
+  }
+
+  function sincronizarRolagemTravadaAtual() {
+    if (ehMetodoRolagemAleatoria(estado.metodo_geracao) && metodoJaRolado(estado.metodo_geracao)) {
+      estado.rolagensTravadas[estado.metodo_geracao].valores = { ...estado.valoresBase };
+      estado.rolagensTravadas[estado.metodo_geracao].rolagens = Array.isArray(estado.rolagens)
+        ? [...estado.rolagens]
+        : [];
+    }
+  }
+
   function obterAjustesRaciaisAtuais() {
     const racas = estado.opcoes?.racas || [];
     const raca = racas.find((r) => r.id === estado.raca_id);
@@ -177,6 +200,21 @@
     if (boxProcOS) boxProcOS.classList.toggle("oculto", !mostrarProcOS);
     if (procGrid) procGrid.classList.toggle("cc-proc-grid-old-school", mostrarProcOS);
     if (mostrarProcOS && gridProcOS) gridProcOS.innerHTML = tilesHtml;
+
+    const osTravado = metodoJaRolado("old_school_3d6_ordem");
+    ["btn-cc-proc-rolar-3d6", "btn-cc-etapa1-rolar-3d6"].forEach((idBtn) => {
+      const btn = document.getElementById(idBtn);
+      if (!btn) return;
+      if (osTravado) {
+        btn.disabled = true;
+        btn.textContent = "🔒 Rolagem Única";
+        btn.title = "Atributos 3d6 em ordem já rolados nesta sessão. Para rolar novamente, saia em '← Sistemas' e inicie uma nova ficha.";
+      } else {
+        btn.disabled = false;
+        btn.textContent = "🎲 Rolar 3d6";
+        btn.title = "Rolar atributos 3d6 em ordem (1 única vez por ficha)";
+      }
+    });
   }
 
   function renderizarMetodosAtributos() {
@@ -227,7 +265,19 @@
     const clsAtual = (estado.opcoes?.classes || []).find((c) => c.id === estado.classe_id) || null;
 
     if (btnRolar) {
-      btnRolar.textContent = isDistribuido ? "↺ Resetar 62 pts" : "🎲 Rolar Dados";
+      if (isDistribuido) {
+        btnRolar.disabled = false;
+        btnRolar.textContent = "↺ Resetar 62 pts";
+        btnRolar.title = "Resetar distribuição de 62 pontos";
+      } else if (metodoJaRolado(estado.metodo_geracao)) {
+        btnRolar.disabled = true;
+        btnRolar.textContent = "🔒 Rolagem Única";
+        btnRolar.title = "Atributos já rolados nesta sessão. Para rolar novamente, saia em '← Sistemas' e inicie uma nova ficha.";
+      } else {
+        btnRolar.disabled = false;
+        btnRolar.textContent = "🎲 Rolar Dados";
+        btnRolar.title = "Rolar atributos (1 única vez por ficha)";
+      }
     }
     if (btnOtimizar) {
       btnOtimizar.classList.toggle("oculto", isOldSchool || isDistribuido);
@@ -388,6 +438,7 @@
           }
 
           atributoSelecionadoTroca = null;
+          sincronizarRolagemTravadaAtual();
           renderizarGridAtributos(onMudancaValores);
           if (onMudancaValores) onMudancaValores();
         }
@@ -437,6 +488,20 @@
   }
 
   async function rolarOuInicializarAtributos(onDepois) {
+    if (ehMetodoRolagemAleatoria(estado.metodo_geracao) && metodoJaRolado(estado.metodo_geracao)) {
+      const travado = estado.rolagensTravadas[estado.metodo_geracao];
+      estado.valoresBase = { ...travado.valores };
+      estado.rolagens = [...(travado.rolagens || [])];
+      estado.sugestoesClasses = [...(travado.sugestoes_classes || [])];
+      atributoSelecionadoTroca = null;
+
+      renderizarMetodosAtributos();
+      renderizarGridAtributos(window.CCApp._onAtributosAlterados);
+      if (window.CCApp._onAtributosAlterados) window.CCApp._onAtributosAlterados();
+      if (onDepois) onDepois(travado);
+      return;
+    }
+
     try {
       const resp = await fetch("/api/cc/rolar-atributos", {
         method: "POST",
@@ -449,6 +514,14 @@
       estado.valoresBase = { ...dados.valores };
       estado.rolagens = dados.rolagens || [];
       estado.sugestoesClasses = dados.sugestoes_classes || [];
+      if (ehMetodoRolagemAleatoria(estado.metodo_geracao)) {
+        estado.rolagensTravadas = estado.rolagensTravadas || {};
+        estado.rolagensTravadas[estado.metodo_geracao] = {
+          valores: { ...dados.valores },
+          rolagens: [...(dados.rolagens || [])],
+          sugestoes_classes: [...(dados.sugestoes_classes || [])],
+        };
+      }
       atributoSelecionadoTroca = null;
 
       renderizarMetodosAtributos();
@@ -501,11 +574,14 @@
     }
 
     atributoSelecionadoTroca = null;
+    sincronizarRolagemTravadaAtual();
     renderizarGridAtributos(window.CCApp._onAtributosAlterados);
     if (window.CCApp._onAtributosAlterados) window.CCApp._onAtributosAlterados();
   }
 
   window.CCApp.atributosUI = {
+    ehMetodoRolagemAleatoria,
+    metodoJaRolado,
     obterAjustesRaciaisAtuais,
     obterPrimariosEfetivos,
     obterBonusEpicosAtributosCliente,

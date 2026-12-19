@@ -851,12 +851,14 @@
     }
 
     document.getElementById("btn-cc-proc-rolar-3d6")?.addEventListener("click", () => {
+      if (atributosUI.metodoJaRolado?.("old_school_3d6_ordem")) return;
       estado.metodo_geracao = "old_school_3d6_ordem";
       if (selProcMetodo) selProcMetodo.value = "old_school_3d6_ordem";
       atributosUI.rolarOuInicializarAtributos();
     });
 
     document.getElementById("btn-cc-etapa1-rolar-3d6")?.addEventListener("click", () => {
+      if (atributosUI.metodoJaRolado?.("old_school_3d6_ordem")) return;
       estado.metodo_geracao = "old_school_3d6_ordem";
       if (selProcMetodo && selProcMetodo.value !== "aleatorio") {
         selProcMetodo.value = "old_school_3d6_ordem";
@@ -1592,7 +1594,23 @@
             procNivelEntrada = entTxt ? Number(entTxt) : null;
           }
         }
+        if (tudoAleatorio && estado.proceduralAleatorioTravado) {
+          return;
+        }
         const metodoProcAtual = document.getElementById("cc-proc-metodo")?.value || estado.metodo_geracao;
+        let attrsEnvio = null;
+        let rolsEnvio = null;
+        if (!tudoAleatorio && atributosUI.ehMetodoRolagemAleatoria?.(metodoProcAtual)) {
+          if (!atributosUI.metodoJaRolado?.(metodoProcAtual)) {
+            estado.metodo_geracao = metodoProcAtual;
+            await atributosUI.rolarOuInicializarAtributos();
+          }
+          const travado = estado.rolagensTravadas?.[metodoProcAtual];
+          if (travado) {
+            attrsEnvio = { ...travado.valores };
+            rolsEnvio = Array.isArray(travado.rolagens) ? travado.rolagens : null;
+          }
+        }
         const body = tudoAleatorio
           ? {
               metodo_geracao: "aleatorio",
@@ -1609,10 +1627,10 @@
             }
           : {
               metodo_geracao: metodoProcAtual,
-              ...(metodoProcAtual === "old_school_3d6_ordem"
+              ...(attrsEnvio
                 ? {
-                    atributos_base: { ...estado.valoresBase },
-                    rolagens: Array.isArray(estado.rolagens) ? estado.rolagens : null,
+                    atributos_base: attrsEnvio,
+                    rolagens: rolsEnvio,
                   }
                 : {}),
               papel: "qualquer",
@@ -1638,6 +1656,31 @@
         if (!r.ok) throw new Error(ficha.erro || "Erro ao gerar personagem procedural.");
 
         estado.fichaAtual = ficha;
+        const metodoGerado = ficha.meta_procedural?.payload_gerado?.metodo_geracao;
+        const attrsGerados = ficha.meta_procedural?.payload_gerado?.atributos_base;
+        if (
+          metodoGerado &&
+          attrsGerados &&
+          atributosUI.ehMetodoRolagemAleatoria?.(metodoGerado) &&
+          !atributosUI.metodoJaRolado?.(metodoGerado)
+        ) {
+          estado.rolagensTravadas = estado.rolagensTravadas || {};
+          estado.rolagensTravadas[metodoGerado] = {
+            valores: { ...attrsGerados },
+            rolagens: [...(ficha.meta_procedural?.rolagens || [])],
+            sugestoes_classes: [],
+          };
+        }
+        if (tudoAleatorio) {
+          estado.proceduralAleatorioTravado = true;
+          ["btn-cc-aleatorio-total", "btn-cc-gerar-aleatorio"].forEach((idBtn) => {
+            const btn = document.getElementById(idBtn);
+            if (!btn) return;
+            btn.disabled = true;
+            btn.textContent = "🔒 Aleatório Gerado";
+            btn.title = "Ficha aleatória já gerada nesta sessão. Para rolar novamente, saia em '← Sistemas' e inicie uma nova ficha.";
+          });
+        }
         sincronizarEstadoComPayloadProcedural(ficha);
         renderizarFichaCC(ficha);
         conectarBotoesFicha();
@@ -2374,6 +2417,9 @@
     });
 
     document.getElementById("btn-cc-rolar-atributos")?.addEventListener("click", () => {
+      if (atributosUI.ehMetodoRolagemAleatoria?.(estado.metodo_geracao) && atributosUI.metodoJaRolado?.(estado.metodo_geracao)) {
+        return;
+      }
       atributosUI.rolarOuInicializarAtributos();
     });
 

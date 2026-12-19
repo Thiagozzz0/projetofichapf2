@@ -67,6 +67,8 @@
       carisma: 9,
     },
     rolagens: [],
+    rolagensTravadas: {},
+    proceduralAleatorioTravado: false,
     sugestoesClasses: [],
     raca_id: "humano",
     linhagem_meio_elfo: "elfica",

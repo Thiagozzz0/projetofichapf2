@@ -67,13 +67,7 @@ Seguindo o isolamento multi-sistema definido em [`AGENTS.md`](../../AGENTS.md):
 
 ---
 
-## 5. Regras Operacionais e Versionamento Git Automático
+## 5. Regras Operacionais
 
 - **Isolamento Multi-Sistema:** Alterações no módulo `dnd35` nunca devem quebrar rotas, testes ou estilos de `/pf2` ou `/cc`.
 - **Ambiente Python:** Executar sempre via `.venv\Scripts\python.exe -m unittest discover tests`.
-- **Regra Obrigatória de Commit e Push Automáticos (espelhada em `AGENTS.md`):**
-  > Sempre que qualquer tarefa ou alteração for concluída e testada/validada no projeto, **sem perguntar antes**, deve-se executar em sequência:
-  > 1. `git status --short` (garantindo que arquivos ignorados/PDFs fonte não estejam expostos).
-  > 2. `git add .`
-  > 3. `git commit -m "<mensagem clara em pt-BR alinhada exatamente com o que foi feito>"`
-  > 4. `git push` para sincronizar imediatamente com `origin/main`.

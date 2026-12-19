@@ -187,3 +187,83 @@ class TestProceduralDnd35(unittest.TestCase):
         self.assertEqual(len(conc["calculo"]["condicionais"]), 1)
         # Domínio da Guerra com Heironeous: FOR +2 + Foco em Arma (+1) = +3
         self.assertEqual(ficha_clerigo["combate"]["ataques"][0]["bonus_ataque"], 3)
+
+    def test_api_procedural_preserva_rolagem_unica(self) -> None:
+        from app import app
+
+        client = app.test_client()
+
+        # 1. Método livre (4d6 descarta menor) com valores pré-rolados
+        vals = [17, 15, 13, 12, 10, 9]
+        r_livre = client.post(
+            "/api/dnd35/procedural",
+            json={
+                "classe_id": "guerreiro",
+                "raca_id": "humano",
+                "nivel": 1,
+                "metodo_atributos": "padrao_4d6_descarta_menor",
+                "valores_rolados": vals,
+                "seed": 42,
+            },
+        )
+        self.assertEqual(r_livre.status_code, 200)
+        f_livre = r_livre.get_json()
+        self.assertTrue(f_livre["rolagem_atributos"]["pre_rolado"])
+        self.assertEqual(f_livre["rolagem_atributos"]["valores"], vals)
+        bases_livre = [v["base"] for v in f_livre["atributos"]["atributos"].values()]
+        self.assertEqual(sorted(bases_livre, reverse=True), sorted(vals, reverse=True))
+        self.assertEqual(f_livre["atributos"]["atributos"]["forca"]["base"], 17)
+
+        # 2. Método em ordem (3d6 em ordem) preservando posição exata
+        em_ordem = {
+            "forca": 14,
+            "destreza": 9,
+            "constituicao": 12,
+            "inteligencia": 16,
+            "sabedoria": 11,
+            "carisma": 8,
+        }
+        r_ord = client.post(
+            "/api/dnd35/procedural",
+            json={
+                "classe_id": "mago",
+                "raca_id": "humano",
+                "nivel": 1,
+                "metodo_atributos": "personagens_padrao_aleatorios",
+                "atributos_em_ordem": em_ordem,
+                "seed": 7,
+            },
+        )
+        self.assertEqual(r_ord.status_code, 200)
+        f_ord = r_ord.get_json()
+        self.assertTrue(f_ord["rolagem_atributos"]["pre_rolado"])
+        for k, val_esperado in em_ordem.items():
+            self.assertEqual(f_ord["atributos"]["atributos"][k]["base"], val_esperado)
+
+        # 3. Rejeita valores fora da faixa 3..18 ou lista incompleta
+        r_inv1 = client.post(
+            "/api/dnd35/procedural",
+            json={
+                "metodo_atributos": "padrao_4d6_descarta_menor",
+                "valores_rolados": [19, 14, 13, 12, 10, 8],
+            },
+        )
+        self.assertEqual(r_inv1.status_code, 400)
+
+        r_inv2 = client.post(
+            "/api/dnd35/procedural",
+            json={
+                "metodo_atributos": "personagens_padrao_aleatorios",
+                "atributos_em_ordem": {"forca": 10},
+            },
+        )
+        self.assertEqual(r_inv2.status_code, 400)
+
+        r_inv3 = client.post(
+            "/api/dnd35/procedural",
+            json={
+                "metodo_atributos": "padrao_4d6_descarta_menor",
+                "atributos_em_ordem": em_ordem,
+            },
+        )
+        self.assertEqual(r_inv3.status_code, 400)

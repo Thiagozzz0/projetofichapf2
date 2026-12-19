@@ -181,6 +181,21 @@ def _escolher_classe_e_atributos(
         valores_base = _distribuir_62_aleatorio(prioridade, rng)
         return classe_id, papel_classe_obj, valores_base, []
 
+    if (
+        isinstance(valores_base_forcados, dict)
+        and all(attr in valores_base_forcados for attr in ORDEM_ATRIBUTOS)
+    ):
+        valores_raw: list[int] = []
+        for attr in ORDEM_ATRIBUTOS:
+            val = int(valores_base_forcados[attr])
+            if val < 3 or val > 18:
+                raise ValueError(f"Atributo {attr!r} fora da faixa (3–18): {val}")
+            valores_raw.append(val)
+        totais_ordenados = sorted(valores_raw, reverse=True)
+        valores_base = {attr: totais_ordenados[i] for i, attr in enumerate(prioridade)}
+        rolagens_out = list(rolagens_forcadas) if isinstance(rolagens_forcadas, list) else []
+        return classe_id, papel_classe_obj, valores_base, rolagens_out
+
     rol = rolar_atributos(metodo, seed=seed_rolagem)
     totais_ordenados = sorted(rol["valores_lista"], reverse=True)
     valores_base = {attr: totais_ordenados[i] for i, attr in enumerate(prioridade)}
@@ -950,8 +965,8 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         seed_rolagem=seed ^ 0x5A5A5A,
         papel_classe_id=papel_classe_raw,
         excluir_classes=excluir_classes or None,
-        valores_base_forcados=raw_attrs if metodo == "old_school_3d6_ordem" else None,
-        rolagens_forcadas=raw_rols if metodo == "old_school_3d6_ordem" else None,
+        valores_base_forcados=raw_attrs if metodo in {"old_school_3d6_ordem", "classico_3d6_livre", "heroico_4d6"} else None,
+        rolagens_forcadas=raw_rols if metodo in {"old_school_3d6_ordem", "classico_3d6_livre", "heroico_4d6"} else None,
     )
 
     # 2. Raça, Linhagem, Classes Combinadas, Nome e Disposição

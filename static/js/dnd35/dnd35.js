@@ -19,6 +19,7 @@
     etapaAtual: 1,
     fichaAtual: null,
     ultimosValoresRolados: null,
+    rolagensTravadas: {},
     catalogoMagiasClasse: {},
     buscaMagias: "",
     manual: {
@@ -531,6 +532,32 @@
     }
   }
 
+  function ehMetodoRolagemDnd35(metodoId) {
+    const m = (state.opcoes?.metodos_atributos || []).find((x) => x.id === metodoId);
+    return Boolean(m && m.categoria === "rolagem");
+  }
+
+  function atualizarBotoesRolagemDnd35() {
+    const btn = document.getElementById("btn-man-rolar-atr");
+    if (!btn) return;
+    const metodo = state.manual.metodo_atributos;
+    const isRol = ehMetodoRolagemDnd35(metodo);
+    const travado = Boolean(isRol && state.rolagensTravadas[metodo]);
+    if (travado) {
+      btn.disabled = true;
+      btn.textContent = "🔒 Rolagem Única";
+      btn.title = "Atributos já rolados nesta sessão. Para rolar novamente, saia em '← Sistemas' e inicie uma nova ficha.";
+    } else if (isRol) {
+      btn.disabled = false;
+      btn.textContent = "🎲 Rolar / Gerar (1x)";
+      btn.title = "Rola os atributos 1 única vez nesta sessão";
+    } else {
+      btn.disabled = false;
+      btn.textContent = "🎲 Aplicar / Sugerir";
+      btn.title = "";
+    }
+  }
+
   function renderEditorAtributos() {
     const grid = document.getElementById("man-atributos-grid");
     const statusEl = document.getElementById("man-atr-status");
@@ -596,16 +623,25 @@
     });
 
     if (statusEl) {
+      const travadoAtual =
+        ehMetodoRolagemDnd35(state.manual.metodo_atributos) &&
+        state.rolagensTravadas[state.manual.metodo_atributos];
       if (isPb) {
         statusEl.textContent = invalidoPb
           ? `Compra por Pontos: mantenha os atributos base entre 8 e 18 (Orçamento: ${orcamento} pts).`
           : `Compra por Pontos: ${gastoPb} / ${orcamento} pontos gastos (restam ${orcamento - gastoPb}).`;
+      } else if (travadoAtual) {
+        const valsTxt = state.ultimosValoresRolados
+          ? ` Valores gerados: [${state.ultimosValoresRolados.join(", ")}].`
+          : "";
+        statusEl.textContent = `🔒 Rolagem única realizada nesta sessão.${valsTxt} Para rolar novamente, saia em '← Sistemas' e inicie uma nova ficha.`;
       } else if (state.ultimosValoresRolados) {
         statusEl.textContent = `Valores gerados: [${state.ultimosValoresRolados.join(", ")}]. Use "Sugerir p/ Classe" ou ajuste manualmente.`;
       } else {
         statusEl.textContent = "Ajuste os valores base ou clique em Rolar / Sugerir para distribuir conforme a classe.";
       }
     }
+    atualizarBotoesRolagemDnd35();
   }
 
   function calcularPontosGastosPericias() {
@@ -1418,6 +1454,7 @@
     document.getElementById("btn-proc-gerar")?.addEventListener("click", async () => {
       const btn = document.getElementById("btn-proc-gerar");
       const metodo = document.getElementById("proc-metodo")?.value || "padrao_4d6_descarta_menor";
+      const travadoProc = ehMetodoRolagemDnd35(metodo) ? state.rolagensTravadas[metodo] : null;
       const payload = {
         nivel: Number(document.getElementById("proc-nivel")?.value || 1),
         regra_pv: document.getElementById("proc-regra-pv")?.value || "dado_cheio",
@@ -1430,10 +1467,31 @@
             : null,
         nome: document.getElementById("proc-nome")?.value?.trim() || null,
         seed: document.getElementById("proc-seed")?.value?.trim() || null,
+        ...(travadoProc
+          ? {
+              valores_rolados: travadoProc.valores || null,
+              atributos_em_ordem: travadoProc.atributos_em_ordem || null,
+            }
+          : {}),
       };
       btn.disabled = true;
       try {
         const ficha = await postJson("/api/dnd35/procedural", payload);
+        if (ehMetodoRolagemDnd35(metodo) && !state.rolagensTravadas[metodo] && ficha.rolagem_atributos) {
+          const rAtr = ficha.rolagem_atributos;
+          const baseMap = {};
+          if (ficha.atributos?.atributos) {
+            Object.entries(ficha.atributos.atributos).forEach(([k, v]) => {
+              baseMap[k] = Number(v.base ?? v.total);
+            });
+          }
+          state.rolagensTravadas[metodo] = {
+            atributos_em_ordem: rAtr.atributos_em_ordem ? { ...rAtr.atributos_em_ordem } : null,
+            valores: Array.isArray(rAtr.valores) ? [...rAtr.valores] : null,
+            atributos_base: Object.keys(baseMap).length ? baseMap : null,
+          };
+          atualizarBotoesRolagemDnd35();
+        }
         mostrarFeedback(`Ficha procedural de ${ficha.cabecalho.nome} (${ficha.cabecalho.classe_nome} Nv. ${ficha.cabecalho.nivel}) gerada!`);
         exibirFicha(ficha);
       } catch (err) {
@@ -1508,7 +1566,15 @@
 
     // Manual Etapa 2
     document.getElementById("man-metodo")?.addEventListener("change", (e) => {
-      state.manual.metodo_atributos = e.target.value;
+      const novo = e.target.value;
+      state.manual.metodo_atributos = novo;
+      if (ehMetodoRolagemDnd35(novo) && state.rolagensTravadas[novo]) {
+        const trav = state.rolagensTravadas[novo];
+        if (trav.atributos_base) {
+          state.manual.atributos_base = { ...trav.atributos_base };
+        }
+        state.ultimosValoresRolados = Array.isArray(trav.valores) ? [...trav.valores] : null;
+      }
       renderEditorAtributos();
     });
     document.getElementById("man-orcamento")?.addEventListener("change", (e) => {
@@ -1518,6 +1584,10 @@
 
     document.getElementById("btn-man-rolar-atr")?.addEventListener("click", async () => {
       const metodo = state.manual.metodo_atributos === "manual" ? "padrao_4d6_descarta_menor" : state.manual.metodo_atributos;
+      if (ehMetodoRolagemDnd35(metodo) && state.rolagensTravadas[metodo]) {
+        mostrarFeedback("Atributos já rolados nesta sessão. Para rolar novamente, saia em '← Sistemas' e inicie uma nova ficha.", true);
+        return;
+      }
       try {
         const res = await postJson("/api/dnd35/rolar-atributos", {
           metodo,
@@ -1542,6 +1612,13 @@
           });
           state.manual.atributos_base = sug.atributos;
           state.ultimosValoresRolados = null;
+        }
+        if (ehMetodoRolagemDnd35(metodo)) {
+          state.rolagensTravadas[metodo] = {
+            atributos_em_ordem: res.atributos_em_ordem ? { ...res.atributos_em_ordem } : null,
+            valores: Array.isArray(res.valores) ? [...res.valores] : null,
+            atributos_base: { ...state.manual.atributos_base },
+          };
         }
         renderEditorAtributos();
         renderEditorPericias();
