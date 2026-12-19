@@ -375,6 +375,7 @@ class TestCCProcedural(unittest.TestCase):
 
         # 4. Na UI /cc, Classe aparece antes de Papel na Mesa (somente no Gerador Rápido Procedural) e card fica entre Papel e Raça
         html = self.client.get("/cc").get_data(as_text=True)
+        self.assertIn('class="cc-grid-3 cc-proc-grid"', html)
         self.assertIn('id="cc-box-proc-papel" class="cc-campo oculto"', html)
         self.assertNotIn('id="cc-conceito-classe"', html)
         self.assertNotIn('id="cc-box-conceito-classe"', html)

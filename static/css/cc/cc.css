@@ -327,9 +327,36 @@ h1, h2, h3, .cc-titulo-serif {
   margin-top: 14px;
 }
 
+.cc-proc-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.cc-proc-grid #cc-box-proc-papel {
+  grid-column: 1 / -1;
+  padding: 10px 12px;
+  background: var(--cc-bg-card);
+  border: 1px dashed var(--cc-border-strong);
+}
+
+.cc-proc-grid #cc-proc-papel-desc {
+  margin: 2px 0 0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
 @media (max-width: 640px) {
   .cc-painel-procedural {
     padding: 14px;
+  }
+  .cc-proc-grid {
+    grid-template-columns: 1fr;
+  }
+  .cc-proc-grid #cc-box-proc-papel {
+    padding: 10px;
+  }
+  .cc-proc-grid #cc-proc-papel-desc {
+    font-size: 0.9rem;
   }
   .cc-proc-acoes {
     flex-direction: column;
@@ -524,6 +551,11 @@ h1, h2, h3, .cc-titulo-serif {
   color: var(--cc-text);
   font-family: inherit;
   font-size: 1rem;
+}
+
+.cc-campo select {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cc-input-com-dado {
@@ -1960,6 +1992,8 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   border-left: 4px solid var(--cc-accent);
   font-size: 0.88rem;
   line-height: 1.45;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .cc-conceito-card-titulo {
