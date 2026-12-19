@@ -121,6 +121,8 @@ def _escolher_classe_e_atributos(
     seed_rolagem: int,
     papel_classe_id: str | None = None,
     excluir_classes: set[str] | None = None,
+    valores_base_forcados: dict[str, int] | None = None,
+    rolagens_forcadas: list[dict[str, Any]] | None = None,
 ) -> tuple[str, dict[str, Any] | None, dict[str, int], list[dict[str, Any]]]:
     """Define a classe, o conceito/papel da classe e os 6 valores base respeitando a aleatoriedade pura."""
     if papel not in PAPEIS_PROCEDURAIS:
@@ -139,8 +141,21 @@ def _escolher_classe_e_atributos(
             raise ValueError("Nenhuma classe principal compatível com a combinação selecionada.")
 
     if metodo == "old_school_3d6_ordem":
-        rol = rolar_atributos("old_school_3d6_ordem", seed=seed_rolagem)
-        valores_base = dict(rol["valores"])
+        if (
+            isinstance(valores_base_forcados, dict)
+            and all(attr in valores_base_forcados for attr in ORDEM_ATRIBUTOS)
+        ):
+            valores_base = {}
+            for attr in ORDEM_ATRIBUTOS:
+                val = int(valores_base_forcados[attr])
+                if val < 3 or val > 18:
+                    raise ValueError(f"Atributo {attr!r} fora da faixa 3d6 (3–18): {val}")
+                valores_base[attr] = val
+            rolagens_out = list(rolagens_forcadas) if isinstance(rolagens_forcadas, list) else []
+        else:
+            rol = rolar_atributos("old_school_3d6_ordem", seed=seed_rolagem)
+            valores_base = dict(rol["valores"])
+            rolagens_out = rol.get("rolagens", [])
 
         if len(candidatas) == 1:
             classe_id = candidatas[0]
@@ -152,7 +167,7 @@ def _escolher_classe_e_atributos(
             top = [c for c in candidatas if valores_base[classes_map[c]["atributo_principal"]] == melhor_val]
             classe_id = rng.choice(top)
         papel_classe_obj = obter_papel_classe(classe_id, papel_classe_id, rng)
-        return classe_id, papel_classe_obj, valores_base, rol.get("rolagens", [])
+        return classe_id, papel_classe_obj, valores_base, rolagens_out
 
     classe_id = rng.choice(candidatas)
     papel_classe_obj = obter_papel_classe(classe_id, papel_classe_id, rng)
@@ -920,6 +935,13 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
                     excluir_classes.add(cid)
 
     # 1. Atributos e Classe (+ conceito específico da classe, quando escolhido)
+    raw_attrs = (
+        dados_in.get("atributos_base")
+        if isinstance(dados_in.get("atributos_base"), dict)
+        else (dados_in.get("valores_base") if isinstance(dados_in.get("valores_base"), dict) else None)
+    )
+    raw_rols = dados_in.get("rolagens") if isinstance(dados_in.get("rolagens"), list) else None
+
     classe_id, papel_classe_obj, valores_base, rolagens = _escolher_classe_e_atributos(
         metodo=metodo,
         papel=papel,
@@ -928,6 +950,8 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
         seed_rolagem=seed ^ 0x5A5A5A,
         papel_classe_id=papel_classe_raw,
         excluir_classes=excluir_classes or None,
+        valores_base_forcados=raw_attrs if metodo == "old_school_3d6_ordem" else None,
+        rolagens_forcadas=raw_rols if metodo == "old_school_3d6_ordem" else None,
     )
 
     # 2. Raça, Linhagem, Classes Combinadas, Nome e Disposição

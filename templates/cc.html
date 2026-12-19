@@ -72,12 +72,19 @@
             <p class="cc-nota" style="margin: 2px 0 0">Defina só o que quiser fixar — o restante será sorteado de forma coerente.</p>
           </div>
         </div>
-        <div class="cc-grid-3 cc-proc-grid" style="margin-top: 10px">
-          <div class="cc-campo">
+        <div id="cc-proc-grid" class="cc-grid-3 cc-proc-grid" style="margin-top: 10px">
+          <div class="cc-campo cc-proc-col-metodo">
             <label for="cc-proc-metodo">Estilo de Atributos</label>
             <select id="cc-proc-metodo"></select>
           </div>
-          <div class="cc-campo">
+          <div id="cc-proc-box-old-school" class="cc-campo cc-proc-old-school oculto" aria-live="polite">
+            <div class="cc-proc-os-topo">
+              <label>Atributos Rolados (3d6 em Ordem)</label>
+              <button type="button" id="btn-cc-proc-rolar-3d6" class="cc-btn cc-btn-secundario cc-btn-mini" title="Rolar novos 3d6 em ordem">🎲 Rolar 3d6</button>
+            </div>
+            <div id="cc-proc-old-school-grid" class="cc-os-preview-grid"></div>
+          </div>
+          <div class="cc-campo cc-proc-col-classe">
             <label for="cc-proc-classe">Classe</label>
             <select id="cc-proc-classe"></select>
           </div>
@@ -87,11 +94,11 @@
             <small id="cc-proc-papel-desc" class="cc-nota" style="margin: 2px 0 0"></small>
           </div>
           <div id="cc-proc-papel-card" class="cc-conceito-card oculto" style="grid-column: 1 / -1; margin-top: 0" aria-live="polite"></div>
-          <div class="cc-campo">
+          <div class="cc-campo cc-proc-col-raca">
             <label for="cc-proc-raca">Raça</label>
             <select id="cc-proc-raca"></select>
           </div>
-          <div class="cc-campo">
+          <div class="cc-campo cc-proc-col-nivel">
             <label for="cc-proc-nivel">Nível</label>
             <select id="cc-proc-nivel"></select>
           </div>
@@ -180,6 +187,18 @@
             </button>
             <div id="cc-corpo-atributos" class="cc-etapa-corpo">
               <div id="cc-metodos-grid" class="cc-metodos-grid"></div>
+
+              <div id="cc-etapa1-old-school-box" class="cc-etapa1-os-box oculto" aria-live="polite">
+                <div class="cc-proc-os-topo">
+                  <div>
+                    <strong class="cc-os-titulo">🎲 Seus Atributos (Old School — 3d6 em Ordem)</strong>
+                    <p class="cc-nota" style="margin: 2px 0 0">Rolados na ordem fixa FOR → CAR. Use-os como base para escolher sua classe na Etapa 2.</p>
+                  </div>
+                  <button type="button" id="btn-cc-etapa1-rolar-3d6" class="cc-btn cc-btn-primario cc-btn-mini">🎲 Rolar 3d6</button>
+                </div>
+                <div id="cc-etapa1-old-school-grid" class="cc-os-preview-grid"></div>
+                <div id="cc-etapa1-old-school-sugestoes" class="cc-sugestoes-lista" style="margin-top: 8px"></div>
+              </div>
 
               <div class="cc-hp-etapa1-box">
                 <div class="cc-campo">

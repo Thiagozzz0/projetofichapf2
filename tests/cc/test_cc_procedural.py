@@ -658,6 +658,84 @@ class TestCCProcedural(unittest.TestCase):
             if f_pal_mago["cabecalho"]["raca_id"] == "meio_elfo":
                 self.assertEqual(f_pal_mago["meta_procedural"]["payload_gerado"]["linhagem_meio_elfo"], "elfica")
 
+    def test_old_school_atributos_pre_rolados_e_ui_imediata(self) -> None:
+        attrs_custom = {
+            "forca": 16,
+            "destreza": 11,
+            "constituicao": 14,
+            "inteligencia": 9,
+            "sabedoria": 12,
+            "carisma": 7,
+        }
+        rolagens_custom = [
+            {"dados": [6, 5, 5], "descartado": None, "total": 16},
+            {"dados": [4, 4, 3], "descartado": None, "total": 11},
+            {"dados": [5, 5, 4], "descartado": None, "total": 14},
+            {"dados": [3, 3, 3], "descartado": None, "total": 9},
+            {"dados": [5, 4, 3], "descartado": None, "total": 12},
+            {"dados": [2, 2, 3], "descartado": None, "total": 7},
+        ]
+
+        # 1. Com classe fixa
+        resp_fixa = self.client.post(
+            "/api/cc/procedural",
+            json={
+                "metodo_geracao": "old_school_3d6_ordem",
+                "classe_id": "mago",
+                "raca_id": "humano",
+                "nivel": 1,
+                "atributos_base": attrs_custom,
+                "rolagens": rolagens_custom,
+                "seed": 123,
+            },
+        )
+        self.assertEqual(resp_fixa.status_code, 200)
+        f_fixa = resp_fixa.get_json()
+        self.assertEqual(f_fixa["meta_procedural"]["payload_gerado"]["atributos_base"], attrs_custom)
+        self.assertEqual(f_fixa["meta_procedural"]["rolagens"], rolagens_custom)
+        self.assertEqual(f_fixa["cabecalho"]["classe_id"], "mago")
+
+        # 2. Com classe automática (prioriza maior atributo: FOR 16 -> classe de FOR)
+        resp_auto = self.client.post(
+            "/api/cc/procedural",
+            json={
+                "metodo_geracao": "old_school_3d6_ordem",
+                "raca_id": "humano",
+                "nivel": 1,
+                "atributos_base": attrs_custom,
+                "seed": 456,
+            },
+        )
+        self.assertEqual(resp_auto.status_code, 200)
+        f_auto = resp_auto.get_json()
+        self.assertEqual(f_auto["meta_procedural"]["payload_gerado"]["atributos_base"], attrs_custom)
+        self.assertIn(f_auto["cabecalho"]["classe_id"], {"combatente", "explorador"})
+
+        # 3. Valores fora de 3..18 retornam 400
+        attrs_invalidos = dict(attrs_custom, forca=20)
+        resp_inv = self.client.post(
+            "/api/cc/procedural",
+            json={
+                "metodo_geracao": "old_school_3d6_ordem",
+                "atributos_base": attrs_invalidos,
+            },
+        )
+        self.assertEqual(resp_inv.status_code, 400)
+
+        # 4. Elementos e ordem na UI /cc
+        html = self.client.get("/cc").get_data(as_text=True)
+        for id_el in (
+            'id="cc-proc-box-old-school"',
+            'id="cc-proc-old-school-grid"',
+            'id="btn-cc-proc-rolar-3d6"',
+            'id="cc-etapa1-old-school-box"',
+            'id="cc-etapa1-old-school-grid"',
+            'id="btn-cc-etapa1-rolar-3d6"',
+        ):
+            self.assertIn(id_el, html)
+        self.assertLess(html.index('id="cc-proc-metodo"'), html.index('id="cc-proc-box-old-school"'))
+        self.assertLess(html.index('id="cc-proc-box-old-school"'), html.index('id="cc-proc-classe"'))
+
 
 if __name__ == "__main__":
     unittest.main()

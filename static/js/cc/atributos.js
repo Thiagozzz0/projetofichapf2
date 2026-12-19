@@ -93,6 +93,92 @@
     }
   }
 
+  function renderizarPreviewOldSchool() {
+    const montarTilesHtml = () =>
+      ORDEM_ATRIBUTOS.map((attr, idx) => {
+        const valor = Number(estado.valoresBase[attr]) || 10;
+        const mod = fmtMod(calcularModCC(valor));
+        const alto = valor >= 14 ? " cc-os-alto" : "";
+        const rol = Array.isArray(estado.rolagens) ? estado.rolagens[idx] : null;
+        const tituloDado =
+          rol && Array.isArray(rol.dados)
+            ? `${NOMES_ATRIBUTOS[attr]}: ${valor} (${mod}) — 3d6: [${rol.dados.join(", ")}]`
+            : `${NOMES_ATRIBUTOS[attr]}: ${valor} (${mod})`;
+        return `
+          <div class="cc-os-tile${alto}" title="${escapeHtml(tituloDado)}">
+            <span class="cc-os-sigla">${SIGLAS_ATRIBUTOS[attr]}</span>
+            <strong class="cc-os-valor">${valor}</strong>
+            <span class="cc-os-mod">${mod}</span>
+          </div>
+        `;
+      }).join("");
+
+    const tilesHtml = montarTilesHtml();
+
+    // Etapa 1 (Montar Passo a Passo)
+    const boxEtapa1 = document.getElementById("cc-etapa1-old-school-box");
+    const gridEtapa1 = document.getElementById("cc-etapa1-old-school-grid");
+    const sugEtapa1 = document.getElementById("cc-etapa1-old-school-sugestoes");
+    const mostrarEtapa1 = estado.metodo_geracao === "old_school_3d6_ordem";
+    if (boxEtapa1) boxEtapa1.classList.toggle("oculto", !mostrarEtapa1);
+    if (mostrarEtapa1 && gridEtapa1) gridEtapa1.innerHTML = tilesHtml;
+    if (sugEtapa1) {
+      if (mostrarEtapa1) {
+        const classes = estado.opcoes?.classes || [];
+        const ranking =
+          Array.isArray(estado.sugestoesClasses) && estado.sugestoesClasses.length
+            ? estado.sugestoesClasses.slice(0, 4).map((s) => ({
+                id: s.classe_id || s.id,
+                nome: s.classe_nome || s.nome,
+                sigla: s.sigla || SIGLAS_ATRIBUTOS[s.atributo_principal] || "",
+                val: Number(s.valor ?? estado.valoresBase[s.atributo_principal] ?? 10),
+              }))
+            : [...classes]
+                .map((c) => ({
+                  id: c.id,
+                  nome: c.nome,
+                  sigla: SIGLAS_ATRIBUTOS[c.atributo_principal],
+                  val: Number(estado.valoresBase[c.atributo_principal] || 10),
+                }))
+                .sort((a, b) => b.val - a.val || a.nome.localeCompare(b.nome))
+                .slice(0, 4);
+
+        sugEtapa1.innerHTML = ranking
+          .map(
+            (s) => `
+            <button type="button" class="cc-btn cc-btn-secundario cc-btn-mini" data-aplicar-classe-etapa1="${escapeHtml(s.id)}">
+              ${escapeHtml(s.nome)} (${s.sigla} ${s.val})
+            </button>
+          `
+          )
+          .join("");
+        sugEtapa1.querySelectorAll("[data-aplicar-classe-etapa1]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const cid = btn.getAttribute("data-aplicar-classe-etapa1");
+            const selClasse = document.getElementById("cc-classe");
+            if (selClasse && cid) {
+              estado.classe_id = cid;
+              selClasse.value = cid;
+              selClasse.dispatchEvent(new Event("change"));
+            }
+          });
+        });
+      } else {
+        sugEtapa1.innerHTML = "";
+      }
+    }
+
+    // Gerador Rápido Procedural
+    const selProcMetodo = document.getElementById("cc-proc-metodo");
+    const boxProcOS = document.getElementById("cc-proc-box-old-school");
+    const gridProcOS = document.getElementById("cc-proc-old-school-grid");
+    const procGrid = document.getElementById("cc-proc-grid");
+    const mostrarProcOS = selProcMetodo?.value === "old_school_3d6_ordem";
+    if (boxProcOS) boxProcOS.classList.toggle("oculto", !mostrarProcOS);
+    if (procGrid) procGrid.classList.toggle("cc-proc-grid-old-school", mostrarProcOS);
+    if (mostrarProcOS && gridProcOS) gridProcOS.innerHTML = tilesHtml;
+  }
+
   function renderizarMetodosAtributos() {
     const container = document.getElementById("cc-metodos-grid");
     if (!container || !estado.opcoes) return;
@@ -123,6 +209,8 @@
         await rolarOuInicializarAtributos();
       });
     });
+
+    renderizarPreviewOldSchool();
   }
 
   function renderizarGridAtributos(onMudancaValores) {
@@ -345,6 +433,7 @@
     }
 
     atualizarResumoAtributos();
+    renderizarPreviewOldSchool();
   }
 
   async function rolarOuInicializarAtributos(onDepois) {
@@ -422,6 +511,7 @@
     obterBonusEpicosAtributosCliente,
     renderizarMetodosAtributos,
     renderizarGridAtributos,
+    renderizarPreviewOldSchool,
     rolarOuInicializarAtributos,
     otimizarValoresParaClasseAtual,
   };

@@ -42,9 +42,3 @@ O sistema deve cobrir desde a **definição de Atributos (Primários e Secundár
 ## 4. Regras Operacionais e Versionamento Git Automático
 
 - **Atributos e Rastreabilidade:** Os 4 modos de geração de atributos (`Old School: 3d6 em ordem`, `Clássico: 3d6`, `Heróico: 4d6` e `Distribuído: 62 pontos`) governam também o **Gerador Procedural** (`/api/cc/procedural` e painel em `/cc`) com rolagens 100% aleatórias (sem viés) e sempre imprimem o método utilizado no cabeçalho da ficha gerada (Web, `.txt`, `.docx` e `.pdf`).
-- **Regra Obrigatória de Commit e Push Automáticos (espelhada em `AGENTS.md`):**
-  > Sempre que qualquer tarefa ou alteração for concluída e testada/validada no projeto, **sem perguntar antes**, deve-se executar em sequência:
-  > 1. `git status --short` (confirmar ausência de arquivos temporários ou PDFs fonte expostos).
-  > 2. `git add .`
-  > 3. `git commit -m "<mensagem clara em pt-BR alinhada exatamente com o que foi feito>"`
-  > 4. `git push` para sincronizar imediatamente com `origin/main`.

@@ -841,12 +841,28 @@
           .join("");
       selProcMetodo.value = estado.metodo_geracao;
       selProcMetodo.addEventListener("change", () => {
-        if (selProcMetodo.value !== "aleatorio") {
+        if (selProcMetodo.value === "aleatorio") {
+          atributosUI.renderizarPreviewOldSchool?.();
+        } else {
           estado.metodo_geracao = selProcMetodo.value;
           atributosUI.rolarOuInicializarAtributos();
         }
       });
     }
+
+    document.getElementById("btn-cc-proc-rolar-3d6")?.addEventListener("click", () => {
+      estado.metodo_geracao = "old_school_3d6_ordem";
+      if (selProcMetodo) selProcMetodo.value = "old_school_3d6_ordem";
+      atributosUI.rolarOuInicializarAtributos();
+    });
+
+    document.getElementById("btn-cc-etapa1-rolar-3d6")?.addEventListener("click", () => {
+      estado.metodo_geracao = "old_school_3d6_ordem";
+      if (selProcMetodo && selProcMetodo.value !== "aleatorio") {
+        selProcMetodo.value = "old_school_3d6_ordem";
+      }
+      atributosUI.rolarOuInicializarAtributos();
+    });
 
     const selProcPV = document.getElementById("cc-proc-regra-pv");
     if (selProcPV) {
@@ -1533,6 +1549,7 @@
 
       atributosUI.renderizarMetodosAtributos();
       atributosUI.renderizarGridAtributos(window.CCApp._onAtributosAlterados);
+      atributosUI.renderizarPreviewOldSchool?.();
       renderizarControlesModoClasse();
       renderizarPrimariosSIEGE();
       renderizarControlesMeioElfo();
@@ -1575,6 +1592,7 @@
             procNivelEntrada = entTxt ? Number(entTxt) : null;
           }
         }
+        const metodoProcAtual = document.getElementById("cc-proc-metodo")?.value || estado.metodo_geracao;
         const body = tudoAleatorio
           ? {
               metodo_geracao: "aleatorio",
@@ -1590,7 +1608,13 @@
               seed: seedTxt ? Number(seedTxt) : null,
             }
           : {
-              metodo_geracao: document.getElementById("cc-proc-metodo")?.value || estado.metodo_geracao,
+              metodo_geracao: metodoProcAtual,
+              ...(metodoProcAtual === "old_school_3d6_ordem"
+                ? {
+                    atributos_base: { ...estado.valoresBase },
+                    rolagens: Array.isArray(estado.rolagens) ? estado.rolagens : null,
+                  }
+                : {}),
               papel: "qualquer",
               papel_classe: papelClasseEscolhido,
               classe_id: classeEscolhida || null,
