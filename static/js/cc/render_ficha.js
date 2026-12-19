@@ -54,6 +54,7 @@
 
     const attrHtml = ORDEM_ATRIBUTOS.map((k) => {
       const a = attrs[k];
+      const origemRacial = a.ajuste_racial ? `base ${a.base} (${fmtMod(a.ajuste_racial)} raça) • ` : "";
       const bonusMe = a.bonus_extra_teste ? ` • +${a.bonus_extra_teste} teste` : "";
       const bonusEp = a.bonus_classe_epico ? ` • +${a.bonus_classe_epico} épico` : "";
       return `
@@ -63,7 +64,7 @@
           <span><strong>${a.valor}</strong></span>
           <span>(${fmtMod(a.modificador)})</span>
           <small class="cc-attr-jp-texto">
-            CB ${a.classe_base_siege}${escapeHtml(bonusMe)}${escapeHtml(bonusEp)} — JP: ${escapeHtml((a.jogadas_protecao || []).join(", "))}
+            ${escapeHtml(origemRacial)}CB ${a.classe_base_siege}${escapeHtml(bonusMe)}${escapeHtml(bonusEp)} — JP: ${escapeHtml((a.jogadas_protecao || []).join(", "))}
           </small>
         </div>
       `;

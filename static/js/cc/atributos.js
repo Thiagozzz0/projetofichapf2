@@ -18,6 +18,7 @@
     "classico_3d6_livre",
     "heroico_4d6",
   ]);
+  const promessasRolagem = {};
 
   function ehMetodoRolagemAleatoria(metodo) {
     return METODOS_ROLAGEM_ALEATORIA.has(metodo);
@@ -488,48 +489,69 @@
   }
 
   async function rolarOuInicializarAtributos(onDepois) {
-    if (ehMetodoRolagemAleatoria(estado.metodo_geracao) && metodoJaRolado(estado.metodo_geracao)) {
-      const travado = estado.rolagensTravadas[estado.metodo_geracao];
-      estado.valoresBase = { ...travado.valores };
-      estado.rolagens = [...(travado.rolagens || [])];
-      estado.sugestoesClasses = [...(travado.sugestoes_classes || [])];
-      atributoSelecionadoTroca = null;
+    const metodoAlvo = estado.metodo_geracao;
+    const isAleatorio = ehMetodoRolagemAleatoria(metodoAlvo);
 
-      renderizarMetodosAtributos();
-      renderizarGridAtributos(window.CCApp._onAtributosAlterados);
-      if (window.CCApp._onAtributosAlterados) window.CCApp._onAtributosAlterados();
+    if (isAleatorio && promessasRolagem[metodoAlvo]) {
+      await promessasRolagem[metodoAlvo];
+    }
+
+    if (isAleatorio && metodoJaRolado(metodoAlvo)) {
+      const travado = estado.rolagensTravadas[metodoAlvo];
+      if (estado.metodo_geracao === metodoAlvo) {
+        estado.valoresBase = { ...travado.valores };
+        estado.rolagens = [...(travado.rolagens || [])];
+        estado.sugestoesClasses = [...(travado.sugestoes_classes || [])];
+        atributoSelecionadoTroca = null;
+        renderizarMetodosAtributos();
+        renderizarGridAtributos(window.CCApp._onAtributosAlterados);
+        if (window.CCApp._onAtributosAlterados) window.CCApp._onAtributosAlterados();
+      }
       if (onDepois) onDepois(travado);
       return;
     }
 
-    try {
+    const executarFetch = async () => {
       const resp = await fetch("/api/cc/rolar-atributos", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ metodo: estado.metodo_geracao }),
+        body: JSON.stringify({ metodo: metodoAlvo }),
       });
       const dados = await resp.json();
       if (!resp.ok) throw new Error(dados.erro || "Falha ao rolar atributos.");
 
-      estado.valoresBase = { ...dados.valores };
-      estado.rolagens = dados.rolagens || [];
-      estado.sugestoesClasses = dados.sugestoes_classes || [];
-      if (ehMetodoRolagemAleatoria(estado.metodo_geracao)) {
+      if (isAleatorio) {
         estado.rolagensTravadas = estado.rolagensTravadas || {};
-        estado.rolagensTravadas[estado.metodo_geracao] = {
+        estado.rolagensTravadas[metodoAlvo] = {
           valores: { ...dados.valores },
           rolagens: [...(dados.rolagens || [])],
           sugestoes_classes: [...(dados.sugestoes_classes || [])],
         };
       }
-      atributoSelecionadoTroca = null;
+      return dados;
+    };
 
-      renderizarMetodosAtributos();
-      renderizarGridAtributos(window.CCApp._onAtributosAlterados);
-      if (window.CCApp._onAtributosAlterados) window.CCApp._onAtributosAlterados();
+    try {
+      const p = executarFetch();
+      if (isAleatorio) promessasRolagem[metodoAlvo] = p;
+      const dados = await p;
+
+      if (estado.metodo_geracao === metodoAlvo) {
+        const fonte = isAleatorio && metodoJaRolado(metodoAlvo) ? estado.rolagensTravadas[metodoAlvo] : dados;
+        estado.valoresBase = { ...fonte.valores };
+        estado.rolagens = [...(fonte.rolagens || [])];
+        estado.sugestoesClasses = [...(fonte.sugestoes_classes || [])];
+        atributoSelecionadoTroca = null;
+
+        renderizarMetodosAtributos();
+        renderizarGridAtributos(window.CCApp._onAtributosAlterados);
+        if (window.CCApp._onAtributosAlterados) window.CCApp._onAtributosAlterados();
+      }
       if (onDepois) onDepois(dados);
     } catch (err) {
       console.error(err);
+    } finally {
+      if (isAleatorio) delete promessasRolagem[metodoAlvo];
     }
   }
 

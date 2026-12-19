@@ -1598,14 +1598,18 @@
           return;
         }
         const metodoProcAtual = document.getElementById("cc-proc-metodo")?.value || estado.metodo_geracao;
+        const metodoEfetivo =
+          !tudoAleatorio && metodoProcAtual === "aleatorio" && estado.metodoAleatorioSorteado
+            ? estado.metodoAleatorioSorteado
+            : metodoProcAtual;
         let attrsEnvio = null;
         let rolsEnvio = null;
-        if (!tudoAleatorio && atributosUI.ehMetodoRolagemAleatoria?.(metodoProcAtual)) {
-          if (!atributosUI.metodoJaRolado?.(metodoProcAtual)) {
-            estado.metodo_geracao = metodoProcAtual;
+        if (!tudoAleatorio && atributosUI.ehMetodoRolagemAleatoria?.(metodoEfetivo)) {
+          if (!atributosUI.metodoJaRolado?.(metodoEfetivo)) {
+            estado.metodo_geracao = metodoEfetivo;
             await atributosUI.rolarOuInicializarAtributos();
           }
-          const travado = estado.rolagensTravadas?.[metodoProcAtual];
+          const travado = estado.rolagensTravadas?.[metodoEfetivo];
           if (travado) {
             attrsEnvio = { ...travado.valores };
             rolsEnvio = Array.isArray(travado.rolagens) ? travado.rolagens : null;
@@ -1626,7 +1630,7 @@
               seed: seedTxt ? Number(seedTxt) : null,
             }
           : {
-              metodo_geracao: metodoProcAtual,
+              metodo_geracao: metodoEfetivo,
               ...(attrsEnvio
                 ? {
                     atributos_base: attrsEnvio,
@@ -1658,6 +1662,9 @@
         estado.fichaAtual = ficha;
         const metodoGerado = ficha.meta_procedural?.payload_gerado?.metodo_geracao;
         const attrsGerados = ficha.meta_procedural?.payload_gerado?.atributos_base;
+        if (!tudoAleatorio && metodoProcAtual === "aleatorio" && metodoGerado && !estado.metodoAleatorioSorteado) {
+          estado.metodoAleatorioSorteado = metodoGerado;
+        }
         if (
           metodoGerado &&
           attrsGerados &&

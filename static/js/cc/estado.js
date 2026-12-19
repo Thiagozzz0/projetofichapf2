@@ -68,6 +68,7 @@
     },
     rolagens: [],
     rolagensTravadas: {},
+    metodoAleatorioSorteado: null,
     proceduralAleatorioTravado: false,
     sugestoesClasses: [],
     raca_id: "humano",
