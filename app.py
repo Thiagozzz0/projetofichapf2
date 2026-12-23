@@ -10,7 +10,7 @@ from flask import Flask
 from rotas import registrar_rotas
 
 _DEBUG_ATIVO = os.environ.get("FLASK_DEBUG", "0").strip().lower() in {"1", "true", "yes"}
-ASSET_VERSION = "134"
+ASSET_VERSION = "135"
 
 
 def criar_app() -> Flask:

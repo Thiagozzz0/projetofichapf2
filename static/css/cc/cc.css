@@ -2637,8 +2637,95 @@ html[data-theme="dark"] .cc-ico-mochila-img {
 }
 
 @media (max-width: 640px) {
+  .cc-indice-modal-card {
+    display: block;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 10px calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .cc-indice-modal-card > .cc-modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--cc-bg-card);
+    margin: 0 -10px;
+    padding: calc(8px + env(safe-area-inset-top)) 10px 8px;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cc-indice-modal-card > .cc-modal-header .cc-indice-modal-titulo-wrap {
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .cc-indice-modal-card > .cc-modal-header .cc-indice-modal-titulo-wrap .cc-icone-grimorio {
+    width: 18px;
+    height: 18px;
+    margin-top: 0;
+  }
+
+  .cc-indice-modal-card > .cc-modal-header .cc-indice-modal-titulo-wrap h2 {
+    font-size: 0.88rem;
+    line-height: 1.2;
+  }
+
+  .cc-indice-modal-card > .cc-modal-header .cc-btn-mini {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
   .cc-indice-subtitulo {
     display: none;
+  }
+
+  .cc-indice-classes-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 6px;
+    margin-top: 8px;
+    padding-bottom: 2px;
+  }
+
+  .cc-indice-classes-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cc-indice-classes-tabs .cc-loja-tab {
+    flex-shrink: 0;
+    white-space: nowrap;
+    min-height: 44px;
+    padding: 6px 11px;
+    font-size: 0.72rem;
+  }
+
+  .cc-indice-filtros {
+    margin-top: 6px;
+  }
+
+  .cc-indice-filtros .cc-campo {
+    min-width: 0;
+  }
+
+  .cc-indice-filtros label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 
   #cc-indice-busca,
@@ -2646,16 +2733,30 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   #cc-indice-racas-busca,
   #cc-indice-equip-busca {
     font-size: 16px;
+    min-height: 44px;
+    padding: 8px 10px;
+  }
+
+  #cc-indice-circulos {
+    margin-top: 6px;
+  }
+
+  #cc-indice-circulos .cc-loja-tab {
+    min-height: 44px;
+    padding: 6px 11px;
+    font-size: 0.72rem;
   }
 
   .cc-indice-lista {
+    overflow-y: visible;
     max-height: none;
-    flex: 1;
+    min-height: 0;
+    flex: none;
+    margin-top: 6px;
   }
 
-  .cc-indice-classes-tabs {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+  .cc-indice-circulo-hdr {
+    position: static;
   }
 
   .cc-popup-magia-header {

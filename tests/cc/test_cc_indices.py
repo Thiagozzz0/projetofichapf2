@@ -120,6 +120,26 @@ class TestCCIndicesConsulta(unittest.TestCase):
         self.assertIn('id="btn-cc-popup-equip-voltar"', html)
         self.assertIn("indice_equipamentos.js", html)
 
+    def test_css_indices_mobile_rolagem_unificada_e_abas_em_faixa(self) -> None:
+        """No mobile (<= 640px), os índices devem rolar junto com os filtros e manter apenas o topo sticky."""
+        from pathlib import Path
+
+        css = Path("static/css/cc/cc.css").read_text(encoding="utf-8")
+        marcador = "@media (max-width: 640px) {\n  .cc-indice-modal-card {"
+        self.assertIn(marcador, css)
+        trecho = css.split(marcador, 1)[1].split(".cc-popup-magia-header", 1)[0]
+
+        self.assertIn("overflow-y: auto;", trecho)
+        self.assertIn("display: block;", trecho)
+        self.assertIn("position: sticky;", trecho)
+        self.assertIn("flex-wrap: nowrap;", trecho)
+        self.assertIn("overflow-x: auto;", trecho)
+        self.assertNotIn("grid-template-columns: repeat(2, 1fr);", trecho)
+        self.assertIn("font-size: 16px;", trecho)
+        self.assertIn("overflow-y: visible;", trecho)
+        self.assertIn("position: static;", trecho)
+        self.assertIn("min-height: 44px;", trecho)
+
 
 if __name__ == "__main__":
     unittest.main()
