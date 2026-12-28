@@ -13,7 +13,7 @@ Guia permanente de construção da Área do Mestre (`/cc/mestre`). Toda entrega 
 | Dados | `dados/cc/mestre/` | 1 JSON por gerador + `ferramentas.json` (registro de cards). Ver `dados/cc/mestre/README.md`. |
 | Template | `templates/cc_mestre.html` | Página única; telas focadas entram como `<section class="ccm-tela" data-ccm-tela="<id>">`. |
 | CSS | `static/css/cc/mestre.css` | Prefixo obrigatório `.ccm-`. `cc.css` é apenas carregado para herdar paleta, Modo Escuro, topbar e `.btn-tema`. |
-| JS | `static/js/cc/mestre/` | `app.js` (núcleo) + `resultado.js` (renderizador único) + 1 arquivo por ferramenta. Não depende de scripts de `/cc`. |
+| JS | `static/js/cc/mestre/` | `app.js` (núcleo) + `resultado.js` (renderizador único) + `navegacao.js` (hash/Voltar) + 1 arquivo por ferramenta. Não depende de scripts de `/cc`. |
 | Testes | `tests/cc/test_cc_mestre.py` | Fundação + 1 classe de teste por ferramenta nova. |
 
 **Único ponto de contato com o jogador:** o botão `🛡️ Escudo do Mestre` no topo de `templates/cc.html`.
@@ -30,7 +30,7 @@ Guia permanente de construção da Área do Mestre (`/cc/mestre`). Toda entrega 
 
 ---
 
-## 3. Status da fundação (`🚧 Incompleta — 2/5 concluídos`)
+## 3. Status da fundação (`🚧 Incompleta — 3/5 concluídos`)
 
 > **Legenda:** `✅ Concluído` · `🚧 Incompleto / Parcial` · `⏳ Pendente`
 
@@ -39,7 +39,7 @@ Guia permanente de construção da Área do Mestre (`/cc/mestre`). Toda entrega 
 | **1** | Isolamento limpo de arquivos (rota, pacote, dados, template, CSS, JS, teste base, acesso no `/cc`) | ✅ Concluído (Etapa 97) |
 | **1b** | Link opcional no card de C&C em `templates/hub.html` + revisão das 3 falhas da suíte global (`discover tests`) | 🚧 Incompleto |
 | **2** | **Contrato único de resultado** dos geradores (`motor/motor_cc/mestre/contrato.py`) + renderizador único no JS (`static/js/cc/mestre/resultado.js`) | ✅ Concluído (Etapa 98) |
-| **3** | **Navegação focada** por hash (`#<id>`) com `← Voltar`, suporte ao Voltar do celular e cards `ativo` clicáveis | ⏳ Pendente |
+| **3** | **Navegação focada** por hash (`#<id>`) com `← Voltar`, suporte ao Voltar do celular e cards `ativo` clicáveis (`static/js/cc/mestre/navegacao.js`) | ✅ Concluído (Etapa 99) |
 | **4** | **`localStorage` versionado** (`cc_mestre_v1`) num único módulo (`static/js/cc/mestre/armazenamento.js`) | ⏳ Pendente |
 | **5** | **Testes da fundação** ampliados + 1º gerador real (`Nomes`) provando a arquitetura de ponta a ponta | ⏳ Pendente |
 

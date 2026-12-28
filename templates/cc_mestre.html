@@ -30,7 +30,7 @@
   </header>
 
   <main class="ccm-main" id="ccm-main">
-    <section id="ccm-tela-inicio" class="ccm-tela" aria-label="Ferramentas do Mestre">
+    <section id="ccm-tela-inicio" class="ccm-tela ccm-tela--ativa" data-ccm-tela="inicio" aria-label="Ferramentas do Mestre">
       {% for secao in secoes %}
       <section class="ccm-secao" id="ccm-secao-{{ secao.id }}" data-ccm-secao="{{ secao.id }}">
         <h2 class="ccm-secao-titulo">{{ secao.titulo }}</h2>
@@ -54,11 +54,28 @@
       {% endfor %}
     </section>
 
-    {# Telas focadas de cada ferramenta serão adicionadas aqui (uma <section class="ccm-tela" data-ccm-tela="<id>"> por gerador). #}
+    {# Telas focadas geradas automaticamente para cada ferramenta com status == 'ativo'. #}
+    {% for secao in secoes %}
+      {% for f in secao.ferramentas %}
+        {% if f.status == 'ativo' %}
+        <section id="ccm-tela-{{ f.id }}" class="ccm-tela ccm-tela--ferramenta" data-ccm-tela="{{ f.id }}" aria-labelledby="ccm-titulo-{{ f.id }}" hidden>
+          <header class="ccm-tela-cab">
+            <button type="button" class="ccm-btn ccm-btn-voltar" data-ccm-voltar aria-label="Voltar às ferramentas">← Voltar</button>
+            <div class="ccm-tela-cab-texto">
+              <h2 class="ccm-tela-titulo" id="ccm-titulo-{{ f.id }}">{{ f.titulo }}</h2>
+              <p class="ccm-tela-sub">{{ f.subtitulo }}</p>
+            </div>
+          </header>
+          <div class="ccm-tela-corpo" data-ccm-corpo="{{ f.id }}"></div>
+        </section>
+        {% endif %}
+      {% endfor %}
+    {% endfor %}
   </main>
 
   <script src="{{ url_for('static', filename='js/shared/tema.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/mestre/app.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/mestre/resultado.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/mestre/navegacao.js') }}?v={{ asset_v }}"></script>
 </body>
 </html>

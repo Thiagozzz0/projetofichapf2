@@ -19,6 +19,58 @@ body.ccm-page .btn-tema {
   gap: 22px;
 }
 
+.ccm-tela[hidden] {
+  display: none;
+}
+
+/* Cabeçalho fixo (sticky) das telas focadas (#<id>) */
+.ccm-tela-cab {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  background: var(--cc-bg);
+  border-bottom: 3px double var(--cc-border-strong);
+}
+
+.ccm-btn-voltar {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 8px 14px;
+  white-space: nowrap;
+}
+
+.ccm-tela-cab-texto {
+  min-width: 0;
+}
+
+.ccm-tela-titulo {
+  margin: 0;
+  font-family: "Cinzel", Georgia, "Times New Roman", serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.ccm-tela-sub {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--cc-text-muted);
+  line-height: 1.25;
+}
+
+.ccm-tela-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 /* Seções (placas de corredor) */
 .ccm-secao-titulo {
   display: flex;
@@ -327,5 +379,13 @@ a.ccm-card:active {
 
   .ccm-resultado-acoes .ccm-btn {
     flex: 1 1 0;
+  }
+
+  .ccm-tela-cab {
+    gap: 10px;
+  }
+
+  .ccm-tela-titulo {
+    font-size: 0.96rem;
   }
 }

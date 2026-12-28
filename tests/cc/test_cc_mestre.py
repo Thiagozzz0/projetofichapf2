@@ -233,5 +233,73 @@ class TestCCMestreContrato(unittest.TestCase):
         self.assertEqual(VERSAO_CONTRATO, 1)
 
 
+class TestCCMestreNavegacao(unittest.TestCase):
+    """Passo 3 — navegação focada por hash (#<id>) com ← Voltar e suporte ao Voltar do celular."""
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_template_carrega_navegacao_apos_resultado_e_marca_inicio(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        self.assertIn('id="ccm-tela-inicio"', html)
+        self.assertIn('data-ccm-tela="inicio"', html)
+        self.assertLess(
+            html.index("js/cc/mestre/resultado.js"),
+            html.index("js/cc/mestre/navegacao.js"),
+            "navegacao.js deve carregar depois de resultado.js",
+        )
+
+    def test_template_renderiza_tela_focada_e_card_clicavel_para_ferramenta_ativa(self) -> None:
+        from unittest.mock import patch
+
+        secoes_fake = [
+            {
+                "id": "improvisacao",
+                "titulo": "Improvisação",
+                "ferramentas": [
+                    {
+                        "id": "nomes",
+                        "secao": "improvisacao",
+                        "ordem": 1,
+                        "titulo": "Gerador de Nomes",
+                        "subtitulo": "Por raça e gênero",
+                        "status": "ativo",
+                    },
+                    {
+                        "id": "npcs_civis",
+                        "secao": "improvisacao",
+                        "ordem": 2,
+                        "titulo": "NPCs Civis",
+                        "subtitulo": "Gente do cotidiano",
+                        "status": "em_breve",
+                    },
+                ],
+            }
+        ]
+        with patch("rotas.cc_mestre.listar_secoes_com_ferramentas", return_value=secoes_fake):
+            html = self.client.get("/cc/mestre").get_data(as_text=True)
+
+        self.assertIn('<a href="#nomes" class="ccm-card" data-ccm-ferramenta="nomes">', html)
+        self.assertIn('id="ccm-tela-nomes"', html)
+        self.assertIn('data-ccm-tela="nomes"', html)
+        self.assertIn("data-ccm-voltar", html)
+        self.assertIn('data-ccm-corpo="nomes"', html)
+        self.assertNotIn('id="ccm-tela-npcs_civis"', html)
+
+    def test_navegacao_js_expoe_api_segura_e_css_oculta_telas_hidden(self) -> None:
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "navegacao.js").read_text(encoding="utf-8")
+        self.assertIn('definirModulo("navegacao"', js)
+        for termo in ("hashchange", "history.back", "lerHash", "mostrarTela", "irPara", "voltar"):
+            self.assertIn(termo, js)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"):
+            self.assertNotIn(proibido, js, f"navegacao.js não pode usar {proibido}")
+
+        css = (RAIZ / "static" / "css" / "cc" / "mestre.css").read_text(encoding="utf-8")
+        self.assertIn(".ccm-tela[hidden]", css)
+        self.assertIn(".ccm-tela-cab", css)
+        self.assertIn(".ccm-btn-voltar", css)
+
+
+
 if __name__ == "__main__":
     unittest.main()
