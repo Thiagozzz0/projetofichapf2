@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Escudo do Mestre — Castles &amp; Crusades</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/icone-cc.png') }}?v={{ asset_v }}">
+  {# cc.css é apenas LIDO aqui (paleta, Modo Escuro, topbar e .btn-tema). Estilos do Mestre ficam em mestre.css com prefixo ccm-. #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cc/cc.css') }}?v={{ asset_v }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/cc/mestre.css') }}?v={{ asset_v }}">
+</head>
+<body class="cc-page ccm-page">
+  <header class="cc-topbar">
+    <div class="cc-topbar-inner">
+      <div class="cc-marca">
+        <img class="cc-logo" src="{{ url_for('static', filename='img/icone-cc.png') }}?v={{ asset_v }}" alt="Castles &amp; Crusades">
+        <div>
+          <h1>Escudo do Mestre</h1>
+          <p>Castles &amp; Crusades • Ferramentas do Castle Keeper</p>
+        </div>
+      </div>
+      <div class="cc-topbar-acoes">
+        <a href="{{ url_for('cc.cc_index') }}" id="ccm-link-voltar-fichas" class="btn-tema">← Fichas</a>
+        <button type="button" id="btn-alternar-tema" class="btn-tema" aria-pressed="false">🌙 Grimório Noturno</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="ccm-main" id="ccm-main">
+    <section id="ccm-tela-inicio" class="ccm-tela" aria-label="Ferramentas do Mestre">
+      {% for secao in secoes %}
+      <section class="ccm-secao" id="ccm-secao-{{ secao.id }}" data-ccm-secao="{{ secao.id }}">
+        <h2 class="ccm-secao-titulo">{{ secao.titulo }}</h2>
+        <div class="ccm-grade">
+          {% for f in secao.ferramentas %}
+            {% if f.status == 'ativo' %}
+            <a href="#{{ f.id }}" class="ccm-card" data-ccm-ferramenta="{{ f.id }}">
+              <span class="ccm-card-titulo">{{ f.titulo }}</span>
+              <span class="ccm-card-sub">{{ f.subtitulo }}</span>
+            </a>
+            {% else %}
+            <div class="ccm-card ccm-card--em-breve" data-ccm-ferramenta="{{ f.id }}" aria-disabled="true">
+              <span class="ccm-card-titulo">{{ f.titulo }}</span>
+              <span class="ccm-card-sub">{{ f.subtitulo }}</span>
+              <span class="ccm-card-tag">Em breve</span>
+            </div>
+            {% endif %}
+          {% endfor %}
+        </div>
+      </section>
+      {% endfor %}
+    </section>
+
+    {# Telas focadas de cada ferramenta serão adicionadas aqui (uma <section class="ccm-tela" data-ccm-tela="<id>"> por gerador). #}
+  </main>
+
+  <script src="{{ url_for('static', filename='js/shared/tema.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/mestre/app.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/mestre/resultado.js') }}?v={{ asset_v }}"></script>
+</body>
+</html>

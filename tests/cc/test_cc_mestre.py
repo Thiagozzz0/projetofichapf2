@@ -1,0 +1,237 @@
+"""Testes da fundação isolada da Área do Mestre (Castle Keeper) de C&C (/cc/mestre)."""
+
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+from app import app
+from motor.motor_cc.mestre import (
+    DIR_DADOS_MESTRE,
+    STATUS_FERRAMENTA,
+    TIPOS_BLOCO,
+    VERSAO_CONTRATO,
+    ContratoInvalido,
+    bloco,
+    carregar_registro_ferramentas,
+    criar_resultado,
+    gerar_texto_copiavel,
+    listar_secoes_com_ferramentas,
+    montar_resposta,
+    resultado_exemplo,
+    validar_resultado,
+)
+
+RAIZ = Path(__file__).resolve().parent.parent.parent
+SECOES_ESPERADAS = ["improvisacao", "combate_regras", "ritmo_mesa"]
+
+
+class TestCCMestreFundacao(unittest.TestCase):
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_registro_ferramentas_valido_com_3_secoes_e_12_cards(self) -> None:
+        registro = carregar_registro_ferramentas()
+        secoes = listar_secoes_com_ferramentas()
+        self.assertEqual([s["id"] for s in secoes], SECOES_ESPERADAS)
+        ids = [f["id"] for f in registro["ferramentas"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(ids), 12)
+        for f in registro["ferramentas"]:
+            self.assertIn(f["status"], STATUS_FERRAMENTA)
+            self.assertTrue(f["titulo"].strip())
+            self.assertTrue(f["subtitulo"].strip())
+            self.assertRegex(f["id"], r"^[a-z0-9_]+$")
+
+    def test_dados_do_mestre_ficam_em_pasta_propria(self) -> None:
+        self.assertEqual(DIR_DADOS_MESTRE, RAIZ / "dados" / "cc" / "mestre")
+        json.loads((DIR_DADOS_MESTRE / "ferramentas.json").read_text(encoding="utf-8"))
+
+    def test_rota_cc_mestre_renderiza_secoes_e_cards(self) -> None:
+        resp = self.client.get("/cc/mestre")
+        self.assertEqual(resp.status_code, 200)
+        html = resp.get_data(as_text=True)
+        for sid in SECOES_ESPERADAS:
+            self.assertIn(f'id="ccm-secao-{sid}"', html)
+        self.assertEqual(html.count("data-ccm-ferramenta="), 12)
+        self.assertIn("css/cc/mestre.css", html)
+        self.assertIn("js/cc/mestre/app.js", html)
+        self.assertIn('id="ccm-link-voltar-fichas"', html)
+        self.assertIn('id="btn-alternar-tema"', html)
+
+    def test_api_ferramentas_retorna_registro(self) -> None:
+        resp = self.client.get("/api/cc/mestre/ferramentas")
+        self.assertEqual(resp.status_code, 200)
+        dados = resp.get_json()
+        self.assertEqual(dados["versao_registro"], 1)
+        self.assertEqual([s["id"] for s in dados["secoes"]], SECOES_ESPERADAS)
+
+    def test_cc_expoe_acesso_ao_escudo_do_mestre(self) -> None:
+        html = self.client.get("/cc").get_data(as_text=True)
+        self.assertIn('id="btn-cc-abrir-mestre"', html)
+        self.assertIn('href="/cc/mestre"', html)
+
+    def test_outros_sistemas_continuam_respondendo(self) -> None:
+        for rota in ("/", "/cc", "/pf2", "/dnd35"):
+            with self.subTest(rota=rota):
+                self.assertEqual(self.client.get(rota).status_code, 200)
+
+    def test_isolamento_jogador_nao_importa_mestre_e_css_prefixado(self) -> None:
+        for arquivo in (RAIZ / "motor" / "motor_cc").glob("*.py"):
+            self.assertNotIn("motor_cc.mestre", arquivo.read_text(encoding="utf-8"), arquivo.name)
+        self.assertNotIn("cc_mestre", (RAIZ / "rotas" / "cc.py").read_text(encoding="utf-8"))
+        import re
+
+        css = (RAIZ / "static" / "css" / "cc" / "mestre.css").read_text(encoding="utf-8")
+        css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+
+        seletores_classe = set(re.findall(r"\.([a-zA-Z][\w-]*)\s*[{,:\s]", css))
+        permitidos_herdados = {"btn-tema", "cc-topbar", "cc-logo", "cc-marca"}
+        for classe in seletores_classe:
+            if classe in permitidos_herdados:
+                continue
+            self.assertTrue(classe.startswith("ccm-"), f"Classe sem prefixo ccm-: .{classe}")
+
+
+class TestCCMestreContrato(unittest.TestCase):
+    """Passo 2 — contrato único de resultado dos geradores + renderizador único no JS."""
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def _valido(self, **alteracoes):
+        base = resultado_exemplo()
+        base.update(alteracoes)
+        return base
+
+    def test_resultado_exemplo_segue_contrato_e_gera_texto_copiavel(self) -> None:
+        r = resultado_exemplo()
+        validar_resultado(r)
+        self.assertEqual(r["versao_contrato"], VERSAO_CONTRATO)
+        self.assertEqual(
+            list(r.keys()),
+            ["versao_contrato", "ferramenta", "titulo", "subtitulo", "blocos", "texto_copiavel", "parametros"],
+        )
+        self.assertEqual(
+            r["texto_copiavel"].splitlines(),
+            [
+                "Haldor, o Moleiro (Desconfiado)",
+                "Aparência: Mãos enfarinhadas, barba grisalha",
+                "Trejeito: Fala baixo e olha para os lados",
+                "Bolsos: 3 pc; Chave de ferro torta",
+            ],
+        )
+        json.dumps(r)  # sempre serializável
+
+    def test_bloco_normaliza_tipos_texto_e_lista(self) -> None:
+        self.assertEqual(bloco(" Raça ", " Ano "), {"rotulo": "Raça", "valor": "Ano", "tipo": "texto"})
+        self.assertEqual(
+            bloco("Itens", ["Corda", "", " Tocha "]),
+            {"rotulo": "Itens", "valor": ["Corda", "Tocha"], "tipo": "lista"},
+        )
+        self.assertEqual(bloco("Nível", 3)["valor"], "3")
+        self.assertEqual(set(TIPOS_BLOCO), {"texto", "lista"})
+
+    def test_criar_resultado_minimo_e_texto_copiavel_manual(self) -> None:
+        r = criar_resultado("nomes", "Isolda")
+        self.assertEqual((r["subtitulo"], r["blocos"], r["parametros"]), ("", [], {}))
+        self.assertEqual(r["texto_copiavel"], "Isolda")
+        r2 = criar_resultado("nomes", "Isolda", texto_copiavel="Isolda, filha de Bran")
+        self.assertEqual(r2["texto_copiavel"], "Isolda, filha de Bran")
+        self.assertEqual(gerar_texto_copiavel("A", "", [{"rotulo": "X", "valor": ""}]), "A")
+
+    def test_validar_rejeita_resultados_fora_do_contrato(self) -> None:
+        bloco_ok = {"rotulo": "R", "valor": "v", "tipo": "texto"}
+        invalidos = {
+            "nao_dict": [],
+            "versao": self._valido(versao_contrato=2),
+            "ferramenta_vazia": self._valido(ferramenta=""),
+            "ferramenta_fora_registro": self._valido(ferramenta="inexistente"),
+            "titulo_vazio": self._valido(titulo="  "),
+            "titulo_nao_texto": self._valido(titulo=5),
+            "copiavel_vazio": self._valido(texto_copiavel=""),
+            "blocos_nao_lista": self._valido(blocos={}),
+            "bloco_sem_tipo": self._valido(blocos=[{"rotulo": "R", "valor": "v"}]),
+            "bloco_tipo_invalido": self._valido(blocos=[{**bloco_ok, "tipo": "html"}]),
+            "bloco_rotulo_vazio": self._valido(blocos=[{**bloco_ok, "rotulo": ""}]),
+            "bloco_texto_com_lista": self._valido(blocos=[{**bloco_ok, "valor": ["a"]}]),
+            "bloco_lista_com_texto": self._valido(blocos=[{**bloco_ok, "tipo": "lista"}]),
+            "parametros_nao_dict": self._valido(parametros=[]),
+            "parametro_aninhado": self._valido(parametros={"x": {"y": 1}}),
+        }
+        faltando = resultado_exemplo()
+        del faltando["parametros"]
+        invalidos["campo_ausente"] = faltando
+        invalidos["campo_extra"] = self._valido(html="<b>x</b>")
+        for nome, r in invalidos.items():
+            with self.subTest(caso=nome):
+                with self.assertRaises(ContratoInvalido):
+                    validar_resultado(r)
+        validar_resultado(self._valido(ferramenta="inexistente"), verificar_registro=False)
+
+    def test_todas_as_ferramentas_registradas_aceitam_o_contrato(self) -> None:
+        for f in carregar_registro_ferramentas()["ferramentas"]:
+            with self.subTest(ferramenta=f["id"]):
+                validar_resultado(criar_resultado(f["id"], f["titulo"]))
+
+    def test_montar_resposta_envelope_padrao(self) -> None:
+        resp = montar_resposta("npcs_civis", [resultado_exemplo(), resultado_exemplo()])
+        self.assertEqual(resp["versao_contrato"], VERSAO_CONTRATO)
+        self.assertEqual(resp["ferramenta"], "npcs_civis")
+        self.assertEqual(len(resp["resultados"]), 2)
+        with self.assertRaises(ContratoInvalido):
+            montar_resposta("npcs_civis", [])
+        with self.assertRaises(ContratoInvalido):
+            montar_resposta("nomes", [resultado_exemplo()])  # ferramenta trocada
+        with self.assertRaises(ContratoInvalido):
+            montar_resposta("nomes", [criar_resultado("nomes", "X")] * 51)
+
+    def test_responder_resultados_traduz_erros_em_http(self) -> None:
+        from rotas.cc_mestre import responder_resultados
+
+        def gerador_invalido():
+            raise ValueError("Gênero inválido.")
+
+        with app.test_request_context():
+            ok, status_ok = responder_resultados("nomes", lambda: [criar_resultado("nomes", "Bran")])
+            self.assertEqual(status_ok, 200)
+            self.assertEqual(ok.get_json()["resultados"][0]["titulo"], "Bran")
+
+            erro, status_erro = responder_resultados("nomes", gerador_invalido)
+            self.assertEqual((status_erro, erro.get_json()), (400, {"erro": "Gênero inválido."}))
+
+            quebrado, status_quebrado = responder_resultados("nomes", lambda: [{"titulo": "x"}])
+            self.assertEqual(status_quebrado, 500)
+            self.assertIn("contrato", quebrado.get_json()["erro"])
+
+    def test_api_contrato_publica_versao_tipos_e_exemplo_valido(self) -> None:
+        resp = self.client.get("/api/cc/mestre/contrato")
+        self.assertEqual(resp.status_code, 200)
+        dados = resp.get_json()
+        self.assertEqual(dados["versao_contrato"], VERSAO_CONTRATO)
+        self.assertEqual(dados["tipos_bloco"], list(TIPOS_BLOCO))
+        self.assertEqual(len(dados["exemplo"]["resultados"]), 1)
+        validar_resultado(dados["exemplo"]["resultados"][0])
+
+    def test_renderizador_unico_no_js_carregado_e_seguro(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        pos_app = html.index("js/cc/mestre/app.js")
+        pos_resultado = html.index("js/cc/mestre/resultado.js")
+        self.assertLess(pos_app, pos_resultado, "resultado.js deve carregar depois de app.js")
+
+        app_js = (RAIZ / "static" / "js" / "cc" / "mestre" / "app.js").read_text(encoding="utf-8")
+        self.assertIn('definir("VERSAO_CONTRATO", 1)', app_js)
+        self.assertIn("/api/cc/mestre/", app_js)
+
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "resultado.js").read_text(encoding="utf-8")
+        self.assertIn('definirModulo("resultado"', js)
+        for funcao in ("renderizar", "normalizar", "textoCopiavel", "copiar", "executar"):
+            self.assertIn(f"function {funcao}(", js)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"):
+            self.assertNotIn(proibido, js, f"renderizador não pode usar {proibido}")
+        self.assertEqual(VERSAO_CONTRATO, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

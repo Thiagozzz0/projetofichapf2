@@ -1,0 +1,331 @@
+/* Área do Mestre (Castle Keeper) — C&C
+ * Herda paleta, Modo Escuro, topbar e .btn-tema de cc.css (somente leitura).
+ * Todas as classes próprias usam o prefixo .ccm- para nunca colidir com /cc.
+ */
+
+body.ccm-page .btn-tema {
+  min-height: 44px;
+}
+
+.ccm-main {
+  max-width: 1180px;
+  margin: 16px auto 48px;
+  padding: 0 14px;
+}
+
+.ccm-tela {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* Seções (placas de corredor) */
+.ccm-secao-titulo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--cc-text-muted);
+}
+
+.ccm-secao-titulo::after {
+  content: "";
+  flex: 1;
+  border-bottom: 3px double var(--cc-border-strong);
+}
+
+/* Grade de cards: 2 col mobile → 3 tablet → 4 desktop */
+.ccm-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+@media (min-width: 720px) {
+  .ccm-grade {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ccm-grade {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Card tipográfico sem ícone */
+.ccm-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 72px;
+  padding: 12px 12px;
+  background: var(--cc-bg-card);
+  color: var(--cc-text);
+  border: 2px solid var(--cc-border-strong);
+  outline: 1px solid var(--cc-border-strong);
+  outline-offset: -5px;
+  box-shadow: var(--cc-shadow);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+
+a.ccm-card:hover,
+a.ccm-card:focus-visible {
+  background: var(--cc-accent);
+  color: var(--cc-ink-inverse);
+}
+
+a.ccm-card:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.ccm-card-titulo {
+  font-family: "Cinzel", Georgia, "Times New Roman", serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.ccm-card-sub {
+  font-size: 0.92rem;
+  font-style: italic;
+  color: inherit;
+  opacity: 0.8;
+  line-height: 1.25;
+}
+
+.ccm-card--em-breve {
+  border-style: dashed;
+  outline-style: dashed;
+  opacity: 0.62;
+  box-shadow: none;
+  cursor: default;
+}
+
+.ccm-card-tag {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 0 6px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+}
+
+/* ===== Contrato único de resultado (renderizador em js/cc/mestre/resultado.js) ===== */
+.ccm-resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ccm-resultado {
+  background: var(--cc-bg-card);
+  color: var(--cc-text);
+  border: 2px solid var(--cc-border-strong);
+  outline: 1px solid var(--cc-border-strong);
+  outline-offset: -6px;
+  box-shadow: var(--cc-shadow);
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+}
+
+.ccm-resultado-cab {
+  border-bottom: 3px double var(--cc-border-strong);
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.ccm-resultado-titulo {
+  margin: 0;
+  font-family: "Cinzel", Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+}
+
+.ccm-resultado-sub {
+  margin: 2px 0 0;
+  font-style: italic;
+  color: var(--cc-text-muted);
+}
+
+.ccm-resultado-blocos {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ccm-bloco {
+  display: grid;
+  grid-template-columns: minmax(96px, 30%) 1fr;
+  gap: 10px;
+  align-items: baseline;
+}
+
+.ccm-bloco-rotulo {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cc-text-muted);
+}
+
+.ccm-bloco-valor {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.ccm-bloco-lista {
+  margin: 0;
+  padding-left: 1.1em;
+}
+
+.ccm-resultado-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.ccm-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: var(--cc-bg-card);
+  color: var(--cc-text);
+  border: 2px solid var(--cc-border-strong);
+  border-radius: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ccm-btn:hover,
+.ccm-btn:focus-visible,
+.ccm-btn--primario {
+  background: var(--cc-accent);
+  color: var(--cc-ink-inverse);
+}
+
+.ccm-btn--primario:hover,
+.ccm-btn--primario:focus-visible {
+  background: var(--cc-accent-dark);
+}
+
+.ccm-btn:active {
+  transform: translate(1px, 1px);
+}
+
+.ccm-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+  transform: none;
+}
+
+.ccm-btn--sortear {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 12px;
+  font-size: 0.95rem;
+}
+
+.ccm-resultado-erro,
+.ccm-resultado-carregando {
+  margin: 0;
+  padding: 12px 14px;
+  border: 2px dashed var(--cc-border-strong);
+  background: var(--cc-bg-soft);
+}
+
+.ccm-resultado-erro {
+  color: var(--cc-err);
+}
+
+.ccm-resultado-carregando {
+  font-style: italic;
+  color: var(--cc-text-muted);
+}
+
+.ccm-aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  z-index: 50;
+  transform: translate(-50%, 20px);
+  padding: 10px 18px;
+  background: var(--cc-accent);
+  color: var(--cc-ink-inverse);
+  border: 2px solid var(--cc-border-strong);
+  font-family: "Cinzel", Georgia, serif;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.ccm-aviso--visivel {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.ccm-copia-oculta {
+  position: fixed;
+  top: -1000px;
+  left: -1000px;
+  opacity: 0;
+}
+
+@media (max-width: 640px) {
+  body.ccm-page .cc-topbar {
+    padding: 10px 12px;
+  }
+
+  body.ccm-page .cc-logo {
+    width: 40px;
+    height: 40px;
+  }
+
+  body.ccm-page .cc-marca h1 {
+    font-size: 1rem;
+  }
+
+  body.ccm-page .cc-marca p {
+    font-size: 0.82rem;
+  }
+
+  .ccm-main {
+    padding: 0 10px;
+  }
+
+  .ccm-card-titulo {
+    font-size: 0.8rem;
+  }
+
+  .ccm-bloco {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .ccm-resultado-acoes .ccm-btn {
+    flex: 1 1 0;
+  }
+}
