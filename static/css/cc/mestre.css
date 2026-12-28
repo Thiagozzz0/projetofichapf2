@@ -71,6 +71,114 @@ body.ccm-page .btn-tema {
   gap: 14px;
 }
 
+/* Formulários e controles mobile-first das ferramentas */
+.ccm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--cc-bg-card);
+  border: 2px solid var(--cc-border-strong);
+  outline: 1px solid var(--cc-border-strong);
+  outline-offset: -5px;
+  box-shadow: var(--cc-shadow);
+}
+
+.ccm-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ccm-campo-rotulo {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cc-text-muted);
+}
+
+.ccm-select {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--cc-text);
+  background: var(--cc-bg-input);
+  border: 2px solid var(--cc-border-strong);
+  border-radius: 0;
+}
+
+.ccm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ccm-chip {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--cc-bg-input);
+  color: var(--cc-text);
+  border: 2px solid var(--cc-border-strong);
+  border-radius: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ccm-chip:hover,
+.ccm-chip:focus-visible {
+  background: var(--cc-accent-soft);
+}
+
+.ccm-chip--ativo {
+  background: var(--cc-accent);
+  color: var(--cc-ink-inverse);
+}
+
+.ccm-chip--ativo:hover,
+.ccm-chip--ativo:focus-visible {
+  background: var(--cc-accent-dark);
+}
+
+.ccm-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ccm-check-input {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  accent-color: var(--cc-accent);
+  cursor: pointer;
+}
+
+.ccm-btn--gerar {
+  width: 100%;
+  min-height: 50px;
+  font-size: 0.92rem;
+}
+
+.ccm-ferramenta-saida {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
 /* Seções (placas de corredor) */
 .ccm-secao-titulo {
   display: flex;

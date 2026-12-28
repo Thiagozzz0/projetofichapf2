@@ -30,7 +30,7 @@ Guia permanente de construção da Área do Mestre (`/cc/mestre`). Toda entrega 
 
 ---
 
-## 3. Status da fundação (`🚧 Incompleta — 4/5 concluídos`)
+## 3. Status da fundação (`✅ Concluída — 5/5 concluídos`)
 
 > **Legenda:** `✅ Concluído` · `🚧 Incompleto / Parcial` · `⏳ Pendente`
 
@@ -41,7 +41,7 @@ Guia permanente de construção da Área do Mestre (`/cc/mestre`). Toda entrega 
 | **2** | **Contrato único de resultado** dos geradores (`motor/motor_cc/mestre/contrato.py`) + renderizador único no JS (`static/js/cc/mestre/resultado.js`) | ✅ Concluído (Etapa 98) |
 | **3** | **Navegação focada** por hash (`#<id>`) com `← Voltar`, suporte ao Voltar do celular e cards `ativo` clicáveis (`static/js/cc/mestre/navegacao.js`) | ✅ Concluído (Etapa 99) |
 | **4** | **`localStorage` versionado** (`cc_mestre_v1`) num único módulo (`static/js/cc/mestre/armazenamento.js`) | ✅ Concluído (Etapa 100) |
-| **5** | **Testes da fundação** ampliados + 1º gerador real (`Nomes`) provando a arquitetura de ponta a ponta | ⏳ Pendente |
+| **5** | **Testes da fundação** ampliados + 1º gerador real (`Nomes`) provando a arquitetura de ponta a ponta | ✅ Concluído (Etapa 101) |
 
 ### Contrato único de resultado (Passo 2 — `versao_contrato: 1`)
 
@@ -97,7 +97,7 @@ Com esse formato, **Copiar**, **Sortear outro** e **Salvos** são escritos uma �
 
 ## 4. Ordem das ferramentas (após a fundação — todas `⏳ Pendente` / card `em_breve`)
 
-1. **Fase 1:** `Nomes`, `NPCs Civis`, `Ambientes`, `Consulta` (reuso dos 4 índices) — ⏳ Pendente.
+1. **Fase 1:** ~~`Nomes`~~ (`✅ Etapa 101 — ativo`), `NPCs Civis`, `Ambientes`, `Consulta` (reuso dos 4 índices) — 🚧 Em andamento.
 2. **Fase 2:** `Escudo do CK` (SIEGE + Rolador de Dados `d4`–`d100`), `Lacaios`, `Oráculo` (`Cena Completa`) — ⏳ Pendente.
 3. **Fase 3:** `Lugares`, `Masmorra`, `Rumores & Loot`, `Salvos`, `Combate` — ⏳ Pendente.
 

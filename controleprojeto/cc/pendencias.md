@@ -27,9 +27,9 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 ## 3. Ferramentas para o Mestre (Castle Keeper - CK)
 
-- **Área Dedicada do Mestre (`/cc/mestre` — Mobile-First)** *(🚧 Em andamento / Incompleto — Fundação 4/5)*
+- **Área Dedicada do Mestre (`/cc/mestre` — Mobile-First)** *(✅ Fundação 5/5 concluída — Fase 1 iniciada)*
   - ~~Rota própria dentro do blueprint `rotas/cc.py`~~ → **Feito com blueprint isolado `rotas/cc_mestre.py`** (`/cc/mestre` e `/api/cc/mestre/ferramentas`), com acesso pelo topo de `/cc` (link opcional no card de C&C do hub ainda pendente), herdando a identidade Old School P&B / Marfim Quente e Modo Escuro.
-  - **Estrutura de tela inicial (Cards tipográficos sem ícones):** *(✅ Feito na Etapa 97, todos os 12 cards ainda com status `em_breve`)* grade responsiva (2 colunas no mobile, 3–4 no desktop) com cards pequenos, sem ícones, contendo título + subtítulo curto (2–4 palavras), agrupados visualmente em **3 seções**:
+  - **Estrutura de tela inicial (Cards tipográficos sem ícones):** *(✅ Feito na Etapa 97; `Gerador de Nomes` já `ativo` na Etapa 101, demais 11 ainda `em_breve`)* grade responsiva (2 colunas no mobile, 3–4 no desktop) com cards pequenos, sem ícones, contendo título + subtítulo curto (2–4 palavras), agrupados visualmente em **3 seções**:
     - **`IMPROVISAÇÃO`:** `Nomes`, `NPCs Civis`, `Ambientes`, `Lugares`, `Masmorra`, `Rumores & Loot`.
     - **`COMBATE & REGRAS`:** `Lacaios`, `Escudo CK` (inclui rolador de dados), `Combate`, `Consulta` (reaproveitando os 4 índices já prontos).
     - **`RITMO DE MESA`:** `Oráculo`, `Salvos`.
@@ -39,11 +39,11 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
     - [x] **Passo 2 — Contrato único de resultado dos geradores + renderizador único no JS** *(✅ Concluído — Etapa 98: `contrato.py`, `GET /api/cc/mestre/contrato`, `responder_resultados()`, `resultado.js` com Copiar / Sortear outro / Salvar)*
     - [x] **Passo 3 — Navegação focada por hash (`#<id>`) com suporte ao Voltar do celular** *(✅ Concluído — Etapa 99: `navegacao.js`, telas `data-ccm-tela` automáticas para cards `ativo`, cabeçalho `sticky` com `← Voltar`, hooks `aoAbrir`/`aoFechar`)*
     - [x] **Passo 4 — `localStorage` versionado (`cc_mestre_v1`)** *(✅ Concluído — Etapa 100: `armazenamento.js` com `salvos`, `estado` por ferramenta, deduplicação, fallback em memória e integração padrão com `☆ Salvar` em `resultado.js`)*
-    - [ ] **Passo 5 — Testes da fundação ampliados + 1º gerador real (`Nomes`)** *(⏳ Pendente)*
+    - [x] **Passo 5 — Testes da fundação ampliados + 1º gerador real (`Nomes`)** *(✅ Concluído — Etapa 101: `dados/cc/mestre/nomes.json`, `motor/motor_cc/mestre/nomes.py`, `GET /api/cc/mestre/nomes/opcoes`, `POST /api/cc/mestre/nomes`, `nomes.js`, card `ativo` e testes E2E)*
+- [x] **Gerador de Nomes (por Raça/Cultura e Alcunha)** *(✅ Concluído — Etapa 101 em `/cc/mestre#nomes`)*
+  - Banco exclusivo `dados/cc/mestre/nomes.json` com as 7 raças oficiais (Humano, Anão, Elfo, Gnomo, Halfling, Meio-Elfo, Meio-Orc), gênero e alcunhas concordadas (`masculino`, `feminino`, `neutro`), quantidade `1`/`3`/`5`, persistência de filtros e favoritos em `cc_mestre_v1`.
 - [ ] **Gerador Rápido de Lacaios, NPCs e Monstros** *(Backlog)*
   - Ferramenta de 1 clique para o Mestre gerar guardas, bandidos, cultistas ou NPCs comuns com estatísticas SIEGE, armas e PV prontos para combate (além de opção para NPCs nomeados/rivais reaproveitando `procedural.py`).
-- [ ] **Gerador de Nomes (por Raça/Cultura e Alcunha)** *(Backlog)*
-  - Expandir `dados/cc/nomes_titulos.json` para sortear nomes, sobrenomes e apelidos/alcunhas por raça (Humano, Elfo, Anão, Gnomo, Pequenino, Meio-Orc) e gênero.
 - [ ] **Gerador de NPCs Comuns / Civis** *(Backlog)*
   - Sorteio rápido de personagens do cotidiano (moleiro, ferreiro, estalajadeiro, coveiro, guarda de portão, etc.) com traço físico, trejeito/voz, desejo ou problema atual e atitude inicial — com botão opcional para gerar stats de combate se virar briga.
 - [ ] **Gerador de Ambientes, Clima e Viagem** *(Backlog)*
@@ -57,5 +57,5 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
   - Oráculo Sim/Não Old School, tabela de Reação de NPC (`2d6`), Moral, gerador de complicação rápida e botão `Sortear Cena Completa` combinando ambiente + clima + encontro/NPC + detalhe curioso.
 - [ ] **Rolador / Gerador de Dados no Escudo do Mestre (`d4`–`d100`)** *(Backlog)*
   - Rolagem rápida com 1 toque para dados clássicos (`d4`, `d6`, `d8`, `d10`, `d12`, `d20`, `d100`), escolha de quantidade e modificador (`+`/`-`), opção de vantagem/desvantagem ou soma total e histórico curto das últimas rolagens na sessão.
-- [ ] **Favoritos da Sessão (`localStorage`) e Rastreador de Combate** *(Backlog — aguardando Passo 4)*
+- [ ] **Favoritos da Sessão (`localStorage`) e Rastreador de Combate** *(Backlog — `armazenamento.js` pronto no Passo 4)*
   - Salvar/favoritar NPCs, nomes, lugares e cenas sorteadas no navegador (`localStorage`) com anotações rápidas da sessão e integração opcional com rastreador de Iniciativa/PV/Condições (`-5`/`-1`/`+1`/`+5`).

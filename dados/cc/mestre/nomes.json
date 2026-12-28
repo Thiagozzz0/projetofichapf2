@@ -1,0 +1,156 @@
+{
+  "versao": 1,
+  "descricao": "Banco de nomes, sobrenomes/clãs e alcunhas da Área do Mestre (Castle Keeper) de Castles & Crusades para as 7 raças oficiais.",
+  "racas": {
+    "humano": {
+      "rotulo": "Humano",
+      "masculino": [
+        "Aldric", "Anselmo", "Bran", "Cedric", "Corwin", "Dorian",
+        "Edric", "Gareth", "Godfrey", "Haldor", "Henrique", "Lothar",
+        "Marcus", "Osric", "Roderick", "Rowan", "Torvald", "Tristan"
+      ],
+      "feminino": [
+        "Adelaide", "Aline", "Astrid", "Beatrix", "Branwen", "Clarissa",
+        "Eleanor", "Freya", "Gwendolyn", "Helena", "Hilda", "Isolde",
+        "Linnea", "Margot", "Miriam", "Rowena", "Serena", "Valeria"
+      ],
+      "sobrenomes": [
+        "Alvorada", "Cardoso", "da Capela", "da Fronteira", "da Ponte",
+        "da Vigília", "do Forte", "do Moinho", "Escudo-Fiel", "Ferreiro",
+        "Montclair", "Nogueira", "Pedreira", "Sino-de-Prata", "Valencourt", "Veleiro"
+      ]
+    },
+    "anao": {
+      "rotulo": "Anão",
+      "masculino": [
+        "Balin", "Bardin", "Borin", "Bramir", "Dain", "Dorin",
+        "Durgrim", "Farin", "Fundin", "Gimli", "Gloin", "Grimnir",
+        "Kardin", "Kazak", "Nori", "Thorek", "Thorin", "Ugrim"
+      ],
+      "feminino": [
+        "Astrin", "Bera", "Bruna", "Dagna", "Disa", "Dorina",
+        "Freyda", "Gerda", "Gretchen", "Helga", "Hilda", "Ingrid",
+        "Kathra", "Marda", "Ragna", "Runa", "Sigrid", "Tova"
+      ],
+      "sobrenomes": [
+        "Barba-de-Ferro", "Bigorna-Forte", "Cobre-Fundo", "Escudo-de-Pedra",
+        "Forja-Quente", "Grão-de-Ouro", "Machado-Firme", "Martelo-Bruto",
+        "Montanha-Alta", "Muralha-de-Aço", "Pedra-Rija", "Pico-Cinzento",
+        "Prata-Funda", "Punho-de-Granito", "Quebra-Rocha", "Runa-Funda"
+      ]
+    },
+    "elfo": {
+      "rotulo": "Elfo",
+      "masculino": [
+        "Aelindor", "Alaric", "Caelum", "Caladriel", "Elandor", "Elrohir",
+        "Faelar", "Finrod", "Galen", "Haldir", "Kaelen", "Lirien",
+        "Maelor", "Orpheus", "Saelor", "Sylvanus", "Thalion", "Theron"
+      ],
+      "feminino": [
+        "Aeloria", "Aranel", "Aurelia", "Caelia", "Celestia", "Elanor",
+        "Elowen", "Faelwen", "Galadria", "Laeriel", "Lirael", "Luthien",
+        "Lyra", "Mirelle", "Nimloth", "Seraphina", "Sylvara", "Yavanna"
+      ],
+      "sobrenomes": [
+        "Brisa-de-Prata", "Canto-Silvestre", "Estrela-Fria", "Flor-de-Lua",
+        "Folha-Dourada", "Folha-Prata", "Luz-do-Alvor", "Névoa-Lunar",
+        "Olho-de-Falcão", "Orvalho", "Pétala-Branca", "Raiz-Eterna",
+        "Rio-Claro", "Sombra-Verde", "Vento-Verde", "Véu-Estelar"
+      ]
+    },
+    "gnomo": {
+      "rotulo": "Gnomo",
+      "masculino": [
+        "Alston", "Bimpnottin", "Boddynock", "Brocc", "Burgell", "Dimble",
+        "Eldon", "Erky", "Fonkin", "Gimble", "Glim", "Jebeddo",
+        "Kellen", "Namfoodle", "Orryn", "Roondar", "Seebo", "Warryn"
+      ],
+      "feminino": [
+        "Bimp", "Breena", "Caramip", "Carlin", "Donella", "Duvamil",
+        "Ella", "Ellyjobell", "Ellywick", "Lilli", "Loopmottin", "Lorilla",
+        "Mardnab", "Nissa", "Nyx", "Oda", "Orla", "Zanna"
+      ],
+      "sobrenomes": [
+        "Abelha-de-Ouro", "Berço-de-Musgo", "Broche-Fino", "Campainha",
+        "Cintila-Vidro", "Dente-de-Cobre", "Engrenagem", "Faísca-Torta",
+        "Fio-de-Prata", "Lente-Clara", "Mola-Solta", "Pena-Leve",
+        "Pó-de-Estrela", "Sino-Miúdo", "Tinta-Fina", "Tique-Taque"
+      ]
+    },
+    "halfling": {
+      "rotulo": "Halfling",
+      "masculino": [
+        "Alton", "Ander", "Cade", "Corrin", "Eldon", "Errich",
+        "Finnan", "Garret", "Lindal", "Lyle", "Merric", "Milo",
+        "Osborn", "Perrin", "Reed", "Roscoe", "Wellby", "Wilbur"
+      ],
+      "feminino": [
+        "Andry", "Bree", "Callie", "Cora", "Euphemia", "Jillian",
+        "Kithri", "Lavinia", "Lidda", "Merla", "Nedda", "Paela",
+        "Portia", "Seraphina", "Shaena", "Trym", "Vani", "Verna"
+      ],
+      "sobrenomes": [
+        "Barba-de-Aveia", "Bolso-Fundo", "Caminho-Verde", "Cesta-Cheia",
+        "Colina-Mansa", "Folha-de-Chá", "Galo-de-Ouro", "Lareira-Quente",
+        "Maçã-Doce", "Passo-Leve", "Pé-Peludo", "Pomar-Fértil",
+        "Pão-Fresco", "Roda-de-Carroça", "Sob-a-Colina", "Trigo-Alto"
+      ]
+    },
+    "meio_elfo": {
+      "rotulo": "Meio-Elfo",
+      "masculino": [
+        "Aiden", "Aramis", "Caspian", "Darian", "Elian", "Faelar",
+        "Garrick", "Ilyas", "Jareth", "Kael", "Lucian", "Maeron",
+        "Nolan", "Oren", "Rowan", "Soren", "Tarian", "Valen"
+      ],
+      "feminino": [
+        "Alanna", "Arielle", "Briar", "Celine", "Dalia", "Elara",
+        "Fiora", "Iris", "Jael", "Kaelia", "Liora", "Maia",
+        "Nadia", "Oriana", "Selene", "Talia", "Vespera", "Yara"
+      ],
+      "sobrenomes": [
+        "Alba-Cinza", "Caminho-Longo", "Carvalho-Velho", "Corda-de-Prata",
+        "da Encruzilhada", "do Crepúsculo", "do Vale", "Espelho-Turvo",
+        "Folha-de-Outono", "Horizonte", "Luar-Baixo", "Ponte-Velha",
+        "Trilha-Longa", "Vento-Sul", "Verso-Livre", "Voz-do-Vento"
+      ]
+    },
+    "meio_orc": {
+      "rotulo": "Meio-Orc",
+      "masculino": [
+        "Brug", "Dench", "Feng", "Gell", "Grum", "Henk",
+        "Holg", "Imsh", "Keth", "Kragor", "Krusk", "Mhurren",
+        "Ront", "Shump", "Thokk", "Torg", "Varg", "Zorog"
+      ],
+      "feminino": [
+        "Baggi", "Emen", "Engong", "Kansif", "Myev", "Neega",
+        "Ovak", "Ownka", "Shautha", "Sutha", "Vola", "Volen",
+        "Yevelda", "Zara", "Kora", "Brunak", "Hagra", "Morgra"
+      ],
+      "sobrenomes": [
+        "Cicatriz-Velha", "Couro-Duro", "Dente-Fendido", "Espinha-de-Ferro",
+        "Fúria-do-Norte", "Garra-Negra", "Lobo-Cinzento", "Mão-Pesada",
+        "Olho-de-Brasa", "Osso-Roto", "Pele-de-Urso", "Presa-Rota",
+        "Punho-de-Ferro", "Quebra-Ossos", "Sangue-Frio", "Trovão-Raso"
+      ]
+    }
+  },
+  "alcunhas": {
+    "masculino": [
+      "o Bravo", "o Calado", "o Caolho", "o Desconfiado", "o Errante",
+      "o Justo", "o Manco", "o Paciente", "o Prudente", "o Ruivo",
+      "o Sem-Pátria", "o Solitário", "o Teimoso", "o Velho"
+    ],
+    "feminino": [
+      "a Brava", "a Calada", "a Caolha", "a Desconfiada", "a Errante",
+      "a Justa", "a Manca", "a Paciente", "a Prudente", "a Ruiva",
+      "a Sem-Pátria", "a Solitária", "a Teimosa", "a Velha"
+    ],
+    "neutro": [
+      "Bola-de-Ferro", "Caminhante da Névoa", "Coração de Pedra", "de Duas Lâminas",
+      "do Olho Vivo", "Fala-Baixo", "Lâmina-Rija", "Mão-de-Ferro",
+      "Mão-Firme", "Pés-Rápidos", "Sem-Medo", "Sombra-Curta",
+      "Voz-de-Trovão", "Voz-Serena"
+    ]
+  }
+}

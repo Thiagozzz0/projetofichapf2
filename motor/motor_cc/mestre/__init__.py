@@ -24,19 +24,31 @@ from motor.motor_cc.mestre.dados import (
     carregar_registro_ferramentas,
     listar_secoes_com_ferramentas,
 )
+from motor.motor_cc.mestre.nomes import (
+    GENEROS_VALIDOS,
+    LIMITE_QUANTIDADE,
+    carregar_dados_nomes,
+    gerar_nomes,
+    opcoes_nomes,
+)
 
 __all__ = [
     "DIR_DADOS_MESTRE",
+    "GENEROS_VALIDOS",
+    "LIMITE_QUANTIDADE",
     "STATUS_FERRAMENTA",
     "TIPOS_BLOCO",
     "VERSAO_CONTRATO",
     "ContratoInvalido",
     "bloco",
+    "carregar_dados_nomes",
     "carregar_registro_ferramentas",
     "criar_resultado",
+    "gerar_nomes",
     "gerar_texto_copiavel",
     "listar_secoes_com_ferramentas",
     "montar_resposta",
+    "opcoes_nomes",
     "resultado_exemplo",
     "validar_resultado",
 ]

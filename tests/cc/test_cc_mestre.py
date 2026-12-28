@@ -9,16 +9,21 @@ from pathlib import Path
 from app import app
 from motor.motor_cc.mestre import (
     DIR_DADOS_MESTRE,
+    GENEROS_VALIDOS,
+    LIMITE_QUANTIDADE,
     STATUS_FERRAMENTA,
     TIPOS_BLOCO,
     VERSAO_CONTRATO,
     ContratoInvalido,
     bloco,
+    carregar_dados_nomes,
     carregar_registro_ferramentas,
     criar_resultado,
+    gerar_nomes,
     gerar_texto_copiavel,
     listar_secoes_com_ferramentas,
     montar_resposta,
+    opcoes_nomes,
     resultado_exemplo,
     validar_resultado,
 )
@@ -338,6 +343,151 @@ class TestCCMestreArmazenamento(unittest.TestCase):
         js = (RAIZ / "static" / "js" / "cc" / "mestre" / "resultado.js").read_text(encoding="utf-8")
         self.assertIn("CCMestre.armazenamento", js)
         self.assertIn("opcoes.aoSalvar === false", js)
+
+
+class TestCCMestreNomes(unittest.TestCase):
+    """Passo 5 — 1º gerador real (Nomes) provando a arquitetura de ponta a ponta."""
+
+    RACAS_ESPERADAS = {"humano", "anao", "elfo", "gnomo", "halfling", "meio_elfo", "meio_orc"}
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_dados_nomes_validos_para_todas_as_7_racas(self) -> None:
+        dados = carregar_dados_nomes()
+        self.assertEqual(dados["versao"], 1)
+        self.assertEqual(set(dados["racas"].keys()), self.RACAS_ESPERADAS)
+        for rid, info in dados["racas"].items():
+            with self.subTest(raca=rid):
+                self.assertTrue(info["rotulo"].strip())
+                self.assertGreaterEqual(len(info["masculino"]), 16)
+                self.assertGreaterEqual(len(info["feminino"]), 16)
+                self.assertGreaterEqual(len(info["sobrenomes"]), 14)
+        for chave in ("masculino", "feminino", "neutro"):
+            self.assertGreaterEqual(len(dados["alcunhas"][chave]), 12)
+
+    def test_gerar_nomes_deterministico_e_no_contrato(self) -> None:
+        import random
+
+        lote1 = gerar_nomes(
+            raca="anao", genero="feminino", incluir_alcunha=True, quantidade=5, rng=random.Random(42)
+        )
+        lote2 = gerar_nomes(
+            raca="anao", genero="feminino", incluir_alcunha=True, quantidade=5, rng=random.Random(42)
+        )
+        self.assertEqual(lote1, lote2)
+        self.assertEqual(len(lote1), 5)
+        titulos = [r["titulo"] for r in lote1]
+        self.assertEqual(len(titulos), len(set(titulos)))
+        for r in lote1:
+            validar_resultado(r)
+            self.assertEqual(r["ferramenta"], "nomes")
+            self.assertEqual(r["subtitulo"], "Anão • Feminino")
+            self.assertEqual(
+                r["parametros"],
+                {"raca": "anao", "genero": "feminino", "incluir_alcunha": True, "quantidade": 5},
+            )
+            self.assertIn("Alcunha", [b["rotulo"] for b in r["blocos"]])
+
+    def test_gerar_nomes_rejeita_parametros_invalidos(self) -> None:
+        self.assertEqual(set(GENEROS_VALIDOS), {"aleatorio", "masculino", "feminino"})
+        self.assertEqual(LIMITE_QUANTIDADE, 20)
+        casos = [
+            {"raca": "dragao"},
+            {"genero": "outro"},
+            {"quantidade": 0},
+            {"quantidade": 21},
+            {"quantidade": True},
+            {"quantidade": "3"},
+        ]
+        for kwargs in casos:
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(ValueError):
+                    gerar_nomes(**kwargs)
+
+    def test_api_get_nomes_opcoes(self) -> None:
+        resp = self.client.get("/api/cc/mestre/nomes/opcoes")
+        self.assertEqual(resp.status_code, 200)
+        dados = resp.get_json()
+        self.assertEqual(dados, opcoes_nomes())
+        self.assertEqual(len(dados["racas"]), 8)  # aleatória + 7 raças
+        self.assertEqual(dados["quantidades"], [1, 3, 5])
+
+    def test_api_post_nomes_ponta_a_ponta(self) -> None:
+        r_padrao = self.client.post("/api/cc/mestre/nomes", json={})
+        self.assertEqual(r_padrao.status_code, 200)
+        d_padrao = r_padrao.get_json()
+        self.assertEqual(d_padrao["versao_contrato"], VERSAO_CONTRATO)
+        self.assertEqual(d_padrao["ferramenta"], "nomes")
+        self.assertEqual(len(d_padrao["resultados"]), 1)
+        validar_resultado(d_padrao["resultados"][0])
+
+        r_lote = self.client.post(
+            "/api/cc/mestre/nomes",
+            json={"raca": "elfo", "genero": "masculino", "incluir_alcunha": True, "quantidade": 3},
+        )
+        self.assertEqual(r_lote.status_code, 200)
+        resultados = r_lote.get_json()["resultados"]
+        self.assertEqual(len(resultados), 3)
+        for item in resultados:
+            validar_resultado(item)
+            self.assertEqual(item["subtitulo"], "Elfo • Masculino")
+
+        for invalido in (
+            {"raca": "dragao"},
+            {"genero": "invalido"},
+            {"quantidade": 0},
+            {"quantidade": 99},
+            {"quantidade": "abc"},
+            {"quantidade": True},
+        ):
+            with self.subTest(payload=invalido):
+                resp = self.client.post("/api/cc/mestre/nomes", json=invalido)
+                self.assertEqual(resp.status_code, 400)
+                self.assertIn("erro", resp.get_json())
+
+        r_lista = self.client.post("/api/cc/mestre/nomes", json=["nao-dict"])
+        self.assertEqual(r_lista.status_code, 400)
+
+    def test_nomes_ativo_no_html_e_js_seguro(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        self.assertIn('<a href="#nomes" class="ccm-card" data-ccm-ferramenta="nomes">', html)
+        self.assertIn('id="ccm-tela-nomes"', html)
+        self.assertLess(html.index("js/cc/mestre/navegacao.js"), html.index("js/cc/mestre/nomes.js"))
+
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "nomes.js").read_text(encoding="utf-8")
+        self.assertIn('CCMestre.registrarFerramenta(ID', js)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(proibido, js, f"nomes.js não pode usar {proibido}")
+
+
+class TestCCMestreIntegracaoFundacao(unittest.TestCase):
+    """Testes ampliados da fundação (consistência registro ↔ template ↔ JS ↔ CSS mobile-first)."""
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_toda_ferramenta_ativa_tem_tela_e_script_no_template(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        ativas = [
+            f for f in carregar_registro_ferramentas()["ferramentas"] if f.get("status") == "ativo"
+        ]
+        self.assertGreaterEqual(len(ativas), 1)
+        for f in ativas:
+            fid = f["id"]
+            with self.subTest(ferramenta=fid):
+                self.assertIn(f'<a href="#{fid}" class="ccm-card" data-ccm-ferramenta="{fid}">', html)
+                self.assertIn(f'id="ccm-tela-{fid}"', html)
+                self.assertIn(f'data-ccm-corpo="{fid}"', html)
+                self.assertIn(f"js/cc/mestre/{fid}.js", html)
+                self.assertTrue((RAIZ / "static" / "js" / "cc" / "mestre" / f"{fid}.js").exists())
+
+    def test_controles_mobile_first_em_mestre_css(self) -> None:
+        css = (RAIZ / "static" / "css" / "cc" / "mestre.css").read_text(encoding="utf-8")
+        self.assertIn(".ccm-select", css)
+        self.assertIn("font-size: 16px;", css)
+        self.assertIn("min-height: 44px;", css)
+
 
 
 

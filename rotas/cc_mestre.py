@@ -4,15 +4,18 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable
 
-from flask import Blueprint, jsonify, render_template
+from flask import Blueprint, jsonify, render_template, request
 
 from motor.motor_cc.mestre import (
+    LIMITE_QUANTIDADE,
     TIPOS_BLOCO,
     VERSAO_CONTRATO,
     ContratoInvalido,
     carregar_registro_ferramentas,
+    gerar_nomes,
     listar_secoes_com_ferramentas,
     montar_resposta,
+    opcoes_nomes,
     resultado_exemplo,
 )
 
@@ -72,3 +75,44 @@ def api_cc_mestre_contrato():
             "exemplo": montar_resposta("npcs_civis", [resultado_exemplo()]),
         }
     ), 200
+
+
+@bp_cc_mestre.get("/api/cc/mestre/nomes/opcoes")
+def api_cc_mestre_nomes_opcoes():
+    """Retorna os filtros disponíveis no Gerador de Nomes (raças, gêneros e quantidades)."""
+    return jsonify(opcoes_nomes()), 200
+
+
+def _ler_inteiro_quantidade(bruto: Any) -> int:
+    if bruto is None:
+        return 1
+    if isinstance(bruto, bool):
+        raise ValueError(f"Quantidade deve ser um número inteiro entre 1 e {LIMITE_QUANTIDADE}.")
+    if isinstance(bruto, int):
+        return bruto
+    if isinstance(bruto, str) and bruto.strip().isdigit():
+        return int(bruto.strip())
+    raise ValueError(f"Quantidade deve ser um número inteiro entre 1 e {LIMITE_QUANTIDADE}.")
+
+
+@bp_cc_mestre.post("/api/cc/mestre/nomes")
+def api_cc_mestre_nomes():
+    """Gera nomes no contrato único da Área do Mestre."""
+    raw = request.get_json(silent=True)
+    if raw is None:
+        payload: dict[str, Any] = {}
+    elif isinstance(raw, dict):
+        payload = raw
+    else:
+        return responder_erro("Corpo JSON inválido.", 400)
+
+    def _executar():
+        qtd = _ler_inteiro_quantidade(payload.get("quantidade", 1))
+        return gerar_nomes(
+            raca=payload.get("raca", "aleatoria"),
+            genero=payload.get("genero", "aleatorio"),
+            incluir_alcunha=bool(payload.get("incluir_alcunha", False)),
+            quantidade=qtd,
+        )
+
+    return responder_resultados("nomes", _executar)
