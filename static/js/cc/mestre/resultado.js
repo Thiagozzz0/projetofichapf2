@@ -155,11 +155,19 @@
         avisar((await copiar(r.texto_copiavel)) ? "Copiado!" : "Não foi possível copiar.");
       })
     );
-    if (typeof opcoes.aoSalvar === "function") {
+    const aoSalvar =
+      opcoes.aoSalvar === false
+        ? null
+        : typeof opcoes.aoSalvar === "function"
+          ? opcoes.aoSalvar
+          : CCMestre.armazenamento && typeof CCMestre.armazenamento.salvar === "function"
+            ? (item) => Boolean(CCMestre.armazenamento.salvar(item))
+            : null;
+    if (aoSalvar) {
       acoes.appendChild(
         botao("☆ Salvar", "", async (ev) => {
           const alvo = ev.currentTarget; // capturado antes do await (currentTarget zera depois)
-          const ok = await opcoes.aoSalvar(r);
+          const ok = await aoSalvar(r);
           if (ok !== false) {
             alvo.textContent = "★ Salvo";
             alvo.disabled = true;
@@ -175,7 +183,8 @@
   /**
    * Desenha 1..N resultados no container.
    * opcoes.aoSortear(parametros) → mostra o botão grande "🎲 Sortear outro".
-   * opcoes.aoSalvar(resultado)   → mostra "☆ Salvar" em cada cartão (retorne false para cancelar).
+   * opcoes.aoSalvar              → usa CCMestre.armazenamento.salvar por padrão; passe função
+   *                                customizada ou `false` para ocultar "☆ Salvar".
    */
   function renderizar(container, resultados, opcoes = {}) {
     if (!container) return [];

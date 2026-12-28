@@ -27,7 +27,7 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 ## 3. Ferramentas para o Mestre (Castle Keeper - CK)
 
-- **Área Dedicada do Mestre (`/cc/mestre` — Mobile-First)** *(🚧 Em andamento / Incompleto — Fundação 3/5)*
+- **Área Dedicada do Mestre (`/cc/mestre` — Mobile-First)** *(🚧 Em andamento / Incompleto — Fundação 4/5)*
   - ~~Rota própria dentro do blueprint `rotas/cc.py`~~ → **Feito com blueprint isolado `rotas/cc_mestre.py`** (`/cc/mestre` e `/api/cc/mestre/ferramentas`), com acesso pelo topo de `/cc` (link opcional no card de C&C do hub ainda pendente), herdando a identidade Old School P&B / Marfim Quente e Modo Escuro.
   - **Estrutura de tela inicial (Cards tipográficos sem ícones):** *(✅ Feito na Etapa 97, todos os 12 cards ainda com status `em_breve`)* grade responsiva (2 colunas no mobile, 3–4 no desktop) com cards pequenos, sem ícones, contendo título + subtítulo curto (2–4 palavras), agrupados visualmente em **3 seções**:
     - **`IMPROVISAÇÃO`:** `Nomes`, `NPCs Civis`, `Ambientes`, `Lugares`, `Masmorra`, `Rumores & Loot`.
@@ -38,7 +38,7 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
     - [x] **Passo 1 — Isolamento limpo de arquivos** *(✅ Concluído — Etapa 97: rota, pacote, dados, template, CSS, JS, teste base e acesso no `/cc`)*
     - [x] **Passo 2 — Contrato único de resultado dos geradores + renderizador único no JS** *(✅ Concluído — Etapa 98: `contrato.py`, `GET /api/cc/mestre/contrato`, `responder_resultados()`, `resultado.js` com Copiar / Sortear outro / Salvar)*
     - [x] **Passo 3 — Navegação focada por hash (`#<id>`) com suporte ao Voltar do celular** *(✅ Concluído — Etapa 99: `navegacao.js`, telas `data-ccm-tela` automáticas para cards `ativo`, cabeçalho `sticky` com `← Voltar`, hooks `aoAbrir`/`aoFechar`)*
-    - [ ] **Passo 4 — `localStorage` versionado (`cc_mestre_v1`)** *(⏳ Pendente)*
+    - [x] **Passo 4 — `localStorage` versionado (`cc_mestre_v1`)** *(✅ Concluído — Etapa 100: `armazenamento.js` com `salvos`, `estado` por ferramenta, deduplicação, fallback em memória e integração padrão com `☆ Salvar` em `resultado.js`)*
     - [ ] **Passo 5 — Testes da fundação ampliados + 1º gerador real (`Nomes`)** *(⏳ Pendente)*
 - [ ] **Gerador Rápido de Lacaios, NPCs e Monstros** *(Backlog)*
   - Ferramenta de 1 clique para o Mestre gerar guardas, bandidos, cultistas ou NPCs comuns com estatísticas SIEGE, armas e PV prontos para combate (além de opção para NPCs nomeados/rivais reaproveitando `procedural.py`).

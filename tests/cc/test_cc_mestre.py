@@ -300,6 +300,47 @@ class TestCCMestreNavegacao(unittest.TestCase):
         self.assertIn(".ccm-btn-voltar", css)
 
 
+class TestCCMestreArmazenamento(unittest.TestCase):
+    """Passo 4 — localStorage versionado (cc_mestre_v1) e integração padrão com ☆ Salvar."""
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_template_carrega_armazenamento_entre_resultado_e_navegacao(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        pos_resultado = html.index("js/cc/mestre/resultado.js")
+        pos_armazenamento = html.index("js/cc/mestre/armazenamento.js")
+        pos_navegacao = html.index("js/cc/mestre/navegacao.js")
+        self.assertLess(pos_resultado, pos_armazenamento)
+        self.assertLess(pos_armazenamento, pos_navegacao)
+
+    def test_armazenamento_js_expoe_api_versionada_e_segura(self) -> None:
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "armazenamento.js").read_text(encoding="utf-8")
+        self.assertIn('definirModulo("armazenamento"', js)
+        self.assertIn("VERSAO_STORAGE", js)
+        for funcao in (
+            "disponivel",
+            "listarSalvos",
+            "salvar",
+            "removerSalvo",
+            "limparSalvos",
+            "lerEstado",
+            "gravarEstado",
+            "limparEstado",
+            "exportar",
+            "limparTudo",
+        ):
+            self.assertIn(f"function {funcao}(", js)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(proibido, js, f"armazenamento.js não pode usar {proibido}")
+
+    def test_resultado_integra_armazenamento_por_padrao(self) -> None:
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "resultado.js").read_text(encoding="utf-8")
+        self.assertIn("CCMestre.armazenamento", js)
+        self.assertIn("opcoes.aoSalvar === false", js)
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
