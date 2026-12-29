@@ -54,7 +54,7 @@ class TestCCGrimorioInterativo(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         html = resp.get_data(as_text=True)
         self.assertIn('id="cc-modal-grimorio"', html)
-        self.assertIn('id="btn-cc-abrir-grimorio-topo"', html)
+        self.assertNotIn('id="btn-cc-abrir-grimorio-topo"', html)
         self.assertIn('id="btn-cc-abrir-grimorio-etapa5"', html)
         self.assertIn('id="cc-grimorio-slots-barra"', html)
         self.assertIn("grimorio.js", html)

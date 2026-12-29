@@ -29,7 +29,34 @@
     </div>
   </header>
 
-  <main class="ccm-main" id="ccm-main">
+  <section id="ccm-pin-gate" class="ccm-pin-gate" aria-labelledby="ccm-pin-titulo">
+    <div class="ccm-pin-card">
+      <h2 id="ccm-pin-titulo" class="ccm-pin-titulo">Escudo do Mestre</h2>
+      <p class="ccm-pin-sub">Digite o PIN de 4 números para acessar as ferramentas do Castle Keeper.</p>
+      <form id="ccm-pin-form" class="ccm-pin-form" autocomplete="off" novalidate>
+        <label for="ccm-pin-input" class="ccm-campo-rotulo">PIN de Acesso</label>
+        <input
+          type="password"
+          id="ccm-pin-input"
+          class="ccm-pin-input"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="4"
+          autocomplete="one-time-code"
+          placeholder="••••"
+          aria-describedby="ccm-pin-erro"
+          required
+        >
+        <p id="ccm-pin-erro" class="ccm-pin-erro" role="alert" hidden></p>
+        <div class="ccm-pin-acoes">
+          <button type="submit" id="ccm-pin-entrar" class="ccm-btn ccm-btn--primario ccm-btn--gerar">🔓 Entrar</button>
+          <a href="{{ url_for('cc.cc_index') }}" class="ccm-btn ccm-pin-voltar">← Voltar às Fichas</a>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <main class="ccm-main" id="ccm-main" hidden>
     <section id="ccm-tela-inicio" class="ccm-tela ccm-tela--ativa" data-ccm-tela="inicio" aria-label="Ferramentas do Mestre">
       {% for secao in secoes %}
       <section class="ccm-secao" id="ccm-secao-{{ secao.id }}" data-ccm-secao="{{ secao.id }}">
@@ -74,6 +101,7 @@
   </main>
 
   <script src="{{ url_for('static', filename='js/shared/tema.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/mestre/pin.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/mestre/app.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/mestre/resultado.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/mestre/armazenamento.js') }}?v={{ asset_v }}"></script>

@@ -725,3 +725,95 @@ a.ccm-card:active {
 .ccm-coluna-item {
   padding-left: 2px;
 }
+
+/* ===== Bloqueio por PIN do Escudo do Mestre ===== */
+.ccm-pin-gate {
+  max-width: 420px;
+  margin: 28px auto 48px;
+  padding: 0 14px;
+}
+
+.ccm-pin-gate[hidden] {
+  display: none;
+}
+
+.ccm-pin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 18px;
+  background: var(--cc-bg-card);
+  border: 2px solid var(--cc-border-strong);
+  outline: 1px solid var(--cc-border-strong);
+  outline-offset: -6px;
+  box-shadow: var(--cc-shadow);
+  text-align: center;
+}
+
+.ccm-pin-titulo {
+  margin: 0;
+  font-family: "Cinzel", Georgia, "Times New Roman", serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ccm-pin-sub {
+  margin: 0;
+  font-size: 0.94rem;
+  font-style: italic;
+  color: var(--cc-text-muted);
+  line-height: 1.35;
+}
+
+.ccm-pin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+  text-align: left;
+}
+
+.ccm-pin-input {
+  width: 100%;
+  min-height: 54px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.45em;
+  text-align: center;
+  color: var(--cc-text);
+  background: var(--cc-bg-input);
+  border: 2px solid var(--cc-border-strong);
+  border-radius: 0;
+}
+
+.ccm-pin-erro {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--cc-err);
+  text-align: center;
+}
+
+.ccm-pin-erro[hidden] {
+  display: none;
+}
+
+.ccm-pin-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.ccm-pin-voltar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  text-decoration: none;
+}

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hmac
 from typing import Any, Callable, Iterable
 
 from flask import Blueprint, jsonify, render_template, request
@@ -22,6 +23,8 @@ from motor.motor_cc.mestre import (
 )
 
 bp_cc_mestre = Blueprint("cc_mestre", __name__)
+
+PIN_MESTRE_CC = "0009"
 
 
 def responder_erro(mensagem: str, status: int = 400):
@@ -53,6 +56,20 @@ def responder_resultados(
 def cc_mestre_index():
     """Tela inicial da Área do Mestre com a grade de cards agrupada por seção."""
     return render_template("cc_mestre.html", secoes=listar_secoes_com_ferramentas())
+
+
+@bp_cc_mestre.post("/api/cc/mestre/pin")
+def api_cc_mestre_pin():
+    """Valida o PIN de 4 números para liberar a tela do Escudo do Mestre."""
+    raw = request.get_json(silent=True)
+    if not isinstance(raw, dict):
+        return responder_erro("Corpo JSON inválido.", 400)
+    pin = str(raw.get("pin") or "").strip()
+    if len(pin) != 4 or not pin.isdigit():
+        return responder_erro("Informe um PIN de 4 números.", 400)
+    if hmac.compare_digest(pin, PIN_MESTRE_CC):
+        return jsonify({"autorizado": True}), 200
+    return jsonify({"autorizado": False, "erro": "PIN incorreto. Tente novamente."}), 403
 
 
 @bp_cc_mestre.get("/api/cc/mestre/ferramentas")

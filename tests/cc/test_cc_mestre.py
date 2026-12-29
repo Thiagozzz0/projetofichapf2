@@ -580,6 +580,44 @@ class TestCCMestreNpcsCivis(unittest.TestCase):
             self.assertNotIn(proibido, js, f"npcs_civis.js não pode usar {proibido}")
 
 
+class TestCCMestrePin(unittest.TestCase):
+    """Bloqueio por PIN de 4 dígitos para acesso ao Escudo do Mestre (/cc/mestre)."""
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_api_pin_valida_correto_incorreto_e_invalido(self) -> None:
+        r_ok = self.client.post("/api/cc/mestre/pin", json={"pin": "0009"})
+        self.assertEqual(r_ok.status_code, 200)
+        self.assertEqual(r_ok.get_json(), {"autorizado": True})
+
+        r_err = self.client.post("/api/cc/mestre/pin", json={"pin": "1234"})
+        self.assertEqual(r_err.status_code, 403)
+        d_err = r_err.get_json()
+        self.assertFalse(d_err["autorizado"])
+        self.assertIn("erro", d_err)
+
+        for invalido in ({"pin": "12"}, {"pin": "abcd"}, {"pin": "00099"}, {}):
+            with self.subTest(payload=invalido):
+                resp = self.client.post("/api/cc/mestre/pin", json=invalido)
+                self.assertEqual(resp.status_code, 400)
+                self.assertIn("erro", resp.get_json())
+
+        self.assertEqual(self.client.post("/api/cc/mestre/pin", json=["lista"]).status_code, 400)
+
+    def test_tela_pin_no_html_sem_expor_codigo_e_js_seguro(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        self.assertIn('id="ccm-pin-gate"', html)
+        self.assertIn('id="ccm-pin-input"', html)
+        self.assertIn("js/cc/mestre/pin.js", html)
+        self.assertNotIn("0009", html)
+
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "pin.js").read_text(encoding="utf-8")
+        self.assertNotIn("0009", js)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(proibido, js, f"pin.js não pode usar {proibido}")
+
+
 
 
 

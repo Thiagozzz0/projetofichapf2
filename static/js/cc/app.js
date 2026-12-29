@@ -2543,10 +2543,6 @@
       renderizarEtapaMagias();
     });
 
-    document.getElementById("btn-cc-abrir-grimorio-topo")?.addEventListener("click", () => {
-      window.CCApp.grimorioUI?.abrirGrimorio({ origem: "etapa5" });
-    });
-
     document.getElementById("btn-cc-abrir-grimorio-etapa5")?.addEventListener("click", () => {
       window.CCApp.grimorioUI?.abrirGrimorio({ origem: "etapa5" });
     });
