@@ -1,0 +1,421 @@
+{
+  "versao": 1,
+  "descricao": "Tabelas de biomas (vegetação e solo), clima e cheiros, viagem por hexágono, regras rápidas, dano de queda e diagrama de subhex para a Área do Mestre (Castle Keeper) de Castles & Crusades, convertidas de ref/cc/Regras Hex.xlsx.",
+  "biomas": {
+    "oceano_costa": {
+      "rotulo": "Oceano / Costa",
+      "dado": "1d10",
+      "vegetacao": [
+        "Nenhuma",
+        "Algas e sargaço",
+        "Gramíneas costeiras",
+        "Arbustos retorcidos",
+        "Coqueiros esparsos",
+        "Rasteira salina",
+        "Manguezal emaranhado",
+        "Pinheiros marítimos",
+        "Mata de restinga",
+        "Selva litorânea densa"
+      ],
+      "solo": [
+        "Praia de areia fina",
+        "Cascalho e conchas",
+        "Baía abrigada",
+        "Laguna rasa",
+        "Falésias íngremes",
+        "Cabo ou pontal",
+        "Bancos de areia e lodo",
+        "Enseada de pedras lisas",
+        "Recifes e poças de maré",
+        "Costão acidentado"
+      ]
+    },
+    "geleira_tundra": {
+      "rotulo": "Geleira / Tundra",
+      "dado": "1d10",
+      "vegetacao": [
+        "Nenhuma",
+        "Líquens incrustados",
+        "Musgo ártico",
+        "Gramíneas congeladas",
+        "Tufos de capim seco",
+        "Arbustos anões",
+        "Urzes baixas",
+        "Salgueiros rasteiros",
+        "Pinheiros esparsos",
+        "Bosquete de coníferas"
+      ],
+      "solo": [
+        "Deserto de gelo liso",
+        "Neve fofa e profunda",
+        "Glaciar fendido",
+        "Moraina pedregosa",
+        "Fiorde escarpado",
+        "Permafrost rachado",
+        "Planície varrida pelo vento",
+        "Encosta de gelo azul",
+        "Vale glacial encaixado",
+        "Rocha negra exposta"
+      ]
+    },
+    "pantano": {
+      "rotulo": "Pântano",
+      "dado": "1d10",
+      "vegetacao": [
+        "Nenhuma",
+        "Musgo e limo espesso",
+        "Vegetação rasteira",
+        "Juncos e taboas",
+        "Mato alto aquático",
+        "Vitória-régia e aguapés",
+        "Poucas árvores mortas",
+        "Ciprestes com raízes aéreas",
+        "Bosque alagado",
+        "Floresta pantanosa fechada"
+      ],
+      "solo": [
+        "Lamaçal fétido",
+        "Lagoas turvas esparsas",
+        "Alagado raso",
+        "Águas profundas e paradas",
+        "Turfeira instável",
+        "Ilhotas de terra firme",
+        "Brejo lodoso",
+        "Canais sinuosos",
+        "Encharcado com raízes",
+        "Poços de areia movediça"
+      ]
+    },
+    "floresta": {
+      "rotulo": "Floresta",
+      "dado": "1d10",
+      "vegetacao": [
+        "Clareira de gramíneas",
+        "Samambaias e rasteiras",
+        "Bosque aberto",
+        "Mata jovem e espaçada",
+        "Floresta heterogênea",
+        "Pinheiros altos",
+        "Carvalhos antigos",
+        "Arvoredo com cipós",
+        "Mata fechada e escura",
+        "Selva densa"
+      ],
+      "solo": [
+        "Plano e regular",
+        "Levemente ondulado",
+        "Terra batida e folhas secas",
+        "Ondulações constantes",
+        "Úmido e musgoso",
+        "Rochoso e irregular",
+        "Acidentado com ravinas",
+        "Raízes expostas",
+        "Encosta íngreme",
+        "Cânion arborizado"
+      ]
+    },
+    "planicie": {
+      "rotulo": "Planície",
+      "dado": "1d10",
+      "vegetacao": [
+        "Nenhuma",
+        "Gramíneas baixas",
+        "Capim dourado alto",
+        "Mato alto e fechado",
+        "Flores silvestres e ervas",
+        "Arbustos esparsos",
+        "Árvores pequenas isoladas",
+        "Pequenos bosquetes",
+        "Árvores grandes esparsas",
+        "Mata ciliar"
+      ],
+      "solo": [
+        "Terra seca e rachada",
+        "Plano e regular",
+        "Levemente irregular",
+        "Ondulações suaves",
+        "Solo fértil e macio",
+        "Acidentado com ravinas",
+        "Cânions rasos",
+        "Leito de lago seco",
+        "Várzea alagadiça",
+        "Colinas baixas ao longe"
+      ]
+    },
+    "deserto": {
+      "rotulo": "Deserto",
+      "dado": "1d10",
+      "vegetacao": [
+        "Nenhuma",
+        "Tufos secos e mortos",
+        "Gramíneas duras",
+        "Arbustos espinhosos",
+        "Cactos isolados",
+        "Agaves e suculentas",
+        "Árvores secas retorcidas",
+        "Moitas de sálvia",
+        "Palmeiras esparsas",
+        "Vegetação de oásis"
+      ],
+      "solo": [
+        "Plano e arenoso",
+        "Dunas de areia fofa",
+        "Acidentado com pedras",
+        "Deserto de sal plano",
+        "Cascalho e terra batida",
+        "Cânions profundos",
+        "Platôs rochosos",
+        "Dunas altas e íngremes",
+        "Leito de rio seco",
+        "Rocha erodida pelo vento"
+      ]
+    },
+    "colina": {
+      "rotulo": "Colina",
+      "dado": "1d10",
+      "vegetacao": [
+        "Nenhuma",
+        "Gramíneas curtas",
+        "Capim alto",
+        "Mato fechado",
+        "Arbustos esparsos",
+        "Urzes e plantas baixas",
+        "Árvores isoladas",
+        "Pequenos bosques",
+        "Árvores grandes esparsas",
+        "Mata de encosta"
+      ],
+      "solo": [
+        "Rocha exposta e seca",
+        "Irregular c/ vales rasos",
+        "Irregular c/ vales profundos",
+        "Mar de morros",
+        "Acidentado com ravinas",
+        "Platôs do tipo mesa",
+        "Encostas suaves",
+        "Pedregoso com fendas",
+        "Terras altas onduladas",
+        "Desfiladeiros estreitos"
+      ]
+    },
+    "montanha": {
+      "rotulo": "Montanha",
+      "dado": "1d10",
+      "vegetacao": [
+        "Nenhuma",
+        "Líquens e crostas",
+        "Musgo de altitude",
+        "Gramíneas resistentes",
+        "Tufos de capim alpino",
+        "Arbustos rasteiros",
+        "Mato alto fechado",
+        "Pinheiros retorcidos",
+        "Árvores isoladas",
+        "Bosque alpino"
+      ],
+      "solo": [
+        "Rochoso e liso",
+        "Cascalho solto",
+        "Rochas pontudas",
+        "Paredões c/ reentrâncias",
+        "Rochas escorregadias",
+        "Desfiladeiro estreito",
+        "Encosta íngreme e instável",
+        "Platô elevado",
+        "Garganta profunda",
+        "Pico escarpado"
+      ]
+    }
+  },
+  "clima_e_cheiros": {
+    "titulo": "Clima, Sons e Cheiros (1d10)",
+    "dado": "1d10",
+    "itens": [
+      {
+        "rolagem": 1,
+        "clima_atmosfera": "Céu limpo e ar parado — ~16°C a 28°C",
+        "cheiros": "Poeira fina e terra morna"
+      },
+      {
+        "rolagem": 2,
+        "clima_atmosfera": "Brisa leve e sol ameno — ~15°C a 24°C",
+        "cheiros": "Relva fresca e seiva"
+      },
+      {
+        "rolagem": 3,
+        "clima_atmosfera": "Nublado e abafado — ~20°C a 30°C",
+        "cheiros": "Terra úmida pré-chuva"
+      },
+      {
+        "rolagem": 4,
+        "clima_atmosfera": "Vento frio e cortante — ~ -5°C a 8°C",
+        "cheiros": "Ar gelado e pedra molhada"
+      },
+      {
+        "rolagem": 5,
+        "clima_atmosfera": "Névoa baixa e úmida — ~5°C a 14°C",
+        "cheiros": "Musgo, umidade e mofo leve"
+      },
+      {
+        "rolagem": 6,
+        "clima_atmosfera": "Garoa fina e persistente — ~5°C a 16°C",
+        "cheiros": "Barro molhado e folhas podres"
+      },
+      {
+        "rolagem": 7,
+        "clima_atmosfera": "Rajadas fortes de vento — ~10°C a 18°C",
+        "cheiros": "Fumaça distante ou resina"
+      },
+      {
+        "rolagem": 8,
+        "clima_atmosfera": "Chuva pesada e fechada — ~12°C a 20°C",
+        "cheiros": "Ozônio, lama e água turva"
+      },
+      {
+        "rolagem": 9,
+        "clima_atmosfera": "Frio intenso ou geada — ~ -15°C a 2°C",
+        "cheiros": "Ar seco, cinzas e madeira fria"
+      },
+      {
+        "rolagem": 10,
+        "clima_atmosfera": "Tempestade severa / vendaval — ~10°C a 18°C",
+        "cheiros": "Chuva torrencial e ferro no ar"
+      }
+    ]
+  },
+  "viagem_por_hex": {
+    "titulo": "TABELA UNIVERSAL DE VIAGEM POR HEX (CICLOS DE MEIO DIA)",
+    "escala": "1 Ciclo ≈ 4 a 6 horas de viagem  |  Dia Padrão = 2 Ciclos de marcha",
+    "terrenos": [
+      {
+        "terreno": "Planície / Campo",
+        "ciclos": 2,
+        "clima_ruim_terreno_extremo": "3 (capim alto encharcado, várzea alagada, barro pesado ou ventania)",
+        "referencia_pratica": "1 hex por dia completo."
+      },
+      {
+        "terreno": "Aquático (Barco)",
+        "ciclos": 2,
+        "clima_ruim_terreno_extremo": "4 a 6 (calmaria parada, correnteza contra, neblina cega ou mar revolto)",
+        "referencia_pratica": "Navegação costeira ou fluvial."
+      },
+      {
+        "terreno": "Floresta Aberta / Colina",
+        "ciclos": 3,
+        "clima_ruim_terreno_extremo": "4 (encostas escorregadias, ravinas ocultas, mato fechado ou névoa baixa)",
+        "referencia_pratica": "1 dia e meio por hex (1 árvore no mapa)."
+      },
+      {
+        "terreno": "Deserto",
+        "ciclos": 3,
+        "clima_ruim_terreno_extremo": "5 a 6 (dunas fofas e altas, cânions pedregosos, calor exaustivo ou tempestade de areia)",
+        "referencia_pratica": "Base para deserto plano de cascalho ou terra rachada."
+      },
+      {
+        "terreno": "Ártico / Tundra",
+        "ciclos": 4,
+        "clima_ruim_terreno_extremo": "6 (neve fofa na cintura, gelo fendido, vento cortante ou nevasca cegante)",
+        "referencia_pratica": "Base para solo congelado firme."
+      },
+      {
+        "terreno": "Floresta Densa / Selva",
+        "ciclos": 5,
+        "clima_ruim_terreno_extremo": "6 (raízes e cipós fechados, chão alagado, árvores caídas ou dilúvio no dossel)",
+        "referencia_pratica": "2 dias e meio a 3 dias (3 árvores no mapa)."
+      },
+      {
+        "terreno": "Pântano",
+        "ciclos": 5,
+        "clima_ruim_terreno_extremo": "6 (lamaçal até o joelho, turfeira instável, canais sem vau ou névoa fétida)",
+        "referencia_pratica": "Avanço lento desviando de brejos profundos."
+      },
+      {
+        "terreno": "Montanha",
+        "ciclos": 5,
+        "clima_ruim_terreno_extremo": "6 (cascalho solto, rocha escorregadia, garganta estreita ou vendaval gelado)",
+        "referencia_pratica": "Use 4 se houver um passo ou desfiladeiro mapeado."
+      }
+    ],
+    "regras_rapidas": [
+      {
+        "titulo": "Estrada / Rio a Favor",
+        "regra": "Reduz o ciclo de viagem em 2 por terreno. Mínimo de 1 ciclo de viagem"
+      },
+      {
+        "titulo": "Marcha Forçada (+1 Ciclo)",
+        "regra": "O grupo viaja à noite ou sem pausas para ganhar 1 ciclo extra no dia, mas faz teste de Constituição/Vigor ou sofre 1 nível de Fadiga/Exaustão."
+      },
+      {
+        "titulo": "Cavalos e Carroças",
+        "regra": "Em Estrada e Planície, montarias reduzem o custo em 2 ciclo (mínimo 1). Em terreno difícil (Floresta Densa, Pântano, Montanha), apenas carregam carga extra sem acelerar o grupo."
+      }
+    ]
+  },
+  "dano_de_queda": {
+    "titulo": "Dano de Queda",
+    "sem_dano_ate": "1,5 m",
+    "teste": "DES (evitar/reduzir/Ciente da queda) / Dano (arred. p/ cima)",
+    "tabela": [
+      {
+        "altura_m": 3,
+        "dano": "1d6"
+      },
+      {
+        "altura_m": 6,
+        "dano": "3d6"
+      },
+      {
+        "altura_m": 9,
+        "dano": "6d6"
+      },
+      {
+        "altura_m": 12,
+        "dano": "10d6"
+      },
+      {
+        "altura_m": 15,
+        "dano": "15d6"
+      },
+      {
+        "altura_m": 18,
+        "dano": "21d6"
+      },
+      {
+        "altura_m": 21,
+        "dano": "28d6"
+      },
+      {
+        "altura_m": 24,
+        "dano": "36d6"
+      },
+      {
+        "altura_m": 27,
+        "dano": "45d6"
+      },
+      {
+        "altura_m": 30,
+        "dano": "55d6"
+      }
+    ]
+  },
+  "diagrama_subhex": {
+    "titulo": "DIAGRAMA DE SUBHEX",
+    "subhex_7": {
+      "1": "Norte",
+      "2": "Nordeste",
+      "3": "Noroeste",
+      "4": "Sudeste",
+      "5": "Sudoeste",
+      "6": "Sul",
+      "7": "Centro"
+    },
+    "direcoes_1d6": {
+      "1": "Norte",
+      "2": "Nordeste",
+      "3": "Sudeste",
+      "4": "Sul",
+      "5": "Sudoeste",
+      "6": "Noroeste"
+    }
+  }
+}

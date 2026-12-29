@@ -1,0 +1,4840 @@
+{
+  "versao": 1,
+  "descricao": "Tabelas aleatórias completas para criação e preenchimento de masmorras da Área do Mestre (Castle Keeper) de Castles & Crusades, convertidas de ref/cc/Gerador Masmorra.pdf (pp. 291–302).",
+  "estrutura": {
+    "area_inicial": {
+      "dado": "d10",
+      "titulo": "Área Inicial",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Quadrada, 6 x 6 m; passagem em cada parede"
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "texto": "Quadrada, 6 x 6 m; porta em duas paredes, passagem na terceira parede"
+        },
+        {
+          "min": 3,
+          "max": 3,
+          "texto": "Quadrada, 12 x 12 m; porta em três paredes"
+        },
+        {
+          "min": 4,
+          "max": 4,
+          "texto": "Retangular, 24 x 6 m, com fileiras de colunas no meio; duas passagens levando para cada parede longa, portas em cada parede curta"
+        },
+        {
+          "min": 5,
+          "max": 5,
+          "texto": "Retangular, 6 x 12 m; passagem em cada parede"
+        },
+        {
+          "min": 6,
+          "max": 6,
+          "texto": "Circular, 12 m de diâmetro; uma passagem em cada direção cardinal"
+        },
+        {
+          "min": 7,
+          "max": 7,
+          "texto": "Circular, 12 m de diâmetro; uma passagem em cada direção cardinal; poço no meio da sala (pode levar para o nível inferior)"
+        },
+        {
+          "min": 8,
+          "max": 8,
+          "texto": "Quadrada, 6 x 6 m; porta em duas paredes, passagem na terceira parede, porta secreta na quarta parede"
+        },
+        {
+          "min": 9,
+          "max": 9,
+          "texto": "Passagem, 3 m de largura; interseção em T"
+        },
+        {
+          "min": 10,
+          "max": 10,
+          "texto": "Passagem, 3 m de largura; interseção de quatro vias"
+        }
+      ]
+    },
+    "passagem": {
+      "dado": "d20",
+      "titulo": "Passagem",
+      "nota": "A existência de escadas pressupõe uma masmorra com mais de um nível. Se não quiser uma masmorra multinível, role novamente, use as escadas como entrada alternativa ou substitua por outra característica à sua escolha.",
+      "itens": [
+        {
+          "min": 1,
+          "max": 2,
+          "texto": "Linha reta de 9 m, sem portas ou passagens laterais"
+        },
+        {
+          "min": 3,
+          "max": 3,
+          "texto": "Linha reta de 6 m, porta à direita, então 3 m adicionais à frente"
+        },
+        {
+          "min": 4,
+          "max": 4,
+          "texto": "Linha reta de 6 m, porta à esquerda, então 3 m adicionais à frente"
+        },
+        {
+          "min": 5,
+          "max": 5,
+          "texto": "Linha reta de 6 m; passagem termina em uma porta"
+        },
+        {
+          "min": 6,
+          "max": 7,
+          "texto": "Linha reta de 6 m, passagem lateral à direita, então 3 m adicionais à frente"
+        },
+        {
+          "min": 8,
+          "max": 9,
+          "texto": "Linha reta de 6 m, passagem lateral à esquerda, então 3 m adicionais à frente"
+        },
+        {
+          "min": 10,
+          "max": 10,
+          "texto": "Linha reta de 6 m, chega a um beco sem saída, 10 por cento de chance de ter uma porta secreta"
+        },
+        {
+          "min": 11,
+          "max": 12,
+          "texto": "Linha reta de 6 m, então a passagem vira à direita e continua por 3 m"
+        },
+        {
+          "min": 13,
+          "max": 14,
+          "texto": "Linha reta de 6 m, então a passagem vira à esquerda e continua por 3 m"
+        },
+        {
+          "min": 15,
+          "max": 19,
+          "texto": "Câmara (role na tabela Câmara)"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Escadas* (role na tabela Escadas)"
+        }
+      ]
+    },
+    "largura_passagem": {
+      "dado": "d12/d20",
+      "titulo": "Largura da Passagem",
+      "itens": [
+        {
+          "min": 1,
+          "max": 2,
+          "texto": "1,5 m"
+        },
+        {
+          "min": 3,
+          "max": 12,
+          "texto": "3 m"
+        },
+        {
+          "min": 13,
+          "max": 14,
+          "texto": "6 m"
+        },
+        {
+          "min": 15,
+          "max": 16,
+          "texto": "9 m"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "12 m, com fileira de colunas embaixo do meio"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "12 m, com fileira dupla de colunas"
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "texto": "12 m de largura, 6 m de altura"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "12 m de largura, 6 m de altura, galeria de 3 m acima do solo dá acesso ao nível acima"
+        }
+      ]
+    },
+    "porta": {
+      "dado": "d20",
+      "titulo": "Tipo de Porta",
+      "itens": [
+        {
+          "min": 1,
+          "max": 10,
+          "texto": "Madeira"
+        },
+        {
+          "min": 11,
+          "max": 12,
+          "texto": "Madeira, barrada ou trancada"
+        },
+        {
+          "min": 13,
+          "max": 13,
+          "texto": "Pedra"
+        },
+        {
+          "min": 14,
+          "max": 14,
+          "texto": "Pedra, barrada ou trancada"
+        },
+        {
+          "min": 15,
+          "max": 15,
+          "texto": "Ferro"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Ferro, barrada ou trancada"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Levadiça"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "Levadiça, travada no lugar"
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "texto": "Porta secreta"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Porta secreta, barrada ou trancada"
+        }
+      ]
+    },
+    "atras_de_uma_porta": {
+      "dado": "d20",
+      "titulo": "Atrás de uma Porta",
+      "itens": [
+        {
+          "min": 1,
+          "max": 2,
+          "texto": "Passagem se prolonga por 3 m, então uma interseção em T se prolonga por 3 m para a direita e esquerda"
+        },
+        {
+          "min": 3,
+          "max": 8,
+          "texto": "Passagem de 6 m em linha reta"
+        },
+        {
+          "min": 9,
+          "max": 18,
+          "texto": "Câmara (role na tabela Câmara)"
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "texto": "Escadas (role na tabela Escadas)"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Porta falsa com armadilha"
+        }
+      ]
+    },
+    "camaras": {
+      "dado": "d20",
+      "titulo": "Câmaras",
+      "itens": [
+        {
+          "min": 1,
+          "max": 2,
+          "texto": "Quadrada, 6 x 6 m",
+          "porte": "normal"
+        },
+        {
+          "min": 3,
+          "max": 4,
+          "texto": "Quadrada, 9 x 9 m",
+          "porte": "normal"
+        },
+        {
+          "min": 5,
+          "max": 6,
+          "texto": "Quadrada, 12 x 12 m",
+          "porte": "normal"
+        },
+        {
+          "min": 7,
+          "max": 9,
+          "texto": "Retangular, 6 x 9 m",
+          "porte": "normal"
+        },
+        {
+          "min": 10,
+          "max": 12,
+          "texto": "Retangular, 9 x 12 m",
+          "porte": "normal"
+        },
+        {
+          "min": 13,
+          "max": 14,
+          "texto": "Retangular, 12 x 15 m",
+          "porte": "grande"
+        },
+        {
+          "min": 15,
+          "max": 15,
+          "texto": "Retangular, 15 x 24 m",
+          "porte": "grande"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Circular, 9 m de diâmetro",
+          "porte": "normal"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Circular, 15 m de diâmetro",
+          "porte": "grande"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "Octogonal, 12 x 12 m",
+          "porte": "grande"
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "texto": "Octogonal, 18 x 18 m",
+          "porte": "grande"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Trapezoide, aproximadamente 12 x 18 m",
+          "porte": "grande"
+        }
+      ]
+    },
+    "saidas_camara": {
+      "dado": "d20",
+      "titulo": "Saídas da Câmara",
+      "itens": [
+        {
+          "min": 1,
+          "max": 3,
+          "normal": 0,
+          "grande": 0
+        },
+        {
+          "min": 4,
+          "max": 5,
+          "normal": 0,
+          "grande": 1
+        },
+        {
+          "min": 6,
+          "max": 8,
+          "normal": 1,
+          "grande": 1
+        },
+        {
+          "min": 9,
+          "max": 11,
+          "normal": 1,
+          "grande": 2
+        },
+        {
+          "min": 12,
+          "max": 13,
+          "normal": 2,
+          "grande": 2
+        },
+        {
+          "min": 14,
+          "max": 15,
+          "normal": 2,
+          "grande": 3
+        },
+        {
+          "min": 16,
+          "max": 17,
+          "normal": 3,
+          "grande": 3
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "normal": 3,
+          "grande": 4
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "normal": 4,
+          "grande": 5
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "normal": 4,
+          "grande": 6
+        }
+      ]
+    },
+    "localizacao_saida": {
+      "dado": "d20",
+      "titulo": "Localização da Saída",
+      "itens": [
+        {
+          "min": 1,
+          "max": 7,
+          "texto": "Parede oposta à entrada"
+        },
+        {
+          "min": 8,
+          "max": 12,
+          "texto": "Parede à esquerda da entrada"
+        },
+        {
+          "min": 13,
+          "max": 17,
+          "texto": "Parede à direita da entrada"
+        },
+        {
+          "min": 18,
+          "max": 20,
+          "texto": "Mesma parede da entrada"
+        }
+      ]
+    },
+    "tipo_saida": {
+      "dado": "d20",
+      "titulo": "Tipo de Saída",
+      "itens": [
+        {
+          "min": 1,
+          "max": 10,
+          "texto": "Porta (role na tabela Tipo de Porta)"
+        },
+        {
+          "min": 11,
+          "max": 20,
+          "texto": "Corredor, 3 m de comprimento"
+        }
+      ]
+    },
+    "escadas": {
+      "dado": "d20",
+      "titulo": "Escadas",
+      "itens": [
+        {
+          "min": 1,
+          "max": 4,
+          "texto": "Desce um nível para uma câmara"
+        },
+        {
+          "min": 5,
+          "max": 8,
+          "texto": "Desce um nível para uma passagem de 6 m de comprimento"
+        },
+        {
+          "min": 9,
+          "max": 9,
+          "texto": "Desce dois níveis para uma câmara"
+        },
+        {
+          "min": 10,
+          "max": 10,
+          "texto": "Desce dois níveis para uma passagem de 6 m de comprimento"
+        },
+        {
+          "min": 11,
+          "max": 11,
+          "texto": "Desce três níveis para uma câmara"
+        },
+        {
+          "min": 12,
+          "max": 12,
+          "texto": "Desce três níveis para uma passagem de 6 m de comprimento"
+        },
+        {
+          "min": 13,
+          "max": 13,
+          "texto": "Sobe um nível para uma câmara"
+        },
+        {
+          "min": 14,
+          "max": 14,
+          "texto": "Sobe um nível para uma passagem de 6 m de comprimento"
+        },
+        {
+          "min": 15,
+          "max": 15,
+          "texto": "Sobe para um beco sem saída"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Desce para um beco sem saída"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Chaminé sobe um nível para uma passagem de 6 m de comprimento"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "Chaminé sobe dois níveis para uma passagem de 6 m de comprimento"
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "texto": "Fosso (com ou sem elevador) para um nível abaixo em uma câmara"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Fosso (com ou sem elevador) para um nível acima em uma câmara e um nível abaixo em uma câmara"
+        }
+      ]
+    }
+  },
+  "propositos_camara": {
+    "armadilha_mortal": {
+      "dado": "d20",
+      "titulo": "Masmorra: Armadilha Mortal",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Antecâmara ou sala de estar para espectadores"
+        },
+        {
+          "min": 2,
+          "max": 8,
+          "texto": "Casa da guarda fortificada contra intrusos"
+        },
+        {
+          "min": 9,
+          "max": 11,
+          "texto": "Cofre para guardar tesouros importantes, acessível apenas por uma porta trancada ou secreta (75 por cento de chance de ter armadilha)"
+        },
+        {
+          "min": 12,
+          "max": 14,
+          "texto": "Sala contendo um enigma que deve ser resolvido para evitar uma armadilha ou monstro"
+        },
+        {
+          "min": 15,
+          "max": 19,
+          "texto": "Armadilha projetada para matar ou capturar criaturas"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Sala de observação, permite que guardas ou espectadores observem as criaturas se movendo pela masmorra"
+        }
+      ]
+    },
+    "covil": {
+      "dado": "d20",
+      "titulo": "Masmorra: Covil",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Armorial abastecido com armas e armadura"
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "texto": "Câmara de audiência, usada para receber convidados"
+        },
+        {
+          "min": 3,
+          "max": 3,
+          "texto": "Salão de banquete para celebrações importantes"
+        },
+        {
+          "min": 4,
+          "max": 4,
+          "texto": "Quartéis onde os defensores do covil ficam aquartelados"
+        },
+        {
+          "min": 5,
+          "max": 5,
+          "texto": "Quarto, para uso dos líderes"
+        },
+        {
+          "min": 6,
+          "max": 6,
+          "texto": "Capela onde os habitantes do covil cultuam"
+        },
+        {
+          "min": 7,
+          "max": 7,
+          "texto": "Cisterna ou poço de água potável"
+        },
+        {
+          "min": 8,
+          "max": 9,
+          "texto": "Casa da guarda para defender o covil"
+        },
+        {
+          "min": 10,
+          "max": 10,
+          "texto": "Canil para animais de estimação e bestas de guarda"
+        },
+        {
+          "min": 11,
+          "max": 11,
+          "texto": "Cozinha para armazenar e preparar comida"
+        },
+        {
+          "min": 12,
+          "max": 12,
+          "texto": "Baia ou prisão onde os cativos são mantidos"
+        },
+        {
+          "min": 13,
+          "max": 14,
+          "texto": "Armazém, a maioria bens não-perecíveis"
+        },
+        {
+          "min": 15,
+          "max": 15,
+          "texto": "Sala do trono onde os líderes do covil mantêm a corte"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Câmara de tortura"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Sala de treino e exercício"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "Sala de troféus ou museu"
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "texto": "Latrina ou banheiro"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Oficina para a construção de armas, armadura, ferramentas e outros bens"
+        }
+      ]
+    },
+    "labirinto": {
+      "dado": "d20",
+      "titulo": "Masmorra: Labirinto",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Sala de conjuração, usada para invocar criaturas que guardam o labirinto"
+        },
+        {
+          "min": 2,
+          "max": 5,
+          "texto": "Casa da guarda para sentinelas que patrulham o labirinto"
+        },
+        {
+          "min": 6,
+          "max": 10,
+          "texto": "Covil das bestas de guarda que patrulham o labirinto"
+        },
+        {
+          "min": 11,
+          "max": 11,
+          "texto": "Baia ou prisão acessível apenas por uma porta secreta, usada para manter cativos condenados ao labirinto"
+        },
+        {
+          "min": 12,
+          "max": 12,
+          "texto": "Santuário dedicado a um deus ou outra divindade"
+        },
+        {
+          "min": 13,
+          "max": 14,
+          "texto": "Armazém para comida, assim como ferramentas usadas pelos guardiões do labirinto para manter o complexo em pleno funcionamento"
+        },
+        {
+          "min": 15,
+          "max": 18,
+          "texto": "Armadilha para confundir ou matar aqueles enviados para o labirinto"
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "texto": "Poço que fornece água potável"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Oficina onde portas, candeeiros e outras mobílias são reparadas e recondicionadas"
+        }
+      ]
+    },
+    "mina": {
+      "dado": "d20",
+      "titulo": "Masmorra: Mina",
+      "itens": [
+        {
+          "min": 1,
+          "max": 2,
+          "texto": "Barracão para mineiros"
+        },
+        {
+          "min": 3,
+          "max": 3,
+          "texto": "Quarto para um supervisor ou gerente"
+        },
+        {
+          "min": 4,
+          "max": 4,
+          "texto": "Capela dedicada à divindade patrona dos mineiros, da terra ou proteção"
+        },
+        {
+          "min": 5,
+          "max": 5,
+          "texto": "Cisterna que fornece água potável para os mineiros"
+        },
+        {
+          "min": 6,
+          "max": 7,
+          "texto": "Casa da guarda"
+        },
+        {
+          "min": 8,
+          "max": 8,
+          "texto": "Cozinha usada para alimentar os trabalhadores"
+        },
+        {
+          "min": 9,
+          "max": 9,
+          "texto": "Laboratório usado para conduzir testes em minerais estranhos extraídos da mina"
+        },
+        {
+          "min": 10,
+          "max": 15,
+          "texto": "Veio onde minério de metal é minerado (75 por cento de chance de estar esgotado)"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Escritório usado pelo supervisor de mina"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Ferraria para reparar ferramentas danificadas"
+        },
+        {
+          "min": 18,
+          "max": 19,
+          "texto": "Armazém para ferramentas e outros equipamentos"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Caixa-forte ou cofre usado para armazenar minério a ser transportado para a superfície"
+        }
+      ]
+    },
+    "portal_planar": {
+      "dado": "d100",
+      "titulo": "Masmorra: Portal Planar",
+      "itens": [
+        {
+          "min": 1,
+          "max": 3,
+          "texto": "Vestíbulo ou antecâmara decorado"
+        },
+        {
+          "min": 4,
+          "max": 8,
+          "texto": "Armorial usado pelos guardiões do portal"
+        },
+        {
+          "min": 9,
+          "max": 10,
+          "texto": "Câmara de audiência para receber visitantes"
+        },
+        {
+          "min": 11,
+          "max": 19,
+          "texto": "Quartéis usados pelos guardas do portal"
+        },
+        {
+          "min": 20,
+          "max": 23,
+          "texto": "Quarto usado pelos membros de alto escalão da ordem que guarda o portal"
+        },
+        {
+          "min": 24,
+          "max": 30,
+          "texto": "Capela dedicada a uma divindade ou divindades relacionadas ao portal e seus defensores"
+        },
+        {
+          "min": 31,
+          "max": 35,
+          "texto": "Cisterna que fornece água fresca"
+        },
+        {
+          "min": 36,
+          "max": 38,
+          "texto": "Sala de aula usada por iniciantes para aprender sobre os segredos do portal"
+        },
+        {
+          "min": 39,
+          "max": 39,
+          "texto": "Sala de conjuração para invocar criaturas usadas para investigar ou defender o portal"
+        },
+        {
+          "min": 40,
+          "max": 41,
+          "texto": "Cripta onde os restos mortais daqueles que morreram guardando o portal jazem"
+        },
+        {
+          "min": 42,
+          "max": 47,
+          "texto": "Sala de jantar"
+        },
+        {
+          "min": 48,
+          "max": 50,
+          "texto": "Sala de adivinhação usada para investigar o portal e eventos ligados a ele"
+        },
+        {
+          "min": 51,
+          "max": 55,
+          "texto": "Dormitório para visitantes e guardas"
+        },
+        {
+          "min": 56,
+          "max": 57,
+          "texto": "Sala de entrada ou vestíbulo"
+        },
+        {
+          "min": 58,
+          "max": 59,
+          "texto": "Galeria para exposição de troféus e objetos relacionados com o portal e aqueles que o guardam"
+        },
+        {
+          "min": 60,
+          "max": 67,
+          "texto": "Casa da guarda para proteger ou vigiar o portal"
+        },
+        {
+          "min": 68,
+          "max": 72,
+          "texto": "Cozinha"
+        },
+        {
+          "min": 73,
+          "max": 77,
+          "texto": "Laboratório para conduzir experimentos relacionados ao portal e às criaturas que surgem dele"
+        },
+        {
+          "min": 78,
+          "max": 80,
+          "texto": "Biblioteca contendo livros sobre a história do portal"
+        },
+        {
+          "min": 81,
+          "max": 85,
+          "texto": "Baia ou prisão para manter os cativos ou criaturas que surgem do portal"
+        },
+        {
+          "min": 86,
+          "max": 87,
+          "texto": "Junção planar, onde o portal para outro plano ficava (25 por cento de chance de estar ativo)"
+        },
+        {
+          "min": 88,
+          "max": 90,
+          "texto": "Armazém"
+        },
+        {
+          "min": 91,
+          "max": 91,
+          "texto": "Caixa-forte ou cofre, para guardar tesouros valiosos ligados ao portal ou fundos usados para pagar os guardas do portal planar"
+        },
+        {
+          "min": 92,
+          "max": 93,
+          "texto": "Sala de estudo"
+        },
+        {
+          "min": 94,
+          "max": 94,
+          "texto": "Câmara de tortura, para interrogar criaturas que atravessam o portal ou que tentam usá-lo clandestinamente"
+        },
+        {
+          "min": 95,
+          "max": 98,
+          "texto": "Latrina ou banheiro"
+        },
+        {
+          "min": 99,
+          "max": 100,
+          "texto": "Oficina para construção de ferramentas e equipamentos necessários para estudar o portal"
+        }
+      ]
+    },
+    "fortaleza": {
+      "dado": "d100",
+      "titulo": "Masmorra: Fortaleza",
+      "itens": [
+        {
+          "min": 1,
+          "max": 2,
+          "texto": "Antecâmara onde visitantes buscam acesso à fortaleza"
+        },
+        {
+          "min": 3,
+          "max": 5,
+          "texto": "Armorial contendo equipamentos de alta qualidade, incluindo armas de cerco leves como balistas"
+        },
+        {
+          "min": 6,
+          "max": 6,
+          "texto": "Câmara de audiência usada pelo mestre da fortaleza para receber visitantes"
+        },
+        {
+          "min": 7,
+          "max": 7,
+          "texto": "Aviário ou zoológico para manter criaturas exóticas"
+        },
+        {
+          "min": 8,
+          "max": 11,
+          "texto": "Sala de banquete para celebrações e receber convidados"
+        },
+        {
+          "min": 12,
+          "max": 15,
+          "texto": "Quartéis usados pelos guardas de elite"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Banheiro equipado com piso de mármore e outros atavios luxuosos"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Quarto usado pelo mestre da fortaleza ou por convidados importantes"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "Capela dedicada a uma divindade associada com o mestre da fortaleza"
+        },
+        {
+          "min": 19,
+          "max": 21,
+          "texto": "Cisterna para fornecer água potável"
+        },
+        {
+          "min": 22,
+          "max": 25,
+          "texto": "Sala de jantar para encontros íntimos ou refeições informais"
+        },
+        {
+          "min": 26,
+          "max": 26,
+          "texto": "Vestiário com um número de roupeiros"
+        },
+        {
+          "min": 27,
+          "max": 29,
+          "texto": "Galeria para expor obras de arte caras e troféus"
+        },
+        {
+          "min": 30,
+          "max": 32,
+          "texto": "Salão de jogos usado para entreter visitantes"
+        },
+        {
+          "min": 33,
+          "max": 50,
+          "texto": "Casa da guarda"
+        },
+        {
+          "min": 51,
+          "max": 51,
+          "texto": "Canil onde monstros ou animais treinados que protegem a fortaleza são mantidos"
+        },
+        {
+          "min": 52,
+          "max": 57,
+          "texto": "Cozinha projetada para preparar comidas exóticas para grandes quantidades de convidados"
+        },
+        {
+          "min": 58,
+          "max": 61,
+          "texto": "Biblioteca com uma extensa coleção de livros raros"
+        },
+        {
+          "min": 62,
+          "max": 62,
+          "texto": "Salão usado para entreter convidados"
+        },
+        {
+          "min": 63,
+          "max": 70,
+          "texto": "Despensa, incluindo adega de vinho ou bebidas"
+        },
+        {
+          "min": 71,
+          "max": 74,
+          "texto": "Sala de estar para família e convidados íntimos"
+        },
+        {
+          "min": 75,
+          "max": 78,
+          "texto": "Estábulo"
+        },
+        {
+          "min": 79,
+          "max": 86,
+          "texto": "Armazém para bens e suprimentos mundanos"
+        },
+        {
+          "min": 87,
+          "max": 87,
+          "texto": "Caixa-forte ou cofre para proteger tesouros importantes (75 por cento de chance de estar escondida atrás de uma porta secreta)"
+        },
+        {
+          "min": 88,
+          "max": 92,
+          "texto": "Sala de estudo, incluindo escrivaninha"
+        },
+        {
+          "min": 93,
+          "max": 93,
+          "texto": "Sala do trono, decorada detalhadamente"
+        },
+        {
+          "min": 94,
+          "max": 96,
+          "texto": "Sala de estar onde convidados menos importantes são mantidos antes de receberem uma audiência"
+        },
+        {
+          "min": 97,
+          "max": 98,
+          "texto": "Latrina ou banheiro"
+        },
+        {
+          "min": 99,
+          "max": 100,
+          "texto": "Cripta pertencente ao mestre da fortaleza ou outra pessoa de importância"
+        }
+      ]
+    },
+    "templo_ou_santuario": {
+      "dado": "d100",
+      "titulo": "Masmorra: Templo ou Santuário",
+      "itens": [
+        {
+          "min": 1,
+          "max": 3,
+          "texto": "Armorial cheio de armas e armadura, estandartes e flâmulas de batalha"
+        },
+        {
+          "min": 4,
+          "max": 5,
+          "texto": "Câmara de audiência onde sacerdotes do templo recebem camponeses e visitantes de baixo escalão"
+        },
+        {
+          "min": 6,
+          "max": 7,
+          "texto": "Sala de banquete usada para celebrações e dias sagrados"
+        },
+        {
+          "min": 8,
+          "max": 10,
+          "texto": "Quartéis para a escolta armada do templo ou seus guardas contratados"
+        },
+        {
+          "min": 11,
+          "max": 14,
+          "texto": "Cubículos onde os fiéis podem sentar em contemplação silenciosa"
+        },
+        {
+          "min": 15,
+          "max": 24,
+          "texto": "Templo central construído para acomodar rituais"
+        },
+        {
+          "min": 25,
+          "max": 28,
+          "texto": "Capela dedicada a uma divindade menor associada à divindade maior do templo"
+        },
+        {
+          "min": 29,
+          "max": 31,
+          "texto": "Sala de aula usada para treinar iniciantes e sacerdotes"
+        },
+        {
+          "min": 32,
+          "max": 34,
+          "texto": "Sala de conjuração, especialmente santificada e usada para invocar criaturas extraplanares"
+        },
+        {
+          "min": 35,
+          "max": 40,
+          "texto": "Cripta para um alto sacerdote ou figura similar, escondida e fortemente guardada por criaturas e armadilhas"
+        },
+        {
+          "min": 41,
+          "max": 42,
+          "texto": "Sala de jantar (grande) para os serviçais do templo e sacerdotes inferiores"
+        },
+        {
+          "min": 43,
+          "max": 43,
+          "texto": "Sala de jantar (pequena) para os alto sacerdotes do templo"
+        },
+        {
+          "min": 44,
+          "max": 46,
+          "texto": "Sala de adivinhação, inscrita com runas e abastecida com instrumentos de adivinhação"
+        },
+        {
+          "min": 47,
+          "max": 50,
+          "texto": "Dormitório para sacerdotes inferiores e estudantes"
+        },
+        {
+          "min": 51,
+          "max": 56,
+          "texto": "Casa da guarda"
+        },
+        {
+          "min": 57,
+          "max": 57,
+          "texto": "Canil para animais ou monstros associados com a divindade do templo"
+        },
+        {
+          "min": 58,
+          "max": 60,
+          "texto": "Cozinha (pode ter uma semelhança perturbadora com uma câmara de tortura em um templo maligno)"
+        },
+        {
+          "min": 61,
+          "max": 65,
+          "texto": "Biblioteca, bem abastecida com tratados religiosos"
+        },
+        {
+          "min": 66,
+          "max": 68,
+          "texto": "Prisão para inimigos capturados (em templos bons ou neutros) ou para aqueles designados ao sacrifício (em templos malignos)"
+        },
+        {
+          "min": 69,
+          "max": 73,
+          "texto": "Vestiário contendo trajes e itens cerimoniais"
+        },
+        {
+          "min": 74,
+          "max": 74,
+          "texto": "Estábulo para cavalos de montaria e montarias pertencentes ao templo, ou para mensageiros visitantes e caravanas"
+        },
+        {
+          "min": 75,
+          "max": 79,
+          "texto": "Armazém contendo suprimentos mundanos"
+        },
+        {
+          "min": 80,
+          "max": 80,
+          "texto": "Caixa-forte ou cofre contendo relíquias importantes e itens cerimoniais, cheia de armadilhas"
+        },
+        {
+          "min": 81,
+          "max": 82,
+          "texto": "Câmara de tortura, usada para inquisições (em templos bons ou neutros inclinados à ordem) ou pelo puro prazer de causar dor (templos malignos)"
+        },
+        {
+          "min": 83,
+          "max": 89,
+          "texto": "Sala de troféus onde imagens de celebração e eventos de mitologia são expostos"
+        },
+        {
+          "min": 90,
+          "max": 90,
+          "texto": "Latrina ou banheiro"
+        },
+        {
+          "min": 91,
+          "max": 94,
+          "texto": "Poço para água potável, defensável no caso de ataques ou cerco"
+        },
+        {
+          "min": 95,
+          "max": 100,
+          "texto": "Oficina para reparar ou criar armas, itens religiosos e ferramentas"
+        }
+      ]
+    },
+    "tumba": {
+      "dado": "d20",
+      "titulo": "Masmorra: Tumba",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Antecâmara para aqueles que vieram prestar respeito ao morto ou se preparar para rituais fúnebres"
+        },
+        {
+          "min": 2,
+          "max": 3,
+          "texto": "Capela dedicada a divindades que vigiam o morto e protegem seu local de descanso"
+        },
+        {
+          "min": 4,
+          "max": 8,
+          "texto": "Cripta para funerais menos importantes"
+        },
+        {
+          "min": 9,
+          "max": 9,
+          "texto": "Sala de adivinhação, usada em rituais para contatar o morto atrás de orientação"
+        },
+        {
+          "min": 10,
+          "max": 10,
+          "texto": "Cripta falsa (com armadilha) para matar ou capturar ladrões"
+        },
+        {
+          "min": 11,
+          "max": 11,
+          "texto": "Galeria para expor os feitos do falecido através de troféus, estátuas, pinturas e assim por diante"
+        },
+        {
+          "min": 12,
+          "max": 12,
+          "texto": "Cripta maior para um nobre, alto sacerdote ou outro indivíduo importante"
+        },
+        {
+          "min": 13,
+          "max": 14,
+          "texto": "Casa da guarda, geralmente guardada por mortos-vivos, constructos ou outras criaturas que não precisem comer ou dormir"
+        },
+        {
+          "min": 15,
+          "max": 15,
+          "texto": "Vestiário para sacerdotes se prepararem para rituais fúnebres"
+        },
+        {
+          "min": 16,
+          "max": 17,
+          "texto": "Armazém, abastecido com ferramentas para manter a tumba e preparar os mortos para o enterro"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "Tumba onde o povo mais valoroso e importante é enterrado, protegida por portas secretas e armadilhas"
+        },
+        {
+          "min": 19,
+          "max": 20,
+          "texto": "Oficina para embalsamamento de cadáveres"
+        }
+      ]
+    },
+    "camara_de_tesouro": {
+      "dado": "d20",
+      "titulo": "Masmorra: Câmara de Tesouro",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Antecâmara para visita de dignitários"
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "texto": "Armorial contendo equipamento mundano e mágico usado pelos guardas da câmara de tesouro"
+        },
+        {
+          "min": 3,
+          "max": 4,
+          "texto": "Quartéis para guardas"
+        },
+        {
+          "min": 5,
+          "max": 5,
+          "texto": "Cisterna que fornece água fresca"
+        },
+        {
+          "min": 6,
+          "max": 9,
+          "texto": "Casa da guarda para defesa contra intrusos"
+        },
+        {
+          "min": 10,
+          "max": 10,
+          "texto": "Canil para bestas treinadas usadas para guardar a câmara de tesouro"
+        },
+        {
+          "min": 11,
+          "max": 11,
+          "texto": "Cozinha para alimentar os guardas"
+        },
+        {
+          "min": 12,
+          "max": 12,
+          "texto": "Sala de vigia que permite que os guardas observem aqueles que se aproximam da masmorra"
+        },
+        {
+          "min": 13,
+          "max": 13,
+          "texto": "Prisão para manter os intrusos capturados"
+        },
+        {
+          "min": 14,
+          "max": 15,
+          "texto": "Caixa-forte ou cofre, para guardar o tesouro escondido da masmorra, acessível apenas por uma porta fechada ou secreta"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Câmara de tortura para extrair informações dos intrusos capturados"
+        },
+        {
+          "min": 17,
+          "max": 20,
+          "texto": "Armadilha ou outra arapuca feita para matar ou capturar criaturas que entrem na masmorra"
+        }
+      ]
+    },
+    "geral": {
+      "dado": "d100",
+      "titulo": "Câmaras da Masmorra em Geral",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Antecâmara"
+        },
+        {
+          "min": 2,
+          "max": 3,
+          "texto": "Armorial"
+        },
+        {
+          "min": 4,
+          "max": 4,
+          "texto": "Câmara de audiência"
+        },
+        {
+          "min": 5,
+          "max": 5,
+          "texto": "Aviário"
+        },
+        {
+          "min": 6,
+          "max": 7,
+          "texto": "Sala de banquete"
+        },
+        {
+          "min": 8,
+          "max": 10,
+          "texto": "Quartéis"
+        },
+        {
+          "min": 11,
+          "max": 11,
+          "texto": "Banheira ou latrina"
+        },
+        {
+          "min": 12,
+          "max": 12,
+          "texto": "Quarto"
+        },
+        {
+          "min": 13,
+          "max": 13,
+          "texto": "Bestiário"
+        },
+        {
+          "min": 14,
+          "max": 16,
+          "texto": "Cela"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Altar"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "Capela"
+        },
+        {
+          "min": 19,
+          "max": 20,
+          "texto": "Cisterna"
+        },
+        {
+          "min": 21,
+          "max": 21,
+          "texto": "Sala de aula"
+        },
+        {
+          "min": 22,
+          "max": 22,
+          "texto": "Armário"
+        },
+        {
+          "min": 23,
+          "max": 24,
+          "texto": "Sala de conjuração"
+        },
+        {
+          "min": 25,
+          "max": 26,
+          "texto": "Corte"
+        },
+        {
+          "min": 27,
+          "max": 29,
+          "texto": "Cripta"
+        },
+        {
+          "min": 30,
+          "max": 31,
+          "texto": "Sala de jantar"
+        },
+        {
+          "min": 32,
+          "max": 33,
+          "texto": "Sala de adivinhação"
+        },
+        {
+          "min": 34,
+          "max": 34,
+          "texto": "Dormitório"
+        },
+        {
+          "min": 35,
+          "max": 35,
+          "texto": "Provador"
+        },
+        {
+          "min": 36,
+          "max": 36,
+          "texto": "Sala de entrada ou vestíbulo"
+        },
+        {
+          "min": 37,
+          "max": 38,
+          "texto": "Galeria"
+        },
+        {
+          "min": 39,
+          "max": 40,
+          "texto": "Salão de jogos"
+        },
+        {
+          "min": 41,
+          "max": 43,
+          "texto": "Casa da guarda"
+        },
+        {
+          "min": 44,
+          "max": 45,
+          "texto": "Salão"
+        },
+        {
+          "min": 46,
+          "max": 47,
+          "texto": "Grande salão"
+        },
+        {
+          "min": 48,
+          "max": 49,
+          "texto": "Pátio"
+        },
+        {
+          "min": 50,
+          "max": 50,
+          "texto": "Canil"
+        },
+        {
+          "min": 51,
+          "max": 52,
+          "texto": "Cozinha"
+        },
+        {
+          "min": 53,
+          "max": 54,
+          "texto": "Laboratório"
+        },
+        {
+          "min": 55,
+          "max": 57,
+          "texto": "Biblioteca"
+        },
+        {
+          "min": 58,
+          "max": 59,
+          "texto": "Salão de festas"
+        },
+        {
+          "min": 60,
+          "max": 60,
+          "texto": "Câmara de meditação"
+        },
+        {
+          "min": 61,
+          "max": 61,
+          "texto": "Observatório"
+        },
+        {
+          "min": 62,
+          "max": 62,
+          "texto": "Escritório"
+        },
+        {
+          "min": 63,
+          "max": 64,
+          "texto": "Despensa"
+        },
+        {
+          "min": 65,
+          "max": 66,
+          "texto": "Baia ou prisão"
+        },
+        {
+          "min": 67,
+          "max": 68,
+          "texto": "Sala de recepção"
+        },
+        {
+          "min": 69,
+          "max": 70,
+          "texto": "Refeitório"
+        },
+        {
+          "min": 71,
+          "max": 71,
+          "texto": "Vestiário"
+        },
+        {
+          "min": 72,
+          "max": 72,
+          "texto": "Sala de visitas"
+        },
+        {
+          "min": 73,
+          "max": 74,
+          "texto": "Santuário"
+        },
+        {
+          "min": 75,
+          "max": 76,
+          "texto": "Sala de estar"
+        },
+        {
+          "min": 77,
+          "max": 78,
+          "texto": "Ferraria"
+        },
+        {
+          "min": 79,
+          "max": 79,
+          "texto": "Estábulo"
+        },
+        {
+          "min": 80,
+          "max": 81,
+          "texto": "Armazém"
+        },
+        {
+          "min": 82,
+          "max": 83,
+          "texto": "Caixa-forte ou cofre"
+        },
+        {
+          "min": 84,
+          "max": 85,
+          "texto": "Sala de estudos"
+        },
+        {
+          "min": 86,
+          "max": 88,
+          "texto": "Templo"
+        },
+        {
+          "min": 89,
+          "max": 90,
+          "texto": "Sala do trono"
+        },
+        {
+          "min": 91,
+          "max": 91,
+          "texto": "Câmara de tortura"
+        },
+        {
+          "min": 92,
+          "max": 93,
+          "texto": "Sala de exercícios ou treinamento"
+        },
+        {
+          "min": 94,
+          "max": 95,
+          "texto": "Sala de troféus ou museu"
+        },
+        {
+          "min": 96,
+          "max": 96,
+          "texto": "Sala de espera"
+        },
+        {
+          "min": 97,
+          "max": 97,
+          "texto": "Enfermaria ou sala de classe"
+        },
+        {
+          "min": 98,
+          "max": 98,
+          "texto": "Poço"
+        },
+        {
+          "min": 99,
+          "max": 100,
+          "texto": "Oficina"
+        }
+      ]
+    }
+  },
+  "estado_atual_camara": {
+    "dado": "d20",
+    "titulo": "Estado Atual da Câmara",
+    "itens": [
+      {
+        "min": 1,
+        "max": 3,
+        "texto": "Escombros, teto parcialmente desmoronado"
+      },
+      {
+        "min": 4,
+        "max": 5,
+        "texto": "Buracos, chão parcialmente desmoronado"
+      },
+      {
+        "min": 6,
+        "max": 7,
+        "texto": "Cinzas, a maioria do conteúdo queimado"
+      },
+      {
+        "min": 8,
+        "max": 9,
+        "texto": "Usado como acampamento"
+      },
+      {
+        "min": 10,
+        "max": 11,
+        "texto": "Poço de água; conteúdo original da câmara foi danificado pela água"
+      },
+      {
+        "min": 12,
+        "max": 16,
+        "texto": "Mobília arruinada mas ainda presente"
+      },
+      {
+        "min": 17,
+        "max": 18,
+        "texto": "Convertida para outro uso (role na tabela Câmaras da Masmorra em Geral)"
+      },
+      {
+        "min": 19,
+        "max": 19,
+        "texto": "Totalmente saqueada"
+      },
+      {
+        "min": 20,
+        "max": 20,
+        "texto": "Antiga e em estado original"
+      }
+    ]
+  },
+  "conteudo_camara": {
+    "dado": "d100",
+    "titulo": "Conteúdo da Câmara da Masmorra",
+    "itens": [
+      {
+        "min": 1,
+        "max": 8,
+        "texto": "Monstro (habitante dominante)"
+      },
+      {
+        "min": 9,
+        "max": 16,
+        "texto": "Monstro (habitante dominante) com tesouro"
+      },
+      {
+        "min": 17,
+        "max": 27,
+        "texto": "Monstro (animal de estimação ou criatura aliada)"
+      },
+      {
+        "min": 28,
+        "max": 33,
+        "texto": "Monstro (animal de estimação ou criatura aliada) guardando tesouro"
+      },
+      {
+        "min": 34,
+        "max": 44,
+        "texto": "Monstro (criatura aleatória)"
+      },
+      {
+        "min": 45,
+        "max": 50,
+        "texto": "Monstro (criatura aleatória) com tesouro"
+      },
+      {
+        "min": 51,
+        "max": 58,
+        "texto": "Perigo de masmorra (veja Perigos Aleatórios na Masmorra) com tesouro casual"
+      },
+      {
+        "min": 59,
+        "max": 63,
+        "texto": "Obstáculos (veja Obstáculos Aleatórios)"
+      },
+      {
+        "min": 64,
+        "max": 73,
+        "texto": "Armadilha (veja Armadilhas Aleatórias)"
+      },
+      {
+        "min": 74,
+        "max": 76,
+        "texto": "Armadilha com tesouro (veja Armadilhas Aleatórias)"
+      },
+      {
+        "min": 77,
+        "max": 80,
+        "texto": "Arapuca (veja Arapucas Aleatórias)"
+      },
+      {
+        "min": 81,
+        "max": 88,
+        "texto": "Sala vazia"
+      },
+      {
+        "min": 89,
+        "max": 94,
+        "texto": "Sala vazia com perigo de masmorra (veja Perigos Aleatórios na Masmorra)"
+      },
+      {
+        "min": 95,
+        "max": 100,
+        "texto": "Sala vazia com tesouro"
+      }
+    ]
+  },
+  "encontros_e_desafios": {
+    "motivacao_monstro": {
+      "dado": "d20",
+      "titulo": "Motivação do Monstro",
+      "itens": [
+        {
+          "min": 1,
+          "max": 2,
+          "texto": "Encontrar um santuário"
+        },
+        {
+          "min": 3,
+          "max": 5,
+          "texto": "Conquistar a masmorra"
+        },
+        {
+          "min": 6,
+          "max": 8,
+          "texto": "Buscar um item na masmorra"
+        },
+        {
+          "min": 9,
+          "max": 11,
+          "texto": "Matar um rival"
+        },
+        {
+          "min": 12,
+          "max": 13,
+          "texto": "Esconder-se de inimigos"
+        },
+        {
+          "min": 14,
+          "max": 15,
+          "texto": "Recuperar-se de batalha"
+        },
+        {
+          "min": 16,
+          "max": 17,
+          "texto": "Evitar perigo"
+        },
+        {
+          "min": 18,
+          "max": 20,
+          "texto": "Buscar riqueza"
+        }
+      ]
+    },
+    "perigos": {
+      "dado": "d20",
+      "titulo": "Perigos na Masmorra",
+      "itens": [
+        {
+          "min": 1,
+          "max": 3,
+          "texto": "Bolor marrom"
+        },
+        {
+          "min": 4,
+          "max": 8,
+          "texto": "Limo verde"
+        },
+        {
+          "min": 9,
+          "max": 10,
+          "texto": "Guinchador"
+        },
+        {
+          "min": 11,
+          "max": 15,
+          "texto": "Teias de aranha"
+        },
+        {
+          "min": 16,
+          "max": 17,
+          "texto": "Fungo violeta"
+        },
+        {
+          "min": 18,
+          "max": 20,
+          "texto": "Bolor amarelo"
+        }
+      ]
+    },
+    "obstaculos": {
+      "dado": "d20",
+      "titulo": "Obstáculos",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Aura antivida com raio de 1d10 x 1,5 m; enquanto estiver na aura, criaturas vivas não podem recuperar pontos de vida"
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "texto": "Bater de asas reduz deslocamento à metade, impõe desvantagem nas jogadas de ataque à distância"
+        },
+        {
+          "min": 3,
+          "max": 3,
+          "texto": "Barreira de lâminas bloqueia a passagem"
+        },
+        {
+          "min": 4,
+          "max": 8,
+          "texto": "Desmoronamento"
+        },
+        {
+          "min": 9,
+          "max": 12,
+          "texto": "Abismo 1d4 x 3 m de largura e 2d6 x 3 m de profundidade, possivelmente conectado a outros níveis da masmorra"
+        },
+        {
+          "min": 13,
+          "max": 14,
+          "texto": "Inundação deixa 1d6 m de água na área; criando passagens com inclinação ascendente próximas, chão elevado ou subindo escadas para conter a água"
+        },
+        {
+          "min": 15,
+          "max": 15,
+          "texto": "Rio de lava pela área (50 por cento de chance de ter uma ponte de pedra atravessando)"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Cogumelos gigantes bloqueiam o caminho e devem ser derrubados (25 por cento de chance de um bolor ou fungo de perigo na masmorra estar escondido entre eles)"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Gás venenoso (causa 1d6 de dano de veneno por minuto de exposição)"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "Efeito de inverter gravidade faz criaturas caírem para o teto"
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "texto": "Muralha de fogo bloqueia a passagem"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Muralha de energia bloqueia a passagem"
+        }
+      ]
+    },
+    "armadilha_gatilho": {
+      "dado": "d6",
+      "titulo": "Gatilho da Armadilha",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Pisar em cima (chão, escadas)"
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "texto": "Passar por (entrada, corredor)"
+        },
+        {
+          "min": 3,
+          "max": 3,
+          "texto": "Tocar (maçaneta, estátua)"
+        },
+        {
+          "min": 4,
+          "max": 4,
+          "texto": "Abrir (porta, baú de tesouro)"
+        },
+        {
+          "min": 5,
+          "max": 5,
+          "texto": "Olhar para (mural, símbolo arcano)"
+        },
+        {
+          "min": 6,
+          "max": 6,
+          "texto": "Mover (carrinho, bloco de pedra)"
+        }
+      ]
+    },
+    "armadilha_gravidade": {
+      "dado": "d6",
+      "titulo": "Gravidade do Dano da Armadilha",
+      "itens": [
+        {
+          "min": 1,
+          "max": 2,
+          "texto": "Inconveniente"
+        },
+        {
+          "min": 3,
+          "max": 5,
+          "texto": "Perigoso"
+        },
+        {
+          "min": 6,
+          "max": 6,
+          "texto": "Mortal"
+        }
+      ]
+    },
+    "armadilha_efeitos": {
+      "dado": "d100",
+      "titulo": "Efeitos da Armadilha",
+      "itens": [
+        {
+          "min": 1,
+          "max": 4,
+          "texto": "Mísseis mágicos disparados de estátua ou objeto"
+        },
+        {
+          "min": 5,
+          "max": 7,
+          "texto": "Escadaria desmoronada cria uma rampa que joga os personagens num fosso na sua parte baixa"
+        },
+        {
+          "min": 8,
+          "max": 10,
+          "texto": "Blocos caem do teto, ou o teto inteiro desmorona"
+        },
+        {
+          "min": 11,
+          "max": 12,
+          "texto": "O teto abaixa lentamente em uma sala trancada"
+        },
+        {
+          "min": 13,
+          "max": 14,
+          "texto": "Rampa se abre no chão"
+        },
+        {
+          "min": 15,
+          "max": 16,
+          "texto": "Barulho ressonante atrai monstros próximos"
+        },
+        {
+          "min": 17,
+          "max": 19,
+          "texto": "Tocar um objeto ativa uma magia desintegrar"
+        },
+        {
+          "min": 20,
+          "max": 23,
+          "texto": "Porta ou outro objeto está coberto com veneno de contato"
+        },
+        {
+          "min": 24,
+          "max": 27,
+          "texto": "Fogo é disparado de parede, chão ou objeto"
+        },
+        {
+          "min": 28,
+          "max": 30,
+          "texto": "Tocar um objeto ativa uma magia carne para pedra"
+        },
+        {
+          "min": 31,
+          "max": 33,
+          "texto": "Chão desmorona ou é uma ilusão"
+        },
+        {
+          "min": 34,
+          "max": 36,
+          "texto": "Abertura libera gás: cegante, ácido, obscurecente, paralisante, venenoso ou adormecente"
+        },
+        {
+          "min": 37,
+          "max": 39,
+          "texto": "Ladrilhos do chão estão eletrificados"
+        },
+        {
+          "min": 40,
+          "max": 43,
+          "texto": "Glifo de vigilância"
+        },
+        {
+          "min": 44,
+          "max": 46,
+          "texto": "Estátua com rodas enorme desce pelo corredor"
+        },
+        {
+          "min": 47,
+          "max": 49,
+          "texto": "Relâmpago é disparado de parede ou objeto"
+        },
+        {
+          "min": 50,
+          "max": 52,
+          "texto": "Sala trancada inunda-se de água ou ácido"
+        },
+        {
+          "min": 53,
+          "max": 56,
+          "texto": "Dardos são disparados de um baú aberto"
+        },
+        {
+          "min": 57,
+          "max": 59,
+          "texto": "Uma arma, armadura ou tapete se anima e ataca quando tocado"
+        },
+        {
+          "min": 60,
+          "max": 62,
+          "texto": "Pêndulo, ou laminado ou pesado como uma marreta, balança pela sala ou corredor"
+        },
+        {
+          "min": 63,
+          "max": 67,
+          "texto": "Fosso escondido se abre embaixo dos personagens (25 por cento de chance de um pudim negro ou cubo gelatinoso preencher o fundo do fosso)"
+        },
+        {
+          "min": 68,
+          "max": 70,
+          "texto": "Fosso escondido inundado com ácido ou fogo"
+        },
+        {
+          "min": 71,
+          "max": 73,
+          "texto": "Fosso trancado inundado com água"
+        },
+        {
+          "min": 74,
+          "max": 77,
+          "texto": "Lâmina ceifadora surge de parede ou objeto"
+        },
+        {
+          "min": 78,
+          "max": 81,
+          "texto": "Lanças (possivelmente envenenadas) se projetam"
+        },
+        {
+          "min": 82,
+          "max": 84,
+          "texto": "Escadas frágeis desmoronam sobre estacas"
+        },
+        {
+          "min": 85,
+          "max": 88,
+          "texto": "Onda trovejante derruba personagens num fosso ou estacas"
+        },
+        {
+          "min": 89,
+          "max": 91,
+          "texto": "Mandíbulas de aço ou pedra impedem um personagem"
+        },
+        {
+          "min": 92,
+          "max": 94,
+          "texto": "Bloco de pedra desce por um corredor"
+        },
+        {
+          "min": 95,
+          "max": 97,
+          "texto": "Símbolo"
+        },
+        {
+          "min": 98,
+          "max": 100,
+          "texto": "Paredes deslizam juntas"
+        }
+      ]
+    },
+    "arapuca_objetos": {
+      "dado": "d20",
+      "titulo": "Objetos com Arapuca",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Livro"
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "texto": "Cérebro preservado em jarro"
+        },
+        {
+          "min": 3,
+          "max": 3,
+          "texto": "Fogo crepitante"
+        },
+        {
+          "min": 4,
+          "max": 4,
+          "texto": "Gema rachada"
+        },
+        {
+          "min": 5,
+          "max": 5,
+          "texto": "Porta"
+        },
+        {
+          "min": 6,
+          "max": 6,
+          "texto": "Afresco"
+        },
+        {
+          "min": 7,
+          "max": 7,
+          "texto": "Mobília"
+        },
+        {
+          "min": 8,
+          "max": 8,
+          "texto": "Escultura de vidro"
+        },
+        {
+          "min": 9,
+          "max": 9,
+          "texto": "Campo de cogumelos"
+        },
+        {
+          "min": 10,
+          "max": 10,
+          "texto": "Pintura"
+        },
+        {
+          "min": 11,
+          "max": 11,
+          "texto": "Planta ou árvore"
+        },
+        {
+          "min": 12,
+          "max": 12,
+          "texto": "Poça de água"
+        },
+        {
+          "min": 13,
+          "max": 13,
+          "texto": "Runas gravadas em parede ou piso"
+        },
+        {
+          "min": 14,
+          "max": 14,
+          "texto": "Crânio"
+        },
+        {
+          "min": 15,
+          "max": 15,
+          "texto": "Esfera de energia mágica"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Estátua"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Obelisco de pedra"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "Armadura"
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "texto": "Tapeçaria ou carpete"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Boneco de tiro"
+        }
+      ]
+    },
+    "arapuca_efeitos": {
+      "dado": "d100",
+      "titulo": "Efeito da Arapuca",
+      "itens": [
+        {
+          "min": 1,
+          "max": 3,
+          "texto": "Envelhece a primeira pessoa que tocar o objeto"
+        },
+        {
+          "min": 4,
+          "max": 6,
+          "texto": "O objeto tocado se anima, ou anima outros objetos próximos"
+        },
+        {
+          "min": 7,
+          "max": 10,
+          "texto": "Faça três perguntas de teste de perícia (se todas as três forem respondidas corretamente, uma recompensa aparece)"
+        },
+        {
+          "min": 11,
+          "max": 13,
+          "texto": "Impõe resistência ou vulnerabilidade"
+        },
+        {
+          "min": 14,
+          "max": 16,
+          "texto": "Muda a tendência, personalidade, tamanho, aparência ou sexo do personagem que tocar"
+        },
+        {
+          "min": 17,
+          "max": 19,
+          "texto": "Transforma uma substância em outra, como ouro em chumbo ou metal em cristal frágil"
+        },
+        {
+          "min": 20,
+          "max": 22,
+          "texto": "Cria um campo de força"
+        },
+        {
+          "min": 23,
+          "max": 26,
+          "texto": "Cria uma ilusão"
+        },
+        {
+          "min": 27,
+          "max": 29,
+          "texto": "Suprime itens mágicos por um tempo"
+        },
+        {
+          "min": 30,
+          "max": 32,
+          "texto": "Aumenta ou reduz os personagens"
+        },
+        {
+          "min": 33,
+          "max": 35,
+          "texto": "Boca encantada fala uma charada"
+        },
+        {
+          "min": 36,
+          "max": 38,
+          "texto": "Confusão (afetando todas as criaturas a até 3 m)"
+        },
+        {
+          "min": 39,
+          "max": 41,
+          "texto": "Dá instruções (verdadeira ou falsa)"
+        },
+        {
+          "min": 42,
+          "max": 44,
+          "texto": "Concede um desejo"
+        },
+        {
+          "min": 45,
+          "max": 47,
+          "texto": "Voa para evitar ser tocado"
+        },
+        {
+          "min": 48,
+          "max": 50,
+          "texto": "Conjura missão nos personagens"
+        },
+        {
+          "min": 51,
+          "max": 53,
+          "texto": "Aumenta, reduz, anula ou inverte a gravidade"
+        },
+        {
+          "min": 54,
+          "max": 56,
+          "texto": "Induz a ganância"
+        },
+        {
+          "min": 57,
+          "max": 59,
+          "texto": "Mantém uma criatura aprisionada"
+        },
+        {
+          "min": 60,
+          "max": 62,
+          "texto": "Tranca ou destranca saídas"
+        },
+        {
+          "min": 63,
+          "max": 65,
+          "texto": "Oferece um jogo de azar, com a promessa de uma recompensa ou informação valiosa"
+        },
+        {
+          "min": 66,
+          "max": 68,
+          "texto": "Ajuda ou prejudica certos tipos de criaturas"
+        },
+        {
+          "min": 69,
+          "max": 71,
+          "texto": "Conjura metamorfose nos personagens (dura 1 hora)"
+        },
+        {
+          "min": 72,
+          "max": 75,
+          "texto": "Apresenta um enigma ou charada"
+        },
+        {
+          "min": 76,
+          "max": 78,
+          "texto": "Impede o movimento"
+        },
+        {
+          "min": 79,
+          "max": 81,
+          "texto": "Libera moedas, moedas falsas, gemas, gemas falsas, um item mágico ou um mapa"
+        },
+        {
+          "min": 82,
+          "max": 84,
+          "texto": "Liberta, invoca ou transforma em um monstro"
+        },
+        {
+          "min": 85,
+          "max": 87,
+          "texto": "Conjura sugestão nos personagens"
+        },
+        {
+          "min": 88,
+          "max": 90,
+          "texto": "Grita alto quando tocado"
+        },
+        {
+          "min": 91,
+          "max": 93,
+          "texto": "Fala (fala normal, sem sentido, poesia e rimas, cantada, conjuração ou gritando)"
+        },
+        {
+          "min": 94,
+          "max": 97,
+          "texto": "Teletransporta os personagens para outro lugar"
+        },
+        {
+          "min": 98,
+          "max": 100,
+          "texto": "Troca a mente de dois ou mais personagens"
+        }
+      ]
+    }
+  },
+  "diversidades": {
+    "barulhos": {
+      "dado": "d100",
+      "titulo": "Barulhos",
+      "itens": [
+        {
+          "min": 1,
+          "max": 5,
+          "texto": "Estrondo"
+        },
+        {
+          "min": 6,
+          "max": 6,
+          "texto": "Mugido"
+        },
+        {
+          "min": 7,
+          "max": 7,
+          "texto": "Zumbido"
+        },
+        {
+          "min": 8,
+          "max": 10,
+          "texto": "Canto"
+        },
+        {
+          "min": 11,
+          "max": 11,
+          "texto": "Repique"
+        },
+        {
+          "min": 12,
+          "max": 12,
+          "texto": "Chilreio"
+        },
+        {
+          "min": 13,
+          "max": 13,
+          "texto": "Rangido"
+        },
+        {
+          "min": 14,
+          "max": 14,
+          "texto": "Colisão"
+        },
+        {
+          "min": 15,
+          "max": 15,
+          "texto": "Clique"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Tosse"
+        },
+        {
+          "min": 17,
+          "max": 18,
+          "texto": "Estalo"
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "texto": "Batuque"
+        },
+        {
+          "min": 20,
+          "max": 23,
+          "texto": "Passos à frente"
+        },
+        {
+          "min": 24,
+          "max": 26,
+          "texto": "Passos se aproximando"
+        },
+        {
+          "min": 27,
+          "max": 29,
+          "texto": "Passos atrás"
+        },
+        {
+          "min": 30,
+          "max": 31,
+          "texto": "Passos recuando"
+        },
+        {
+          "min": 32,
+          "max": 33,
+          "texto": "Passos ao lado"
+        },
+        {
+          "min": 34,
+          "max": 35,
+          "texto": "Risadas (baixas)"
+        },
+        {
+          "min": 36,
+          "max": 36,
+          "texto": "Gongo"
+        },
+        {
+          "min": 37,
+          "max": 39,
+          "texto": "Chiado"
+        },
+        {
+          "min": 40,
+          "max": 41,
+          "texto": "Gemido"
+        },
+        {
+          "min": 42,
+          "max": 42,
+          "texto": "Grunhido"
+        },
+        {
+          "min": 43,
+          "max": 44,
+          "texto": "Assobio"
+        },
+        {
+          "min": 45,
+          "max": 45,
+          "texto": "Som de trombeta"
+        },
+        {
+          "min": 46,
+          "max": 46,
+          "texto": "Uivo"
+        },
+        {
+          "min": 47,
+          "max": 48,
+          "texto": "Sussurro"
+        },
+        {
+          "min": 49,
+          "max": 49,
+          "texto": "Tilintar"
+        },
+        {
+          "min": 50,
+          "max": 53,
+          "texto": "Batida"
+        },
+        {
+          "min": 54,
+          "max": 55,
+          "texto": "Gargalhada"
+        },
+        {
+          "min": 56,
+          "max": 57,
+          "texto": "Latido"
+        },
+        {
+          "min": 58,
+          "max": 60,
+          "texto": "Murmúrio"
+        },
+        {
+          "min": 61,
+          "max": 62,
+          "texto": "Música"
+        },
+        {
+          "min": 63,
+          "max": 63,
+          "texto": "Chocalho"
+        },
+        {
+          "min": 64,
+          "max": 64,
+          "texto": "Eco"
+        },
+        {
+          "min": 65,
+          "max": 68,
+          "texto": "Farfalho"
+        },
+        {
+          "min": 69,
+          "max": 72,
+          "texto": "Arranhar"
+        },
+        {
+          "min": 73,
+          "max": 74,
+          "texto": "Grito"
+        },
+        {
+          "min": 75,
+          "max": 77,
+          "texto": "Ruir"
+        },
+        {
+          "min": 78,
+          "max": 78,
+          "texto": "Embaralhar"
+        },
+        {
+          "min": 79,
+          "max": 80,
+          "texto": "Deslizar"
+        },
+        {
+          "min": 81,
+          "max": 81,
+          "texto": "Estalo"
+        },
+        {
+          "min": 82,
+          "max": 82,
+          "texto": "Espirro"
+        },
+        {
+          "min": 83,
+          "max": 83,
+          "texto": "Soluço"
+        },
+        {
+          "min": 84,
+          "max": 84,
+          "texto": "Salpico"
+        },
+        {
+          "min": 85,
+          "max": 85,
+          "texto": "Estilhaçar"
+        },
+        {
+          "min": 86,
+          "max": 87,
+          "texto": "Ronco"
+        },
+        {
+          "min": 88,
+          "max": 88,
+          "texto": "Guinchado"
+        },
+        {
+          "min": 89,
+          "max": 90,
+          "texto": "Golpear"
+        },
+        {
+          "min": 91,
+          "max": 92,
+          "texto": "Baque"
+        },
+        {
+          "min": 93,
+          "max": 94,
+          "texto": "Pancada"
+        },
+        {
+          "min": 95,
+          "max": 95,
+          "texto": "Rugido"
+        },
+        {
+          "min": 96,
+          "max": 96,
+          "texto": "Berro"
+        },
+        {
+          "min": 97,
+          "max": 97,
+          "texto": "Choro"
+        },
+        {
+          "min": 98,
+          "max": 98,
+          "texto": "Cochicho"
+        },
+        {
+          "min": 99,
+          "max": 100,
+          "texto": "Sibilo"
+        }
+      ]
+    },
+    "ar": {
+      "dado": "d100",
+      "titulo": "Ar",
+      "itens": [
+        {
+          "min": 1,
+          "max": 60,
+          "texto": "Limpo e úmido"
+        },
+        {
+          "min": 61,
+          "max": 70,
+          "texto": "Limpo e airoso"
+        },
+        {
+          "min": 71,
+          "max": 80,
+          "texto": "Limpo mas frio"
+        },
+        {
+          "min": 81,
+          "max": 83,
+          "texto": "Nebuloso e frio"
+        },
+        {
+          "min": 84,
+          "max": 85,
+          "texto": "Limpo, com névoa cobrindo o solo"
+        },
+        {
+          "min": 86,
+          "max": 90,
+          "texto": "Limpo e quente"
+        },
+        {
+          "min": 91,
+          "max": 93,
+          "texto": "Brumoso e úmido"
+        },
+        {
+          "min": 94,
+          "max": 96,
+          "texto": "Enfumaçado"
+        },
+        {
+          "min": 97,
+          "max": 98,
+          "texto": "Limpo, com fumaça cobrindo o teto"
+        },
+        {
+          "min": 99,
+          "max": 100,
+          "texto": "Limpo e ventoso"
+        }
+      ]
+    },
+    "odores": {
+      "dado": "d100",
+      "titulo": "Odores",
+      "itens": [
+        {
+          "min": 1,
+          "max": 3,
+          "texto": "Acre"
+        },
+        {
+          "min": 4,
+          "max": 5,
+          "texto": "Cloro"
+        },
+        {
+          "min": 6,
+          "max": 39,
+          "texto": "Umidade ou bolor"
+        },
+        {
+          "min": 40,
+          "max": 49,
+          "texto": "Terroso"
+        },
+        {
+          "min": 50,
+          "max": 57,
+          "texto": "Esterco"
+        },
+        {
+          "min": 58,
+          "max": 61,
+          "texto": "Metálico"
+        },
+        {
+          "min": 62,
+          "max": 65,
+          "texto": "Ozônio"
+        },
+        {
+          "min": 66,
+          "max": 70,
+          "texto": "Pútrido"
+        },
+        {
+          "min": 71,
+          "max": 75,
+          "texto": "Vegetação podre"
+        },
+        {
+          "min": 76,
+          "max": 77,
+          "texto": "Salgado e molhado"
+        },
+        {
+          "min": 78,
+          "max": 82,
+          "texto": "Fumaça"
+        },
+        {
+          "min": 83,
+          "max": 89,
+          "texto": "Rançoso"
+        },
+        {
+          "min": 90,
+          "max": 95,
+          "texto": "Sulfuroso"
+        },
+        {
+          "min": 96,
+          "max": 100,
+          "texto": "Urina"
+        }
+      ]
+    },
+    "caracteristicas_gerais": {
+      "dado": "d100",
+      "titulo": "Características Gerais",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Flecha quebrada"
+        },
+        {
+          "min": 2,
+          "max": 4,
+          "texto": "Cinzas"
+        },
+        {
+          "min": 5,
+          "max": 6,
+          "texto": "Ossos"
+        },
+        {
+          "min": 7,
+          "max": 7,
+          "texto": "Garrafa quebrada"
+        },
+        {
+          "min": 8,
+          "max": 8,
+          "texto": "Corrente corroída"
+        },
+        {
+          "min": 9,
+          "max": 9,
+          "texto": "Clava estilhaçada"
+        },
+        {
+          "min": 10,
+          "max": 19,
+          "texto": "Teias de aranha"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Moeda de cobre"
+        },
+        {
+          "min": 21,
+          "max": 22,
+          "texto": "Rachaduras no teto"
+        },
+        {
+          "min": 23,
+          "max": 24,
+          "texto": "Rachaduras no chão"
+        },
+        {
+          "min": 25,
+          "max": 26,
+          "texto": "Rachaduras na parede"
+        },
+        {
+          "min": 27,
+          "max": 27,
+          "texto": "Cabo de adaga"
+        },
+        {
+          "min": 28,
+          "max": 29,
+          "texto": "Goteira no teto"
+        },
+        {
+          "min": 30,
+          "max": 33,
+          "texto": "Parede úmida"
+        },
+        {
+          "min": 34,
+          "max": 34,
+          "texto": "Sangue seco"
+        },
+        {
+          "min": 35,
+          "max": 41,
+          "texto": "Sangue gotejando"
+        },
+        {
+          "min": 42,
+          "max": 44,
+          "texto": "Esterco"
+        },
+        {
+          "min": 45,
+          "max": 49,
+          "texto": "Poeira"
+        },
+        {
+          "min": 50,
+          "max": 50,
+          "texto": "Frasco quebrado"
+        },
+        {
+          "min": 51,
+          "max": 51,
+          "texto": "Restos de comida"
+        },
+        {
+          "min": 52,
+          "max": 52,
+          "texto": "Fungo (comum)"
+        },
+        {
+          "min": 53,
+          "max": 55,
+          "texto": "Guano"
+        },
+        {
+          "min": 56,
+          "max": 56,
+          "texto": "Cabelo ou pelo"
+        },
+        {
+          "min": 57,
+          "max": 57,
+          "texto": "Cabeça de martelo, quebrado"
+        },
+        {
+          "min": 58,
+          "max": 58,
+          "texto": "Elmo bem amassado"
+        },
+        {
+          "min": 59,
+          "max": 59,
+          "texto": "Barra de ferro enferrujada"
+        },
+        {
+          "min": 60,
+          "max": 60,
+          "texto": "Ponta de azagaia"
+        },
+        {
+          "min": 61,
+          "max": 61,
+          "texto": "Bota de couro"
+        },
+        {
+          "min": 62,
+          "max": 64,
+          "texto": "Folhas e galhos"
+        },
+        {
+          "min": 65,
+          "max": 68,
+          "texto": "Bolor (comum)"
+        },
+        {
+          "min": 69,
+          "max": 69,
+          "texto": "Maçaneta"
+        },
+        {
+          "min": 70,
+          "max": 70,
+          "texto": "Vara, quebrada (1,5 m de comprimento)"
+        },
+        {
+          "min": 71,
+          "max": 71,
+          "texto": "Pedaços de cerâmica"
+        },
+        {
+          "min": 72,
+          "max": 73,
+          "texto": "Trapos"
+        },
+        {
+          "min": 74,
+          "max": 74,
+          "texto": "Corda, podre"
+        },
+        {
+          "min": 75,
+          "max": 76,
+          "texto": "Escombros e sujeira"
+        },
+        {
+          "min": 77,
+          "max": 77,
+          "texto": "Saco rasgado"
+        },
+        {
+          "min": 78,
+          "max": 80,
+          "texto": "Limo (inofensivo)"
+        },
+        {
+          "min": 81,
+          "max": 81,
+          "texto": "Cravo enferrujado"
+        },
+        {
+          "min": 82,
+          "max": 83,
+          "texto": "Varetas"
+        },
+        {
+          "min": 84,
+          "max": 84,
+          "texto": "Pedras pequenas"
+        },
+        {
+          "min": 85,
+          "max": 85,
+          "texto": "Palha"
+        },
+        {
+          "min": 86,
+          "max": 86,
+          "texto": "Lâmina de espada quebrada"
+        },
+        {
+          "min": 87,
+          "max": 87,
+          "texto": "Dentes ou presas espalhadas"
+        },
+        {
+          "min": 88,
+          "max": 88,
+          "texto": "Toco de tocha"
+        },
+        {
+          "min": 89,
+          "max": 89,
+          "texto": "Parede rabiscada"
+        },
+        {
+          "min": 90,
+          "max": 91,
+          "texto": "Grande poça de água"
+        },
+        {
+          "min": 92,
+          "max": 93,
+          "texto": "Pequena poça de água"
+        },
+        {
+          "min": 94,
+          "max": 95,
+          "texto": "Goteira de água"
+        },
+        {
+          "min": 96,
+          "max": 96,
+          "texto": "Cera borbulhando (toco de vela)"
+        },
+        {
+          "min": 97,
+          "max": 97,
+          "texto": "Cera gotejando"
+        },
+        {
+          "min": 98,
+          "max": 100,
+          "texto": "Pedaços de madeira podre"
+        }
+      ]
+    },
+    "decoracoes_e_mobilias": {
+      "dado": "d100",
+      "titulo": "Decorações e Mobílias em Geral",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Altar"
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "texto": "Poltrona"
+        },
+        {
+          "min": 3,
+          "max": 3,
+          "texto": "Armário"
+        },
+        {
+          "min": 4,
+          "max": 4,
+          "texto": "Arras ou curral"
+        },
+        {
+          "min": 5,
+          "max": 5,
+          "texto": "Sacola"
+        },
+        {
+          "min": 6,
+          "max": 6,
+          "texto": "Barril (150 litros)"
+        },
+        {
+          "min": 7,
+          "max": 8,
+          "texto": "Cama"
+        },
+        {
+          "min": 9,
+          "max": 9,
+          "texto": "Banco"
+        },
+        {
+          "min": 10,
+          "max": 10,
+          "texto": "Cobertor"
+        },
+        {
+          "min": 11,
+          "max": 11,
+          "texto": "Caixa (grande)"
+        },
+        {
+          "min": 12,
+          "max": 12,
+          "texto": "Braseiro ou carvão"
+        },
+        {
+          "min": 13,
+          "max": 13,
+          "texto": "Balde"
+        },
+        {
+          "min": 14,
+          "max": 14,
+          "texto": "Gabinete de bufê"
+        },
+        {
+          "min": 15,
+          "max": 15,
+          "texto": "Beliches"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Barrica (casco enorme, 470 litros)"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Gabinete"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "Candelabro"
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "texto": "Tapete (grande)"
+        },
+        {
+          "min": 20,
+          "max": 20,
+          "texto": "Tonel (150 litros)"
+        },
+        {
+          "min": 21,
+          "max": 21,
+          "texto": "Lustre"
+        },
+        {
+          "min": 22,
+          "max": 22,
+          "texto": "Carvão"
+        },
+        {
+          "min": 23,
+          "max": 24,
+          "texto": "Cadeira simples"
+        },
+        {
+          "min": 25,
+          "max": 25,
+          "texto": "Cadeira acolchoada"
+        },
+        {
+          "min": 26,
+          "max": 26,
+          "texto": "Cadeira acolchoada ou divã"
+        },
+        {
+          "min": 27,
+          "max": 27,
+          "texto": "Baú grande"
+        },
+        {
+          "min": 28,
+          "max": 28,
+          "texto": "Baú médio"
+        },
+        {
+          "min": 29,
+          "max": 29,
+          "texto": "Cômoda"
+        },
+        {
+          "min": 30,
+          "max": 30,
+          "texto": "Armário (guarda-roupa)"
+        },
+        {
+          "min": 31,
+          "max": 31,
+          "texto": "Brasa"
+        },
+        {
+          "min": 32,
+          "max": 33,
+          "texto": "Sofá"
+        },
+        {
+          "min": 34,
+          "max": 34,
+          "texto": "Caixote"
+        },
+        {
+          "min": 35,
+          "max": 35,
+          "texto": "Fogaréu"
+        },
+        {
+          "min": 36,
+          "max": 36,
+          "texto": "Guarda-louça"
+        },
+        {
+          "min": 37,
+          "max": 37,
+          "texto": "Almofada"
+        },
+        {
+          "min": 38,
+          "max": 38,
+          "texto": "Palanque"
+        },
+        {
+          "min": 39,
+          "max": 39,
+          "texto": "Escrivaninha"
+        },
+        {
+          "min": 40,
+          "max": 42,
+          "texto": "Lareira e lenha"
+        },
+        {
+          "min": 43,
+          "max": 43,
+          "texto": "Lareira com chaminé"
+        },
+        {
+          "min": 44,
+          "max": 44,
+          "texto": "Barril (casco pequeno, 40 litros)"
+        },
+        {
+          "min": 45,
+          "max": 45,
+          "texto": "Fonte"
+        },
+        {
+          "min": 46,
+          "max": 46,
+          "texto": "Afresco"
+        },
+        {
+          "min": 47,
+          "max": 47,
+          "texto": "Esmeril"
+        },
+        {
+          "min": 48,
+          "max": 48,
+          "texto": "Cesta"
+        },
+        {
+          "min": 49,
+          "max": 49,
+          "texto": "Banquinho"
+        },
+        {
+          "min": 50,
+          "max": 50,
+          "texto": "Tonel (casco grande, 245 litros)"
+        },
+        {
+          "min": 51,
+          "max": 51,
+          "texto": "Ídolo (grande)"
+        },
+        {
+          "min": 52,
+          "max": 52,
+          "texto": "Barrilete (barril pequeno, 75 litros)"
+        },
+        {
+          "min": 53,
+          "max": 53,
+          "texto": "Tear"
+        },
+        {
+          "min": 54,
+          "max": 54,
+          "texto": "Esteira"
+        },
+        {
+          "min": 55,
+          "max": 55,
+          "texto": "Colchão"
+        },
+        {
+          "min": 56,
+          "max": 56,
+          "texto": "Balde"
+        },
+        {
+          "min": 57,
+          "max": 57,
+          "texto": "Pintura"
+        },
+        {
+          "min": 58,
+          "max": 60,
+          "texto": "Palheta"
+        },
+        {
+          "min": 61,
+          "max": 61,
+          "texto": "Pedestal"
+        },
+        {
+          "min": 62,
+          "max": 64,
+          "texto": "Cavilhas"
+        },
+        {
+          "min": 65,
+          "max": 65,
+          "texto": "Travesseiro"
+        },
+        {
+          "min": 66,
+          "max": 66,
+          "texto": "Tanque (casco grande, 400 litros)"
+        },
+        {
+          "min": 67,
+          "max": 67,
+          "texto": "Colcha"
+        },
+        {
+          "min": 68,
+          "max": 70,
+          "texto": "Manta (pequena ou média)"
+        },
+        {
+          "min": 71,
+          "max": 71,
+          "texto": "Juncos"
+        },
+        {
+          "min": 72,
+          "max": 72,
+          "texto": "Saco"
+        },
+        {
+          "min": 73,
+          "max": 73,
+          "texto": "Candeeiro"
+        },
+        {
+          "min": 74,
+          "max": 74,
+          "texto": "Quadro"
+        },
+        {
+          "min": 75,
+          "max": 75,
+          "texto": "Folha de papiro"
+        },
+        {
+          "min": 76,
+          "max": 77,
+          "texto": "Prateleira"
+        },
+        {
+          "min": 78,
+          "max": 78,
+          "texto": "Relicário"
+        },
+        {
+          "min": 79,
+          "max": 79,
+          "texto": "Aparador"
+        },
+        {
+          "min": 80,
+          "max": 80,
+          "texto": "Canapé"
+        },
+        {
+          "min": 81,
+          "max": 81,
+          "texto": "Cajado normal"
+        },
+        {
+          "min": 82,
+          "max": 82,
+          "texto": "Estante"
+        },
+        {
+          "min": 83,
+          "max": 83,
+          "texto": "Estátua"
+        },
+        {
+          "min": 84,
+          "max": 84,
+          "texto": "Assento alto"
+        },
+        {
+          "min": 85,
+          "max": 85,
+          "texto": "Assento normal"
+        },
+        {
+          "min": 86,
+          "max": 86,
+          "texto": "Mesa grande"
+        },
+        {
+          "min": 87,
+          "max": 87,
+          "texto": "Mesa longa"
+        },
+        {
+          "min": 88,
+          "max": 88,
+          "texto": "Mesa baixa"
+        },
+        {
+          "min": 89,
+          "max": 89,
+          "texto": "Mesa redonda"
+        },
+        {
+          "min": 90,
+          "max": 90,
+          "texto": "Mesa pequena"
+        },
+        {
+          "min": 91,
+          "max": 91,
+          "texto": "Mesa de cavalete"
+        },
+        {
+          "min": 92,
+          "max": 92,
+          "texto": "Tapeçaria"
+        },
+        {
+          "min": 93,
+          "max": 93,
+          "texto": "Trono"
+        },
+        {
+          "min": 94,
+          "max": 94,
+          "texto": "Tronco"
+        },
+        {
+          "min": 95,
+          "max": 95,
+          "texto": "Banheira"
+        },
+        {
+          "min": 96,
+          "max": 96,
+          "texto": "Tonel (casco enorme, 950 litros)"
+        },
+        {
+          "min": 97,
+          "max": 97,
+          "texto": "Urna"
+        },
+        {
+          "min": 98,
+          "max": 98,
+          "texto": "Bacia e fonte"
+        },
+        {
+          "min": 99,
+          "max": 99,
+          "texto": "Tarugos de madeira"
+        },
+        {
+          "min": 100,
+          "max": 100,
+          "texto": "Bancada"
+        }
+      ]
+    },
+    "mobilias_religiosas": {
+      "dado": "d100",
+      "titulo": "Mobílias e Artigos Religiosos",
+      "itens": [
+        {
+          "min": 1,
+          "max": 5,
+          "texto": "Altar"
+        },
+        {
+          "min": 6,
+          "max": 8,
+          "texto": "Sinos"
+        },
+        {
+          "min": 9,
+          "max": 11,
+          "texto": "Braseiro"
+        },
+        {
+          "min": 12,
+          "max": 12,
+          "texto": "Candelabro"
+        },
+        {
+          "min": 13,
+          "max": 14,
+          "texto": "Velas"
+        },
+        {
+          "min": 15,
+          "max": 15,
+          "texto": "Castiçais"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Batinas"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Carrilhão"
+        },
+        {
+          "min": 18,
+          "max": 19,
+          "texto": "Vestes de altar"
+        },
+        {
+          "min": 20,
+          "max": 23,
+          "texto": "Colunas ou pilares"
+        },
+        {
+          "min": 24,
+          "max": 24,
+          "texto": "Cortina ou tapete"
+        },
+        {
+          "min": 25,
+          "max": 25,
+          "texto": "Tambor"
+        },
+        {
+          "min": 26,
+          "max": 27,
+          "texto": "Fonte"
+        },
+        {
+          "min": 28,
+          "max": 29,
+          "texto": "Gongo"
+        },
+        {
+          "min": 30,
+          "max": 35,
+          "texto": "Símbolo sagrado ou profano"
+        },
+        {
+          "min": 36,
+          "max": 37,
+          "texto": "Escrituras sagradas ou profanas"
+        },
+        {
+          "min": 38,
+          "max": 43,
+          "texto": "Ídolo"
+        },
+        {
+          "min": 44,
+          "max": 48,
+          "texto": "Incensário"
+        },
+        {
+          "min": 49,
+          "max": 49,
+          "texto": "Genuflexório"
+        },
+        {
+          "min": 50,
+          "max": 53,
+          "texto": "Lâmpada"
+        },
+        {
+          "min": 54,
+          "max": 54,
+          "texto": "Cátedra"
+        },
+        {
+          "min": 55,
+          "max": 55,
+          "texto": "Mosaico"
+        },
+        {
+          "min": 56,
+          "max": 58,
+          "texto": "Caixa de oferenda"
+        },
+        {
+          "min": 59,
+          "max": 59,
+          "texto": "Pinturas ou afrescos"
+        },
+        {
+          "min": 60,
+          "max": 61,
+          "texto": "Bancos"
+        },
+        {
+          "min": 62,
+          "max": 62,
+          "texto": "Tubas musicais"
+        },
+        {
+          "min": 63,
+          "max": 63,
+          "texto": "Tapete de oração"
+        },
+        {
+          "min": 64,
+          "max": 64,
+          "texto": "Púlpito"
+        },
+        {
+          "min": 65,
+          "max": 65,
+          "texto": "Trilho"
+        },
+        {
+          "min": 66,
+          "max": 69,
+          "texto": "Robes"
+        },
+        {
+          "min": 70,
+          "max": 71,
+          "texto": "Tela"
+        },
+        {
+          "min": 72,
+          "max": 76,
+          "texto": "Relicário"
+        },
+        {
+          "min": 77,
+          "max": 77,
+          "texto": "Cadeiras laterais"
+        },
+        {
+          "min": 78,
+          "max": 79,
+          "texto": "Estante"
+        },
+        {
+          "min": 80,
+          "max": 82,
+          "texto": "Estátua"
+        },
+        {
+          "min": 83,
+          "max": 83,
+          "texto": "Trono"
+        },
+        {
+          "min": 84,
+          "max": 85,
+          "texto": "Turíbulo"
+        },
+        {
+          "min": 86,
+          "max": 90,
+          "texto": "Tripé"
+        },
+        {
+          "min": 91,
+          "max": 97,
+          "texto": "Vestimentas"
+        },
+        {
+          "min": 98,
+          "max": 99,
+          "texto": "Vela votiva"
+        },
+        {
+          "min": 100,
+          "max": 100,
+          "texto": "Apito"
+        }
+      ]
+    },
+    "mobilias_arcanas": {
+      "dado": "d100",
+      "titulo": "Mobílias Arcanas",
+      "itens": [
+        {
+          "min": 1,
+          "max": 3,
+          "texto": "Alambique"
+        },
+        {
+          "min": 4,
+          "max": 5,
+          "texto": "Balança e pesos"
+        },
+        {
+          "min": 6,
+          "max": 9,
+          "texto": "Proveta"
+        },
+        {
+          "min": 10,
+          "max": 10,
+          "texto": "Fole"
+        },
+        {
+          "min": 11,
+          "max": 14,
+          "texto": "Livro"
+        },
+        {
+          "min": 15,
+          "max": 16,
+          "texto": "Garrafa"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Bacia"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "Caixa"
+        },
+        {
+          "min": 19,
+          "max": 22,
+          "texto": "Braseiro"
+        },
+        {
+          "min": 23,
+          "max": 23,
+          "texto": "Gaiola"
+        },
+        {
+          "min": 24,
+          "max": 24,
+          "texto": "Vela"
+        },
+        {
+          "min": 25,
+          "max": 26,
+          "texto": "Castiçal"
+        },
+        {
+          "min": 27,
+          "max": 28,
+          "texto": "Caldeirão"
+        },
+        {
+          "min": 29,
+          "max": 30,
+          "texto": "Giz"
+        },
+        {
+          "min": 31,
+          "max": 32,
+          "texto": "Crisol"
+        },
+        {
+          "min": 33,
+          "max": 33,
+          "texto": "Bola de cristal"
+        },
+        {
+          "min": 34,
+          "max": 34,
+          "texto": "Decantador"
+        },
+        {
+          "min": 35,
+          "max": 35,
+          "texto": "Escrivaninha"
+        },
+        {
+          "min": 36,
+          "max": 36,
+          "texto": "Travessa"
+        },
+        {
+          "min": 37,
+          "max": 40,
+          "texto": "Frasco ou jarra"
+        },
+        {
+          "min": 41,
+          "max": 41,
+          "texto": "Funil"
+        },
+        {
+          "min": 42,
+          "max": 42,
+          "texto": "Forno"
+        },
+        {
+          "min": 43,
+          "max": 44,
+          "texto": "Ervas"
+        },
+        {
+          "min": 45,
+          "max": 45,
+          "texto": "Chifre"
+        },
+        {
+          "min": 46,
+          "max": 47,
+          "texto": "Ampulheta"
+        },
+        {
+          "min": 48,
+          "max": 49,
+          "texto": "Cântaro"
+        },
+        {
+          "min": 50,
+          "max": 50,
+          "texto": "Chaleira"
+        },
+        {
+          "min": 51,
+          "max": 51,
+          "texto": "Colherão"
+        },
+        {
+          "min": 52,
+          "max": 52,
+          "texto": "Lampião ou lanterna"
+        },
+        {
+          "min": 53,
+          "max": 53,
+          "texto": "Lentes (côncavas ou convexas)"
+        },
+        {
+          "min": 54,
+          "max": 54,
+          "texto": "Círculo mágico"
+        },
+        {
+          "min": 55,
+          "max": 55,
+          "texto": "Almofariz e pilão"
+        },
+        {
+          "min": 56,
+          "max": 56,
+          "texto": "Panela"
+        },
+        {
+          "min": 57,
+          "max": 58,
+          "texto": "Pergaminho"
+        },
+        {
+          "min": 59,
+          "max": 59,
+          "texto": "Pentáculo"
+        },
+        {
+          "min": 60,
+          "max": 60,
+          "texto": "Pentagrama"
+        },
+        {
+          "min": 61,
+          "max": 61,
+          "texto": "Cachimbo"
+        },
+        {
+          "min": 62,
+          "max": 62,
+          "texto": "Pote"
+        },
+        {
+          "min": 63,
+          "max": 63,
+          "texto": "Prisma"
+        },
+        {
+          "min": 64,
+          "max": 65,
+          "texto": "Pena"
+        },
+        {
+          "min": 66,
+          "max": 68,
+          "texto": "Balão"
+        },
+        {
+          "min": 69,
+          "max": 69,
+          "texto": "Vareta"
+        },
+        {
+          "min": 70,
+          "max": 72,
+          "texto": "Arabesco"
+        },
+        {
+          "min": 73,
+          "max": 73,
+          "texto": "Sextante"
+        },
+        {
+          "min": 74,
+          "max": 75,
+          "texto": "Crânio"
+        },
+        {
+          "min": 76,
+          "max": 76,
+          "texto": "Espátula"
+        },
+        {
+          "min": 77,
+          "max": 77,
+          "texto": "Colher de medida"
+        },
+        {
+          "min": 78,
+          "max": 78,
+          "texto": "Estante"
+        },
+        {
+          "min": 79,
+          "max": 79,
+          "texto": "Banco"
+        },
+        {
+          "min": 80,
+          "max": 80,
+          "texto": "Animal empalhado"
+        },
+        {
+          "min": 81,
+          "max": 81,
+          "texto": "Tanque (recipiente)"
+        },
+        {
+          "min": 82,
+          "max": 82,
+          "texto": "Alicate"
+        },
+        {
+          "min": 83,
+          "max": 83,
+          "texto": "Tripé"
+        },
+        {
+          "min": 84,
+          "max": 84,
+          "texto": "Tubo (recipiente)"
+        },
+        {
+          "min": 85,
+          "max": 86,
+          "texto": "Cano"
+        },
+        {
+          "min": 87,
+          "max": 87,
+          "texto": "Pinça"
+        },
+        {
+          "min": 88,
+          "max": 90,
+          "texto": "Ampola"
+        },
+        {
+          "min": 91,
+          "max": 91,
+          "texto": "Clepsidra"
+        },
+        {
+          "min": 92,
+          "max": 92,
+          "texto": "Fio"
+        },
+        {
+          "min": 93,
+          "max": 100,
+          "texto": "Bancada"
+        }
+      ]
+    },
+    "utensilios_e_itens_pessoais": {
+      "dado": "d100",
+      "titulo": "Utensílios e Itens Pessoais",
+      "itens": [
+        {
+          "min": 1,
+          "max": 1,
+          "texto": "Furador"
+        },
+        {
+          "min": 2,
+          "max": 2,
+          "texto": "Bandagens"
+        },
+        {
+          "min": 3,
+          "max": 3,
+          "texto": "Bacia"
+        },
+        {
+          "min": 4,
+          "max": 5,
+          "texto": "Cesto"
+        },
+        {
+          "min": 6,
+          "max": 7,
+          "texto": "Livro"
+        },
+        {
+          "min": 8,
+          "max": 9,
+          "texto": "Garrafa"
+        },
+        {
+          "min": 10,
+          "max": 10,
+          "texto": "Tigela"
+        },
+        {
+          "min": 11,
+          "max": 11,
+          "texto": "Caixa"
+        },
+        {
+          "min": 12,
+          "max": 13,
+          "texto": "Escova"
+        },
+        {
+          "min": 14,
+          "max": 14,
+          "texto": "Vela"
+        },
+        {
+          "min": 15,
+          "max": 15,
+          "texto": "Apagador de vela"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Castiçal"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Bastão ou bengala"
+        },
+        {
+          "min": 18,
+          "max": 18,
+          "texto": "Estojo"
+        },
+        {
+          "min": 19,
+          "max": 19,
+          "texto": "Cofre (pequeno)"
+        },
+        {
+          "min": 20,
+          "max": 21,
+          "texto": "Caixão"
+        },
+        {
+          "min": 22,
+          "max": 22,
+          "texto": "Colônia ou perfume"
+        },
+        {
+          "min": 23,
+          "max": 23,
+          "texto": "Pente"
+        },
+        {
+          "min": 24,
+          "max": 24,
+          "texto": "Copo"
+        },
+        {
+          "min": 25,
+          "max": 25,
+          "texto": "Decantador"
+        },
+        {
+          "min": 26,
+          "max": 27,
+          "texto": "Travessa"
+        },
+        {
+          "min": 28,
+          "max": 28,
+          "texto": "Limpador de ouvido"
+        },
+        {
+          "min": 29,
+          "max": 29,
+          "texto": "Cântaro"
+        },
+        {
+          "min": 30,
+          "max": 30,
+          "texto": "Garrafão, caneca ou caneco"
+        },
+        {
+          "min": 31,
+          "max": 32,
+          "texto": "Frasco ou jarra"
+        },
+        {
+          "min": 33,
+          "max": 33,
+          "texto": "Comida"
+        },
+        {
+          "min": 34,
+          "max": 34,
+          "texto": "Garfo"
+        },
+        {
+          "min": 35,
+          "max": 35,
+          "texto": "Ralador"
+        },
+        {
+          "min": 36,
+          "max": 36,
+          "texto": "Esmeril"
+        },
+        {
+          "min": 37,
+          "max": 37,
+          "texto": "Chifre de bebida"
+        },
+        {
+          "min": 38,
+          "max": 38,
+          "texto": "Ampulheta"
+        },
+        {
+          "min": 39,
+          "max": 39,
+          "texto": "Jarro ou ânfora"
+        },
+        {
+          "min": 40,
+          "max": 40,
+          "texto": "Chaleira"
+        },
+        {
+          "min": 41,
+          "max": 41,
+          "texto": "Chave"
+        },
+        {
+          "min": 42,
+          "max": 42,
+          "texto": "Faca"
+        },
+        {
+          "min": 43,
+          "max": 43,
+          "texto": "Dados"
+        },
+        {
+          "min": 44,
+          "max": 44,
+          "texto": "Concha"
+        },
+        {
+          "min": 45,
+          "max": 46,
+          "texto": "Lampião ou lanterna"
+        },
+        {
+          "min": 47,
+          "max": 48,
+          "texto": "Espelho"
+        },
+        {
+          "min": 49,
+          "max": 49,
+          "texto": "Alfinete(s)"
+        },
+        {
+          "min": 50,
+          "max": 50,
+          "texto": "Óleo de cozinha"
+        },
+        {
+          "min": 51,
+          "max": 51,
+          "texto": "Óleo combustível"
+        },
+        {
+          "min": 52,
+          "max": 52,
+          "texto": "Óleo perfumado"
+        },
+        {
+          "min": 53,
+          "max": 53,
+          "texto": "Panela"
+        },
+        {
+          "min": 54,
+          "max": 55,
+          "texto": "Pergaminho"
+        },
+        {
+          "min": 56,
+          "max": 56,
+          "texto": "Tuba musical"
+        },
+        {
+          "min": 57,
+          "max": 57,
+          "texto": "Cachimbo"
+        },
+        {
+          "min": 58,
+          "max": 58,
+          "texto": "Prato, bandeja e pires"
+        },
+        {
+          "min": 59,
+          "max": 59,
+          "texto": "Pote"
+        },
+        {
+          "min": 60,
+          "max": 61,
+          "texto": "Algibeira"
+        },
+        {
+          "min": 62,
+          "max": 62,
+          "texto": "Esponja de pó"
+        },
+        {
+          "min": 63,
+          "max": 63,
+          "texto": "Pena"
+        },
+        {
+          "min": 64,
+          "max": 64,
+          "texto": "Navalha"
+        },
+        {
+          "min": 65,
+          "max": 65,
+          "texto": "Corda"
+        },
+        {
+          "min": 66,
+          "max": 66,
+          "texto": "Bálsamo ou unguento"
+        },
+        {
+          "min": 67,
+          "max": 68,
+          "texto": "Arabesco"
+        },
+        {
+          "min": 69,
+          "max": 69,
+          "texto": "Abanador"
+        },
+        {
+          "min": 70,
+          "max": 70,
+          "texto": "Peneira ou coador"
+        },
+        {
+          "min": 71,
+          "max": 72,
+          "texto": "Sabão"
+        },
+        {
+          "min": 73,
+          "max": 73,
+          "texto": "Espigão"
+        },
+        {
+          "min": 74,
+          "max": 74,
+          "texto": "Colher"
+        },
+        {
+          "min": 75,
+          "max": 75,
+          "texto": "Rolha"
+        },
+        {
+          "min": 76,
+          "max": 77,
+          "texto": "Estátua ou estatueta"
+        },
+        {
+          "min": 78,
+          "max": 79,
+          "texto": "Linha"
+        },
+        {
+          "min": 80,
+          "max": 82,
+          "texto": "Caixa de fogo (com pederneira e isqueiro)"
+        },
+        {
+          "min": 83,
+          "max": 83,
+          "texto": "Toalha"
+        },
+        {
+          "min": 84,
+          "max": 84,
+          "texto": "Tabuleiro"
+        },
+        {
+          "min": 85,
+          "max": 85,
+          "texto": "Tripé"
+        },
+        {
+          "min": 86,
+          "max": 86,
+          "texto": "Sopeira"
+        },
+        {
+          "min": 87,
+          "max": 88,
+          "texto": "Barbante"
+        },
+        {
+          "min": 89,
+          "max": 90,
+          "texto": "Vaso"
+        },
+        {
+          "min": 91,
+          "max": 92,
+          "texto": "Ampola"
+        },
+        {
+          "min": 93,
+          "max": 93,
+          "texto": "Esponja"
+        },
+        {
+          "min": 94,
+          "max": 94,
+          "texto": "Amolador"
+        },
+        {
+          "min": 95,
+          "max": 96,
+          "texto": "Peruca"
+        },
+        {
+          "min": 97,
+          "max": 98,
+          "texto": "Lã"
+        },
+        {
+          "min": 99,
+          "max": 100,
+          "texto": "Fio"
+        }
+      ]
+    },
+    "conteudo_de_recipientes": {
+      "dado": "d100",
+      "titulo": "Conteúdo de Recipientes",
+      "itens": [
+        {
+          "min": 1,
+          "max": 3,
+          "texto": "Cinzas"
+        },
+        {
+          "min": 4,
+          "max": 6,
+          "texto": "Pele"
+        },
+        {
+          "min": 7,
+          "max": 9,
+          "texto": "Órgãos corpóreos"
+        },
+        {
+          "min": 10,
+          "max": 14,
+          "texto": "Ossos"
+        },
+        {
+          "min": 15,
+          "max": 17,
+          "texto": "Brasas"
+        },
+        {
+          "min": 18,
+          "max": 22,
+          "texto": "Cristais"
+        },
+        {
+          "min": 23,
+          "max": 26,
+          "texto": "Pó"
+        },
+        {
+          "min": 27,
+          "max": 28,
+          "texto": "Fibras"
+        },
+        {
+          "min": 29,
+          "max": 31,
+          "texto": "Gelatina"
+        },
+        {
+          "min": 32,
+          "max": 35,
+          "texto": "Grãos"
+        },
+        {
+          "min": 36,
+          "max": 38,
+          "texto": "Graxa"
+        },
+        {
+          "min": 39,
+          "max": 41,
+          "texto": "Cascas"
+        },
+        {
+          "min": 42,
+          "max": 46,
+          "texto": "Folhas"
+        },
+        {
+          "min": 47,
+          "max": 54,
+          "texto": "Líquido ralo"
+        },
+        {
+          "min": 55,
+          "max": 59,
+          "texto": "Líquido viscoso"
+        },
+        {
+          "min": 60,
+          "max": 61,
+          "texto": "Caroços inidentificáveis"
+        },
+        {
+          "min": 62,
+          "max": 64,
+          "texto": "Óleo"
+        },
+        {
+          "min": 65,
+          "max": 68,
+          "texto": "Pasta"
+        },
+        {
+          "min": 69,
+          "max": 71,
+          "texto": "Pílulas"
+        },
+        {
+          "min": 72,
+          "max": 84,
+          "texto": "Talco"
+        },
+        {
+          "min": 85,
+          "max": 86,
+          "texto": "Semifluido suspenso"
+        },
+        {
+          "min": 87,
+          "max": 88,
+          "texto": "Couro"
+        },
+        {
+          "min": 89,
+          "max": 90,
+          "texto": "Esferas (metal, pedra ou madeira)"
+        },
+        {
+          "min": 91,
+          "max": 92,
+          "texto": "Estilhaços"
+        },
+        {
+          "min": 93,
+          "max": 94,
+          "texto": "Talos"
+        },
+        {
+          "min": 95,
+          "max": 97,
+          "texto": "Fios"
+        },
+        {
+          "min": 98,
+          "max": 100,
+          "texto": "Faixas"
+        }
+      ]
+    },
+    "livros_pergaminhos_e_tomos": {
+      "dado": "d100",
+      "titulo": "Livros, Pergaminhos e Tomos",
+      "itens": [
+        {
+          "min": 1,
+          "max": 2,
+          "texto": "Registro de contas"
+        },
+        {
+          "min": 3,
+          "max": 4,
+          "texto": "Agenda de alquimista"
+        },
+        {
+          "min": 5,
+          "max": 6,
+          "texto": "Almanaque"
+        },
+        {
+          "min": 7,
+          "max": 8,
+          "texto": "Bestiário"
+        },
+        {
+          "min": 9,
+          "max": 11,
+          "texto": "Biografia"
+        },
+        {
+          "min": 12,
+          "max": 14,
+          "texto": "Livro de heráldica"
+        },
+        {
+          "min": 15,
+          "max": 15,
+          "texto": "Livro de mitos"
+        },
+        {
+          "min": 16,
+          "max": 16,
+          "texto": "Livro de flores prensadas"
+        },
+        {
+          "min": 17,
+          "max": 17,
+          "texto": "Calendário"
+        },
+        {
+          "min": 18,
+          "max": 22,
+          "texto": "Catálogo"
+        },
+        {
+          "min": 23,
+          "max": 24,
+          "texto": "Contrato"
+        },
+        {
+          "min": 25,
+          "max": 27,
+          "texto": "Diário"
+        },
+        {
+          "min": 28,
+          "max": 29,
+          "texto": "Dicionário"
+        },
+        {
+          "min": 30,
+          "max": 32,
+          "texto": "Rabiscos ou esboços"
+        },
+        {
+          "min": 33,
+          "max": 33,
+          "texto": "Documento falsificado"
+        },
+        {
+          "min": 34,
+          "max": 34,
+          "texto": "Livro de gramática"
+        },
+        {
+          "min": 35,
+          "max": 36,
+          "texto": "Texto herético"
+        },
+        {
+          "min": 37,
+          "max": 41,
+          "texto": "Texto histórico"
+        },
+        {
+          "min": 42,
+          "max": 43,
+          "texto": "Último testamento"
+        },
+        {
+          "min": 44,
+          "max": 45,
+          "texto": "Código legal"
+        },
+        {
+          "min": 46,
+          "max": 53,
+          "texto": "Carta"
+        },
+        {
+          "min": 54,
+          "max": 54,
+          "texto": "Delírios de lunático"
+        },
+        {
+          "min": 55,
+          "max": 55,
+          "texto": "Truques mágicos (não é grimório)"
+        },
+        {
+          "min": 56,
+          "max": 56,
+          "texto": "Pergaminho de magia"
+        },
+        {
+          "min": 57,
+          "max": 59,
+          "texto": "Mapa ou atlas"
+        },
+        {
+          "min": 60,
+          "max": 60,
+          "texto": "Memorando"
+        },
+        {
+          "min": 61,
+          "max": 62,
+          "texto": "Mapa náutico ou mapa astral"
+        },
+        {
+          "min": 63,
+          "max": 64,
+          "texto": "Romance"
+        },
+        {
+          "min": 65,
+          "max": 65,
+          "texto": "Pintura"
+        },
+        {
+          "min": 66,
+          "max": 67,
+          "texto": "Poesia"
+        },
+        {
+          "min": 68,
+          "max": 69,
+          "texto": "Livro de oração"
+        },
+        {
+          "min": 70,
+          "max": 70,
+          "texto": "Título de propriedade"
+        },
+        {
+          "min": 71,
+          "max": 74,
+          "texto": "Livro de receitas ou livro de culinária"
+        },
+        {
+          "min": 75,
+          "max": 75,
+          "texto": "Registro de um processo penal"
+        },
+        {
+          "min": 76,
+          "max": 76,
+          "texto": "Proclamação real"
+        },
+        {
+          "min": 77,
+          "max": 78,
+          "texto": "Partitura"
+        },
+        {
+          "min": 79,
+          "max": 79,
+          "texto": "Grimório"
+        },
+        {
+          "min": 80,
+          "max": 80,
+          "texto": "Texto sobre fazer armadura"
+        },
+        {
+          "min": 81,
+          "max": 82,
+          "texto": "Texto sobre astrologia"
+        },
+        {
+          "min": 83,
+          "max": 84,
+          "texto": "Texto sobre fabricação de cerveja"
+        },
+        {
+          "min": 85,
+          "max": 86,
+          "texto": "Texto sobre fauna e flora exóticas"
+        },
+        {
+          "min": 87,
+          "max": 88,
+          "texto": "Texto sobre herbalismo"
+        },
+        {
+          "min": 89,
+          "max": 90,
+          "texto": "Texto sobre flora local"
+        },
+        {
+          "min": 91,
+          "max": 92,
+          "texto": "Texto sobre matemática"
+        },
+        {
+          "min": 93,
+          "max": 93,
+          "texto": "Texto sobre maçonaria"
+        },
+        {
+          "min": 94,
+          "max": 94,
+          "texto": "Texto sobre medicina"
+        },
+        {
+          "min": 95,
+          "max": 95,
+          "texto": "Texto teológico"
+        },
+        {
+          "min": 96,
+          "max": 96,
+          "texto": "Tomo de contos proibidos"
+        },
+        {
+          "min": 97,
+          "max": 99,
+          "texto": "Relato de viagem para terra exótica"
+        },
+        {
+          "min": 100,
+          "max": 100,
+          "texto": "Relato de viagem pelos planos"
+        }
+      ]
+    }
+  }
+}

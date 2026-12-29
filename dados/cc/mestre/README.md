@@ -8,6 +8,10 @@ Pasta **exclusiva** da Área do Mestre de Castles & Crusades (`/cc/mestre`). Nad
 | :--- | :--- |
 | `ferramentas.json` | Registro único dos cards (seções, ordem, título, subtítulo e status `em_breve` / `ativo`). |
 | `nomes.json` | Banco de nomes, sobrenomes/clãs e alcunhas para as 7 raças oficiais de C&C, ampliado com `ref/cc/Nomes.pdf`. |
+| `masmorra.json` | 40 tabelas aleatórias completas de geração e preenchimento de masmorras, convertidas de `ref/cc/Gerador Masmorra.pdf` (pp. 291–302). |
+| `npcs_civis.json` | 134 profissões medievais (Tabela 60), 76 características físicas (Tabela 4.3) e 76 personalidades (Tabela 4.2), convertidas de `ref/cc/NPCS.xlsx`. |
+| `ambientes.json` | 8 biomas (vegetação e solo `1d10`), clima e cheiros (`1d10`), viagem por hexágono, regras rápidas, dano de queda e diagrama de subhex, convertidos de `ref/cc/Regras Hex.xlsx`. |
+| `lugares.json` | Gerador de nomes de tavernas e estalagens (Tabela I `1d4` + Tabela II `d100` com 4 colunas × 100 itens), convertido de `ref/cc/Gerador de Nomes de Tavernas.pdf`. |
 
 ## Convenções para os próximos JSONs
 

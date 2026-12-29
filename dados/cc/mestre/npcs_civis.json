@@ -1,0 +1,733 @@
+{
+  "versao": 1,
+  "descricao": "Banco de profissões medievais, características físicas e personalidades para geração de NPCs civis/PdMs da Área do Mestre (Castle Keeper) de Castles & Crusades, convertido de ref/cc/NPCS.xlsx (abas Profissões e Descritivo).",
+  "profissoes": {
+    "titulo": "Tabela 60: Profissões de PdM (Capítulo 12)",
+    "subtitulo": "134 Ocupações Medievais",
+    "nota": "A lista acima não está, de modo algum, completa. As ocupações medievais eram altamente especializadas. Um homem poderia passar a vida inteira trabalhando na extração de ferro, e todos diriam que sua ocupação era muito diferente daquela exercida por um mineiro de estanho. Pesquisas numa biblioteca local provavelmente irão render mais distinções desse tipo, e até mais ocupações. (Cap. 12, p. 144)",
+    "itens": [
+      {
+        "nome": "Açougueiro",
+        "descricao": ""
+      },
+      {
+        "nome": "Agricultor",
+        "descricao": "fazendeiro livre, com alguma riqueza"
+      },
+      {
+        "nome": "Alfageme",
+        "descricao": "ferreiro que faz lâminas de espada"
+      },
+      {
+        "nome": "Alfaiate",
+        "descricao": ""
+      },
+      {
+        "nome": "Amolador",
+        "descricao": "afiador de facas"
+      },
+      {
+        "nome": "Arauto",
+        "descricao": "cortesão que faz etiqueta e heráldica"
+      },
+      {
+        "nome": "Armarinheiro",
+        "descricao": "negociante de pequenas quantidades, linha e agulhas"
+      },
+      {
+        "nome": "Armeiro",
+        "descricao": ""
+      },
+      {
+        "nome": "Arquiteto",
+        "descricao": ""
+      },
+      {
+        "nome": "Artesão de cobre",
+        "descricao": "trabalhador em cobre"
+      },
+      {
+        "nome": "Assassino",
+        "descricao": "matador por encomenda"
+      },
+      {
+        "nome": "Astrólogo",
+        "descricao": "lê estrelas e destinos"
+      },
+      {
+        "nome": "Bainho",
+        "descricao": "fabricante de bainhas e estojos de facas"
+      },
+      {
+        "nome": "Barbeiro",
+        "descricao": "cirurgião, sangrador, dentista e cabeleireiro"
+      },
+      {
+        "nome": "Batedor de ouro",
+        "descricao": "fabricante de lâminas de ouro"
+      },
+      {
+        "nome": "Bordador",
+        "descricao": "costureiro que borda e decora tecidos"
+      },
+      {
+        "nome": "Boticário",
+        "descricao": "químico, droguista ou farmacêutico"
+      },
+      {
+        "nome": "Caçador de peles",
+        "descricao": ""
+      },
+      {
+        "nome": "Carpinteiro",
+        "descricao": ""
+      },
+      {
+        "nome": "Carregador de água",
+        "descricao": ""
+      },
+      {
+        "nome": "Carregador",
+        "descricao": "transportador de bens"
+      },
+      {
+        "nome": "Carreteiro",
+        "descricao": "carroceiro, transportador de bens"
+      },
+      {
+        "nome": "Carroceiro",
+        "descricao": "alguém que transporta bens por carroça ou carreto"
+      },
+      {
+        "nome": "Carvoeiro",
+        "descricao": "queima carvão vegetal na fundição"
+      },
+      {
+        "nome": "Causídico",
+        "descricao": "advogado, ou alguma outra pessoa que pleiteia o caso de terceiros diante da corte dos nobres"
+      },
+      {
+        "nome": "Cavalariço",
+        "descricao": "homem que cuida de cavalos"
+      },
+      {
+        "nome": "Cavouqueiro",
+        "descricao": "aquele que cava e corta pedra"
+      },
+      {
+        "nome": "Cervejeiro",
+        "descricao": "fabricante de cervejas, sejam escuras, fortes ou fracas"
+      },
+      {
+        "nome": "Chapeleiro",
+        "descricao": "aquele que faz chapéus"
+      },
+      {
+        "nome": "Cinteiro",
+        "descricao": "fabricante de cintos e cinturões"
+      },
+      {
+        "nome": "Cinzelador",
+        "descricao": "joalheiro especializado em gravar figuras no metal"
+      },
+      {
+        "nome": "Construtor",
+        "descricao": "operário que constrói paredes e edifícios"
+      },
+      {
+        "nome": "Costureiro",
+        "descricao": "aquele cuja ocupação é a costura"
+      },
+      {
+        "nome": "Cozinheiro",
+        "descricao": ""
+      },
+      {
+        "nome": "Cunhador",
+        "descricao": "fabricante de moedas"
+      },
+      {
+        "nome": "Curtidor",
+        "descricao": "fabricante de couro"
+      },
+      {
+        "nome": "Cuteleiro",
+        "descricao": "fabricante de facas e prataria"
+      },
+      {
+        "nome": "Desenhista",
+        "descricao": "pintor"
+      },
+      {
+        "nome": "Dourador",
+        "descricao": "artífice da douração de metais"
+      },
+      {
+        "nome": "Dragomano",
+        "descricao": "intérprete oficial ou guia"
+      },
+      {
+        "nome": "Encadernador",
+        "descricao": "fabricante de livros"
+      },
+      {
+        "nome": "Entalhador",
+        "descricao": "escultor de madeira"
+      },
+      {
+        "nome": "Escrevente",
+        "descricao": "escrivão que geralmente lida com contabilidade"
+      },
+      {
+        "nome": "Escriba",
+        "descricao": "secretária ou alguém que possa escrever"
+      },
+      {
+        "nome": "Esfolador",
+        "descricao": "açougueiro que prepara o couro para curtir"
+      },
+      {
+        "nome": "Esmaltador",
+        "descricao": "joalheiro especializado em trabalho esmaltado"
+      },
+      {
+        "nome": "Espião",
+        "descricao": ""
+      },
+      {
+        "nome": "Esporeiro",
+        "descricao": "fabricante de esporas"
+      },
+      {
+        "nome": "Estirador",
+        "descricao": "fabricante de arame"
+      },
+      {
+        "nome": "Estucador",
+        "descricao": "especialista em gesso e reboco"
+      },
+      {
+        "nome": "Fabricante de alaúde",
+        "descricao": ""
+      },
+      {
+        "nome": "Fabricante de arcos",
+        "descricao": ""
+      },
+      {
+        "nome": "Fabricante de bolsas",
+        "descricao": ""
+      },
+      {
+        "nome": "Fabricante de cal",
+        "descricao": ""
+      },
+      {
+        "nome": "Fabricante de carros",
+        "descricao": "construtor de carroças/carretas"
+      },
+      {
+        "nome": "Fabricante de harpa",
+        "descricao": ""
+      },
+      {
+        "nome": "Fabricante de órgão",
+        "descricao": ""
+      },
+      {
+        "nome": "Fabricante de peltre",
+        "descricao": "aquele que trabalha com ligas de estanho"
+      },
+      {
+        "nome": "Fabricante de sapatos",
+        "descricao": ""
+      },
+      {
+        "nome": "Fabricante de velino",
+        "descricao": ""
+      },
+      {
+        "nome": "Fabricante e reparador de rodas",
+        "descricao": ""
+      },
+      {
+        "nome": "Fanqueiro",
+        "descricao": "negociante de tecidos"
+      },
+      {
+        "nome": "Ferrador",
+        "descricao": "fabricante de ferraduras"
+      },
+      {
+        "nome": "Ferragista",
+        "descricao": "negociante, não fabricante de artigos de ferro"
+      },
+      {
+        "nome": "Ferreiro",
+        "descricao": ""
+      },
+      {
+        "nome": "Flecheiro",
+        "descricao": "fabricante de flechas"
+      },
+      {
+        "nome": "Fornalheiro",
+        "descricao": "o homem que faz funcionar uma fornalha de forjaria"
+      },
+      {
+        "nome": "Funileiro",
+        "descricao": "artífice viajante, que repara potes de estanho e itens similares"
+      },
+      {
+        "nome": "Garimpeiro",
+        "descricao": "aquele que cava em busca de carvão ou outros minerais"
+      },
+      {
+        "nome": "Granjeiro",
+        "descricao": "negociante de galinhas ou outras aves"
+      },
+      {
+        "nome": "Guarda-florestal",
+        "descricao": "oficial responsável pelos bosques do senhor"
+      },
+      {
+        "nome": "Herbalista",
+        "descricao": "praticante de curas com ervas"
+      },
+      {
+        "nome": "Hospedeiro",
+        "descricao": "estalajadeiro"
+      },
+      {
+        "nome": "Intérprete",
+        "descricao": "tradutor"
+      },
+      {
+        "nome": "Jardineiro",
+        "descricao": ""
+      },
+      {
+        "nome": "Ladrilhador",
+        "descricao": ""
+      },
+      {
+        "nome": "Lapidador",
+        "descricao": "joalheiro especialista em pedras preciosas"
+      },
+      {
+        "nome": "Latoeiro",
+        "descricao": "ferreiro que trabalha com latão, às vezes trabalhador viajante"
+      },
+      {
+        "nome": "Lavadeira",
+        "descricao": ""
+      },
+      {
+        "nome": "Lavrador",
+        "descricao": "trabalhador dos campos"
+      },
+      {
+        "nome": "Luveiro",
+        "descricao": "fabricante de luvas"
+      },
+      {
+        "nome": "Marceneiro",
+        "descricao": "fabricante de mobílias ou cabines"
+      },
+      {
+        "nome": "Marmoreiro",
+        "descricao": "cortador e escultor de mármore"
+      },
+      {
+        "nome": "Mascate",
+        "descricao": "vendedor ambulante, que normalmente frequenta pequenas vilas"
+      },
+      {
+        "nome": "Mendigo",
+        "descricao": ""
+      },
+      {
+        "nome": "Menestrel",
+        "descricao": ""
+      },
+      {
+        "nome": "Mensageiro",
+        "descricao": ""
+      },
+      {
+        "nome": "Mercador",
+        "descricao": "negociante de tecidos"
+      },
+      {
+        "nome": "Merceeiro",
+        "descricao": "atacadista, particularmente de itens úteis no dia a dia"
+      },
+      {
+        "nome": "Minerador",
+        "descricao": ""
+      },
+      {
+        "nome": "Minerador de estanho",
+        "descricao": ""
+      },
+      {
+        "nome": "Moleiro",
+        "descricao": "aquele que opera uma mó de grãos"
+      },
+      {
+        "nome": "Montador de flechas",
+        "descricao": "fabricante de pontas de flecha"
+      },
+      {
+        "nome": "Navegador",
+        "descricao": "aquele especializado nas artes de direção e navegação"
+      },
+      {
+        "nome": "Negociante de meias",
+        "descricao": "fabricante de meias e ligas"
+      },
+      {
+        "nome": "Operário de estaleiro",
+        "descricao": "construtor de navios e barcos"
+      },
+      {
+        "nome": "Ourives",
+        "descricao": "joalheiro que trabalha com ouro"
+      },
+      {
+        "nome": "Padeiro",
+        "descricao": ""
+      },
+      {
+        "nome": "Pajem de archote",
+        "descricao": "portador de lanterna ou tocha"
+      },
+      {
+        "nome": "Paredeiro",
+        "descricao": "pedreiro que junta pedras e tijolos para paredes"
+      },
+      {
+        "nome": "Pastor",
+        "descricao": ""
+      },
+      {
+        "nome": "Pavimentador",
+        "descricao": "pedreiro especializado em pavimentar ruas"
+      },
+      {
+        "nome": "Pedreiro",
+        "descricao": "trabalhador em construções de pedra, tijolo e gesso"
+      },
+      {
+        "nome": "Peixeiro",
+        "descricao": "vendedor de peixes"
+      },
+      {
+        "nome": "Peleteiro",
+        "descricao": "alfaiate de trajes de pele"
+      },
+      {
+        "nome": "Pescador",
+        "descricao": ""
+      },
+      {
+        "nome": "Pintor",
+        "descricao": ""
+      },
+      {
+        "nome": "Pisoeiro",
+        "descricao": "fabricante de feltro"
+      },
+      {
+        "nome": "Porqueiro",
+        "descricao": "guardador de porcos"
+      },
+      {
+        "nome": "Portador",
+        "descricao": "aquele que transporta mensagens ou pequenos bens"
+      },
+      {
+        "nome": "Poteiro",
+        "descricao": "fabricante de potes de metal ou, alternativamente, de argila"
+      },
+      {
+        "nome": "Pregueiro",
+        "descricao": "ferreiro especializado em pregos"
+      },
+      {
+        "nome": "Preparador de molhos",
+        "descricao": "cozinheiro especializado em molhos"
+      },
+      {
+        "nome": "Relojoeiro",
+        "descricao": ""
+      },
+      {
+        "nome": "Sábio",
+        "descricao": "erudito"
+      },
+      {
+        "nome": "Saboeiro",
+        "descricao": ""
+      },
+      {
+        "nome": "Sanguessuga",
+        "descricao": "médico não pertencente ao clero"
+      },
+      {
+        "nome": "Sapateiro",
+        "descricao": "reparador de sapatos velhos"
+      },
+      {
+        "nome": "Seleiro",
+        "descricao": "fabricante de selas"
+      },
+      {
+        "nome": "Serralheiro",
+        "descricao": ""
+      },
+      {
+        "nome": "Sineiro",
+        "descricao": "fundidor que faz sinos"
+      },
+      {
+        "nome": "Soprador de vidro",
+        "descricao": "fabricante de itens feitos de vidro"
+      },
+      {
+        "nome": "Tabelião",
+        "descricao": "copista"
+      },
+      {
+        "nome": "Tanoeiro",
+        "descricao": "fabricante de tonéis e barris"
+      },
+      {
+        "nome": "Tecelão",
+        "descricao": "aquele que fabrica tecidos"
+      },
+      {
+        "nome": "Tintureiro",
+        "descricao": "alguém que tinge tecidos"
+      },
+      {
+        "nome": "Torneiro",
+        "descricao": "trabalhador no torno mecânico"
+      },
+      {
+        "nome": "Tosquiador",
+        "descricao": "homem que apara a lã solta dos tecidos, para garantir bom acabamento"
+      },
+      {
+        "nome": "Trabalhador braçal (sem especialização)",
+        "descricao": ""
+      },
+      {
+        "nome": "Trombeteiro",
+        "descricao": "fabricante de trombetas"
+      },
+      {
+        "nome": "Veleiro",
+        "descricao": "fabricante de velas (de iluminação)"
+      },
+      {
+        "nome": "Velejador",
+        "descricao": ""
+      },
+      {
+        "nome": "Vidraceiro",
+        "descricao": "aquele que corta e modela vidro"
+      },
+      {
+        "nome": "Vinhateiro",
+        "descricao": "fabricante de vinhos"
+      }
+    ]
+  },
+  "caracteristicas_fisicas": {
+    "titulo": "TABELA 4.3 — CARACTERÍSTICA FÍSICA DE PERSONAGEM",
+    "dado_coluna": "1d4",
+    "dado_linha": "1d20",
+    "regra_20": "Jogue mais duas vezes",
+    "observacao": "OBS: Jogue 1d4 para determinar a coluna e 1d20 para sortear a característica física do personagem, ou simplesmente escolha as que achar mais legal. Evite jogar mais de uma vez na mesma coluna para não obter resultados conflitantes.",
+    "colunas": {
+      "1": [
+        "Alto",
+        "Baixo",
+        "Banguela",
+        "Barba",
+        "Beiços grandes",
+        "Bigodes",
+        "Brincos",
+        "Cabelo branco",
+        "Cabelo castanho",
+        "Cabelo curto",
+        "Cabelo loiro",
+        "Cabelo preto",
+        "Cabelos cacheados",
+        "Cabelos crespos",
+        "Cabelos grisalhos",
+        "Cabelos lisos",
+        "Cabelos longos",
+        "Cabelos ruivos",
+        "Calvo"
+      ],
+      "2": [
+        "Careca",
+        "Careca com trança",
+        "Cicatriz",
+        "Corcunda",
+        "Cova no queixo",
+        "Dentes podres",
+        "Dentuço",
+        "Escarificação",
+        "Fanho",
+        "Franzino",
+        "Gago",
+        "Gordo",
+        "Heterocromia",
+        "Jovem",
+        "Lábio leporino",
+        "Lábios finos",
+        "Magro",
+        "Manco",
+        "Mandíbula quadrada"
+      ],
+      "3": [
+        "Maneta",
+        "Marca de nascença",
+        "Mecha no cabelo",
+        "Monocelha",
+        "Musculoso",
+        "Nariz aquilino",
+        "Nariz torto",
+        "Obeso",
+        "Olho vazado",
+        "Olhos amendoados",
+        "Olhos puxados",
+        "Olhos saltados",
+        "Ombros largos",
+        "Orelhas de abano",
+        "Pálido",
+        "Parrudo",
+        "Pé torto",
+        "Pele amarela",
+        "Pele branca"
+      ],
+      "4": [
+        "Pele morena",
+        "Pele preta",
+        "Peludo",
+        "Perfumado",
+        "Pés grandes",
+        "Pescoço longo",
+        "Piercings",
+        "Pintas",
+        "Prognata",
+        "Rouco",
+        "Sardas",
+        "Seis dedos",
+        "Sem pescoço",
+        "Tatuagem",
+        "Unhas compridas",
+        "Velho",
+        "Verrugas",
+        "Vesgo",
+        "Vitiligo"
+      ]
+    }
+  },
+  "personalidades": {
+    "titulo": "TABELA 4.2 — PERSONALIDADE DE PERSONAGEM",
+    "dado_coluna": "1d4",
+    "dado_linha": "1d20",
+    "regra_20": "Jogue mais duas vezes",
+    "observacao": "OBS: Jogue 1d4 para determinar a coluna e 1d20 para sortear a personalidade do personagem, ou simplesmente escolha as que achar mais legal. Evite jogar mais de uma vez na mesma coluna para não obter resultados conflitantes.",
+    "colunas": {
+      "1": [
+        "Ajuizado",
+        "Alerta",
+        "Amigável",
+        "Amoroso",
+        "Ansioso",
+        "Apressado",
+        "Arrogante",
+        "Asseado",
+        "Assertivo",
+        "Astuto",
+        "Atento",
+        "Bagunceiro",
+        "Calculista",
+        "Calmo",
+        "Cáustico",
+        "Charmoso",
+        "Complacente",
+        "Compulsivo",
+        "Crítico"
+      ],
+      "2": [
+        "Delicado",
+        "Desastrado",
+        "Desconfiado",
+        "Descuidado",
+        "Desinibido",
+        "Disciplinado",
+        "Distraído",
+        "Dramático",
+        "Egoísta",
+        "Elegante",
+        "Empático",
+        "Enganoso",
+        "Espirituoso",
+        "Excêntrico",
+        "Falso",
+        "Franco",
+        "Frio",
+        "Galanteador",
+        "Ganancioso"
+      ],
+      "3": [
+        "Gentil",
+        "Gracioso",
+        "Grosso",
+        "Humilde",
+        "Idealista",
+        "Imprevisível",
+        "Indeciso",
+        "Indiferente",
+        "Intenso",
+        "Irritante",
+        "Livre",
+        "Lunático",
+        "Mentiroso",
+        "Medroso",
+        "Metódico",
+        "Modesto",
+        "Mórbido",
+        "Nervoso",
+        "Niilista"
+      ],
+      "4": [
+        "Obediente",
+        "Objetivo",
+        "Orgulhoso",
+        "Otimista",
+        "Ousado",
+        "Paciente",
+        "Pessimista",
+        "Preguiçoso",
+        "Racional",
+        "Relaxado",
+        "Romântico",
+        "Rude",
+        "Saudável",
+        "Sério",
+        "Sujo",
+        "Teimoso",
+        "Tenso",
+        "Tímido",
+        "Vaidoso"
+      ]
+    }
+  }
+}
