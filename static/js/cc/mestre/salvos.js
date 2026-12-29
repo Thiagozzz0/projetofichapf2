@@ -26,7 +26,7 @@
     rumores_loot: "Rumores & Loot",
     lacaios: "Lacaios",
     combate: "Combate",
-    oraculo: "Oráculo",
+    oraculo: "Reação, Moral e Oráculo",
   };
 
   let montado = false;

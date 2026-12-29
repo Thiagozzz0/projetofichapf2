@@ -19,11 +19,13 @@ from motor.motor_cc.mestre import (
     catalogo_lugares,
     catalogo_masmorra,
     catalogo_npcs_civis,
+    catalogo_oraculo,
     gerar_ambientes,
     gerar_lugares,
     gerar_masmorra,
     gerar_nomes,
     gerar_npcs_civis,
+    gerar_oraculo,
     listar_secoes_com_ferramentas,
     montar_resposta,
     opcoes_nomes,
@@ -325,3 +327,35 @@ def api_cc_mestre_escudo():
         )
 
     return responder_resultados("escudo", _executar)
+
+
+@bp_cc_mestre.get("/api/cc/mestre/oraculo/catalogo")
+def api_cc_mestre_oraculo_catalogo():
+    """Retorna as tabelas de Reação (2d6), Moral (2d6), Oráculo Sim/Não e opções de bioma."""
+    return jsonify(catalogo_oraculo()), 200
+
+
+@bp_cc_mestre.post("/api/cc/mestre/oraculo")
+def api_cc_mestre_oraculo():
+    """Executa Reação (2d6), Moral (2d6), Oráculo Sim/Não, Complicação ou Cena Completa."""
+    raw = request.get_json(silent=True)
+    if raw is None:
+        payload: dict[str, Any] = {}
+    elif isinstance(raw, dict):
+        payload = raw
+    else:
+        return responder_erro("Corpo JSON inválido.", 400)
+
+    def _executar():
+        modificador = _ler_inteiro_opcional(payload.get("modificador"), 0, "Modificador")
+        valor_moral = _ler_inteiro_opcional(payload.get("valor_moral"), 7, "Moral")
+        return gerar_oraculo(
+            modo=payload.get("modo", "reacao"),
+            modificador=modificador,
+            valor_moral=valor_moral,
+            probabilidade=payload.get("probabilidade", "equilibrado"),
+            pergunta=payload.get("pergunta", ""),
+            bioma=payload.get("bioma", "aleatorio"),
+        )
+
+    return responder_resultados("oraculo", _executar)

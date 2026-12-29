@@ -1061,3 +1061,50 @@ a.ccm-card:active {
   border-radius: 0;
   resize: vertical;
 }
+
+/* ===== Reação, Moral e Oráculo ===== */
+.ccm-oraculo-subpainel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ccm-oraculo-subpainel[hidden] {
+  display: none;
+}
+
+.ccm-oraculo-acoes-duplas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .ccm-oraculo-acoes-duplas {
+    flex-direction: row;
+  }
+
+  .ccm-oraculo-acoes-duplas .ccm-btn {
+    flex: 1 1 0;
+  }
+}
+
+.ccm-oraculo-ref {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ccm-oraculo-lista-box {
+  padding: 10px 12px;
+  background: var(--cc-bg-soft);
+  border: 1px solid var(--cc-border-strong);
+}
+
+.ccm-oraculo-ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}

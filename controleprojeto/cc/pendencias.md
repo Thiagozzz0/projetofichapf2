@@ -29,7 +29,7 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 - **Área Dedicada do Mestre (`/cc/mestre` — Mobile-First)** *(✅ Fundação 5/5 concluída — Fase 1 iniciada)*
   - ~~Rota própria dentro do blueprint `rotas/cc.py`~~ → **Feito com blueprint isolado `rotas/cc_mestre.py`** (`/cc/mestre` e `/api/cc/mestre/ferramentas`), com acesso pelo topo de `/cc` (link opcional no card de C&C do hub ainda pendente), herdando a identidade Old School P&B / Marfim Quente e Modo Escuro.
-  - **Estrutura de tela inicial (Cards tipográficos sem ícones):** *(✅ Feito na Etapa 97; 7/12 cards ativos: `nomes`, `npcs_civis`, `ambientes`, `lugares`, `masmorra`, `escudo` (`Rolador de Dados`) e `salvos`; demais 5 ainda `em_breve`)* grade responsiva (2 colunas no mobile, 3–4 no desktop) com cards pequenos, sem ícones, contendo título + subtítulo curto (2–4 palavras), agrupados visualmente em **3 seções**:
+  - **Estrutura de tela inicial (Cards tipográficos sem ícones):** *(✅ Feito na Etapa 97; 8/12 cards ativos: `nomes`, `npcs_civis`, `ambientes`, `lugares`, `masmorra`, `escudo` (`Rolador de Dados`), `oraculo` (`Reação, Moral e Oráculo`) e `salvos`; demais 4 ainda `em_breve`)* grade responsiva (2 colunas no mobile, 3–4 no desktop) com cards pequenos, sem ícones, contendo título + subtítulo curto (2–4 palavras), agrupados visualmente em **3 seções**:
     - **`IMPROVISAÇÃO`:** `Nomes`, `NPCs Civis`, `Ambientes`, `Lugares`, `Masmorra`, `Rumores & Loot`.
     - **`COMBATE & REGRAS`:** `Lacaios`, `Escudo CK` (inclui rolador de dados), `Combate`, `Consulta` (reaproveitando os 4 índices já prontos).
     - **`RITMO DE MESA`:** `Oráculo`, `Salvos`.
@@ -52,8 +52,8 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
   - Geradores rápidos de taverna instantânea (nome, qualidade, prato/bebida, atmosfera e clientes), cidade/vila (atividade econômica, problema local, costume), lojas/estoque e salas de masmorra (função, estado, cheiro/som, destaque e pista/segredo).
 - [ ] **Gerador de Rumores, Loot Menor e Relíquias** *(Backlog)*
   - Rumores de taverna/quadro de avisos com marcação secreta para o CK (`Verdadeiro`, `Meia-verdade`, `Falso/Exagero`), tesouro de bolso/bugigangas memoráveis e itens/relíquias com aparência e história curta.
-- [ ] **Oráculo, Ritmo de Mesa e `Cena Completa`** *(Backlog)*
-  - Oráculo Sim/Não Old School, tabela de Reação de NPC (`2d6`), Moral, gerador de complicação rápida e botão `Sortear Cena Completa` combinando ambiente + clima + encontro/NPC + detalhe curioso.
+- [x] **Reação, Moral e Oráculo (`Cena Completa`)** *(✅ Concluído — Etapa 125 em `/cc/mestre#oraculo`)*
+  - Reação de NPC (`2d6` + Mod. CAR), Teste de Moral (`2d6` com 6 perfis e gatilhos), Oráculo Sim/Não (`1d20` com 5 probabilidades e 6 desfechos), Complicação Rápida e botão `Sortear Cena Completa` combinando ambiente + clima + encontro/NPC + reação + detalhe curioso, além da aba `Tabelas de Referência`.
 - [x] **Rolador / Gerador de Dados no Escudo do Mestre (`d4`–`d100`)** *(✅ Concluído — Etapa 122 em `/cc/mestre#escudo`)*
   - Rolagem rápida 1-toque (`d4`–`d100`), quantidade, modificador, `Soma`/`Vantagem`/`Desvantagem`, histórico recente (`cc_mestre_v1`) e aba `Escudo SIEGE` com calculadora/rolador e tabelas oficiais (`introducao.json`).
 - [ ] **Rastreador de Combate** *(Backlog — `Salvos` e Notas da Sessão concluídos na Etapa 124 em `/cc/mestre#salvos`)*

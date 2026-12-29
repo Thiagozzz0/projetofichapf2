@@ -12,6 +12,7 @@ Pasta **exclusiva** da Área do Mestre de Castles & Crusades (`/cc/mestre`). Nad
 | `npcs_civis.json` | 134 profissões medievais (Tabela 60), 76 características físicas (Tabela 4.3) e 76 personalidades (Tabela 4.2), convertidas de `ref/cc/NPCS.xlsx`. |
 | `ambientes.json` | 8 biomas (vegetação e solo `1d10`), clima e cheiros (`1d10`), viagem por hexágono, regras rápidas, dano de queda e diagrama de subhex, convertidos de `ref/cc/Regras Hex.xlsx`. |
 | `lugares.json` | Banco extensível de estabelecimentos e construções em `estabelecimentos.<id>` (hoje ativo: `estalagens`, com Tabela I `1d4` + Tabela II `d100` de 4 colunas × 100 itens; preparado para `lojas`, `ferrarias`, `templos`, `guildas` e `construcoes`). |
+| `oraculo.json` | Tabelas de Reação inicial (`2d6`), Moral (`2d6` com 6 perfis, gatilhos e reações de falha), Oráculo Sim/Não (`1d20` em 5 probabilidades e 6 desfechos), 30 complicações rápidas e 30 detalhes curiosos para `Cena Completa`. |
 
 > **Compartilhado com `/cc`:** `nomes.json` foi promovido para `dados/cc/nomes.json` para centralizar o banco aleatório de nomes e alcunhas neutras entre o Gerador de Fichas do Jogador (`/cc`) e a Área do Mestre (`/cc/mestre`).
 

@@ -1,0 +1,262 @@
+{
+  "versao": 1,
+  "descricao": "Tabelas de Reação (2d6), Moral (2d6), Oráculo Sim/Não (1d20), Complicações Rápidas e Detalhes Curiosos para Cena Completa na Área do Mestre (Castle Keeper) de Castles & Crusades.",
+  "reacao_2d6": [
+    {
+      "id": "hostil",
+      "min": 2,
+      "max": 2,
+      "faixa": "2",
+      "rotulo": "Hostil / Ataque imediato",
+      "orientacao": "Ataca sem negociar, arma emboscada imediata ou exige rendição hostil."
+    },
+    {
+      "id": "inamistoso",
+      "min": 3,
+      "max": 5,
+      "faixa": "3–5",
+      "rotulo": "Inamistoso / Desconfiado",
+      "orientacao": "Trata o grupo com frieza, ameaças veladas ou cobra preço abusivo para colaborar."
+    },
+    {
+      "id": "neutro",
+      "min": 6,
+      "max": 8,
+      "faixa": "6–8",
+      "rotulo": "Neutro / Cauteloso",
+      "orientacao": "Observa primeiro e aceita conversar, negociar ou pedir algo justo em troca."
+    },
+    {
+      "id": "amigavel",
+      "min": 9,
+      "max": 11,
+      "faixa": "9–11",
+      "rotulo": "Amigável / Receptivo",
+      "orientacao": "Mostra boa vontade, compartilha avisos úteis e facilita a negociação."
+    },
+    {
+      "id": "prestativo",
+      "min": 12,
+      "max": 12,
+      "faixa": "12",
+      "rotulo": "Prestativo / Entusiasmado",
+      "orientacao": "Oferece ajuda espontânea, abrigo, desconto generoso ou uma pista valiosa."
+    }
+  ],
+  "moral": {
+    "regra": "Role 2d6: resultado menor ou igual à Moral significa que mantém a posição. Acima da Moral, falha e recua, foge ou se rende. Moral 12 nunca falha.",
+    "gatilhos": [
+      "Primeira baixa sofrida pelo grupo inimigo.",
+      "Metade dos combatentes derrotada ou incapacitada.",
+      "Líder, capitão ou conjurador abatido.",
+      "Efeito mágico ou criatura aterrorizante na cena.",
+      "Vantagem numérica ou tática esmagadora do grupo."
+    ],
+    "perfis": [
+      {
+        "id": "covarde",
+        "rotulo": "Covarde",
+        "valor": 6,
+        "exemplos": "Camponeses assustados, ladrões oportunistas, goblins sem líder."
+      },
+      {
+        "id": "comum",
+        "rotulo": "Comum",
+        "valor": 7,
+        "exemplos": "Milícia local, bandidos comuns, carregadores e servos."
+      },
+      {
+        "id": "treinado",
+        "rotulo": "Treinado",
+        "valor": 8,
+        "exemplos": "Guardas de cidade, mercenários pagos, caçadores experientes."
+      },
+      {
+        "id": "veterano",
+        "rotulo": "Veterano",
+        "valor": 9,
+        "exemplos": "Soldados de elite, cavaleiros juramentados, salteadores endurecidos."
+      },
+      {
+        "id": "fanatico",
+        "rotulo": "Fanático",
+        "valor": 10,
+        "exemplos": "Cultistas zelotas, guarda real, feras encurraladas defendendo cria."
+      },
+      {
+        "id": "destemido",
+        "rotulo": "Destemido",
+        "valor": 12,
+        "exemplos": "Mortos-vivos sem mente, golens, construtos e guardiões mágicos (nunca falham)."
+      }
+    ],
+    "falha_reacoes": [
+      "Recuo ordenado: mantém escudos erguidos e se afasta sem virar as costas.",
+      "Fuga em pânico: larga armas, tochas ou carga para correr o mais rápido possível.",
+      "Rendição imediata: joga as armas no chão e implora por misericórdia.",
+      "Pedido de trégua: oferece informação, passagem ou parte do saque para encerrar a luta.",
+      "Degradação da linha: tenta usar cobertura, fumaça ou um refém para escapar.",
+      "Dispersão caótica: cada um corre para um lado diferente tentando salvar a própria pele."
+    ]
+  },
+  "oraculo_sim_nao": {
+    "dado": "1d20",
+    "desfechos": {
+      "sim_e": {
+        "rotulo": "Sim, e...",
+        "orientacao": "Acontece de forma ainda melhor que o esperado — some um bônus, pista extra ou vantagem."
+      },
+      "sim": {
+        "rotulo": "Sim",
+        "orientacao": "A resposta é claramente afirmativa, sem reviravoltas adicionais."
+      },
+      "sim_mas": {
+        "rotulo": "Sim, mas...",
+        "orientacao": "Funciona, porém traz um custo, atraso, risco ou complicação menor."
+      },
+      "nao_mas": {
+        "rotulo": "Não, mas...",
+        "orientacao": "A resposta é negativa, mas surge uma alternativa, brecha ou consolo."
+      },
+      "nao": {
+        "rotulo": "Não",
+        "orientacao": "A resposta é claramente negativa."
+      },
+      "nao_e": {
+        "rotulo": "Não, e...",
+        "orientacao": "Além de negativo, piora a situação com um contratempo ou ameaça adicional."
+      }
+    },
+    "probabilidades": [
+      {
+        "id": "muito_improvavel",
+        "rotulo": "Muito improvável",
+        "alvo_sim": "16–20 (25%)",
+        "faixas": [
+          { "min": 1, "max": 3, "desfecho": "nao_e" },
+          { "min": 4, "max": 12, "desfecho": "nao" },
+          { "min": 13, "max": 15, "desfecho": "nao_mas" },
+          { "min": 16, "max": 17, "desfecho": "sim_mas" },
+          { "min": 18, "max": 19, "desfecho": "sim" },
+          { "min": 20, "max": 20, "desfecho": "sim_e" }
+        ]
+      },
+      {
+        "id": "improvavel",
+        "rotulo": "Improvável",
+        "alvo_sim": "13–20 (40%)",
+        "faixas": [
+          { "min": 1, "max": 2, "desfecho": "nao_e" },
+          { "min": 3, "max": 9, "desfecho": "nao" },
+          { "min": 10, "max": 12, "desfecho": "nao_mas" },
+          { "min": 13, "max": 15, "desfecho": "sim_mas" },
+          { "min": 16, "max": 19, "desfecho": "sim" },
+          { "min": 20, "max": 20, "desfecho": "sim_e" }
+        ]
+      },
+      {
+        "id": "equilibrado",
+        "rotulo": "Equilibrado (50/50)",
+        "alvo_sim": "11–20 (50%)",
+        "faixas": [
+          { "min": 1, "max": 2, "desfecho": "nao_e" },
+          { "min": 3, "max": 7, "desfecho": "nao" },
+          { "min": 8, "max": 10, "desfecho": "nao_mas" },
+          { "min": 11, "max": 13, "desfecho": "sim_mas" },
+          { "min": 14, "max": 18, "desfecho": "sim" },
+          { "min": 19, "max": 20, "desfecho": "sim_e" }
+        ]
+      },
+      {
+        "id": "provavel",
+        "rotulo": "Provável",
+        "alvo_sim": "9–20 (60%)",
+        "faixas": [
+          { "min": 1, "max": 1, "desfecho": "nao_e" },
+          { "min": 2, "max": 5, "desfecho": "nao" },
+          { "min": 6, "max": 8, "desfecho": "nao_mas" },
+          { "min": 9, "max": 11, "desfecho": "sim_mas" },
+          { "min": 12, "max": 18, "desfecho": "sim" },
+          { "min": 19, "max": 20, "desfecho": "sim_e" }
+        ]
+      },
+      {
+        "id": "muito_provavel",
+        "rotulo": "Muito provável",
+        "alvo_sim": "6–20 (75%)",
+        "faixas": [
+          { "min": 1, "max": 1, "desfecho": "nao_e" },
+          { "min": 2, "max": 3, "desfecho": "nao" },
+          { "min": 4, "max": 5, "desfecho": "nao_mas" },
+          { "min": 6, "max": 8, "desfecho": "sim_mas" },
+          { "min": 9, "max": 17, "desfecho": "sim" },
+          { "min": 18, "max": 20, "desfecho": "sim_e" }
+        ]
+      }
+    ]
+  },
+  "complicacoes": [
+    "Uma tocha ou lanterna apaga de repente com uma rajada de vento úmido.",
+    "Passos apressados e vozes abafadas ecoam cada vez mais perto.",
+    "O chão cede ligeiramente sob um dos personagens, revelando pedras soltas.",
+    "Uma patrulha ou caravana inesperada cruza o caminho antes do previsto.",
+    "O barulho da ação chama a atenção de um bando de animais inquietos.",
+    "Um item útil da mochila fica preso, molhado ou perde uma dose/carga.",
+    "A fechadura, alavanca ou corda range alto e ameaça partir ao meio.",
+    "Começa uma garoa fina que transforma o terreno em lama escorregadia.",
+    "O cheiro forte de fumaça ou enxofre invade o ambiente vindo de perto.",
+    "Um NPC presente reconhece o rosto, brasão ou reputação de um herói.",
+    "A saída por onde o grupo entrou acaba de ficar bloqueada ou vigiada.",
+    "Um mensageiro ferido tropeça na cena trazendo um aviso urgente.",
+    "Rações ou cantil se rasgam, atraindo insetos ou predadores farejadores.",
+    "Uma neblina espessa desce rapidamente, reduzindo a visibilidade à metade.",
+    "A ferramenta utilizada se desgasta e sofre risco de quebrar no próximo uso.",
+    "O relógio aperta: um sino, trompa ou tambor marca que o prazo diminuiu.",
+    "Um terceiro grupo com interesses próprios observa escondido nas sombras.",
+    "Há vestígios frescos de sangue e uma trilha arrastada rumo ao perigo.",
+    "Uma pequena superstição local deixa os moradores ou contratados nervosos.",
+    "A pista encontrada está parcialmente rasgada, queimada ou em idioma antigo.",
+    "Um cão de guarda, ave ou vigia atento dá o alarme à distância.",
+    "A passagem estreita exige que o grupo avance em fila indiana.",
+    "Alguém esqueceu um detalhe importante do acordo, mapa ou senha.",
+    "O clima vira bruscamente, derrubando a temperatura ao cair da noite.",
+    "O NPC exige um favor imediato ou prova de confiança antes de ajudar.",
+    "Um frasco, moeda ou arma cai no pior momento e ressoa pelo local.",
+    "Sinais de acampamento ainda morno indicam que não estão sozinhos.",
+    "Uma ponte, escada ou tábua apodrecida só aguenta um personagem por vez.",
+    "Um boato falso começa a circular culpando forasteiros pelo último incidente.",
+    "A rota mais segura está interditada, restando apenas um atalho arriscado."
+  ],
+  "detalhes_curiosos": [
+    "Fitas vermelhas desbotadas amarradas em galhos ou batentes como aviso antigo.",
+    "Uma estatueta de madeira entalhada abandonada ainda quente ao toque.",
+    "Marcas de garras paralelas a três metros de altura, cobertas de musgo.",
+    "Um pequeno sino de latão que balança sem vento e quase não faz som.",
+    "Pegadas de botas grandes que somem abruptamente no meio do caminho.",
+    "Um marco de pedra com runas raspadas recentemente por lâmina de ferro.",
+    "Corvos silenciosos empoleirados em fila, observando cada passo do grupo.",
+    "Um lenço bordado com brasão nobre preso em um espinheiro baixo.",
+    "Aroma adocicado de incenso barato misturado ao cheiro natural do local.",
+    "Restos de uma fogueira apagada em círculo perfeito de pedras brancas.",
+    "Um espelho rachado apoiado contra uma raiz, refletindo o céu cinzento.",
+    "Moedas antigas cravadas em uma árvore seca como oferenda esquecida.",
+    "Um assobio melódico distante que nunca parece se aproximar nem sumir.",
+    "Uma carroça tombada sem cavalos, cheia apenas de barris vazios selados.",
+    "Um colar de ossos pequenos pendurado sobre a entrada mais discreta.",
+    "Uma poça d'água imóvel onde pequenas ondas surgem em círculos.",
+    "Um pergaminho molhado dentro de uma garrafa de vidro verde rolhada.",
+    "A armadilha de caça armada ali já foi desarmada com muito cuidado.",
+    "Cães ou cavalos recusam-se a pisar numa faixa estreita do solo.",
+    "Um escudo de madeira rachado fincado no chão servindo de lápide.",
+    "Insetos luminosos ou vagalumes se concentram sobre um único arbusto.",
+    "Um par de luvas de couro novo jogado junto a uma pedra achatada.",
+    "Palavras rabiscadas em carvão alertando: 'Não respondam ao segundo chamado'.",
+    "Uma corrente de ferro partida meio enterrada na terra revirada.",
+    "O som rítmico de martelo ou enxada ecoa abafado de algum ponto oculto.",
+    "Uma vela de sebo quase inteira acesa dentro de um nicho improvisado.",
+    "Folhas secas acumuladas em espiral, como se algo tivesse girado ali.",
+    "Uma chave de ferro enferrujada pendurada por um barbante em altura média.",
+    "Um cesto de vime virado com migalhas frescas e uma pena negra.",
+    "A sombra de uma torre, ruína ou árvore parece apontar para uma trilha velada."
+  ]
+}

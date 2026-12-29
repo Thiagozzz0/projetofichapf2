@@ -14,8 +14,9 @@ from motor.motor_cc.mestre import (
     FORMATOS_ESTALAGEM,
     LIMITE_QUANTIDADE,
     MODOS_MASMORRA,
+    MODOS_ORACULO,
     MODOS_ROLAGEM,
-    MODOS_MASMORRA,
+    PROBABILIDADES_ORACULO,
     STATUS_FERRAMENTA,
     TEMAS_MASMORRA,
     TIPOS_BLOCO,
@@ -29,17 +30,20 @@ from motor.motor_cc.mestre import (
     carregar_dados_masmorra,
     carregar_dados_nomes,
     carregar_dados_npcs_civis,
+    carregar_dados_oraculo,
     carregar_registro_ferramentas,
     catalogo_ambientes,
     catalogo_lugares,
     catalogo_masmorra,
     catalogo_npcs_civis,
+    catalogo_oraculo,
     criar_resultado,
     gerar_ambientes,
     gerar_lugares,
     gerar_masmorra,
     gerar_nomes,
     gerar_npcs_civis,
+    gerar_oraculo,
     gerar_texto_copiavel,
     listar_secoes_com_ferramentas,
     montar_resposta,
@@ -971,6 +975,131 @@ class TestCCMestreSalvos(unittest.TestCase):
             self.assertIn(esperado, js)
         for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
             self.assertNotIn(proibido, js, f"salvos.js não pode usar {proibido}")
+
+
+class TestCCMestreOraculo(unittest.TestCase):
+    """Testes de Reação (2d6), Moral (2d6), Oráculo (1d20), Complicação e Cena Completa."""
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_dados_oraculo_estrutura_e_faixas_contiguas(self) -> None:
+        dados = carregar_dados_oraculo()
+        reacao = dados["reacao_2d6"]
+        cobertos_reacao: list[int] = []
+        for faixa in reacao:
+            cobertos_reacao.extend(range(int(faixa["min"]), int(faixa["max"]) + 1))
+        self.assertEqual(cobertos_reacao, list(range(2, 13)))
+
+        moral = dados["moral"]
+        self.assertEqual(len(moral["perfis"]), 6)
+        self.assertTrue(moral["gatilhos"])
+        self.assertTrue(moral["falha_reacoes"])
+
+        orac = dados["oraculo_sim_nao"]
+        desfechos = set(orac["desfechos"].keys())
+        probs = orac["probabilidades"]
+        self.assertEqual([p["id"] for p in probs], list(PROBABILIDADES_ORACULO))
+        for p in probs:
+            cobertos: list[int] = []
+            for f in p["faixas"]:
+                self.assertIn(f["desfecho"], desfechos)
+                cobertos.extend(range(int(f["min"]), int(f["max"]) + 1))
+            self.assertEqual(cobertos, list(range(1, 21)), p["id"])
+
+        self.assertGreaterEqual(len(dados["complicacoes"]), 20)
+        self.assertGreaterEqual(len(dados["detalhes_curiosos"]), 20)
+
+    def test_gerar_oraculo_todos_os_modos_deterministico_e_contrato(self) -> None:
+        import random
+
+        for modo in MODOS_ORACULO:
+            with self.subTest(modo=modo):
+                r1 = gerar_oraculo(
+                    modo=modo,
+                    modificador=1,
+                    valor_moral=8,
+                    probabilidade="provavel",
+                    pergunta="Há guardas na entrada?",
+                    bioma="floresta",
+                    rng=random.Random(42),
+                )
+                r2 = gerar_oraculo(
+                    modo=modo,
+                    modificador=1,
+                    valor_moral=8,
+                    probabilidade="provavel",
+                    pergunta="Há guardas na entrada?",
+                    bioma="floresta",
+                    rng=random.Random(42),
+                )
+                self.assertEqual(r1, r2)
+                self.assertEqual(len(r1), 1)
+                self.assertEqual(r1[0]["ferramenta"], "oraculo")
+                validar_resultado(r1[0])
+
+        # Moral 12 nunca quebra
+        res_destemido = gerar_oraculo(modo="moral", valor_moral=12, rng=random.Random(1))[0]
+        self.assertEqual(res_destemido["titulo"], "Mantém a Posição")
+        self.assertIn("Destemido", res_destemido["blocos"][1]["valor"])
+
+        # Cena completa combina os 5 blocos esperados
+        res_cena = gerar_oraculo(modo="cena_completa", bioma="pantano", rng=random.Random(9))[0]
+        rotulos = [b["rotulo"] for b in res_cena["blocos"]]
+        self.assertEqual(
+            rotulos,
+            ["Ambiente", "Clima & Cheiro", "Encontro / NPC", "Reação Inicial (2d6)", "Detalhe Curioso"],
+        )
+
+    def test_api_catalogo_e_post_oraculo(self) -> None:
+        r_cat = self.client.get("/api/cc/mestre/oraculo/catalogo")
+        self.assertEqual(r_cat.status_code, 200)
+        cat = r_cat.get_json()
+        self.assertEqual(cat["modos"], list(MODOS_ORACULO))
+        self.assertGreaterEqual(len(cat["biomas_opcoes"]), 9)
+
+        payloads_ok = [
+            {},
+            {"modo": "reacao", "modificador": -2},
+            {"modo": "moral", "valor_moral": 9},
+            {"modo": "sim_nao", "probabilidade": "equilibrado", "pergunta": "Está trancada?"},
+            {"modo": "complicacao"},
+            {"modo": "cena_completa", "bioma": "montanha"},
+        ]
+        for payload in payloads_ok:
+            with self.subTest(payload_ok=payload):
+                resp = self.client.post("/api/cc/mestre/oraculo", json=payload)
+                self.assertEqual(resp.status_code, 200)
+                corpo = resp.get_json()
+                self.assertEqual(corpo["ferramenta"], "oraculo")
+                self.assertEqual(len(corpo["resultados"]), 1)
+                validar_resultado(corpo["resultados"][0])
+
+        for invalido in (
+            {"modo": "invalido"},
+            {"modo": "reacao", "modificador": 9},
+            {"modo": "reacao", "modificador": True},
+            {"modo": "moral", "valor_moral": 1},
+            {"modo": "moral", "valor_moral": 13},
+            {"modo": "sim_nao", "probabilidade": "talvez"},
+            {"modo": "cena_completa", "bioma": "vulcao"},
+        ):
+            with self.subTest(payload_invalido=invalido):
+                resp = self.client.post("/api/cc/mestre/oraculo", json=invalido)
+                self.assertEqual(resp.status_code, 400)
+                self.assertIn("erro", resp.get_json())
+
+    def test_oraculo_ativo_no_html_e_js_seguro(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        self.assertIn('<a href="#oraculo" class="ccm-card" data-ccm-ferramenta="oraculo">', html)
+        self.assertIn('id="ccm-tela-oraculo"', html)
+        self.assertIn("Reação, Moral e Oráculo", html)
+        self.assertIn("js/cc/mestre/oraculo.js", html)
+
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "oraculo.js").read_text(encoding="utf-8")
+        self.assertIn("CCMestre.registrarFerramenta(ID", js)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(proibido, js, f"oraculo.js não pode usar {proibido}")
 
 
 
