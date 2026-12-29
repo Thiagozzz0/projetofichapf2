@@ -13,6 +13,7 @@
 
   const CCMestre = window.CCMestre;
   if (!CCMestre || typeof CCMestre.registrarFerramenta !== "function") return;
+  const { el, limpar, atualizarChips, fmtMod } = CCMestre.ui;
 
   const ID = "oraculo";
   const URL_CATALOGO = "/api/cc/mestre/oraculo/catalogo";
@@ -82,21 +83,6 @@
   let containerSaida = null;
   let containerTabelas = null;
 
-  function el(tag, classe, texto) {
-    const no = document.createElement(tag);
-    if (classe) no.className = classe;
-    if (texto !== undefined && texto !== null) no.textContent = String(texto);
-    return no;
-  }
-
-  function limpar(no) {
-    while (no && no.firstChild) no.removeChild(no.firstChild);
-  }
-
-  function fmtMod(n) {
-    return n > 0 ? "+" + String(n) : String(n);
-  }
-
   function clamp(n, min, max) {
     return Math.min(max, Math.max(min, n));
   }
@@ -134,14 +120,6 @@
     if (CCMestre.armazenamento && typeof CCMestre.armazenamento.gravarEstado === "function") {
       CCMestre.armazenamento.gravarEstado(ID, { ...estado });
     }
-  }
-
-  function atualizarChips(botoes, valorAtivo) {
-    botoes.forEach((item) => {
-      const ativo = item.valor === valorAtivo;
-      item.botao.setAttribute("aria-pressed", ativo ? "true" : "false");
-      item.botao.classList.toggle("ccm-chip--ativo", ativo);
-    });
   }
 
   function atualizarSteppers() {
@@ -333,11 +311,7 @@
       el("p", "ccm-resultado-carregando", "Carregando tabelas de referência...")
     );
 
-    return fetch(URL_CATALOGO, { headers: { Accept: "application/json" } })
-      .then((resp) => {
-        if (!resp.ok) throw new Error("Falha ao carregar tabelas (" + resp.status + ").");
-        return resp.json();
-      })
+    return CCMestre.buscarJson(URL_CATALOGO, { headers: { Accept: "application/json" } })
       .then((dados) => {
         catalogo = dados;
         renderizarTabelas();
@@ -469,7 +443,7 @@
     inputPergunta.maxLength = 140;
     inputPergunta.placeholder = "Ex.: A porta está trancada?";
     grupoPerg.appendChild(lblPerg);
-    grupoPerg.appendChild(inputPerg);
+    grupoPerg.appendChild(inputPergunta);
     spSimNao.appendChild(grupoPerg);
 
     const grupoProb = el("div", "ccm-campo");
@@ -554,7 +528,7 @@
   }
 
   CCMestre.registrarFerramenta(ID, {
-    aoAbrir({ corpo }) {
+    aoAbrir(_tela, corpo) {
       if (!corpo) return;
       if (!montado) {
         montar(corpo);

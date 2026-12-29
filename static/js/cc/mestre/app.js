@@ -38,26 +38,46 @@
 
   definir("obterFerramenta", (id) => ferramentas.get(id) || null);
 
+  function notificarSessaoExpirada() {
+    if (typeof window.dispatchEvent !== "function") return;
+    try {
+      window.dispatchEvent(new CustomEvent("ccm:pin-expirado"));
+    } catch (_) {
+      /* fallback silencioso em ambientes sem CustomEvent */
+    }
+  }
+
   /**
-   * Chamada padrão de um gerador: POST /api/cc/mestre/<ferramenta> com os parâmetros.
-   * Resolve com o envelope do contrato: { versao_contrato, ferramenta, resultados: [...] }.
-   * Rejeita com Error(mensagem) usando o campo "erro" do backend.
+   * Wrapper padrão de fetch JSON: em HTTP 401 dispara `ccm:pin-expirado` para reabrir o PIN.
    */
-  definir("gerar", async (ferramenta, parametros = {}) => {
-    const resp = await fetch(`/api/cc/mestre/${encodeURIComponent(ferramenta)}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(parametros || {}),
-    });
+  definir("buscarJson", async (url, opcoes = {}) => {
+    const resp = await fetch(url, opcoes);
     let dados = null;
     try {
       dados = await resp.json();
     } catch (_) {
       dados = null;
     }
-    if (!resp.ok) {
-      throw new Error((dados && dados.erro) || `Falha ao gerar (${resp.status}).`);
+    if (resp.status === 401) {
+      notificarSessaoExpirada();
     }
+    if (!resp.ok) {
+      throw new Error((dados && dados.erro) || `Falha na requisição (${resp.status}).`);
+    }
+    return dados;
+  });
+
+  /**
+   * Chamada padrão de um gerador: POST /api/cc/mestre/<ferramenta> com os parâmetros.
+   * Resolve com o envelope do contrato: { versao_contrato, ferramenta, resultados: [...] }.
+   * Rejeita com Error(mensagem) usando o campo "erro" do backend.
+   */
+  definir("gerar", async (ferramenta, parametros = {}) => {
+    const dados = await CCMestre.buscarJson(`/api/cc/mestre/${encodeURIComponent(ferramenta)}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(parametros || {}),
+    });
     if (!dados || dados.versao_contrato !== CCMestre.VERSAO_CONTRATO || !Array.isArray(dados.resultados)) {
       throw new Error("Resposta fora do contrato de resultado do Mestre.");
     }

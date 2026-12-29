@@ -9,11 +9,11 @@ Guia permanente de construção da Área do Mestre (`/cc/mestre`). Toda entrega 
 | Camada | Caminho | Observação |
 | :--- | :--- | :--- |
 | Rotas | `rotas/cc_mestre.py` (`bp_cc_mestre`) | Blueprint próprio, registrado em `rotas/__init__.py`. Não mexe em `rotas/cc.py`. |
-| Motor | `motor/motor_cc/mestre/` | Pacote isolado. Pode **ler** `motor.motor_cc`, mas o jogador **nunca** importa o Mestre. |
-| Dados | `dados/cc/mestre/` | 1 JSON por gerador + `ferramentas.json` (registro de cards). Ver `dados/cc/mestre/README.md`. |
+| Motor | `motor/motor_cc/mestre/` | Pacote isolado (inclui `util.py` para validações/helpers compartilhados). Pode **ler** `motor.motor_cc`, mas o jogador **nunca** importa o Mestre. |
+| Dados | `dados/cc/mestre/` | 1 JSON por gerador + `ferramentas.json` (registro de cards) + `senha.json` (PIN de 4 dígitos). Ver `dados/cc/mestre/README.md`. |
 | Template | `templates/cc_mestre.html` | Página única; telas focadas entram como `<section class="ccm-tela" data-ccm-tela="<id>">`. |
 | CSS | `static/css/cc/mestre.css` | Prefixo obrigatório `.ccm-`. `cc.css` é apenas carregado para herdar paleta, Modo Escuro, topbar e `.btn-tema`. |
-| JS | `static/js/cc/mestre/` | `app.js` (núcleo) + `resultado.js` (renderizador único) + `armazenamento.js` (`localStorage` versionado) + `navegacao.js` (hash/Voltar) + 1 arquivo por ferramenta. Não depende de scripts de `/cc`. |
+| JS | `static/js/cc/mestre/` | `pin.js` (gate), `app.js` (núcleo), `ui.js` (helpers DOM compartilhados), `resultado.js` (renderizador único), `armazenamento.js` (`localStorage` versionado), `navegacao.js` (hash/Voltar) + 1 arquivo por ferramenta. Não depende de scripts de `/cc`. |
 | Testes | `tests/cc/test_cc_mestre.py` | Fundação + 1 classe de teste por ferramenta nova. |
 
 **Único ponto de contato com o jogador:** o botão `🛡️ Escudo do Mestre` no topo de `templates/cc.html`.
@@ -95,12 +95,16 @@ Com esse formato, **Copiar**, **Sortear outro** e **Salvos** são escritos uma �
 
 ---
 
-## 4. Ordem das ferramentas (após a fundação — todas `⏳ Pendente` / card `em_breve`)
+## 4. Status das ferramentas (`8/12 ativas`)
 
-1. **Fase 1:** ~~`Nomes`~~ (`✅ Etapa 101 — ativo`), `NPCs Civis`, `Ambientes`, `Consulta` (reuso dos 4 índices) — 🚧 Em andamento.
-2. **Fase 2:** `Escudo do CK` (SIEGE + Rolador de Dados `d4`–`d100`), `Lacaios`, `Oráculo` (`Cena Completa`) — ⏳ Pendente.
-3. **Fase 3:** `Lugares`, `Masmorra`, `Rumores & Loot`, `Salvos`, `Combate` — ⏳ Pendente.
+- **Ativas (`status: "ativo"` — 8/12):**
+  - `Improvisação`: `nomes`, `npcs_civis`, `ambientes`, `lugares`, `masmorra`.
+  - `Combate & Regras`: `escudo` (**Rolador de Dados** `d4`–`d100` + Sistema SIEGE).
+  - `Ritmo de Mesa`: `oraculo` (**Reação, Moral e Oráculo** — `2d6`, Moral, Sim/Não `1d20`, Complicação e `Cena Completa`), `salvos`.
+- **Pendentes (`status: "em_breve"` — 4/12):** `rumores_loot`, `lacaios`, `combate`, `consulta`.
 
-## 5. Decisões em aberto
+## 5. Acesso e segurança
 
-- **Acesso:** `/cc/mestre` está aberto (sem login/PIN). Reavaliar um PIN simples caso o site seja hospedado e compartilhado com os jogadores.
+- **PIN no servidor:** `/cc/mestre` exige PIN de 4 dígitos lido sem cache de `dados/cc/mestre/senha.json` (`POST /api/cc/mestre/pin`).
+- **Sessão Flask:** todas as APIs `/api/cc/mestre/*` (exceto `/pin`, `/pin/status` e `/pin/sair`) exigem `session["cc_mestre_ok"]` via `@bp_cc_mestre.before_request` (HTTP `401` se não autenticado), com cookies `HttpOnly` e `SameSite=Lax`.
+- **Em produção:** definir a variável de ambiente `FLASK_SECRET_KEY` para preservar sessões entre reinicializações do servidor.

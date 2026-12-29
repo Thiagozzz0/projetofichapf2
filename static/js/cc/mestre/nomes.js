@@ -12,6 +12,7 @@
 
   const CCMestre = window.CCMestre;
   if (!CCMestre || typeof CCMestre.registrarFerramenta !== "function") return;
+  const { el, atualizarChips } = CCMestre.ui;
 
   const ID = "nomes";
 
@@ -34,13 +35,6 @@
   let botoesTipo = [];
   let containerSaida = null;
 
-  function el(tag, classe, texto) {
-    const no = document.createElement(tag);
-    if (classe) no.className = classe;
-    if (texto !== undefined && texto !== null) no.textContent = String(texto);
-    return no;
-  }
-
   function lerEstadoSalvo() {
     if (CCMestre.armazenamento && typeof CCMestre.armazenamento.lerEstado === "function") {
       const salvo = CCMestre.armazenamento.lerEstado(ID, null);
@@ -61,14 +55,6 @@
     if (CCMestre.armazenamento && typeof CCMestre.armazenamento.gravarEstado === "function") {
       CCMestre.armazenamento.gravarEstado(ID, { ...estado });
     }
-  }
-
-  function atualizarChips(botoes, valorAtivo) {
-    botoes.forEach((item) => {
-      const ativo = item.valor === valorAtivo;
-      item.botao.setAttribute("aria-pressed", ativo ? "true" : "false");
-      item.botao.classList.toggle("ccm-chip--ativo", ativo);
-    });
   }
 
   function atualizarBotoesTipo() {

@@ -8,7 +8,7 @@ from typing import Any
 from motor.motor_cc.dados import carregar_nomes, pool_alcunhas_cc
 from motor.motor_cc.mestre.contrato import criar_resultado
 from motor.motor_cc.mestre.dados import _ler_json
-from motor.motor_cc.mestre.nomes import LIMITE_QUANTIDADE
+from motor.motor_cc.mestre.util import deduplicar_textos, validar_quantidade
 
 GENEROS_NPC = ("aleatorio", "masculino", "feminino")
 ROTULOS_GENERO = {
@@ -21,18 +21,6 @@ ROTULOS_GENERO = {
 def carregar_dados_npcs_civis() -> dict[str, Any]:
     """Lê e mantém em cache o banco `dados/cc/mestre/npcs_civis.json`."""
     return _ler_json("npcs_civis.json")
-
-
-def _deduplicar(itens: list[str]) -> list[str]:
-    vistos: set[str] = set()
-    saida: list[str] = []
-    for item in itens:
-        limpo = str(item).strip()
-        chave = limpo.casefold()
-        if limpo and chave not in vistos:
-            vistos.add(chave)
-            saida.append(limpo)
-    return saida
 
 
 def _sortear_tabela_4x20(tabela: dict[str, Any], rng: random.Random) -> list[str]:
@@ -79,8 +67,8 @@ def _sortear_nome_npc(
         sobrenomes_raw.extend(info.get("feminino", []))
         sobrenomes_raw.extend(info.get("crianca", []))
 
-    primeiros = _deduplicar(primeiros_raw)
-    sobrenomes = _deduplicar(sobrenomes_raw)
+    primeiros = deduplicar_textos(primeiros_raw)
+    sobrenomes = deduplicar_textos(sobrenomes_raw)
 
     primeiro = rng.choice(primeiros) if primeiros else "Haldor"
     if not sobrenomes:
@@ -98,14 +86,6 @@ def _sortear_nome_npc(
             nome = f"{nome} {rng.choice(alcunhas)}"
 
     return nome, genero_efetivo
-
-
-def _validar_quantidade(quantidade: Any) -> int:
-    if isinstance(quantidade, bool) or not isinstance(quantidade, int):
-        raise ValueError(f"Quantidade deve ser um número inteiro entre 1 e {LIMITE_QUANTIDADE}.")
-    if quantidade < 1 or quantidade > LIMITE_QUANTIDADE:
-        raise ValueError(f"Quantidade deve ser um número inteiro entre 1 e {LIMITE_QUANTIDADE}.")
-    return quantidade
 
 
 def catalogo_npcs_civis() -> dict[str, Any]:
@@ -137,7 +117,7 @@ def gerar_npcs_civis(
     if genero_norm not in GENEROS_NPC:
         raise ValueError(f"Gênero inválido: {genero!r}. Use aleatorio, masculino ou feminino.")
 
-    qtd = _validar_quantidade(quantidade)
+    qtd = validar_quantidade(quantidade)
     lista_profissoes: list[dict[str, Any]] = dados["profissoes"]["itens"]
     if not lista_profissoes:
         raise ValueError("Nenhuma profissão disponível em npcs_civis.json.")

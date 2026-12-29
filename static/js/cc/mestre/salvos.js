@@ -12,6 +12,7 @@
 
   const CCMestre = window.CCMestre;
   if (!CCMestre || typeof CCMestre.registrarFerramenta !== "function") return;
+  const { el, limpar, normalizarBusca } = CCMestre.ui;
 
   const ID = "salvos";
   const CHAVE_NOTAS = "salvos_notas";
@@ -50,25 +51,6 @@
   let areaNotas = null;
   let statusNotas = null;
   let btnLimparNotas = null;
-
-  function el(tag, classe, texto) {
-    const no = document.createElement(tag);
-    if (classe) no.className = classe;
-    if (texto !== undefined && texto !== null) no.textContent = String(texto);
-    return no;
-  }
-
-  function limpar(no) {
-    while (no && no.firstChild) no.removeChild(no.firstChild);
-  }
-
-  function normalizarBusca(texto) {
-    return String(texto || "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .trim();
-  }
 
   function rotuloFerramenta(fid) {
     return ROTULOS_FERRAMENTA[fid] || fid || "Salvo";

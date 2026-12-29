@@ -51,11 +51,16 @@ from motor.motor_cc.mestre.masmorra import (
     gerar_masmorra,
 )
 from motor.motor_cc.mestre.nomes import (
-    LIMITE_QUANTIDADE,
     TIPOS_GERACAO_NOMES,
     carregar_dados_nomes,
     gerar_nomes,
     opcoes_nomes,
+)
+from motor.motor_cc.mestre.util import (
+    LIMITE_QUANTIDADE,
+    deduplicar_textos,
+    validar_inteiro,
+    validar_quantidade,
 )
 from motor.motor_cc.mestre.npcs_civis import (
     GENEROS_NPC,
@@ -103,6 +108,7 @@ __all__ = [
     "catalogo_npcs_civis",
     "catalogo_oraculo",
     "criar_resultado",
+    "deduplicar_textos",
     "gerar_ambientes",
     "gerar_lugares",
     "gerar_masmorra",
@@ -116,5 +122,7 @@ __all__ = [
     "referencia_escudo",
     "resultado_exemplo",
     "rolar_dados_mestre",
+    "validar_inteiro",
+    "validar_quantidade",
     "validar_resultado",
 ]

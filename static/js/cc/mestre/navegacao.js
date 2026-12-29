@@ -60,6 +60,11 @@
     }
   }
 
+  function estaBloqueadoPorPin() {
+    const main = document.getElementById("ccm-main");
+    return Boolean(main && main.hidden);
+  }
+
   /**
    * Exibe a tela solicitada ("inicio"/null ou o ID de uma ferramenta ativa).
    * Se o ID não tiver <section data-ccm-tela="<id>">, volta com segurança para o início.
@@ -92,9 +97,11 @@
 
     if (destino !== ID_INICIO && telaAlvo) {
       chamarHook(destino, "aoAbrir", telaAlvo);
-      const foco = telaAlvo.querySelector("[data-ccm-voltar]") || telaAlvo.querySelector("h2");
-      if (foco && typeof foco.focus === "function") {
-        foco.focus({ preventScroll: true });
+      if (!estaBloqueadoPorPin()) {
+        const foco = telaAlvo.querySelector("[data-ccm-voltar]") || telaAlvo.querySelector("h2");
+        if (foco && typeof foco.focus === "function") {
+          foco.focus({ preventScroll: true });
+        }
       }
     }
 
@@ -165,8 +172,11 @@
     if (iniciado) return;
     iniciado = true;
     window.addEventListener("hashchange", aoMudarHash);
+    window.addEventListener("ccm:pin-liberado", () => mostrarTela(lerHash()));
     document.addEventListener("click", aoClicar);
-    mostrarTela(lerHash());
+    if (!estaBloqueadoPorPin()) {
+      mostrarTela(lerHash());
+    }
   }
 
   CCMestre.definirModulo("navegacao", {

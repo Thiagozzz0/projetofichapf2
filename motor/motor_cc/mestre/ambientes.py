@@ -7,7 +7,7 @@ from typing import Any
 
 from motor.motor_cc.mestre.contrato import criar_resultado
 from motor.motor_cc.mestre.dados import _ler_json
-from motor.motor_cc.mestre.nomes import LIMITE_QUANTIDADE
+from motor.motor_cc.mestre.util import validar_quantidade
 
 BIOMAS_AMBIENTE = (
     "aleatorio",
@@ -38,14 +38,6 @@ _VEGETACAO_FLORESTA_DENSA = {"mata fechada e escura", "selva densa"}
 def carregar_dados_ambientes() -> dict[str, Any]:
     """Lê e mantém em cache o banco `dados/cc/mestre/ambientes.json`."""
     return _ler_json("ambientes.json")
-
-
-def _validar_quantidade(quantidade: Any) -> int:
-    if isinstance(quantidade, bool) or not isinstance(quantidade, int):
-        raise ValueError(f"Quantidade deve ser um número inteiro entre 1 e {LIMITE_QUANTIDADE}.")
-    if quantidade < 1 or quantidade > LIMITE_QUANTIDADE:
-        raise ValueError(f"Quantidade deve ser um número inteiro entre 1 e {LIMITE_QUANTIDADE}.")
-    return quantidade
 
 
 def _obter_terreno_viagem(
@@ -95,7 +87,7 @@ def gerar_ambientes(
     if bioma_norm not in BIOMAS_AMBIENTE:
         raise ValueError(f"Bioma inválido: {bioma!r}. Use um de {BIOMAS_AMBIENTE}.")
 
-    qtd = _validar_quantidade(quantidade)
+    qtd = validar_quantidade(quantidade)
     subhex_flag = bool(incluir_subhex)
     gerador = rng if rng is not None else random.Random()
     parametros = {

@@ -7,6 +7,7 @@ from typing import Any
 
 from motor.motor_cc.dados import carregar_introducao
 from motor.motor_cc.mestre.contrato import criar_resultado
+from motor.motor_cc.mestre.util import validar_inteiro
 
 DADOS_VALIDOS = (4, 6, 8, 10, 12, 20, 100)
 MODOS_ROLAGEM = ("soma", "vantagem", "desvantagem")
@@ -17,14 +18,6 @@ ROTULOS_MODO_ROLAGEM = {
 }
 MAX_QUANTIDADE_DADOS = 20
 MAX_MODIFICADOR = 100
-
-
-def _validar_inteiro(valor: Any, nome: str, minimo: int, maximo: int) -> int:
-    if isinstance(valor, bool) or not isinstance(valor, int):
-        raise ValueError(f"{nome} deve ser um número inteiro entre {minimo} e {maximo}.")
-    if valor < minimo or valor > maximo:
-        raise ValueError(f"{nome} deve ser um número inteiro entre {minimo} e {maximo}.")
-    return valor
 
 
 def referencia_escudo() -> dict[str, Any]:
@@ -58,12 +51,12 @@ def rolar_dados_mestre(
     rng: random.Random | None = None,
 ) -> list[dict[str, Any]]:
     """Rola dados d4–d100 com modificador e modo (soma/vantagem/desvantagem) no contrato único."""
-    lados_int = _validar_inteiro(lados, "Dado", 1, 100)
+    lados_int = validar_inteiro(lados, "Dado", 1, 100)
     if lados_int not in DADOS_VALIDOS:
         raise ValueError(f"Dado inválido: d{lados_int}. Use um de {DADOS_VALIDOS}.")
 
-    qtd_int = _validar_inteiro(quantidade, "Quantidade", 1, MAX_QUANTIDADE_DADOS)
-    mod_int = _validar_inteiro(modificador, "Modificador", -MAX_MODIFICADOR, MAX_MODIFICADOR)
+    qtd_int = validar_inteiro(quantidade, "Quantidade", 1, MAX_QUANTIDADE_DADOS)
+    mod_int = validar_inteiro(modificador, "Modificador", -MAX_MODIFICADOR, MAX_MODIFICADOR)
 
     modo_norm = str(modo or "soma").strip().lower()
     if modo_norm not in MODOS_ROLAGEM:

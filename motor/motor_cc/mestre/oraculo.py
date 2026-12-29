@@ -13,6 +13,7 @@ from motor.motor_cc.mestre.ambientes import (
 from motor.motor_cc.mestre.contrato import criar_resultado
 from motor.motor_cc.mestre.dados import _ler_json
 from motor.motor_cc.mestre.npcs_civis import gerar_npcs_civis
+from motor.motor_cc.mestre.util import validar_inteiro
 
 MODOS_ORACULO = ("reacao", "moral", "sim_nao", "complicacao", "cena_completa")
 PROBABILIDADES_ORACULO = (
@@ -32,14 +33,6 @@ MAX_PERGUNTA_CHARS = 140
 def carregar_dados_oraculo() -> dict[str, Any]:
     """Lê e mantém em cache o banco `dados/cc/mestre/oraculo.json`."""
     return _ler_json("oraculo.json")
-
-
-def _validar_inteiro(valor: Any, nome: str, minimo: int, maximo: int) -> int:
-    if isinstance(valor, bool) or not isinstance(valor, int):
-        raise ValueError(f"{nome} deve ser um número inteiro entre {minimo} e {maximo}.")
-    if valor < minimo or valor > maximo:
-        raise ValueError(f"{nome} deve ser um número inteiro entre {minimo} e {maximo}.")
-    return valor
 
 
 def _formatar_rolagem_2d6(d1: int, d2: int, modificador: int = 0) -> str:
@@ -84,7 +77,7 @@ def catalogo_oraculo() -> dict[str, Any]:
 def _gerar_reacao(
     dados: dict[str, Any], modificador: int, rng: random.Random
 ) -> dict[str, Any]:
-    mod = _validar_inteiro(modificador, "Modificador", MOD_CARISMA_MIN, MOD_CARISMA_MAX)
+    mod = validar_inteiro(modificador, "Modificador", MOD_CARISMA_MIN, MOD_CARISMA_MAX)
     d1, d2 = rng.randint(1, 6), rng.randint(1, 6)
     total = d1 + d2 + mod
     faixa = _buscar_faixa_reacao(dados["reacao_2d6"], total)
@@ -108,7 +101,7 @@ def _gerar_reacao(
 def _gerar_moral(
     dados: dict[str, Any], valor_moral: int, rng: random.Random
 ) -> dict[str, Any]:
-    moral_alvo = _validar_inteiro(valor_moral, "Moral", MORAL_MIN, MORAL_MAX)
+    moral_alvo = validar_inteiro(valor_moral, "Moral", MORAL_MIN, MORAL_MAX)
     moral_dados = dados["moral"]
     d1, d2 = rng.randint(1, 6), rng.randint(1, 6)
     total = d1 + d2

@@ -24,12 +24,13 @@
       </div>
       <div class="cc-topbar-acoes">
         <a href="{{ url_for('cc.cc_index') }}" id="ccm-link-voltar-fichas" class="btn-tema">← Fichas</a>
+        <button type="button" id="ccm-btn-trancar" class="btn-tema"{% if not pin_autorizado %} hidden{% endif %}>🔒 Trancar</button>
         <button type="button" id="btn-alternar-tema" class="btn-tema" aria-pressed="false">🌙 Grimório Noturno</button>
       </div>
     </div>
   </header>
 
-  <section id="ccm-pin-gate" class="ccm-pin-gate" aria-labelledby="ccm-pin-titulo">
+  <section id="ccm-pin-gate" class="ccm-pin-gate" aria-labelledby="ccm-pin-titulo"{% if pin_autorizado %} hidden{% endif %}>
     <div class="ccm-pin-card">
       <h2 id="ccm-pin-titulo" class="ccm-pin-titulo">Escudo do Mestre</h2>
       <p class="ccm-pin-sub">Digite o PIN de 4 números para acessar as ferramentas do Castle Keeper.</p>
@@ -56,7 +57,7 @@
     </div>
   </section>
 
-  <main class="ccm-main" id="ccm-main" hidden>
+  <main class="ccm-main" id="ccm-main"{% if not pin_autorizado %} hidden{% endif %}>
     <section id="ccm-tela-inicio" class="ccm-tela ccm-tela--ativa" data-ccm-tela="inicio" aria-label="Ferramentas do Mestre">
       {% for secao in secoes %}
       <section class="ccm-secao" id="ccm-secao-{{ secao.id }}" data-ccm-secao="{{ secao.id }}">
@@ -103,6 +104,7 @@
   <script src="{{ url_for('static', filename='js/shared/tema.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/mestre/pin.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/mestre/app.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/mestre/ui.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/mestre/resultado.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/mestre/armazenamento.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/mestre/navegacao.js') }}?v={{ asset_v }}"></script>

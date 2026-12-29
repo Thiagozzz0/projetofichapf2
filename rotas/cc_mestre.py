@@ -6,7 +6,7 @@ import hmac
 import json
 from typing import Any, Callable, Iterable
 
-from flask import Blueprint, jsonify, render_template, request
+from flask import Blueprint, jsonify, render_template, request, session
 
 from motor.motor_cc.mestre import (
     DIR_DADOS_MESTRE,
@@ -37,6 +37,32 @@ from motor.motor_cc.mestre import (
 bp_cc_mestre = Blueprint("cc_mestre", __name__)
 
 ARQUIVO_SENHA_MESTRE = DIR_DADOS_MESTRE / "senha.json"
+CHAVE_SESSAO_MESTRE = "cc_mestre_ok"
+_ENDPOINTS_PIN_PUBLICOS = {
+    "cc_mestre.api_cc_mestre_pin",
+    "cc_mestre.api_cc_mestre_pin_status",
+    "cc_mestre.api_cc_mestre_pin_sair",
+}
+
+
+@bp_cc_mestre.before_request
+def _exigir_pin_api():
+    """Exige sessão autenticada pelo PIN em todas as APIs do Mestre (exceto rotas de PIN)."""
+    if (
+        request.path.startswith("/api/cc/mestre/")
+        and request.endpoint not in _ENDPOINTS_PIN_PUBLICOS
+    ):
+        if not session.get(CHAVE_SESSAO_MESTRE):
+            return (
+                jsonify(
+                    {
+                        "erro": "Acesso restrito ao Mestre. Informe o PIN primeiro.",
+                        "autorizado": False,
+                    }
+                ),
+                401,
+            )
+    return None
 
 
 def _ler_pin_mestre() -> str:
@@ -76,12 +102,16 @@ def responder_resultados(
 @bp_cc_mestre.get("/cc/mestre")
 def cc_mestre_index():
     """Tela inicial da Área do Mestre com a grade de cards agrupada por seção."""
-    return render_template("cc_mestre.html", secoes=listar_secoes_com_ferramentas())
+    return render_template(
+        "cc_mestre.html",
+        secoes=listar_secoes_com_ferramentas(),
+        pin_autorizado=bool(session.get(CHAVE_SESSAO_MESTRE)),
+    )
 
 
 @bp_cc_mestre.post("/api/cc/mestre/pin")
 def api_cc_mestre_pin():
-    """Valida o PIN de 4 números para liberar a tela do Escudo do Mestre."""
+    """Valida o PIN de 4 números e libera a sessão do servidor para o Escudo do Mestre."""
     raw = request.get_json(silent=True)
     if not isinstance(raw, dict):
         return responder_erro("Corpo JSON inválido.", 400)
@@ -93,8 +123,23 @@ def api_cc_mestre_pin():
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         return responder_erro(f"Erro ao ler senha do Mestre: {exc}", 500)
     if hmac.compare_digest(pin, pin_esperado):
+        session[CHAVE_SESSAO_MESTRE] = True
         return jsonify({"autorizado": True}), 200
+    session.pop(CHAVE_SESSAO_MESTRE, None)
     return jsonify({"autorizado": False, "erro": "PIN incorreto. Tente novamente."}), 403
+
+
+@bp_cc_mestre.get("/api/cc/mestre/pin/status")
+def api_cc_mestre_pin_status():
+    """Informa se a sessão atual está autenticada com o PIN do Mestre."""
+    return jsonify({"autorizado": bool(session.get(CHAVE_SESSAO_MESTRE))}), 200
+
+
+@bp_cc_mestre.post("/api/cc/mestre/pin/sair")
+def api_cc_mestre_pin_sair():
+    """Encerra a sessão autenticada do Escudo do Mestre."""
+    session.pop(CHAVE_SESSAO_MESTRE, None)
+    return jsonify({"autorizado": False}), 200
 
 
 @bp_cc_mestre.get("/api/cc/mestre/ferramentas")
@@ -293,8 +338,10 @@ def _ler_inteiro_opcional(bruto: Any, padrao: int, nome: str) -> int:
         return bruto
     if isinstance(bruto, str):
         texto = bruto.strip()
-        if texto.lstrip("+-").isdigit():
-            return int(texto)
+        if texto:
+            corpo = texto[1:] if texto[0] in "+-" else texto
+            if corpo.isdigit():
+                return int(texto)
     raise ValueError(f"{nome} deve ser um número inteiro.")
 
 

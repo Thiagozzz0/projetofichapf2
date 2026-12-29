@@ -7,7 +7,7 @@ from typing import Any
 
 from motor.motor_cc.mestre.contrato import criar_resultado
 from motor.motor_cc.mestre.dados import _ler_json
-from motor.motor_cc.mestre.nomes import LIMITE_QUANTIDADE
+from motor.motor_cc.mestre.util import validar_quantidade
 
 CATEGORIA_PADRAO_LUGARES = "estalagens"
 TIPOS_ESTABELECIMENTO = ("aleatorio", "estalagem", "taverna", "taberna", "casa")
@@ -64,14 +64,6 @@ _PLURAIS_FEMININOS = {
 def carregar_dados_lugares() -> dict[str, Any]:
     """Lê e mantém em cache o banco `dados/cc/mestre/lugares.json`."""
     return _ler_json("lugares.json")
-
-
-def _validar_quantidade(quantidade: Any) -> int:
-    if isinstance(quantidade, bool) or not isinstance(quantidade, int):
-        raise ValueError(f"Quantidade deve ser um número inteiro entre 1 e {LIMITE_QUANTIDADE}.")
-    if quantidade < 1 or quantidade > LIMITE_QUANTIDADE:
-        raise ValueError(f"Quantidade deve ser um número inteiro entre 1 e {LIMITE_QUANTIDADE}.")
-    return quantidade
 
 
 def _preposicao_pt(termo: str) -> str:
@@ -176,7 +168,7 @@ def gerar_lugares(
     if formato_norm != "aleatorio" and formato_norm not in mapa_formatos:
         raise ValueError(f"Formato inválido: {formato!r}. Use aleatorio ou um de {sorted(mapa_formatos)}.")
 
-    qtd = _validar_quantidade(quantidade)
+    qtd = validar_quantidade(quantidade)
     gerador = rng if rng is not None else random.Random()
     parametros = {
         "categoria": cat_norm,

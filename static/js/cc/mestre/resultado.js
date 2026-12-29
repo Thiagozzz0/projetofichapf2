@@ -20,7 +20,10 @@
 
   const TIPOS_BLOCO = ["texto", "lista"];
 
+  const ui = CCMestre.ui || {};
+
   function el(tag, classe, texto) {
+    if (typeof ui.el === "function") return ui.el(tag, classe, texto);
     const no = document.createElement(tag);
     if (classe) no.className = classe;
     if (texto !== undefined && texto !== null) no.textContent = String(texto);
@@ -28,7 +31,8 @@
   }
 
   function limpar(container) {
-    while (container.firstChild) container.removeChild(container.firstChild);
+    if (typeof ui.limpar === "function") return ui.limpar(container);
+    while (container && container.firstChild) container.removeChild(container.firstChild);
   }
 
   function txt(valor) {

@@ -7,6 +7,11 @@ from typing import Any
 
 from motor.motor_cc.dados import carregar_nomes
 from motor.motor_cc.mestre.contrato import criar_resultado
+from motor.motor_cc.mestre.util import (
+    LIMITE_QUANTIDADE,
+    deduplicar_textos,
+    validar_quantidade,
+)
 
 TIPOS_GERACAO_NOMES = ("masculino", "feminino", "alcunha")
 ROTULOS_TIPO = {
@@ -14,7 +19,6 @@ ROTULOS_TIPO = {
     "feminino": "Feminino",
     "alcunha": "Alcunha",
 }
-LIMITE_QUANTIDADE = 20
 _MAX_TENTATIVAS_POR_ITEM = 12
 
 
@@ -23,30 +27,18 @@ def carregar_dados_nomes() -> dict[str, Any]:
     return carregar_nomes()
 
 
-def _deduplicar(itens: list[str]) -> list[str]:
-    vistos: set[str] = set()
-    saida: list[str] = []
-    for item in itens:
-        limpo = str(item).strip()
-        chave = limpo.casefold()
-        if limpo and chave not in vistos:
-            vistos.add(chave)
-            saida.append(limpo)
-    return saida
-
-
 def _pool_masculino(dados: dict[str, Any]) -> list[str]:
     nomes: list[str] = []
     for info in dados["racas"].values():
         nomes.extend(info.get("masculino", []))
-    return _deduplicar(nomes)
+    return deduplicar_textos(nomes)
 
 
 def _pool_feminino(dados: dict[str, Any]) -> list[str]:
     nomes: list[str] = []
     for info in dados["racas"].values():
         nomes.extend(info.get("feminino", []))
-    return _deduplicar(nomes)
+    return deduplicar_textos(nomes)
 
 
 def _pool_todos_nomes(dados: dict[str, Any]) -> list[str]:
@@ -55,12 +47,12 @@ def _pool_todos_nomes(dados: dict[str, Any]) -> list[str]:
         nomes.extend(info.get("masculino", []))
         nomes.extend(info.get("feminino", []))
         nomes.extend(info.get("crianca", []))
-    return _deduplicar(nomes)
+    return deduplicar_textos(nomes)
 
 
 def _pool_alcunhas(dados: dict[str, Any]) -> list[str]:
     alc = dados.get("alcunhas", {})
-    return _deduplicar(list(alc.get("neutro", [])))
+    return deduplicar_textos(list(alc.get("neutro", [])))
 
 
 def opcoes_nomes() -> dict[str, Any]:
@@ -72,14 +64,6 @@ def opcoes_nomes() -> dict[str, Any]:
         ],
         "quantidades": [1, 3, 5],
     }
-
-
-def _validar_quantidade(quantidade: Any) -> int:
-    if isinstance(quantidade, bool) or not isinstance(quantidade, int):
-        raise ValueError(f"Quantidade deve ser um número inteiro entre 1 e {LIMITE_QUANTIDADE}.")
-    if quantidade < 1 or quantidade > LIMITE_QUANTIDADE:
-        raise ValueError(f"Quantidade deve ser um número inteiro entre 1 e {LIMITE_QUANTIDADE}.")
-    return quantidade
 
 
 def gerar_nomes(
@@ -94,7 +78,7 @@ def gerar_nomes(
     if tipo_norm not in TIPOS_GERACAO_NOMES:
         raise ValueError(f"Tipo inválido: {tipo!r}. Use masculino, feminino ou alcunha.")
 
-    qtd = _validar_quantidade(quantidade)
+    qtd = validar_quantidade(quantidade)
     gerador = rng if rng is not None else random.Random()
     parametros = {"tipo": tipo_norm, "quantidade": qtd}
     rotulo_tipo = ROTULOS_TIPO[tipo_norm]

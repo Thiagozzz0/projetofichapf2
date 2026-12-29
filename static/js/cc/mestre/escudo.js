@@ -10,6 +10,7 @@
 
   const CCMestre = window.CCMestre;
   if (!CCMestre || typeof CCMestre.registrarFerramenta !== "function") return;
+  const { el, limpar, atualizarChips, fmtMod } = CCMestre.ui;
 
   const ID = "escudo";
   const URL_REFERENCIA = "/api/cc/mestre/escudo/referencia";
@@ -66,21 +67,6 @@
   let saidaSiege = null;
   let containerRef = null;
 
-  function el(tag, classe, texto) {
-    const no = document.createElement(tag);
-    if (classe) no.className = classe;
-    if (texto !== undefined && texto !== null) no.textContent = String(texto);
-    return no;
-  }
-
-  function limpar(no) {
-    while (no && no.firstChild) no.removeChild(no.firstChild);
-  }
-
-  function fmtMod(n) {
-    return n > 0 ? "+" + String(n) : String(n);
-  }
-
   function lerEstadoSalvo() {
     if (CCMestre.armazenamento && typeof CCMestre.armazenamento.lerEstado === "function") {
       const salvo = CCMestre.armazenamento.lerEstado(ID, null);
@@ -106,14 +92,6 @@
         historico: estado.historico.slice(0, MAX_HISTORICO),
       });
     }
-  }
-
-  function atualizarChips(botoes, valorAtivo) {
-    botoes.forEach((item) => {
-      const ativo = item.valor === valorAtivo;
-      item.botao.setAttribute("aria-pressed", ativo ? "true" : "false");
-      item.botao.classList.toggle("ccm-chip--ativo", ativo);
-    });
   }
 
   function alternarAba(aba) {
@@ -383,9 +361,7 @@
     limpar(containerRef);
     containerRef.appendChild(el("p", "ccm-resultado-carregando", "Carregando tabelas do Escudo SIEGE..."));
     try {
-      const resp = await fetch(URL_REFERENCIA);
-      const dados = await resp.json();
-      if (!resp.ok) throw new Error((dados && dados.erro) || "Falha ao carregar referência.");
+      const dados = await CCMestre.buscarJson(URL_REFERENCIA);
       referencia = dados;
       renderizarReferencia();
     } catch (erro) {

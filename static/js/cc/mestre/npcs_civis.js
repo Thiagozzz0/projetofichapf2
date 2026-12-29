@@ -12,6 +12,7 @@
 
   const CCMestre = window.CCMestre;
   if (!CCMestre || typeof CCMestre.registrarFerramenta !== "function") return;
+  const { el, limpar, atualizarChips, normalizarBusca } = CCMestre.ui;
 
   const ID = "npcs_civis";
   const URL_CATALOGO = "/api/cc/mestre/npcs_civis/catalogo";
@@ -59,25 +60,6 @@
   let metaConsulta = null;
   let conteudoConsulta = null;
 
-  function el(tag, classe, texto) {
-    const no = document.createElement(tag);
-    if (classe) no.className = classe;
-    if (texto !== undefined && texto !== null) no.textContent = String(texto);
-    return no;
-  }
-
-  function limpar(no) {
-    while (no && no.firstChild) no.removeChild(no.firstChild);
-  }
-
-  function normalizarBusca(texto) {
-    return String(texto || "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .toLowerCase()
-      .trim();
-  }
-
   function lerEstadoSalvo() {
     if (CCMestre.armazenamento && typeof CCMestre.armazenamento.lerEstado === "function") {
       const salvo = CCMestre.armazenamento.lerEstado(ID, null);
@@ -102,14 +84,6 @@
     if (CCMestre.armazenamento && typeof CCMestre.armazenamento.gravarEstado === "function") {
       CCMestre.armazenamento.gravarEstado(ID, { ...estado });
     }
-  }
-
-  function atualizarChips(botoes, valorAtivo) {
-    botoes.forEach((item) => {
-      const ativo = item.valor === valorAtivo;
-      item.botao.setAttribute("aria-pressed", ativo ? "true" : "false");
-      item.botao.classList.toggle("ccm-chip--ativo", ativo);
-    });
   }
 
   function atualizarBarraProfissao() {
@@ -287,11 +261,7 @@
     conteudoConsulta.appendChild(el("p", "ccm-resultado-carregando", "Carregando lista de NPCs..."));
 
     try {
-      const resp = await fetch(URL_CATALOGO);
-      const dados = await resp.json();
-      if (!resp.ok) {
-        throw new Error((dados && dados.erro) || "Não foi possível carregar as tabelas.");
-      }
+      const dados = await CCMestre.buscarJson(URL_CATALOGO);
       catalogo = dados;
       renderizarConsulta();
     } catch (erro) {
