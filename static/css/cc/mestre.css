@@ -851,3 +851,52 @@ a.ccm-card:active {
   font-size: 0.94rem;
   line-height: 1.35;
 }
+
+/* ===== Grade 2 colunas responsiva (ex.: Vegetação/Solo, Subhex/Direções) ===== */
+.ccm-grid-2-cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .ccm-grid-2-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ===== Blocos claros de bioma e detalhes de consulta (ex.: Ambientes & Viagem) ===== */
+.ccm-bioma-bloco {
+  padding: 12px;
+  background: var(--cc-bg-card);
+  border: 2px solid var(--cc-border-strong);
+  outline: 1px solid var(--cc-border-strong);
+  outline-offset: -5px;
+  box-shadow: var(--cc-shadow);
+}
+
+.ccm-bioma-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--cc-border-strong);
+}
+
+.ccm-bioma-titulo {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ccm-consulta-detalhe {
+  margin-top: 4px;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  color: var(--cc-text);
+}

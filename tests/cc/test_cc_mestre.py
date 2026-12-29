@@ -8,6 +8,7 @@ from pathlib import Path
 
 from app import app
 from motor.motor_cc.mestre import (
+    BIOMAS_AMBIENTE,
     DIR_DADOS_MESTRE,
     LIMITE_QUANTIDADE,
     MODOS_MASMORRA,
@@ -18,13 +19,16 @@ from motor.motor_cc.mestre import (
     VERSAO_CONTRATO,
     ContratoInvalido,
     bloco,
+    carregar_dados_ambientes,
     carregar_dados_masmorra,
     carregar_dados_nomes,
     carregar_dados_npcs_civis,
     carregar_registro_ferramentas,
+    catalogo_ambientes,
     catalogo_masmorra,
     catalogo_npcs_civis,
     criar_resultado,
+    gerar_ambientes,
     gerar_masmorra,
     gerar_nomes,
     gerar_npcs_civis,
@@ -700,6 +704,84 @@ class TestCCMestreMasmorra(unittest.TestCase):
         self.assertIn("CCMestre.registrarFerramenta(ID", js)
         for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
             self.assertNotIn(proibido, js, f"masmorra.js não pode usar {proibido}")
+
+
+class TestCCMestreAmbientes(unittest.TestCase):
+    """Gerador de Ambientes & Viagem (#ambientes)."""
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_dados_e_catalogo_ambientes_completos(self) -> None:
+        dados = carregar_dados_ambientes()
+        self.assertEqual(dados["versao"], 1)
+        self.assertEqual(len(dados["biomas"]), 8)
+        self.assertEqual(len(dados["clima_e_cheiros"]["itens"]), 10)
+        self.assertEqual(len(dados["viagem_por_hex"]["terrenos"]), 8)
+        self.assertEqual(len(dados["viagem_por_hex"]["regras_rapidas"]), 3)
+        self.assertEqual(len(dados["dano_de_queda"]["tabela"]), 10)
+        self.assertEqual(len(dados["diagrama_subhex"]["subhex_7"]), 7)
+        self.assertEqual(len(dados["diagrama_subhex"]["direcoes_1d6"]), 6)
+
+        cat = catalogo_ambientes()
+        self.assertEqual(len(cat["biomas_opcoes"]), 9)
+        self.assertEqual(cat["quantidades"], [1, 3, 5])
+
+    def test_gerar_ambientes_todos_biomas_deterministico_e_subhex(self) -> None:
+        import random
+
+        for bid in BIOMAS_AMBIENTE:
+            with self.subTest(bioma=bid):
+                lote1 = gerar_ambientes(bioma=bid, quantidade=2, rng=random.Random(21))
+                lote2 = gerar_ambientes(bioma=bid, quantidade=2, rng=random.Random(21))
+                self.assertEqual(lote1, lote2)
+                for item in lote1:
+                    validar_resultado(item)
+                    self.assertEqual(item["ferramenta"], "ambientes")
+
+        com_subhex = gerar_ambientes(bioma="floresta", incluir_subhex=True, rng=random.Random(3))[0]
+        validar_resultado(com_subhex)
+        rotulos = [b["rotulo"] for b in com_subhex["blocos"]]
+        self.assertIn("Subhex / Direção", rotulos)
+        self.assertIn("Viagem (Hex)", rotulos)
+
+    def test_api_catalogo_e_post_ambientes(self) -> None:
+        r_cat = self.client.get("/api/cc/mestre/ambientes/catalogo")
+        self.assertEqual(r_cat.status_code, 200)
+        self.assertEqual(len(r_cat.get_json()["biomas"]), 8)
+
+        r_ok = self.client.post(
+            "/api/cc/mestre/ambientes",
+            json={"bioma": "pantano", "quantidade": 3, "incluir_subhex": True},
+        )
+        self.assertEqual(r_ok.status_code, 200)
+        corpo = r_ok.get_json()
+        self.assertEqual(corpo["ferramenta"], "ambientes")
+        self.assertEqual(len(corpo["resultados"]), 3)
+        for item in corpo["resultados"]:
+            validar_resultado(item)
+
+        for invalido in (
+            {"bioma": "vulcao"},
+            {"quantidade": 0},
+            {"quantidade": 99},
+            {"incluir_subhex": "sim"},
+        ):
+            with self.subTest(payload=invalido):
+                resp = self.client.post("/api/cc/mestre/ambientes", json=invalido)
+                self.assertEqual(resp.status_code, 400)
+                self.assertIn("erro", resp.get_json())
+
+    def test_ambientes_ativo_no_html_e_js_seguro(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        self.assertIn('<a href="#ambientes" class="ccm-card" data-ccm-ferramenta="ambientes">', html)
+        self.assertIn('id="ccm-tela-ambientes"', html)
+        self.assertIn("js/cc/mestre/ambientes.js", html)
+
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "ambientes.js").read_text(encoding="utf-8")
+        self.assertIn("CCMestre.registrarFerramenta(ID", js)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(proibido, js, f"ambientes.js não pode usar {proibido}")
 
 
 

@@ -15,8 +15,10 @@ from motor.motor_cc.mestre import (
     VERSAO_CONTRATO,
     ContratoInvalido,
     carregar_registro_ferramentas,
+    catalogo_ambientes,
     catalogo_masmorra,
     catalogo_npcs_civis,
+    gerar_ambientes,
     gerar_masmorra,
     gerar_nomes,
     gerar_npcs_civis,
@@ -214,3 +216,34 @@ def api_cc_mestre_masmorra():
         )
 
     return responder_resultados("masmorra", _executar)
+
+
+@bp_cc_mestre.get("/api/cc/mestre/ambientes/catalogo")
+def api_cc_mestre_ambientes_catalogo():
+    """Retorna biomas, clima, viagem por hex, dano de queda e diagrama de subhex."""
+    return jsonify(catalogo_ambientes()), 200
+
+
+@bp_cc_mestre.post("/api/cc/mestre/ambientes")
+def api_cc_mestre_ambientes():
+    """Gera ambientes de viagem no contrato único da Área do Mestre."""
+    raw = request.get_json(silent=True)
+    if raw is None:
+        payload: dict[str, Any] = {}
+    elif isinstance(raw, dict):
+        payload = raw
+    else:
+        return responder_erro("Corpo JSON inválido.", 400)
+
+    def _executar():
+        qtd = _ler_inteiro_quantidade(payload.get("quantidade", 1))
+        incluir_subhex = payload.get("incluir_subhex", False)
+        if not isinstance(incluir_subhex, bool):
+            raise ValueError("Campo 'incluir_subhex' deve ser booleano (true/false).")
+        return gerar_ambientes(
+            bioma=payload.get("bioma", "aleatorio"),
+            quantidade=qtd,
+            incluir_subhex=incluir_subhex,
+        )
+
+    return responder_resultados("ambientes", _executar)

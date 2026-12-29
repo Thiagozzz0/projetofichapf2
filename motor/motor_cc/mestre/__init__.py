@@ -7,6 +7,12 @@ Regras de isolamento:
   e **sempre** devolve resultados via `contrato.criar_resultado()` (ver `contrato.py`).
 """
 
+from motor.motor_cc.mestre.ambientes import (
+    BIOMAS_AMBIENTE,
+    carregar_dados_ambientes,
+    catalogo_ambientes,
+    gerar_ambientes,
+)
 from motor.motor_cc.mestre.contrato import (
     TIPOS_BLOCO,
     VERSAO_CONTRATO,
@@ -46,6 +52,7 @@ from motor.motor_cc.mestre.npcs_civis import (
 )
 
 __all__ = [
+    "BIOMAS_AMBIENTE",
     "DIR_DADOS_MESTRE",
     "GENEROS_NPC",
     "LIMITE_QUANTIDADE",
@@ -57,13 +64,16 @@ __all__ = [
     "VERSAO_CONTRATO",
     "ContratoInvalido",
     "bloco",
+    "carregar_dados_ambientes",
     "carregar_dados_masmorra",
     "carregar_dados_nomes",
     "carregar_dados_npcs_civis",
     "carregar_registro_ferramentas",
+    "catalogo_ambientes",
     "catalogo_masmorra",
     "catalogo_npcs_civis",
     "criar_resultado",
+    "gerar_ambientes",
     "gerar_masmorra",
     "gerar_nomes",
     "gerar_npcs_civis",

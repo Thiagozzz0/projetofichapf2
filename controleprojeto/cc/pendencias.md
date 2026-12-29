@@ -29,7 +29,7 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 - **Área Dedicada do Mestre (`/cc/mestre` — Mobile-First)** *(✅ Fundação 5/5 concluída — Fase 1 iniciada)*
   - ~~Rota própria dentro do blueprint `rotas/cc.py`~~ → **Feito com blueprint isolado `rotas/cc_mestre.py`** (`/cc/mestre` e `/api/cc/mestre/ferramentas`), com acesso pelo topo de `/cc` (link opcional no card de C&C do hub ainda pendente), herdando a identidade Old School P&B / Marfim Quente e Modo Escuro.
-  - **Estrutura de tela inicial (Cards tipográficos sem ícones):** *(✅ Feito na Etapa 97; `Gerador de Nomes` ativo na Etapa 101, `Gerador de NPCs` ativo na Etapa 113 e `Gerador de Masmorra` ativo na Etapa 117; demais 9 ainda `em_breve`)* grade responsiva (2 colunas no mobile, 3–4 no desktop) com cards pequenos, sem ícones, contendo título + subtítulo curto (2–4 palavras), agrupados visualmente em **3 seções**:
+  - **Estrutura de tela inicial (Cards tipográficos sem ícones):** *(✅ Feito na Etapa 97; `Gerador de Nomes` ativo na Etapa 101, `Gerador de NPCs` ativo na Etapa 113, `Gerador de Masmorra` ativo na Etapa 117 e `Ambientes & Viagem` ativo na Etapa 118; demais 8 ainda `em_breve`)* grade responsiva (2 colunas no mobile, 3–4 no desktop) com cards pequenos, sem ícones, contendo título + subtítulo curto (2–4 palavras), agrupados visualmente em **3 seções**:
     - **`IMPROVISAÇÃO`:** `Nomes`, `NPCs Civis`, `Ambientes`, `Lugares`, `Masmorra`, `Rumores & Loot`.
     - **`COMBATE & REGRAS`:** `Lacaios`, `Escudo CK` (inclui rolador de dados), `Combate`, `Consulta` (reaproveitando os 4 índices já prontos).
     - **`RITMO DE MESA`:** `Oráculo`, `Salvos`.
@@ -46,9 +46,8 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
   - Ferramenta de 1 clique para o Mestre gerar guardas, bandidos, cultistas ou NPCs comuns com estatísticas SIEGE, armas e PV prontos para combate (além de opção para NPCs nomeados/rivais reaproveitando `procedural.py`).
 - [x] **Gerador de NPCs Comuns / Civis** *(✅ Concluído — Etapa 113 em `/cc/mestre#npcs_civis`)*
   - Abas `Gerar NPC` (gênero, quantidade `1`/`3`/`5`, alcunha opcional, profissão fixada e contrato único) e `Consultar Tabelas` (134 profissões com busca e `⚡ Gerar`, 76 características físicas e 76 personalidades em 4 colunas).
-- [ ] **Gerador de Ambientes, Clima e Viagem** *(Backlog)*
-  - Seleção de bioma (Floresta, Pântano, Montanha, Estrada, Cidade/Beco, Ruína, Caverna/Masmorra, Costa) gerando paisagem/ponto focal, vegetação/solo, sensações (som e cheiro), clima/iluminação e detalhe interativo/complicação.
-  - Incluir gerador de clima/turno do dia e encontros de viagem (sociais, ambientais, presságios e ameaças).
+- [x] **Gerador de Ambientes, Clima e Viagem** *(✅ Concluído — Etapa 118 em `/cc/mestre#ambientes`)*
+  - Aba `Gerar Ambiente` (8 biomas ou aleatório, vegetação, solo, clima/cheiro, custo por hexágono e Subhex `1d7` + Direção `1d6` opcional) e aba `Regras & Tabelas` (`Viagem & Hex`, `Biomas (8)`, `Clima (1d10)` e `Dano de Queda`).
 - [ ] **Gerador de Lugares, Tavernas e Salas de Masmorra** *(Backlog)*
   - Geradores rápidos de taverna instantânea (nome, qualidade, prato/bebida, atmosfera e clientes), cidade/vila (atividade econômica, problema local, costume), lojas/estoque e salas de masmorra (função, estado, cheiro/som, destaque e pista/segredo).
 - [ ] **Gerador de Rumores, Loot Menor e Relíquias** *(Backlog)*
