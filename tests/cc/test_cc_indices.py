@@ -154,6 +154,18 @@ class TestCCIndicesConsulta(unittest.TestCase):
             self.assertIn(f'data-ind-nome-tipo="{tipo}"', html)
         self.assertIn("indice_nomes.js", html)
 
+    def test_dock_mobile_possui_regra_anti_sobreposicao(self) -> None:
+        """No mobile, o dock Índices deve subir via --cc-dock-offset para não cobrir botões/cards."""
+        from pathlib import Path
+
+        css = Path("static/css/cc/cc.css").read_text(encoding="utf-8")
+        self.assertIn("--cc-dock-offset", css)
+        self.assertIn("transition: bottom 0.18s ease;", css)
+
+        js = Path("static/js/cc/indice_equipamentos.js").read_text(encoding="utf-8")
+        self.assertIn("ajustarPosicaoDockMobile", js)
+        self.assertIn("--cc-dock-offset", js)
+
 
 if __name__ == "__main__":
     unittest.main()
