@@ -9,10 +9,10 @@ from pathlib import Path
 from app import app
 from motor.motor_cc.mestre import (
     DIR_DADOS_MESTRE,
-    GENEROS_VALIDOS,
     LIMITE_QUANTIDADE,
     STATUS_FERRAMENTA,
     TIPOS_BLOCO,
+    TIPOS_GERACAO_NOMES,
     VERSAO_CONTRATO,
     ContratoInvalido,
     bloco,
@@ -346,35 +346,32 @@ class TestCCMestreArmazenamento(unittest.TestCase):
 
 
 class TestCCMestreNomes(unittest.TestCase):
-    """Passo 5 — 1º gerador real (Nomes) provando a arquitetura de ponta a ponta."""
+    """Gerador rápido de nomes (Masculino, Feminino e Alcunha) sem filtro de raça/etnia."""
 
     RACAS_ESPERADAS = {"humano", "anao", "elfo", "gnomo", "halfling", "meio_elfo", "meio_orc"}
 
     def setUp(self) -> None:
         self.client = app.test_client()
 
-    def test_dados_nomes_validos_para_todas_as_7_racas(self) -> None:
+    def test_dados_nomes_sem_sobrenomes_e_alcunhas_ampliadas(self) -> None:
         dados = carregar_dados_nomes()
         self.assertEqual(dados["versao"], 1)
         self.assertEqual(set(dados["racas"].keys()), self.RACAS_ESPERADAS)
         for rid, info in dados["racas"].items():
             with self.subTest(raca=rid):
                 self.assertTrue(info["rotulo"].strip())
+                self.assertNotIn("sobrenomes", info)
                 self.assertGreaterEqual(len(info["masculino"]), 16)
                 self.assertGreaterEqual(len(info["feminino"]), 16)
-                self.assertGreaterEqual(len(info["sobrenomes"]), 14)
         for chave in ("masculino", "feminino", "neutro"):
             self.assertGreaterEqual(len(dados["alcunhas"][chave]), 12)
+        self.assertGreaterEqual(len(dados["alcunhas"]["neutro"]), 150)
 
     def test_gerar_nomes_deterministico_e_no_contrato(self) -> None:
         import random
 
-        lote1 = gerar_nomes(
-            raca="anao", genero="feminino", incluir_alcunha=True, quantidade=5, rng=random.Random(42)
-        )
-        lote2 = gerar_nomes(
-            raca="anao", genero="feminino", incluir_alcunha=True, quantidade=5, rng=random.Random(42)
-        )
+        lote1 = gerar_nomes(tipo="masculino", quantidade=5, rng=random.Random(42))
+        lote2 = gerar_nomes(tipo="masculino", quantidade=5, rng=random.Random(42))
         self.assertEqual(lote1, lote2)
         self.assertEqual(len(lote1), 5)
         titulos = [r["titulo"] for r in lote1]
@@ -382,19 +379,27 @@ class TestCCMestreNomes(unittest.TestCase):
         for r in lote1:
             validar_resultado(r)
             self.assertEqual(r["ferramenta"], "nomes")
-            self.assertEqual(r["subtitulo"], "Anão • Feminino")
-            self.assertEqual(
-                r["parametros"],
-                {"raca": "anao", "genero": "feminino", "incluir_alcunha": True, "quantidade": 5},
-            )
-            self.assertIn("Alcunha", [b["rotulo"] for b in r["blocos"]])
+            self.assertEqual(r["subtitulo"], "Masculino")
+            self.assertEqual(r["parametros"], {"tipo": "masculino", "quantidade": 5})
+            blocos_map = {b["rotulo"]: b["valor"] for b in r["blocos"]}
+            self.assertIn("Nome", blocos_map)
+            self.assertIn("Sobrenome", blocos_map)
+            self.assertNotEqual(blocos_map["Nome"].casefold(), blocos_map["Sobrenome"].casefold())
+
+        lote_alc = gerar_nomes(tipo="alcunha", quantidade=5, rng=random.Random(7))
+        self.assertEqual(len(lote_alc), 5)
+        for r in lote_alc:
+            validar_resultado(r)
+            self.assertEqual(r["subtitulo"], "Alcunha")
+            self.assertEqual(r["parametros"], {"tipo": "alcunha", "quantidade": 5})
+            self.assertEqual([b["rotulo"] for b in r["blocos"]], ["Alcunha"])
 
     def test_gerar_nomes_rejeita_parametros_invalidos(self) -> None:
-        self.assertEqual(set(GENEROS_VALIDOS), {"aleatorio", "masculino", "feminino"})
+        self.assertEqual(set(TIPOS_GERACAO_NOMES), {"masculino", "feminino", "alcunha"})
         self.assertEqual(LIMITE_QUANTIDADE, 20)
         casos = [
-            {"raca": "dragao"},
-            {"genero": "outro"},
+            {"tipo": "dragao"},
+            {"tipo": "raca"},
             {"quantidade": 0},
             {"quantidade": 21},
             {"quantidade": True},
@@ -410,7 +415,7 @@ class TestCCMestreNomes(unittest.TestCase):
         self.assertEqual(resp.status_code, 200)
         dados = resp.get_json()
         self.assertEqual(dados, opcoes_nomes())
-        self.assertEqual(len(dados["racas"]), 8)  # aleatória + 7 raças
+        self.assertEqual([t["id"] for t in dados["tipos"]], ["masculino", "feminino", "alcunha"])
         self.assertEqual(dados["quantidades"], [1, 3, 5])
 
     def test_api_post_nomes_ponta_a_ponta(self) -> None:
@@ -422,20 +427,21 @@ class TestCCMestreNomes(unittest.TestCase):
         self.assertEqual(len(d_padrao["resultados"]), 1)
         validar_resultado(d_padrao["resultados"][0])
 
-        r_lote = self.client.post(
-            "/api/cc/mestre/nomes",
-            json={"raca": "elfo", "genero": "masculino", "incluir_alcunha": True, "quantidade": 3},
-        )
-        self.assertEqual(r_lote.status_code, 200)
-        resultados = r_lote.get_json()["resultados"]
-        self.assertEqual(len(resultados), 3)
-        for item in resultados:
-            validar_resultado(item)
-            self.assertEqual(item["subtitulo"], "Elfo • Masculino")
+        for tipo, rotulo in (("masculino", "Masculino"), ("feminino", "Feminino"), ("alcunha", "Alcunha")):
+            with self.subTest(tipo=tipo):
+                r_lote = self.client.post(
+                    "/api/cc/mestre/nomes",
+                    json={"tipo": tipo, "quantidade": 3},
+                )
+                self.assertEqual(r_lote.status_code, 200)
+                resultados = r_lote.get_json()["resultados"]
+                self.assertEqual(len(resultados), 3)
+                for item in resultados:
+                    validar_resultado(item)
+                    self.assertEqual(item["subtitulo"], rotulo)
 
         for invalido in (
-            {"raca": "dragao"},
-            {"genero": "invalido"},
+            {"tipo": "invalido"},
             {"quantidade": 0},
             {"quantidade": 99},
             {"quantidade": "abc"},

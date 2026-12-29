@@ -140,6 +140,20 @@ class TestCCIndicesConsulta(unittest.TestCase):
         self.assertIn("position: static;", trecho)
         self.assertIn("min-height: 44px;", trecho)
 
+    def test_rota_cc_expoe_indice_gerador_de_nomes(self) -> None:
+        """GET /cc deve expor o botão e modal do Gerador de Nomes no dock de índices."""
+        resp = self.client.get("/cc")
+        self.assertEqual(resp.status_code, 200)
+        html = resp.get_data(as_text=True)
+
+        self.assertIn('id="btn-cc-indice-nomes"', html)
+        self.assertIn('id="cc-modal-indice-nomes"', html)
+        self.assertIn('id="btn-cc-indice-nomes-fechar"', html)
+        self.assertIn('id="cc-indice-nomes-saida"', html)
+        for tipo in ("masculino", "feminino", "alcunha"):
+            self.assertIn(f'data-ind-nome-tipo="{tipo}"', html)
+        self.assertIn("indice_nomes.js", html)
+
 
 if __name__ == "__main__":
     unittest.main()

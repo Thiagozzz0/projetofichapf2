@@ -25,8 +25,8 @@ from motor.motor_cc.mestre.dados import (
     listar_secoes_com_ferramentas,
 )
 from motor.motor_cc.mestre.nomes import (
-    GENEROS_VALIDOS,
     LIMITE_QUANTIDADE,
+    TIPOS_GERACAO_NOMES,
     carregar_dados_nomes,
     gerar_nomes,
     opcoes_nomes,
@@ -34,10 +34,10 @@ from motor.motor_cc.mestre.nomes import (
 
 __all__ = [
     "DIR_DADOS_MESTRE",
-    "GENEROS_VALIDOS",
     "LIMITE_QUANTIDADE",
     "STATUS_FERRAMENTA",
     "TIPOS_BLOCO",
+    "TIPOS_GERACAO_NOMES",
     "VERSAO_CONTRATO",
     "ContratoInvalido",
     "bloco",

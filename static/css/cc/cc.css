@@ -2867,3 +2867,111 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   display: flex;
   align-items: center;
 }
+
+/* Gerador Rápido de Nomes (Índice do Jogador) */
+.cc-indice-nomes-controles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 3px double var(--cc-border-strong);
+}
+
+.cc-indice-nomes-acoes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cc-indice-nomes-btn {
+  min-height: 44px;
+  width: 100%;
+  justify-content: center;
+}
+
+.cc-indice-nomes-qtd {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cc-indice-nomes-qtd [data-ind-nome-qtd] {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.cc-indice-nomes-qtd [data-ind-nome-qtd].ativo {
+  background: var(--cc-accent);
+  color: var(--cc-ink-inverse);
+  border-color: var(--cc-border-strong);
+}
+
+.cc-indice-nomes-saida {
+  margin-top: 12px;
+  overflow-y: auto;
+  flex: 1 1 auto;
+}
+
+.cc-indice-nomes-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cc-indice-nomes-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--cc-bg-card);
+  border: 2px solid var(--cc-border-strong);
+  outline: 1px solid var(--cc-border-strong);
+  outline-offset: -5px;
+}
+
+.cc-indice-nomes-card-corpo {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cc-indice-nomes-card-titulo {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--cc-text);
+}
+
+.cc-indice-nomes-copiar {
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
+.cc-indice-nomes-rodape {
+  margin-top: 12px;
+}
+
+.cc-indice-nomes-sortear {
+  min-height: 44px;
+  width: 100%;
+  justify-content: center;
+}
+
+.cc-indice-nomes-erro {
+  padding: 10px 12px;
+  border: 2px solid var(--cc-border-strong);
+  background: var(--cc-bg-card);
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .cc-indice-nomes-acoes {
+    grid-template-columns: 1fr;
+  }
+
+  .cc-indice-nomes-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -109,9 +109,7 @@ def api_cc_mestre_nomes():
     def _executar():
         qtd = _ler_inteiro_quantidade(payload.get("quantidade", 1))
         return gerar_nomes(
-            raca=payload.get("raca", "aleatoria"),
-            genero=payload.get("genero", "aleatorio"),
-            incluir_alcunha=bool(payload.get("incluir_alcunha", False)),
+            tipo=payload.get("tipo", "masculino"),
             quantidade=qtd,
         )
 

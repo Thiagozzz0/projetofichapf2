@@ -8,7 +8,7 @@
     { "id": "ritmo_mesa", "titulo": "Ritmo de Mesa", "ordem": 3 }
   ],
   "ferramentas": [
-    { "id": "nomes", "secao": "improvisacao", "ordem": 1, "titulo": "Gerador de Nomes", "subtitulo": "Por raça e gênero", "status": "ativo" },
+    { "id": "nomes", "secao": "improvisacao", "ordem": 1, "titulo": "Gerador de Nomes", "subtitulo": "Masculino, feminino e alcunha", "status": "ativo" },
     { "id": "npcs_civis", "secao": "improvisacao", "ordem": 2, "titulo": "NPCs Civis", "subtitulo": "Gente do cotidiano", "status": "em_breve" },
     { "id": "ambientes", "secao": "improvisacao", "ordem": 3, "titulo": "Ambientes", "subtitulo": "Bioma, clima e detalhes", "status": "em_breve" },
     { "id": "lugares", "secao": "improvisacao", "ordem": 4, "titulo": "Lugares", "subtitulo": "Tavernas, vilas e lojas", "status": "em_breve" },

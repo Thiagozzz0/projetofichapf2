@@ -652,6 +652,21 @@
         </svg>
         <span>Armas &amp; Equip.</span>
       </button>
+
+      <button
+        type="button"
+        id="btn-cc-indice-nomes"
+        class="cc-indice-fab"
+        title="Abrir Gerador Rápido de Nomes"
+        aria-label="Abrir Gerador de Nomes de Castles &amp; Crusades"
+      >
+        <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M16 4l4 4L8 20H4v-4L16 4z" />
+          <path d="M14 6l4 4" />
+          <path d="M13 20h7" />
+        </svg>
+        <span>Gerador de Nomes</span>
+      </button>
     </div>
 
     <button
@@ -829,6 +844,44 @@
       <div id="cc-popup-raca-corpo" class="cc-popup-magia-corpo"></div>
       <div class="cc-esp-modal-rodape">
         <button type="button" id="btn-cc-popup-raca-voltar-rodape" class="cc-btn cc-btn-primario">← Voltar ao Índice</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="cc-modal-indice-nomes" class="cc-modal-backdrop oculto nao-imprimir" role="dialog" aria-modal="true" aria-labelledby="cc-indice-nomes-titulo" hidden>
+    <div class="cc-modal-card cc-indice-modal-card">
+      <div class="cc-modal-header">
+        <div class="cc-indice-modal-titulo-wrap">
+          <svg class="cc-icone-grimorio" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M16 4l4 4L8 20H4v-4L16 4z" />
+            <path d="M14 6l4 4" />
+            <path d="M13 20h7" />
+          </svg>
+          <div>
+            <h2 id="cc-indice-nomes-titulo">Gerador de Nomes — Castles &amp; Crusades</h2>
+            <p class="cc-nota cc-indice-subtitulo" style="margin: 2px 0 0">Toque em Masculino, Feminino ou Alcunha para sortear na hora. O sobrenome é sorteado aleatoriamente entre todos os nomes.</p>
+          </div>
+        </div>
+        <button type="button" id="btn-cc-indice-nomes-fechar" class="cc-btn cc-btn-secundario cc-btn-mini" aria-label="Fechar Gerador de Nomes">✕ Fechar</button>
+      </div>
+
+      <div class="cc-indice-nomes-controles">
+        <div class="cc-indice-nomes-acoes" role="group" aria-label="Tipo de sorteio">
+          <button type="button" class="cc-btn cc-btn-primario cc-indice-nomes-btn" data-ind-nome-tipo="masculino" aria-pressed="true">Masculino</button>
+          <button type="button" class="cc-btn cc-btn-secundario cc-indice-nomes-btn" data-ind-nome-tipo="feminino" aria-pressed="false">Feminino</button>
+          <button type="button" class="cc-btn cc-btn-secundario cc-indice-nomes-btn" data-ind-nome-tipo="alcunha" aria-pressed="false">Alcunha</button>
+        </div>
+
+        <div class="cc-indice-nomes-qtd" role="group" aria-label="Quantidade">
+          <span class="cc-nota">Quantidade:</span>
+          <button type="button" class="cc-btn cc-btn-secundario cc-btn-mini ativo" data-ind-nome-qtd="1" aria-pressed="true">1</button>
+          <button type="button" class="cc-btn cc-btn-secundario cc-btn-mini" data-ind-nome-qtd="3" aria-pressed="false">3</button>
+          <button type="button" class="cc-btn cc-btn-secundario cc-btn-mini" data-ind-nome-qtd="5" aria-pressed="false">5</button>
+        </div>
+      </div>
+
+      <div id="cc-indice-nomes-saida" class="cc-indice-nomes-saida" aria-live="polite">
+        <p class="cc-nota">Escolha <strong>Masculino</strong>, <strong>Feminino</strong> ou <strong>Alcunha</strong> acima para gerar.</p>
       </div>
     </div>
   </div>
@@ -1056,6 +1109,7 @@
   <script src="{{ url_for('static', filename='js/cc/indice_classes.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/indice_racas.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/indice_equipamentos.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/indice_nomes.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/exportacao.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/render_ficha.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/app.js') }}?v={{ asset_v }}"></script>

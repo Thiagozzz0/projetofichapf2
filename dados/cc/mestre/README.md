@@ -7,6 +7,7 @@ Pasta **exclusiva** da Área do Mestre de Castles & Crusades (`/cc/mestre`). Nad
 | Arquivo | Função |
 | :--- | :--- |
 | `ferramentas.json` | Registro único dos cards (seções, ordem, título, subtítulo e status `em_breve` / `ativo`). |
+| `nomes.json` | Banco de nomes, sobrenomes/clãs e alcunhas para as 7 raças oficiais de C&C, ampliado com `ref/cc/Nomes.pdf`. |
 
 ## Convenções para os próximos JSONs
 
