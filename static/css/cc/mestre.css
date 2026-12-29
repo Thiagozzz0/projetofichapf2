@@ -1017,3 +1017,47 @@ a.ccm-card:active {
 .ccm-siege-res--falha {
   border-style: dashed;
 }
+
+/* ===== Salvos: Favoritos da Sessão & Notas ===== */
+.ccm-salvos-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ccm-salvos-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ccm-salvo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ccm-salvo-data {
+  font-size: 0.82rem;
+  font-style: italic;
+  color: var(--cc-text-muted);
+}
+
+.ccm-notas-area {
+  width: 100%;
+  min-height: 220px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--cc-text);
+  background: var(--cc-bg-input);
+  border: 2px solid var(--cc-border-strong);
+  border-radius: 0;
+  resize: vertical;
+}

@@ -29,7 +29,7 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 - **Área Dedicada do Mestre (`/cc/mestre` — Mobile-First)** *(✅ Fundação 5/5 concluída — Fase 1 iniciada)*
   - ~~Rota própria dentro do blueprint `rotas/cc.py`~~ → **Feito com blueprint isolado `rotas/cc_mestre.py`** (`/cc/mestre` e `/api/cc/mestre/ferramentas`), com acesso pelo topo de `/cc` (link opcional no card de C&C do hub ainda pendente), herdando a identidade Old School P&B / Marfim Quente e Modo Escuro.
-  - **Estrutura de tela inicial (Cards tipográficos sem ícones):** *(✅ Feito na Etapa 97; `Gerador de Nomes`, `Gerador de NPCs`, `Ambientes & Viagem`, `Gerador de Estalagem`, `Gerador de Masmorra` e `Escudo do CK` ativos — Etapas 101, 113, 117, 118, 120 e 122; demais 6 ainda `em_breve`)* grade responsiva (2 colunas no mobile, 3–4 no desktop) com cards pequenos, sem ícones, contendo título + subtítulo curto (2–4 palavras), agrupados visualmente em **3 seções**:
+  - **Estrutura de tela inicial (Cards tipográficos sem ícones):** *(✅ Feito na Etapa 97; 7/12 cards ativos: `nomes`, `npcs_civis`, `ambientes`, `lugares`, `masmorra`, `escudo` (`Rolador de Dados`) e `salvos`; demais 5 ainda `em_breve`)* grade responsiva (2 colunas no mobile, 3–4 no desktop) com cards pequenos, sem ícones, contendo título + subtítulo curto (2–4 palavras), agrupados visualmente em **3 seções**:
     - **`IMPROVISAÇÃO`:** `Nomes`, `NPCs Civis`, `Ambientes`, `Lugares`, `Masmorra`, `Rumores & Loot`.
     - **`COMBATE & REGRAS`:** `Lacaios`, `Escudo CK` (inclui rolador de dados), `Combate`, `Consulta` (reaproveitando os 4 índices já prontos).
     - **`RITMO DE MESA`:** `Oráculo`, `Salvos`.
@@ -56,5 +56,5 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
   - Oráculo Sim/Não Old School, tabela de Reação de NPC (`2d6`), Moral, gerador de complicação rápida e botão `Sortear Cena Completa` combinando ambiente + clima + encontro/NPC + detalhe curioso.
 - [x] **Rolador / Gerador de Dados no Escudo do Mestre (`d4`–`d100`)** *(✅ Concluído — Etapa 122 em `/cc/mestre#escudo`)*
   - Rolagem rápida 1-toque (`d4`–`d100`), quantidade, modificador, `Soma`/`Vantagem`/`Desvantagem`, histórico recente (`cc_mestre_v1`) e aba `Escudo SIEGE` com calculadora/rolador e tabelas oficiais (`introducao.json`).
-- [ ] **Favoritos da Sessão (`localStorage`) e Rastreador de Combate** *(Backlog — `armazenamento.js` pronto no Passo 4)*
-  - Salvar/favoritar NPCs, nomes, lugares e cenas sorteadas no navegador (`localStorage`) com anotações rápidas da sessão e integração opcional com rastreador de Iniciativa/PV/Condições (`-5`/`-1`/`+1`/`+5`).
+- [ ] **Rastreador de Combate** *(Backlog — `Salvos` e Notas da Sessão concluídos na Etapa 124 em `/cc/mestre#salvos`)*
+  - Integração opcional com rastreador de Iniciativa/PV/Condições (`-5`/`-1`/`+1`/`+5`).

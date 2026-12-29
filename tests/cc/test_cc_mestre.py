@@ -953,6 +953,26 @@ class TestCCMestreEscudo(unittest.TestCase):
             self.assertNotIn(proibido, js, f"escudo.js não pode usar {proibido}")
 
 
+class TestCCMestreSalvos(unittest.TestCase):
+    """Tela de Favoritos da Sessão e Notas (#salvos)."""
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_salvos_ativo_no_html_e_js_seguro(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        self.assertIn('<a href="#salvos" class="ccm-card" data-ccm-ferramenta="salvos">', html)
+        self.assertIn('id="ccm-tela-salvos"', html)
+        self.assertIn("js/cc/mestre/salvos.js", html)
+
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "salvos.js").read_text(encoding="utf-8")
+        self.assertIn("CCMestre.registrarFerramenta(ID", js)
+        for esperado in ("listarSalvos", "removerSalvo", "limparSalvos"):
+            self.assertIn(esperado, js)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(proibido, js, f"salvos.js não pode usar {proibido}")
+
+
 
 
 

@@ -21,6 +21,6 @@
     { "id": "consulta", "secao": "combate_regras", "ordem": 4, "titulo": "Consulta", "subtitulo": "Magias, classes e itens", "status": "em_breve" },
 
     { "id": "oraculo", "secao": "ritmo_mesa", "ordem": 1, "titulo": "Oráculo", "subtitulo": "Sim/Não e reação", "status": "em_breve" },
-    { "id": "salvos", "secao": "ritmo_mesa", "ordem": 2, "titulo": "Salvos", "subtitulo": "Favoritos da sessão", "status": "em_breve" }
+    { "id": "salvos", "secao": "ritmo_mesa", "ordem": 2, "titulo": "Salvos", "subtitulo": "Favoritos da sessão", "status": "ativo" }
   ]
 }
