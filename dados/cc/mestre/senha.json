@@ -1,0 +1,5 @@
+{
+  "versao": 1,
+  "descricao": "PIN de 4 números para acesso ao Escudo do Mestre (/cc/mestre). Altere o valor de 'pin' para trocar a senha.",
+  "pin": "0009"
+}

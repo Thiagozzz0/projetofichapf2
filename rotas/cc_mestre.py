@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import hmac
+import json
 from typing import Any, Callable, Iterable
 
 from flask import Blueprint, jsonify, render_template, request
 
 from motor.motor_cc.mestre import (
+    DIR_DADOS_MESTRE,
     LIMITE_QUANTIDADE,
     TIPOS_BLOCO,
     VERSAO_CONTRATO,
@@ -24,7 +26,16 @@ from motor.motor_cc.mestre import (
 
 bp_cc_mestre = Blueprint("cc_mestre", __name__)
 
-PIN_MESTRE_CC = "0009"
+ARQUIVO_SENHA_MESTRE = DIR_DADOS_MESTRE / "senha.json"
+
+
+def _ler_pin_mestre() -> str:
+    """Lê o PIN atual diretamente de `dados/cc/mestre/senha.json` (sem cache para troca imediata)."""
+    dados = json.loads(ARQUIVO_SENHA_MESTRE.read_text(encoding="utf-8"))
+    pin = str(dados.get("pin") or "").strip()
+    if len(pin) != 4 or not pin.isdigit():
+        raise ValueError("PIN configurado em dados/cc/mestre/senha.json deve ter exatamente 4 números.")
+    return pin
 
 
 def responder_erro(mensagem: str, status: int = 400):
@@ -67,7 +78,11 @@ def api_cc_mestre_pin():
     pin = str(raw.get("pin") or "").strip()
     if len(pin) != 4 or not pin.isdigit():
         return responder_erro("Informe um PIN de 4 números.", 400)
-    if hmac.compare_digest(pin, PIN_MESTRE_CC):
+    try:
+        pin_esperado = _ler_pin_mestre()
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        return responder_erro(f"Erro ao ler senha do Mestre: {exc}", 500)
+    if hmac.compare_digest(pin, pin_esperado):
         return jsonify({"autorizado": True}), 200
     return jsonify({"autorizado": False, "erro": "PIN incorreto. Tente novamente."}), 403
 
