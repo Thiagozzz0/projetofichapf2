@@ -15,7 +15,9 @@ from motor.motor_cc.mestre import (
     VERSAO_CONTRATO,
     ContratoInvalido,
     carregar_registro_ferramentas,
+    catalogo_masmorra,
     catalogo_npcs_civis,
+    gerar_masmorra,
     gerar_nomes,
     gerar_npcs_civis,
     listar_secoes_com_ferramentas,
@@ -180,3 +182,35 @@ def api_cc_mestre_npcs_civis():
         )
 
     return responder_resultados("npcs_civis", _executar)
+
+
+@bp_cc_mestre.get("/api/cc/mestre/masmorra/catalogo")
+def api_cc_mestre_masmorra_catalogo():
+    """Retorna modos, temas e as 40 tabelas oficiais de masmorra para consulta."""
+    return jsonify(catalogo_masmorra()), 200
+
+
+@bp_cc_mestre.post("/api/cc/mestre/masmorra")
+def api_cc_mestre_masmorra():
+    """Gera elementos de masmorra no contrato único da Área do Mestre."""
+    raw = request.get_json(silent=True)
+    if raw is None:
+        payload: dict[str, Any] = {}
+    elif isinstance(raw, dict):
+        payload = raw
+    else:
+        return responder_erro("Corpo JSON inválido.", 400)
+
+    def _executar():
+        qtd = _ler_inteiro_quantidade(payload.get("quantidade", 1))
+        incluir_detalhes = payload.get("incluir_detalhes", True)
+        if not isinstance(incluir_detalhes, bool):
+            raise ValueError("Campo 'incluir_detalhes' deve ser booleano (true/false).")
+        return gerar_masmorra(
+            modo=payload.get("modo", "sala"),
+            tema=payload.get("tema", "geral"),
+            quantidade=qtd,
+            incluir_detalhes=incluir_detalhes,
+        )
+
+    return responder_resultados("masmorra", _executar)

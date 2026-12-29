@@ -10,17 +10,22 @@ from app import app
 from motor.motor_cc.mestre import (
     DIR_DADOS_MESTRE,
     LIMITE_QUANTIDADE,
+    MODOS_MASMORRA,
     STATUS_FERRAMENTA,
+    TEMAS_MASMORRA,
     TIPOS_BLOCO,
     TIPOS_GERACAO_NOMES,
     VERSAO_CONTRATO,
     ContratoInvalido,
     bloco,
+    carregar_dados_masmorra,
     carregar_dados_nomes,
     carregar_dados_npcs_civis,
     carregar_registro_ferramentas,
+    catalogo_masmorra,
     catalogo_npcs_civis,
     criar_resultado,
+    gerar_masmorra,
     gerar_nomes,
     gerar_npcs_civis,
     gerar_texto_copiavel,
@@ -616,6 +621,85 @@ class TestCCMestrePin(unittest.TestCase):
         self.assertNotIn("0009", js)
         for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
             self.assertNotIn(proibido, js, f"pin.js não pode usar {proibido}")
+
+
+class TestCCMestreMasmorra(unittest.TestCase):
+    """Gerador de Masmorra (#masmorra) com as 40 tabelas oficiais."""
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_dados_e_catalogo_masmorra_completos(self) -> None:
+        dados = carregar_dados_masmorra()
+        self.assertEqual(dados["versao"], 1)
+
+        cat = catalogo_masmorra()
+        self.assertEqual([m["id"] for m in cat["modos"]], list(MODOS_MASMORRA))
+        self.assertEqual([t["id"] for t in cat["temas"]], list(TEMAS_MASMORRA))
+        self.assertEqual(len(cat["categorias"]), 5)
+        total_tabelas = sum(len(c["tabelas"]) for c in cat["categorias"])
+        self.assertEqual(total_tabelas, 40)
+
+    def test_gerar_masmorra_todos_os_modos_deterministico_e_no_contrato(self) -> None:
+        import random
+
+        for modo in MODOS_MASMORRA:
+            with self.subTest(modo=modo):
+                lote1 = gerar_masmorra(modo=modo, tema="geral", quantidade=2, rng=random.Random(11))
+                lote2 = gerar_masmorra(modo=modo, tema="geral", quantidade=2, rng=random.Random(11))
+                self.assertEqual(lote1, lote2)
+                self.assertEqual(len(lote1), 2)
+                for item in lote1:
+                    validar_resultado(item)
+                    self.assertEqual(item["ferramenta"], "masmorra")
+
+        for tema in ("templo_ou_santuario", "portal_planar", "covil"):
+            with self.subTest(tema=tema):
+                r = gerar_masmorra(modo="sala", tema=tema, incluir_detalhes=False, rng=random.Random(5))[0]
+                validar_resultado(r)
+                rotulos = [b["rotulo"] for b in r["blocos"]]
+                self.assertNotIn("Ambiente", rotulos)
+                self.assertNotIn("Mobília / Detalhe", rotulos)
+
+    def test_api_catalogo_e_post_masmorra(self) -> None:
+        r_cat = self.client.get("/api/cc/mestre/masmorra/catalogo")
+        self.assertEqual(r_cat.status_code, 200)
+        cat = r_cat.get_json()
+        self.assertEqual(sum(len(c["tabelas"]) for c in cat["categorias"]), 40)
+
+        r_ok = self.client.post(
+            "/api/cc/mestre/masmorra",
+            json={"modo": "sala", "tema": "tumba", "quantidade": 3, "incluir_detalhes": True},
+        )
+        self.assertEqual(r_ok.status_code, 200)
+        corpo = r_ok.get_json()
+        self.assertEqual(corpo["ferramenta"], "masmorra")
+        self.assertEqual(len(corpo["resultados"]), 3)
+        for item in corpo["resultados"]:
+            validar_resultado(item)
+
+        for invalido in (
+            {"modo": "inexistente"},
+            {"tema": "inexistente"},
+            {"quantidade": 0},
+            {"quantidade": 99},
+            {"incluir_detalhes": "sim"},
+        ):
+            with self.subTest(payload=invalido):
+                resp = self.client.post("/api/cc/mestre/masmorra", json=invalido)
+                self.assertEqual(resp.status_code, 400)
+                self.assertIn("erro", resp.get_json())
+
+    def test_masmorra_ativa_no_html_e_js_seguro(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        self.assertIn('<a href="#masmorra" class="ccm-card" data-ccm-ferramenta="masmorra">', html)
+        self.assertIn('id="ccm-tela-masmorra"', html)
+        self.assertIn("js/cc/mestre/masmorra.js", html)
+
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "masmorra.js").read_text(encoding="utf-8")
+        self.assertIn("CCMestre.registrarFerramenta(ID", js)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(proibido, js, f"masmorra.js não pode usar {proibido}")
 
 
 
