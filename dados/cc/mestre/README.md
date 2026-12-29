@@ -11,7 +11,7 @@ Pasta **exclusiva** da Área do Mestre de Castles & Crusades (`/cc/mestre`). Nad
 | `masmorra.json` | 40 tabelas aleatórias completas de geração e preenchimento de masmorras, convertidas de `ref/cc/Gerador Masmorra.pdf` (pp. 291–302). |
 | `npcs_civis.json` | 134 profissões medievais (Tabela 60), 76 características físicas (Tabela 4.3) e 76 personalidades (Tabela 4.2), convertidas de `ref/cc/NPCS.xlsx`. |
 | `ambientes.json` | 8 biomas (vegetação e solo `1d10`), clima e cheiros (`1d10`), viagem por hexágono, regras rápidas, dano de queda e diagrama de subhex, convertidos de `ref/cc/Regras Hex.xlsx`. |
-| `lugares.json` | Gerador de nomes de tavernas e estalagens (Tabela I `1d4` + Tabela II `d100` com 4 colunas × 100 itens), convertido de `ref/cc/Gerador de Nomes de Tavernas.pdf`. |
+| `lugares.json` | Banco extensível de estabelecimentos e construções em `estabelecimentos.<id>` (hoje ativo: `estalagens`, com Tabela I `1d4` + Tabela II `d100` de 4 colunas × 100 itens; preparado para `lojas`, `ferrarias`, `templos`, `guildas` e `construcoes`). |
 
 > **Compartilhado com `/cc`:** `nomes.json` foi promovido para `dados/cc/nomes.json` para centralizar o banco aleatório de nomes e alcunhas neutras entre o Gerador de Fichas do Jogador (`/cc`) e a Área do Mestre (`/cc/mestre`).
 

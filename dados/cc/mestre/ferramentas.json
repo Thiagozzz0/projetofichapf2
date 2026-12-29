@@ -11,7 +11,7 @@
     { "id": "nomes", "secao": "improvisacao", "ordem": 1, "titulo": "Gerador de Nomes", "subtitulo": "Masculino, feminino e alcunha", "status": "ativo" },
     { "id": "npcs_civis", "secao": "improvisacao", "ordem": 2, "titulo": "Gerador de NPCs", "subtitulo": "Civis, físico e consulta", "status": "ativo" },
     { "id": "ambientes", "secao": "improvisacao", "ordem": 3, "titulo": "Ambientes & Viagem", "subtitulo": "Bioma, clima e hexágonos", "status": "ativo" },
-    { "id": "lugares", "secao": "improvisacao", "ordem": 4, "titulo": "Lugares", "subtitulo": "Tavernas, vilas e lojas", "status": "em_breve" },
+    { "id": "lugares", "secao": "improvisacao", "ordem": 4, "titulo": "Gerador de Estalagem", "subtitulo": "Tavernas e estalagens", "status": "ativo" },
     { "id": "masmorra", "secao": "improvisacao", "ordem": 5, "titulo": "Gerador de Masmorra", "subtitulo": "Salas, portas e armadilhas", "status": "ativo" },
     { "id": "rumores_loot", "secao": "improvisacao", "ordem": 6, "titulo": "Rumores & Loot", "subtitulo": "Ganchos e tesouros", "status": "em_breve" },
 

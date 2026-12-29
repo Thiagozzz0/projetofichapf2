@@ -16,9 +16,11 @@ from motor.motor_cc.mestre import (
     ContratoInvalido,
     carregar_registro_ferramentas,
     catalogo_ambientes,
+    catalogo_lugares,
     catalogo_masmorra,
     catalogo_npcs_civis,
     gerar_ambientes,
+    gerar_lugares,
     gerar_masmorra,
     gerar_nomes,
     gerar_npcs_civis,
@@ -247,3 +249,32 @@ def api_cc_mestre_ambientes():
         )
 
     return responder_resultados("ambientes", _executar)
+
+
+@bp_cc_mestre.get("/api/cc/mestre/lugares/catalogo")
+def api_cc_mestre_lugares_catalogo():
+    """Retorna opções e tabelas completas do Gerador de Estalagem para consulta."""
+    return jsonify(catalogo_lugares()), 200
+
+
+@bp_cc_mestre.post("/api/cc/mestre/lugares")
+def api_cc_mestre_lugares():
+    """Gera nomes de estalagens e tavernas no contrato único da Área do Mestre."""
+    raw = request.get_json(silent=True)
+    if raw is None:
+        payload: dict[str, Any] = {}
+    elif isinstance(raw, dict):
+        payload = raw
+    else:
+        return responder_erro("Corpo JSON inválido.", 400)
+
+    def _executar():
+        qtd = _ler_inteiro_quantidade(payload.get("quantidade", 1))
+        return gerar_lugares(
+            categoria=payload.get("categoria", "estalagens"),
+            tipo=payload.get("tipo", "aleatorio"),
+            formato=payload.get("formato", "aleatorio"),
+            quantidade=qtd,
+        )
+
+    return responder_resultados("lugares", _executar)

@@ -10,25 +10,30 @@ from app import app
 from motor.motor_cc.mestre import (
     BIOMAS_AMBIENTE,
     DIR_DADOS_MESTRE,
+    FORMATOS_ESTALAGEM,
     LIMITE_QUANTIDADE,
     MODOS_MASMORRA,
     STATUS_FERRAMENTA,
     TEMAS_MASMORRA,
     TIPOS_BLOCO,
+    TIPOS_ESTABELECIMENTO,
     TIPOS_GERACAO_NOMES,
     VERSAO_CONTRATO,
     ContratoInvalido,
     bloco,
     carregar_dados_ambientes,
+    carregar_dados_lugares,
     carregar_dados_masmorra,
     carregar_dados_nomes,
     carregar_dados_npcs_civis,
     carregar_registro_ferramentas,
     catalogo_ambientes,
+    catalogo_lugares,
     catalogo_masmorra,
     catalogo_npcs_civis,
     criar_resultado,
     gerar_ambientes,
+    gerar_lugares,
     gerar_masmorra,
     gerar_nomes,
     gerar_npcs_civis,
@@ -782,6 +787,92 @@ class TestCCMestreAmbientes(unittest.TestCase):
         self.assertIn("CCMestre.registrarFerramenta(ID", js)
         for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
             self.assertNotIn(proibido, js, f"ambientes.js não pode usar {proibido}")
+
+
+class TestCCMestreLugares(unittest.TestCase):
+    """Gerador de Estalagem (#lugares) com as tabelas de lugares.json."""
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_dados_e_catalogo_lugares_completos(self) -> None:
+        dados = carregar_dados_lugares()
+        self.assertEqual(dados["versao"], 1)
+        self.assertIn("estabelecimentos", dados)
+        self.assertIn("categorias_planejadas", dados)
+        tav = dados["estabelecimentos"]["estalagens"]
+        self.assertEqual(tav["status"], "ativo")
+        self.assertEqual(len(tav["prefixos"]), 4)
+        self.assertEqual(len(tav["formatos"]["itens"]), 4)
+        for chave in ("objetos", "qualidades_objeto", "personagens", "qualidades_personagem"):
+            self.assertEqual(len(tav["tabelas"][chave]), 100)
+
+        cat = catalogo_lugares()
+        self.assertEqual(cat["categoria_padrao"], "estalagens")
+        self.assertTrue(any(c["id"] == "estalagens" for c in cat["categorias"]))
+        self.assertEqual([t["id"] for t in cat["tipos_estabelecimento"]], list(TIPOS_ESTABELECIMENTO))
+        self.assertEqual(len(cat["formatos_opcoes"]), 5)
+        self.assertEqual(cat["quantidades"], [1, 3, 5])
+
+    def test_gerar_lugares_todos_formatos_e_tipos_deterministico(self) -> None:
+        import random
+
+        for fmt in FORMATOS_ESTALAGEM:
+            with self.subTest(formato=fmt):
+                lote1 = gerar_lugares(tipo="estalagem", formato=fmt, quantidade=3, rng=random.Random(19))
+                lote2 = gerar_lugares(tipo="estalagem", formato=fmt, quantidade=3, rng=random.Random(19))
+                self.assertEqual(lote1, lote2)
+                self.assertEqual(len(lote1), 3)
+                for item in lote1:
+                    validar_resultado(item)
+                    self.assertEqual(item["ferramenta"], "lugares")
+                    self.assertTrue(item["titulo"].startswith("Estalagem "))
+
+        for tipo in TIPOS_ESTABELECIMENTO:
+            with self.subTest(tipo=tipo):
+                r = gerar_lugares(tipo=tipo, formato="2", rng=random.Random(3))[0]
+                validar_resultado(r)
+                self.assertIn(" e ", r["titulo"])
+
+    def test_api_catalogo_e_post_lugares(self) -> None:
+        r_cat = self.client.get("/api/cc/mestre/lugares/catalogo")
+        self.assertEqual(r_cat.status_code, 200)
+        self.assertEqual(len(r_cat.get_json()["tavernas"]["tabelas"]["objetos"]), 100)
+
+        r_ok = self.client.post(
+            "/api/cc/mestre/lugares",
+            json={"categoria": "estalagens", "tipo": "taverna", "formato": "1", "quantidade": 3},
+        )
+        self.assertEqual(r_ok.status_code, 200)
+        corpo = r_ok.get_json()
+        self.assertEqual(corpo["ferramenta"], "lugares")
+        self.assertEqual(len(corpo["resultados"]), 3)
+        for item in corpo["resultados"]:
+            validar_resultado(item)
+
+        for invalido in (
+            {"categoria": "inexistente"},
+            {"tipo": "castelo"},
+            {"formato": "9"},
+            {"quantidade": 0},
+            {"quantidade": 99},
+        ):
+            with self.subTest(payload=invalido):
+                resp = self.client.post("/api/cc/mestre/lugares", json=invalido)
+                self.assertEqual(resp.status_code, 400)
+                self.assertIn("erro", resp.get_json())
+
+    def test_lugares_ativo_no_html_e_js_seguro(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        self.assertIn('<a href="#lugares" class="ccm-card" data-ccm-ferramenta="lugares">', html)
+        self.assertIn('id="ccm-tela-lugares"', html)
+        self.assertIn("Gerador de Estalagem", html)
+        self.assertIn("js/cc/mestre/lugares.js", html)
+
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "lugares.js").read_text(encoding="utf-8")
+        self.assertIn("CCMestre.registrarFerramenta(ID", js)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(proibido, js, f"lugares.js não pode usar {proibido}")
 
 
 

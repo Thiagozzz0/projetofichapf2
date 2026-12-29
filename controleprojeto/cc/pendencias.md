@@ -29,7 +29,7 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 
 - **Área Dedicada do Mestre (`/cc/mestre` — Mobile-First)** *(✅ Fundação 5/5 concluída — Fase 1 iniciada)*
   - ~~Rota própria dentro do blueprint `rotas/cc.py`~~ → **Feito com blueprint isolado `rotas/cc_mestre.py`** (`/cc/mestre` e `/api/cc/mestre/ferramentas`), com acesso pelo topo de `/cc` (link opcional no card de C&C do hub ainda pendente), herdando a identidade Old School P&B / Marfim Quente e Modo Escuro.
-  - **Estrutura de tela inicial (Cards tipográficos sem ícones):** *(✅ Feito na Etapa 97; `Gerador de Nomes` ativo na Etapa 101, `Gerador de NPCs` ativo na Etapa 113, `Gerador de Masmorra` ativo na Etapa 117 e `Ambientes & Viagem` ativo na Etapa 118; demais 8 ainda `em_breve`)* grade responsiva (2 colunas no mobile, 3–4 no desktop) com cards pequenos, sem ícones, contendo título + subtítulo curto (2–4 palavras), agrupados visualmente em **3 seções**:
+  - **Estrutura de tela inicial (Cards tipográficos sem ícones):** *(✅ Feito na Etapa 97; `Gerador de Nomes`, `Gerador de NPCs`, `Ambientes & Viagem`, `Gerador de Estalagem` e `Gerador de Masmorra` ativos — Etapas 101, 113, 117, 118 e 120; demais 7 ainda `em_breve`)* grade responsiva (2 colunas no mobile, 3–4 no desktop) com cards pequenos, sem ícones, contendo título + subtítulo curto (2–4 palavras), agrupados visualmente em **3 seções**:
     - **`IMPROVISAÇÃO`:** `Nomes`, `NPCs Civis`, `Ambientes`, `Lugares`, `Masmorra`, `Rumores & Loot`.
     - **`COMBATE & REGRAS`:** `Lacaios`, `Escudo CK` (inclui rolador de dados), `Combate`, `Consulta` (reaproveitando os 4 índices já prontos).
     - **`RITMO DE MESA`:** `Oráculo`, `Salvos`.
