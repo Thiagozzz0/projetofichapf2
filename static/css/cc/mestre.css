@@ -900,3 +900,120 @@ a.ccm-card:active {
   line-height: 1.35;
   color: var(--cc-text);
 }
+
+/* ===== Escudo do CK: Rolador de Dados & Calculadora SIEGE ===== */
+.ccm-dados-grade {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 640px) {
+  .ccm-dados-grade {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+.ccm-dado-btn {
+  min-height: 48px;
+  padding: 8px 6px;
+  font-size: 0.94rem;
+}
+
+.ccm-steppers-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .ccm-steppers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ccm-stepper {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.ccm-stepper-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.ccm-stepper-val {
+  flex: 1;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  background: var(--cc-bg-input);
+  border: 2px solid var(--cc-border-strong);
+}
+
+.ccm-historico-cab {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.ccm-historico-cab .ccm-coluna-titulo {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.ccm-historico-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ccm-historico-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--cc-bg-soft);
+  border: 1px solid var(--cc-border-strong);
+}
+
+.ccm-siege-cd {
+  padding: 10px 12px;
+  text-align: center;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: var(--cc-bg-soft);
+  border: 2px solid var(--cc-border-strong);
+}
+
+.ccm-siege-res {
+  padding: 14px 16px;
+  background: var(--cc-bg-card);
+  border: 2px solid var(--cc-border-strong);
+  outline: 1px solid var(--cc-border-strong);
+  outline-offset: -5px;
+  text-align: center;
+}
+
+.ccm-siege-res--ok {
+  border-color: var(--cc-border-strong);
+  background: var(--cc-bg-soft);
+}
+
+.ccm-siege-res--falha {
+  border-style: dashed;
+}

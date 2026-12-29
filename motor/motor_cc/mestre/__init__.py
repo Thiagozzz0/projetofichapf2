@@ -30,6 +30,12 @@ from motor.motor_cc.mestre.dados import (
     carregar_registro_ferramentas,
     listar_secoes_com_ferramentas,
 )
+from motor.motor_cc.mestre.escudo import (
+    DADOS_VALIDOS,
+    MODOS_ROLAGEM,
+    referencia_escudo,
+    rolar_dados_mestre,
+)
 from motor.motor_cc.mestre.lugares import (
     FORMATOS_ESTALAGEM,
     TIPOS_ESTABELECIMENTO,
@@ -60,11 +66,13 @@ from motor.motor_cc.mestre.npcs_civis import (
 
 __all__ = [
     "BIOMAS_AMBIENTE",
+    "DADOS_VALIDOS",
     "DIR_DADOS_MESTRE",
     "FORMATOS_ESTALAGEM",
     "GENEROS_NPC",
     "LIMITE_QUANTIDADE",
     "MODOS_MASMORRA",
+    "MODOS_ROLAGEM",
     "STATUS_FERRAMENTA",
     "TEMAS_MASMORRA",
     "TIPOS_BLOCO",
@@ -93,6 +101,8 @@ __all__ = [
     "listar_secoes_com_ferramentas",
     "montar_resposta",
     "opcoes_nomes",
+    "referencia_escudo",
     "resultado_exemplo",
+    "rolar_dados_mestre",
     "validar_resultado",
 ]

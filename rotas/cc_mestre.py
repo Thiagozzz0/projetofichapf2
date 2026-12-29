@@ -27,7 +27,9 @@ from motor.motor_cc.mestre import (
     listar_secoes_com_ferramentas,
     montar_resposta,
     opcoes_nomes,
+    referencia_escudo,
     resultado_exemplo,
+    rolar_dados_mestre,
 )
 
 bp_cc_mestre = Blueprint("cc_mestre", __name__)
@@ -278,3 +280,48 @@ def api_cc_mestre_lugares():
         )
 
     return responder_resultados("lugares", _executar)
+
+
+def _ler_inteiro_opcional(bruto: Any, padrao: int, nome: str) -> int:
+    if bruto is None:
+        return padrao
+    if isinstance(bruto, bool):
+        raise ValueError(f"{nome} deve ser um número inteiro.")
+    if isinstance(bruto, int):
+        return bruto
+    if isinstance(bruto, str):
+        texto = bruto.strip()
+        if texto.lstrip("+-").isdigit():
+            return int(texto)
+    raise ValueError(f"{nome} deve ser um número inteiro.")
+
+
+@bp_cc_mestre.get("/api/cc/mestre/escudo/referencia")
+def api_cc_mestre_escudo_referencia():
+    """Retorna as regras oficiais do Sistema SIEGE e tabela de modificadores para o Escudo do CK."""
+    return jsonify(referencia_escudo()), 200
+
+
+@bp_cc_mestre.post("/api/cc/mestre/escudo")
+def api_cc_mestre_escudo():
+    """Rola dados d4–d100 no contrato único da Área do Mestre."""
+    raw = request.get_json(silent=True)
+    if raw is None:
+        payload: dict[str, Any] = {}
+    elif isinstance(raw, dict):
+        payload = raw
+    else:
+        return responder_erro("Corpo JSON inválido.", 400)
+
+    def _executar():
+        lados = _ler_inteiro_opcional(payload.get("lados"), 20, "Dado")
+        qtd = _ler_inteiro_opcional(payload.get("quantidade"), 1, "Quantidade")
+        mod = _ler_inteiro_opcional(payload.get("modificador"), 0, "Modificador")
+        return rolar_dados_mestre(
+            lados=lados,
+            quantidade=qtd,
+            modificador=mod,
+            modo=payload.get("modo", "soma"),
+        )
+
+    return responder_resultados("escudo", _executar)

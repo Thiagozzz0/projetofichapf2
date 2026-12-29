@@ -9,9 +9,12 @@ from pathlib import Path
 from app import app
 from motor.motor_cc.mestre import (
     BIOMAS_AMBIENTE,
+    DADOS_VALIDOS,
     DIR_DADOS_MESTRE,
     FORMATOS_ESTALAGEM,
     LIMITE_QUANTIDADE,
+    MODOS_MASMORRA,
+    MODOS_ROLAGEM,
     MODOS_MASMORRA,
     STATUS_FERRAMENTA,
     TEMAS_MASMORRA,
@@ -41,7 +44,9 @@ from motor.motor_cc.mestre import (
     listar_secoes_com_ferramentas,
     montar_resposta,
     opcoes_nomes,
+    referencia_escudo,
     resultado_exemplo,
+    rolar_dados_mestre,
     validar_resultado,
 )
 
@@ -873,6 +878,79 @@ class TestCCMestreLugares(unittest.TestCase):
         self.assertIn("CCMestre.registrarFerramenta(ID", js)
         for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
             self.assertNotIn(proibido, js, f"lugares.js não pode usar {proibido}")
+
+
+class TestCCMestreEscudo(unittest.TestCase):
+    """Escudo do CK (#escudo): rolador d4–d100 e referência SIEGE."""
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_referencia_escudo_completa(self) -> None:
+        ref = referencia_escudo()
+        self.assertEqual(ref["dados_validos"], list(DADOS_VALIDOS))
+        self.assertEqual([m["id"] for m in ref["modos_rolagem"]], list(MODOS_ROLAGEM))
+        testes = ref["sistema_siege"]["testes_de_atributo"]
+        self.assertEqual(testes["base_desafio_primario"], 12)
+        self.assertEqual(testes["base_desafio_secundario"], 18)
+        self.assertTrue(ref["tabela_modificadores"])
+        self.assertIn("penalidade_arma_nao_proficiente", ref["classes_introducao"])
+
+    def test_rolar_dados_mestre_todos_dados_e_modos_deterministico(self) -> None:
+        import random
+
+        for lados in DADOS_VALIDOS:
+            for modo in MODOS_ROLAGEM:
+                with self.subTest(lados=lados, modo=modo):
+                    r1 = rolar_dados_mestre(lados=lados, quantidade=1, modificador=2, modo=modo, rng=random.Random(13))
+                    r2 = rolar_dados_mestre(lados=lados, quantidade=1, modificador=2, modo=modo, rng=random.Random(13))
+                    self.assertEqual(r1, r2)
+                    self.assertEqual(len(r1), 1)
+                    validar_resultado(r1[0])
+                    self.assertEqual(r1[0]["ferramenta"], "escudo")
+
+        r_neg = rolar_dados_mestre(lados=6, quantidade=3, modificador=-2, modo="soma", rng=random.Random(4))[0]
+        validar_resultado(r_neg)
+        self.assertIn("- 2", r_neg["subtitulo"])
+
+    def test_api_referencia_e_post_escudo(self) -> None:
+        r_ref = self.client.get("/api/cc/mestre/escudo/referencia")
+        self.assertEqual(r_ref.status_code, 200)
+        self.assertEqual(r_ref.get_json()["dados_validos"], list(DADOS_VALIDOS))
+
+        r_ok = self.client.post(
+            "/api/cc/mestre/escudo",
+            json={"lados": 20, "quantidade": 1, "modificador": 3, "modo": "vantagem"},
+        )
+        self.assertEqual(r_ok.status_code, 200)
+        corpo = r_ok.get_json()
+        self.assertEqual(corpo["ferramenta"], "escudo")
+        self.assertEqual(len(corpo["resultados"]), 1)
+        validar_resultado(corpo["resultados"][0])
+
+        for invalido in (
+            {"lados": 7},
+            {"lados": True},
+            {"quantidade": 0},
+            {"quantidade": 99},
+            {"modo": "outro"},
+        ):
+            with self.subTest(payload=invalido):
+                resp = self.client.post("/api/cc/mestre/escudo", json=invalido)
+                self.assertEqual(resp.status_code, 400)
+                self.assertIn("erro", resp.get_json())
+
+    def test_escudo_ativo_no_html_e_js_seguro(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        self.assertIn('<a href="#escudo" class="ccm-card" data-ccm-ferramenta="escudo">', html)
+        self.assertIn('id="ccm-tela-escudo"', html)
+        self.assertIn("Rolador de Dados", html)
+        self.assertIn("js/cc/mestre/escudo.js", html)
+
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "escudo.js").read_text(encoding="utf-8")
+        self.assertIn("CCMestre.registrarFerramenta(ID", js)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(proibido, js, f"escudo.js não pode usar {proibido}")
 
 
 
