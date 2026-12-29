@@ -36,6 +36,7 @@ from motor.motor_cc.dados import (
     mapa_classes,
     mapa_disposicoes,
     mapa_racas,
+    pool_nomes_cc,
 )
 from motor.motor_cc.conceitos import (
     CONCEITOS_CLASSE_MEIA,
@@ -81,6 +82,7 @@ def obter_opcoes_criacao() -> dict[str, Any]:
     """Retorna todas as opções estruturadas para popular o formulário /cc."""
     eq = carregar_equipamentos()
     equipamentos_por_categoria = {cat: eq.get(cat, []) for cat in CATEGORIAS_EQUIPAMENTOS}
+    primeiros_nomes, sobrenomes_nomes = pool_nomes_cc()
 
     return {
         "sistema": "Castles & Crusades (1ª Edição Brasileira)",
@@ -145,6 +147,10 @@ def obter_opcoes_criacao() -> dict[str, Any]:
         "equipamentos": equipamentos_por_categoria,
         "listas_magias": carregar_listas_magias(),
         "nomes_titulos": carregar_nomes_titulos(),
+        "banco_nomes": {
+            "primeiros": list(primeiros_nomes),
+            "sobrenomes": list(sobrenomes_nomes),
+        },
     }
 
 

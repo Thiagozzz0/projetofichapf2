@@ -6,7 +6,7 @@ import random
 from typing import Any
 
 from motor.motor_cc.atributos import SIGLAS_ATRIBUTOS
-from motor.motor_cc.dados import carregar_nomes_titulos
+from motor.motor_cc.dados import carregar_nomes_titulos, pool_nomes_cc
 
 _VALORES_ALEATORIO = {"aleatorio", "aleatoria"}
 
@@ -985,14 +985,19 @@ def listar_titulos_por_classe(classe_id: str) -> list[str]:
     return _filtrar_entradas_classe("titulos", classe_id)
 
 
-def sortear_nome_cc(classe_id: str, rng: random.Random | None = None) -> str:
-    """Sorteia nome + sobrenome temáticos para a classe informada."""
+def sortear_nome_cc(classe_id: str = "", rng: random.Random | None = None) -> str:
+    """Sorteia nome + sobrenome aleatórios do pool completo `dados/cc/nomes.json`."""
+    _ = classe_id
     r = rng or random.SystemRandom()
-    nomes = listar_nomes_por_classe(classe_id)
-    sobrenomes = listar_sobrenomes_por_classe(classe_id)
-    nome = r.choice(nomes) if nomes else "Aldric"
-    sobrenome = r.choice(sobrenomes) if sobrenomes else "da Fronteira"
-    return f"{nome} {sobrenome}"
+    primeiros, sobrenomes = pool_nomes_cc()
+    primeiro = r.choice(primeiros) if primeiros else "Aldric"
+    if not sobrenomes:
+        return f"{primeiro} da Fronteira"
+    sobrenome = r.choice(sobrenomes)
+    if len(sobrenomes) > 1:
+        while sobrenome.casefold() == primeiro.casefold():
+            sobrenome = r.choice(sobrenomes)
+    return f"{primeiro} {sobrenome}"
 
 
 def sortear_titulo_cc(classe_id: str, rng: random.Random | None = None) -> str:

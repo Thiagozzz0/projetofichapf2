@@ -5,8 +5,8 @@ from __future__ import annotations
 import random
 from typing import Any
 
+from motor.motor_cc.dados import carregar_nomes
 from motor.motor_cc.mestre.contrato import criar_resultado
-from motor.motor_cc.mestre.dados import _ler_json
 
 TIPOS_GERACAO_NOMES = ("masculino", "feminino", "alcunha")
 ROTULOS_TIPO = {
@@ -19,8 +19,8 @@ _MAX_TENTATIVAS_POR_ITEM = 12
 
 
 def carregar_dados_nomes() -> dict[str, Any]:
-    """Lê e mantém em cache o banco `dados/cc/mestre/nomes.json`."""
-    return _ler_json("nomes.json")
+    """Lê e mantém em cache o banco compartilhado `dados/cc/nomes.json`."""
+    return carregar_nomes()
 
 
 def _deduplicar(itens: list[str]) -> list[str]:
@@ -60,11 +60,7 @@ def _pool_todos_nomes(dados: dict[str, Any]) -> list[str]:
 
 def _pool_alcunhas(dados: dict[str, Any]) -> list[str]:
     alc = dados.get("alcunhas", {})
-    itens: list[str] = []
-    itens.extend(alc.get("masculino", []))
-    itens.extend(alc.get("feminino", []))
-    itens.extend(alc.get("neutro", []))
-    return _deduplicar(itens)
+    return _deduplicar(list(alc.get("neutro", [])))
 
 
 def opcoes_nomes() -> dict[str, Any]:

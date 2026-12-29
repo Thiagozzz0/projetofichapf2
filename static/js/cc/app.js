@@ -73,20 +73,33 @@
   }
 
   function sortearNomeParaClasse(classeId, atual = "") {
-    const nomes = filtrarEntradasIdentidadePorClasse("nomes", classeId);
-    const sobrenomes = filtrarEntradasIdentidadePorClasse("sobrenomes", classeId);
+    const banco = estado.opcoes?.banco_nomes;
+    const primeirosBanco = banco?.primeiros || [];
+    const sobrenomesBanco = banco?.sobrenomes || [];
+    const usarBanco = primeirosBanco.length > 0 && sobrenomesBanco.length > 0;
+    const nomes = usarBanco ? primeirosBanco : filtrarEntradasIdentidadePorClasse("nomes", classeId);
+    const sobrenomes = usarBanco ? sobrenomesBanco : filtrarEntradasIdentidadePorClasse("sobrenomes", classeId);
     if (!nomes.length && !sobrenomes.length) return "Aldric de Castelhano";
     const atualStr = String(atual || "").trim();
-    for (let tentativa = 0; tentativa < 6; tentativa += 1) {
+    const maxTentativas = usarBanco ? 8 : 6;
+    for (let tentativa = 0; tentativa < maxTentativas; tentativa += 1) {
       const pNome = nomes.length ? nomes[Math.floor(Math.random() * nomes.length)] : "Aldric";
-      const pSobre = sobrenomes.length ? sobrenomes[Math.floor(Math.random() * sobrenomes.length)] : "da Fronteira";
+      let pSobre = sobrenomes.length ? sobrenomes[Math.floor(Math.random() * sobrenomes.length)] : "da Fronteira";
+      if (usarBanco && sobrenomes.length > 1) {
+        while (pSobre.toLowerCase() === pNome.toLowerCase()) {
+          pSobre = sobrenomes[Math.floor(Math.random() * sobrenomes.length)];
+        }
+      }
       const completo = `${pNome} ${pSobre}`.trim();
       if (!atualStr || completo !== atualStr || (nomes.length <= 1 && sobrenomes.length <= 1)) {
         return completo;
       }
     }
     const pNome = sortearSemRepetir(nomes, "");
-    const pSobre = sortearSemRepetir(sobrenomes, "");
+    let pSobre = sortearSemRepetir(sobrenomes, usarBanco ? pNome : "");
+    if (usarBanco && sobrenomes.length > 1 && pSobre.toLowerCase() === pNome.toLowerCase()) {
+      pSobre = sobrenomes.find((s) => s.toLowerCase() !== pNome.toLowerCase()) || pSobre;
+    }
     return `${pNome || "Aldric"} ${pSobre || "da Fronteira"}`.trim();
   }
 

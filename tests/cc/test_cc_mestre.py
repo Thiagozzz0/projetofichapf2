@@ -363,8 +363,7 @@ class TestCCMestreNomes(unittest.TestCase):
                 self.assertNotIn("sobrenomes", info)
                 self.assertGreaterEqual(len(info["masculino"]), 16)
                 self.assertGreaterEqual(len(info["feminino"]), 16)
-        for chave in ("masculino", "feminino", "neutro"):
-            self.assertGreaterEqual(len(dados["alcunhas"][chave]), 12)
+        self.assertEqual(list(dados["alcunhas"].keys()), ["neutro"])
         self.assertGreaterEqual(len(dados["alcunhas"]["neutro"]), 150)
 
     def test_gerar_nomes_deterministico_e_no_contrato(self) -> None:

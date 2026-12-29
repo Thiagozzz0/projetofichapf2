@@ -52,6 +52,32 @@ def carregar_nomes_titulos() -> dict[str, Any]:
     return _ler_json("nomes_titulos.json")
 
 
+def carregar_nomes() -> dict[str, Any]:
+    return _ler_json("nomes.json")
+
+
+@lru_cache(maxsize=1)
+def pool_nomes_cc() -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Retorna `(primeiros, sobrenomes)` deduplicados a partir de `dados/cc/nomes.json`."""
+    dados = carregar_nomes()
+    racas = dados.get("racas", {})
+
+    def _coletar(chaves: tuple[str, ...]) -> tuple[str, ...]:
+        vistos: set[str] = set()
+        saida: list[str] = []
+        for info in racas.values():
+            for chave in chaves:
+                for item in info.get(chave, []):
+                    limpo = str(item).strip()
+                    norm = limpo.casefold()
+                    if limpo and norm not in vistos:
+                        vistos.add(norm)
+                        saida.append(limpo)
+        return tuple(saida)
+
+    return _coletar(("masculino", "feminino")), _coletar(("masculino", "feminino", "crianca"))
+
+
 @lru_cache(maxsize=1)
 def listar_classes() -> tuple[dict[str, Any], ...]:
     classes: list[dict[str, Any]] = []
@@ -177,3 +203,4 @@ def limpar_cache() -> None:
     listar_magias.cache_clear()
     mapa_magias.cache_clear()
     mapa_todos_equipamentos.cache_clear()
+    pool_nomes_cc.cache_clear()

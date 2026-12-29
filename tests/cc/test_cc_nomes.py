@@ -18,7 +18,7 @@ from motor.motor_cc.conceitos import (
     listar_sobrenomes_por_classe,
     listar_titulos_por_classe,
 )
-from motor.motor_cc.dados import carregar_nomes_titulos, mapa_classes
+from motor.motor_cc.dados import carregar_nomes, carregar_nomes_titulos, mapa_classes, pool_nomes_cc
 
 
 class TestCCNomesTitulos(unittest.TestCase):
@@ -51,6 +51,13 @@ class TestCCNomesTitulos(unittest.TestCase):
             self.assertGreaterEqual(len(listar_titulos_por_classe(cid)), 6, f"Poucos títulos para {cid}")
 
     def test_sorteio_por_classe_coerente_e_deterministico(self) -> None:
+        primeiros, sobrenomes = pool_nomes_cc()
+        conj_primeiros = set(primeiros)
+        conj_sobrenomes = set(sobrenomes)
+        self.assertGreaterEqual(len(conj_primeiros), 2000)
+        self.assertGreaterEqual(len(conj_sobrenomes), 2000)
+        self.assertIn("racas", carregar_nomes())
+
         for cid in ("barbaro", "mago", "cavaleiro", "trapaceiro"):
             nome_a = sortear_nome_cc(cid, random.Random(42))
             nome_b = sortear_nome_cc(cid, random.Random(42))
@@ -61,8 +68,9 @@ class TestCCNomesTitulos(unittest.TestCase):
 
             partes = nome_a.split(" ", 1)
             self.assertEqual(len(partes), 2)
-            self.assertIn(partes[0], listar_nomes_por_classe(cid))
-            self.assertIn(partes[1], listar_sobrenomes_por_classe(cid))
+            self.assertNotEqual(partes[0].casefold(), partes[1].casefold())
+            self.assertIn(partes[0], conj_primeiros)
+            self.assertIn(partes[1], conj_sobrenomes)
             self.assertIn(titulo_a, listar_titulos_por_classe(cid))
 
             id_nome, id_titulo = sortear_identidade_cc(cid, random.Random(99))
@@ -70,6 +78,7 @@ class TestCCNomesTitulos(unittest.TestCase):
             self.assertTrue(id_titulo)
 
     def test_procedural_sorteia_nome_e_titulo_por_classe_e_respeita_edicao(self) -> None:
+        primeiros, sobrenomes = pool_nomes_cc()
         ficha = gerar_personagem_procedural_cc(
             {
                 "classe_id": "mago",
@@ -80,8 +89,9 @@ class TestCCNomesTitulos(unittest.TestCase):
         )
         cab = ficha["cabecalho"]
         p_nome, p_sobre = cab["nome"].split(" ", 1)
-        self.assertIn(p_nome, listar_nomes_por_classe("mago"))
-        self.assertIn(p_sobre, listar_sobrenomes_por_classe("mago"))
+        self.assertNotEqual(p_nome.casefold(), p_sobre.casefold())
+        self.assertIn(p_nome, primeiros)
+        self.assertIn(p_sobre, sobrenomes)
         self.assertIn(cab["titulos"], listar_titulos_por_classe("mago"))
 
         ficha_editada = gerar_personagem_procedural_cc(
@@ -97,6 +107,7 @@ class TestCCNomesTitulos(unittest.TestCase):
         self.assertEqual(ficha_editada["cabecalho"]["titulos"], "Rei da Ciméria")
 
     def test_passo_a_passo_sorteia_quando_vazio_ou_aleatorio_e_preserva_personalizado(self) -> None:
+        primeiros, sobrenomes = pool_nomes_cc()
         base_payload = {
             "raca_id": "humano",
             "classe_id": "barbaro",
@@ -118,8 +129,9 @@ class TestCCNomesTitulos(unittest.TestCase):
 
         f_vazio = gerar_ficha_cc({**base_payload, "nome": "", "titulos": ""})
         p_nome, p_sobre = f_vazio["cabecalho"]["nome"].split(" ", 1)
-        self.assertIn(p_nome, listar_nomes_por_classe("barbaro"))
-        self.assertIn(p_sobre, listar_sobrenomes_por_classe("barbaro"))
+        self.assertNotEqual(p_nome.casefold(), p_sobre.casefold())
+        self.assertIn(p_nome, primeiros)
+        self.assertIn(p_sobre, sobrenomes)
         self.assertEqual(f_vazio["cabecalho"]["titulos"], "")
 
         f_aleatorio = gerar_ficha_cc({**base_payload, "nome": "aleatorio", "titulos": "aleatorio"})
@@ -137,6 +149,9 @@ class TestCCNomesTitulos(unittest.TestCase):
         self.assertGreaterEqual(len(op["nomes_titulos"].get("nomes", [])), 50)
         self.assertGreaterEqual(len(op["nomes_titulos"].get("sobrenomes", [])), 50)
         self.assertGreaterEqual(len(op["nomes_titulos"].get("titulos", [])), 50)
+        self.assertIn("banco_nomes", op)
+        self.assertGreaterEqual(len(op["banco_nomes"].get("primeiros", [])), 2000)
+        self.assertGreaterEqual(len(op["banco_nomes"].get("sobrenomes", [])), 2000)
 
         resp_html = self.client.get("/cc")
         self.assertEqual(resp_html.status_code, 200)
