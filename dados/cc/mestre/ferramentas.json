@@ -9,7 +9,7 @@
   ],
   "ferramentas": [
     { "id": "nomes", "secao": "improvisacao", "ordem": 1, "titulo": "Gerador de Nomes", "subtitulo": "Masculino, feminino e alcunha", "status": "ativo" },
-    { "id": "npcs_civis", "secao": "improvisacao", "ordem": 2, "titulo": "NPCs Civis", "subtitulo": "Gente do cotidiano", "status": "em_breve" },
+    { "id": "npcs_civis", "secao": "improvisacao", "ordem": 2, "titulo": "Gerador de NPCs", "subtitulo": "Civis, físico e consulta", "status": "ativo" },
     { "id": "ambientes", "secao": "improvisacao", "ordem": 3, "titulo": "Ambientes", "subtitulo": "Bioma, clima e detalhes", "status": "em_breve" },
     { "id": "lugares", "secao": "improvisacao", "ordem": 4, "titulo": "Lugares", "subtitulo": "Tavernas, vilas e lojas", "status": "em_breve" },
     { "id": "masmorra", "secao": "improvisacao", "ordem": 5, "titulo": "Masmorra", "subtitulo": "Salas em 1 toque", "status": "em_breve" },

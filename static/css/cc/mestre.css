@@ -515,3 +515,213 @@ a.ccm-card:active {
     font-size: 0.96rem;
   }
 }
+
+/* ===== Abas e consulta organizada (ex.: Gerador de NPCs) ===== */
+.ccm-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ccm-tab {
+  min-height: 46px;
+  padding: 8px 10px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: var(--cc-bg-card);
+  color: var(--cc-text);
+  border: 2px solid var(--cc-border-strong);
+  border-radius: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ccm-tab:hover,
+.ccm-tab:focus-visible {
+  background: var(--cc-accent-soft);
+}
+
+.ccm-tab--ativa {
+  background: var(--cc-accent);
+  color: var(--cc-ink-inverse);
+}
+
+.ccm-tab--ativa:hover,
+.ccm-tab--ativa:focus-visible {
+  background: var(--cc-accent-dark);
+}
+
+.ccm-painel-aba {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ccm-painel-aba[hidden] {
+  display: none;
+}
+
+.ccm-filtro-ativo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--cc-bg-soft);
+  border: 1px dashed var(--cc-border-strong);
+}
+
+.ccm-filtro-ativo[hidden] {
+  display: none;
+}
+
+.ccm-filtro-ativo-texto {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.ccm-filtro-ativo-btn {
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.72rem;
+}
+
+.ccm-busca-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--cc-text);
+  background: var(--cc-bg-input);
+  border: 2px solid var(--cc-border-strong);
+  border-radius: 0;
+}
+
+.ccm-consulta-meta {
+  margin: 0;
+  font-size: 0.86rem;
+  font-style: italic;
+  color: var(--cc-text-muted);
+}
+
+.ccm-consulta-conteudo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ccm-consulta-nota {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  color: var(--cc-text-muted);
+  background: var(--cc-bg-soft);
+  border-left: 3px solid var(--cc-border-strong);
+}
+
+.ccm-lista-npcs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+@media (min-width: 720px) {
+  .ccm-lista-npcs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ccm-item-npc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--cc-bg-card);
+  border: 1.5px solid var(--cc-border-strong);
+  overflow-wrap: anywhere;
+}
+
+.ccm-item-npc-texto {
+  min-width: 0;
+  flex: 1;
+}
+
+.ccm-item-npc-nome {
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ccm-item-npc-desc {
+  margin-top: 2px;
+  font-size: 0.88rem;
+  font-style: italic;
+  color: var(--cc-text-muted);
+  line-height: 1.3;
+}
+
+.ccm-item-npc-btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.ccm-colunas-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 640px) {
+  .ccm-colunas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ccm-colunas-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ccm-coluna-card {
+  padding: 10px 12px;
+  background: var(--cc-bg-card);
+  border: 1.5px solid var(--cc-border-strong);
+  overflow-wrap: anywhere;
+}
+
+.ccm-coluna-titulo {
+  margin: 0 0 8px;
+  padding-bottom: 4px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-bottom: 2px solid var(--cc-border-strong);
+}
+
+.ccm-coluna-lista {
+  margin: 0;
+  padding-left: 1.6em;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+
+.ccm-coluna-item {
+  padding-left: 2px;
+}

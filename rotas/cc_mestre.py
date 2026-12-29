@@ -12,7 +12,9 @@ from motor.motor_cc.mestre import (
     VERSAO_CONTRATO,
     ContratoInvalido,
     carregar_registro_ferramentas,
+    catalogo_npcs_civis,
     gerar_nomes,
+    gerar_npcs_civis,
     listar_secoes_com_ferramentas,
     montar_resposta,
     opcoes_nomes,
@@ -114,3 +116,35 @@ def api_cc_mestre_nomes():
         )
 
     return responder_resultados("nomes", _executar)
+
+
+@bp_cc_mestre.get("/api/cc/mestre/npcs_civis/catalogo")
+def api_cc_mestre_npcs_civis_catalogo():
+    """Retorna as tabelas completas de NPCs civis para consulta e geração."""
+    return jsonify(catalogo_npcs_civis()), 200
+
+
+@bp_cc_mestre.post("/api/cc/mestre/npcs_civis")
+def api_cc_mestre_npcs_civis():
+    """Gera NPCs civis aleatórios no contrato único da Área do Mestre."""
+    raw = request.get_json(silent=True)
+    if raw is None:
+        payload: dict[str, Any] = {}
+    elif isinstance(raw, dict):
+        payload = raw
+    else:
+        return responder_erro("Corpo JSON inválido.", 400)
+
+    def _executar():
+        qtd = _ler_inteiro_quantidade(payload.get("quantidade", 1))
+        incluir_alcunha = payload.get("incluir_alcunha", False)
+        if not isinstance(incluir_alcunha, bool):
+            raise ValueError("Campo 'incluir_alcunha' deve ser booleano (true/false).")
+        return gerar_npcs_civis(
+            genero=payload.get("genero", "aleatorio"),
+            quantidade=qtd,
+            profissao=payload.get("profissao", ""),
+            incluir_alcunha=incluir_alcunha,
+        )
+
+    return responder_resultados("npcs_civis", _executar)

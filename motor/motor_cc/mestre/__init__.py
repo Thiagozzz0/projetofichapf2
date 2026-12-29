@@ -31,9 +31,16 @@ from motor.motor_cc.mestre.nomes import (
     gerar_nomes,
     opcoes_nomes,
 )
+from motor.motor_cc.mestre.npcs_civis import (
+    GENEROS_NPC,
+    carregar_dados_npcs_civis,
+    catalogo_npcs_civis,
+    gerar_npcs_civis,
+)
 
 __all__ = [
     "DIR_DADOS_MESTRE",
+    "GENEROS_NPC",
     "LIMITE_QUANTIDADE",
     "STATUS_FERRAMENTA",
     "TIPOS_BLOCO",
@@ -42,9 +49,12 @@ __all__ = [
     "ContratoInvalido",
     "bloco",
     "carregar_dados_nomes",
+    "carregar_dados_npcs_civis",
     "carregar_registro_ferramentas",
+    "catalogo_npcs_civis",
     "criar_resultado",
     "gerar_nomes",
+    "gerar_npcs_civis",
     "gerar_texto_copiavel",
     "listar_secoes_com_ferramentas",
     "montar_resposta",

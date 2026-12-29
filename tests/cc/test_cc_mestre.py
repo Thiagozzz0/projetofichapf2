@@ -17,9 +17,12 @@ from motor.motor_cc.mestre import (
     ContratoInvalido,
     bloco,
     carregar_dados_nomes,
+    carregar_dados_npcs_civis,
     carregar_registro_ferramentas,
+    catalogo_npcs_civis,
     criar_resultado,
     gerar_nomes,
+    gerar_npcs_civis,
     gerar_texto_copiavel,
     listar_secoes_com_ferramentas,
     montar_resposta,
@@ -492,6 +495,89 @@ class TestCCMestreIntegracaoFundacao(unittest.TestCase):
         self.assertIn(".ccm-select", css)
         self.assertIn("font-size: 16px;", css)
         self.assertIn("min-height: 44px;", css)
+
+
+class TestCCMestreNpcsCivis(unittest.TestCase):
+    """Gerador de NPCs Civis (#npcs_civis) + consulta das tabelas oficiais."""
+
+    def setUp(self) -> None:
+        self.client = app.test_client()
+
+    def test_dados_e_catalogo_npcs_civis_completos(self) -> None:
+        dados = carregar_dados_npcs_civis()
+        self.assertEqual(dados["versao"], 1)
+        self.assertEqual(len(dados["profissoes"]["itens"]), 134)
+        for chave in ("caracteristicas_fisicas", "personalidades"):
+            total = sum(len(v) for v in dados[chave]["colunas"].values())
+            self.assertEqual(total, 76)
+
+        cat = catalogo_npcs_civis()
+        self.assertEqual([g["id"] for g in cat["generos"]], ["aleatorio", "masculino", "feminino"])
+        self.assertEqual(cat["quantidades"], [1, 3, 5])
+        self.assertEqual(len(cat["profissoes"]["itens"]), 134)
+
+    def test_gerar_npcs_civis_deterministico_profissao_alcunha_e_contrato(self) -> None:
+        import random
+
+        lote1 = gerar_npcs_civis(genero="masculino", quantidade=3, rng=random.Random(7))
+        lote2 = gerar_npcs_civis(genero="masculino", quantidade=3, rng=random.Random(7))
+        self.assertEqual(lote1, lote2)
+        self.assertEqual(len(lote1), 3)
+        for item in lote1:
+            validar_resultado(item)
+            self.assertEqual(item["ferramenta"], "npcs_civis")
+            rotulos = [b["rotulo"] for b in item["blocos"]]
+            self.assertEqual(rotulos, ["Profissão", "Aparência", "Personalidade"])
+
+        npc_fixo = gerar_npcs_civis(
+            genero="feminino",
+            quantidade=1,
+            profissao="Boticário",
+            incluir_alcunha=True,
+            rng=random.Random(99),
+        )[0]
+        validar_resultado(npc_fixo)
+        self.assertTrue(npc_fixo["subtitulo"].startswith("Boticário"))
+        self.assertGreaterEqual(len(npc_fixo["titulo"].split()), 3)
+
+    def test_api_catalogo_e_post_npcs_civis(self) -> None:
+        r_cat = self.client.get("/api/cc/mestre/npcs_civis/catalogo")
+        self.assertEqual(r_cat.status_code, 200)
+        self.assertEqual(len(r_cat.get_json()["profissoes"]["itens"]), 134)
+
+        r_ok = self.client.post(
+            "/api/cc/mestre/npcs_civis",
+            json={"genero": "aleatorio", "quantidade": 3, "incluir_alcunha": True},
+        )
+        self.assertEqual(r_ok.status_code, 200)
+        corpo = r_ok.get_json()
+        self.assertEqual(corpo["ferramenta"], "npcs_civis")
+        self.assertEqual(len(corpo["resultados"]), 3)
+        for r in corpo["resultados"]:
+            validar_resultado(r)
+
+        for invalido in (
+            {"genero": "outro"},
+            {"profissao": "Profissao Inexistente"},
+            {"quantidade": 0},
+            {"quantidade": 99},
+            {"incluir_alcunha": "sim"},
+        ):
+            with self.subTest(payload=invalido):
+                resp = self.client.post("/api/cc/mestre/npcs_civis", json=invalido)
+                self.assertEqual(resp.status_code, 400)
+                self.assertIn("erro", resp.get_json())
+
+    def test_npcs_civis_ativo_no_html_e_js_seguro(self) -> None:
+        html = self.client.get("/cc/mestre").get_data(as_text=True)
+        self.assertIn('<a href="#npcs_civis" class="ccm-card" data-ccm-ferramenta="npcs_civis">', html)
+        self.assertIn('id="ccm-tela-npcs_civis"', html)
+        self.assertIn("js/cc/mestre/npcs_civis.js", html)
+
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "npcs_civis.js").read_text(encoding="utf-8")
+        self.assertIn("CCMestre.registrarFerramenta(ID", js)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(proibido, js, f"npcs_civis.js não pode usar {proibido}")
 
 
 
