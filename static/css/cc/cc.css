@@ -364,6 +364,10 @@ h1, h2, h3, .cc-titulo-serif {
   border: 1px dashed var(--cc-border-strong);
 }
 
+.cc-grid-3.cc-proc-grid .cc-proc-col-alcunha {
+  grid-column: 1 / -1;
+}
+
 .cc-grid-3.cc-proc-grid #cc-proc-papel-desc {
   margin: 2px 0 0;
   line-height: 1.4;

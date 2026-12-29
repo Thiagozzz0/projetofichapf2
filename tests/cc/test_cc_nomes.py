@@ -7,8 +7,10 @@ import unittest
 
 from app import app
 from motor.motor_cc import (
+    exportar_ficha_cc_txt,
     gerar_ficha_cc,
     gerar_personagem_procedural_cc,
+    sortear_alcunha_cc,
     sortear_identidade_cc,
     sortear_nome_cc,
     sortear_titulo_cc,
@@ -18,7 +20,7 @@ from motor.motor_cc.conceitos import (
     listar_sobrenomes_por_classe,
     listar_titulos_por_classe,
 )
-from motor.motor_cc.dados import carregar_nomes, carregar_nomes_titulos, mapa_classes, pool_nomes_cc
+from motor.motor_cc.dados import carregar_nomes, carregar_nomes_titulos, mapa_classes, pool_alcunhas_cc, pool_nomes_cc
 
 
 class TestCCNomesTitulos(unittest.TestCase):
@@ -152,10 +154,75 @@ class TestCCNomesTitulos(unittest.TestCase):
         self.assertIn("banco_nomes", op)
         self.assertGreaterEqual(len(op["banco_nomes"].get("primeiros", [])), 2000)
         self.assertGreaterEqual(len(op["banco_nomes"].get("sobrenomes", [])), 2000)
+        self.assertGreaterEqual(len(op["banco_nomes"].get("alcunhas", [])), 250)
 
         resp_html = self.client.get("/cc")
         self.assertEqual(resp_html.status_code, 200)
         html = resp_html.get_data(as_text=True)
         self.assertIn('id="btn-cc-sortear-nome"', html)
         self.assertIn('id="btn-cc-sortear-titulo"', html)
+        self.assertIn('id="cc-alcunha"', html)
+        self.assertIn('id="btn-cc-sortear-alcunha"', html)
+        self.assertIn('id="cc-proc-alcunha"', html)
+        self.assertIn('id="btn-cc-proc-sortear-alcunha"', html)
+        self.assertIn("Gerador de Alcunha", html)
         self.assertNotIn('value="Aldric de Castelhano"', html)
+
+    def test_gerador_alcunha_exclusivo_e_anexado_ao_nome_na_ficha_e_exportadores(self) -> None:
+        alcunhas = pool_alcunhas_cc()
+        esperadas_neutro = []
+        vistos = set()
+        for item in carregar_nomes()["alcunhas"]["neutro"]:
+            limpo = item.strip()
+            if limpo and limpo.casefold() not in vistos:
+                vistos.add(limpo.casefold())
+                esperadas_neutro.append(limpo)
+
+        self.assertGreaterEqual(len(alcunhas), 250)
+        self.assertEqual(list(alcunhas), esperadas_neutro)
+
+        alc_a = sortear_alcunha_cc(random.Random(42))
+        alc_b = sortear_alcunha_cc(random.Random(42))
+        self.assertEqual(alc_a, alc_b)
+        self.assertIn(alc_a, alcunhas)
+
+        base_payload = {
+            "raca_id": "humano",
+            "classe_id": "combatente",
+            "nivel": 1,
+            "disposicao_id": "neutro",
+            "metodo_geracao": "distribuido_62",
+            "regra_pv": "padrao",
+            "atributos_base": {
+                "forca": 15,
+                "destreza": 12,
+                "constituicao": 14,
+                "inteligencia": 7,
+                "sabedoria": 8,
+                "carisma": 6,
+            },
+            "primarios_escolhidos": ["forca", "constituicao"],
+            "seed": 77,
+        }
+
+        f_sem = gerar_ficha_cc({**base_payload, "nome": "Aldric Thorin"})
+        self.assertEqual(f_sem["cabecalho"]["alcunha"], "")
+        self.assertEqual(f_sem["cabecalho"]["nome"], "Aldric Thorin")
+
+        f_com = gerar_ficha_cc({**base_payload, "nome": "Aldric Thorin", "alcunha": "Barba-de-Ferro"})
+        self.assertEqual(f_com["cabecalho"]["alcunha"], "Barba-de-Ferro")
+        self.assertEqual(f_com["cabecalho"]["nome"], "Aldric Thorin Barba-de-Ferro")
+        txt = exportar_ficha_cc_txt(f_com)
+        self.assertIn("Aldric Thorin Barba-de-Ferro", txt)
+
+        f_proc = gerar_personagem_procedural_cc(
+            {
+                "classe_id": "combatente",
+                "raca_id": "humano",
+                "metodo_geracao": "distribuido_62",
+                "alcunha": "aleatorio",
+                "seed": 321,
+            }
+        )
+        self.assertIn(f_proc["cabecalho"]["alcunha"], alcunhas)
+        self.assertTrue(f_proc["cabecalho"]["nome"].endswith(f" {f_proc['cabecalho']['alcunha']}"))

@@ -253,7 +253,8 @@ def main() -> None:
 
     r_cc = client.get("/cc")
     assert r_cc.status_code == 200
-    assert "Castle and Crusades" in r_cc.get_data(as_text=True)
+    html_cc = r_cc.get_data(as_text=True)
+    assert "Castles &amp; Crusades" in html_cc or "Castles & Crusades" in html_cc
 
     r_idx = client.get("/pf2")
     assert r_idx.status_code == 200

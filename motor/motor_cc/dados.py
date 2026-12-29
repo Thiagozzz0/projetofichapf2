@@ -79,6 +79,21 @@ def pool_nomes_cc() -> tuple[tuple[str, ...], tuple[str, ...]]:
 
 
 @lru_cache(maxsize=1)
+def pool_alcunhas_cc() -> tuple[str, ...]:
+    """Retorna apenas as alcunhas neutras deduplicadas de `dados/cc/nomes.json` (ignora `racas`)."""
+    alcunhas_raw = carregar_nomes().get("alcunhas", {}).get("neutro", [])
+    vistos: set[str] = set()
+    saida: list[str] = []
+    for item in alcunhas_raw:
+        limpo = str(item).strip()
+        norm = limpo.casefold()
+        if limpo and norm not in vistos:
+            vistos.add(norm)
+            saida.append(limpo)
+    return tuple(saida)
+
+
+@lru_cache(maxsize=1)
 def listar_classes() -> tuple[dict[str, Any], ...]:
     classes: list[dict[str, Any]] = []
     for arq in ("classes01.json", "classes02.json", "classes03.json"):
@@ -204,3 +219,4 @@ def limpar_cache() -> None:
     mapa_magias.cache_clear()
     mapa_todos_equipamentos.cache_clear()
     pool_nomes_cc.cache_clear()
+    pool_alcunhas_cc.cache_clear()

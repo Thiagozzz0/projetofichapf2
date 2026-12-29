@@ -36,6 +36,7 @@ from motor.motor_cc.dados import (
     mapa_classes,
     mapa_disposicoes,
     mapa_racas,
+    pool_alcunhas_cc,
     pool_nomes_cc,
 )
 from motor.motor_cc.conceitos import (
@@ -46,6 +47,7 @@ from motor.motor_cc.conceitos import (
     PAPEIS_PROCEDURAIS,
     formatar_resumo_conceito_cc,
     obter_papel_classe,
+    sortear_alcunha_cc,
     sortear_nome_cc,
     sortear_titulo_cc,
 )
@@ -150,6 +152,7 @@ def obter_opcoes_criacao() -> dict[str, Any]:
         "banco_nomes": {
             "primeiros": list(primeiros_nomes),
             "sobrenomes": list(sobrenomes_nomes),
+            "alcunhas": list(pool_alcunhas_cc()),
         },
     }
 
@@ -571,6 +574,13 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     else:
         nome_final = nome_raw
 
+    alcunha_raw = str(payload.get("alcunha") or "").strip()
+    alcunha_final = sortear_alcunha_cc(rng) if eh_aleatorio(alcunha_raw) else alcunha_raw
+    if alcunha_final and not nome_final.casefold().endswith(alcunha_final.casefold()):
+        nome_exibicao = f"{nome_final} {alcunha_final}"
+    else:
+        nome_exibicao = nome_final
+
     titulos_raw = str(payload.get("titulos") or "").strip()
     titulos_final = sortear_titulo_cc(classe_id, rng) if eh_aleatorio(titulos_raw) else titulos_raw
 
@@ -606,7 +616,8 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     ficha_montada: dict[str, Any] = {
         "sistema": "Castles & Crusades (1ª Edição Brasileira)",
         "cabecalho": {
-            "nome": nome_final,
+            "nome": nome_exibicao,
+            "alcunha": alcunha_final,
             "titulos": titulos_final,
             "jogador": str(payload.get("jogador") or "").strip(),
             "raca_id": raca_id,

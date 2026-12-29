@@ -6,7 +6,7 @@ import random
 from typing import Any
 
 from motor.motor_cc.atributos import SIGLAS_ATRIBUTOS
-from motor.motor_cc.dados import carregar_nomes_titulos, pool_nomes_cc
+from motor.motor_cc.dados import carregar_nomes_titulos, pool_alcunhas_cc, pool_nomes_cc
 
 _VALORES_ALEATORIO = {"aleatorio", "aleatoria"}
 
@@ -998,6 +998,13 @@ def sortear_nome_cc(classe_id: str = "", rng: random.Random | None = None) -> st
         while sobrenome.casefold() == primeiro.casefold():
             sobrenome = r.choice(sobrenomes)
     return f"{primeiro} {sobrenome}"
+
+
+def sortear_alcunha_cc(rng: random.Random | None = None) -> str:
+    """Sorteia uma alcunha exclusivamente de `alcunhas.neutro` em `dados/cc/nomes.json`."""
+    r = rng or random.SystemRandom()
+    alcunhas = pool_alcunhas_cc()
+    return r.choice(alcunhas) if alcunhas else "da Fronteira"
 
 
 def sortear_titulo_cc(classe_id: str, rng: random.Random | None = None) -> str:

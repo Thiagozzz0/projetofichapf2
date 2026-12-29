@@ -103,6 +103,12 @@
     return `${pNome || "Aldric"} ${pSobre || "da Fronteira"}`.trim();
   }
 
+  function sortearAlcunha(atual = "") {
+    const alcunhas = estado.opcoes?.banco_nomes?.alcunhas || [];
+    if (!alcunhas.length) return "";
+    return sortearSemRepetir(alcunhas, atual);
+  }
+
   function sortearTituloParaClasse(classeId, atual = "") {
     const titulos = filtrarEntradasIdentidadePorClasse("titulos", classeId);
     if (!titulos.length) return "";
@@ -697,6 +703,7 @@
 
     return {
       nome: (document.getElementById("cc-nome")?.value || "").trim(),
+      alcunha: (document.getElementById("cc-alcunha")?.value || "").trim(),
       titulos: (document.getElementById("cc-titulos")?.value || "").trim(),
       jogador: document.getElementById("cc-jogador")?.value || "",
       raca_id: estado.raca_id,
@@ -1541,6 +1548,7 @@
         if (el) el.value = v ?? "";
       };
       setVal("cc-nome", pl.nome);
+      setVal("cc-alcunha", pl.alcunha || ficha.cabecalho?.alcunha || "");
       setVal("cc-titulos", pl.titulos);
       estado.nomeEditadoManualmente = false;
       estado.tituloEditadoManualmente = false;
@@ -1628,9 +1636,11 @@
             rolsEnvio = Array.isArray(travado.rolagens) ? travado.rolagens : null;
           }
         }
+        const alcunhaProc = (document.getElementById("cc-proc-alcunha")?.value || "").trim();
         const body = tudoAleatorio
           ? {
               metodo_geracao: "aleatorio",
+              alcunha: alcunhaProc,
               papel: "qualquer",
               papel_classe: "aleatorio",
               classe_id: "aleatorio",
@@ -1644,6 +1654,7 @@
             }
           : {
               metodo_geracao: metodoEfetivo,
+              alcunha: alcunhaProc,
               ...(attrsEnvio
                 ? {
                     atributos_base: attrsEnvio,
@@ -2209,6 +2220,18 @@
       if (!inputTitulos) return;
       inputTitulos.value = sortearTituloParaClasse(estado.classe_id, inputTitulos.value);
       estado.tituloEditadoManualmente = false;
+    });
+
+    document.getElementById("btn-cc-sortear-alcunha")?.addEventListener("click", () => {
+      const inputAlcunha = document.getElementById("cc-alcunha");
+      if (!inputAlcunha) return;
+      inputAlcunha.value = sortearAlcunha(inputAlcunha.value);
+    });
+
+    document.getElementById("btn-cc-proc-sortear-alcunha")?.addEventListener("click", () => {
+      const inputAlcunha = document.getElementById("cc-proc-alcunha");
+      if (!inputAlcunha) return;
+      inputAlcunha.value = sortearAlcunha(inputAlcunha.value);
     });
 
     selClasse?.addEventListener("change", () => {

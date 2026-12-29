@@ -33,6 +33,7 @@ from motor.motor_cc.conceitos import (
     PRIORIDADE_ATRIBUTOS_CLASSE,
     formatar_resumo_conceito_cc,
     obter_papel_classe,
+    sortear_alcunha_cc,
     sortear_nome_cc,
     sortear_titulo_cc,
 )
@@ -1014,6 +1015,10 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
     if not nome or eh_aleatorio(nome):
         nome = sortear_nome_cc(classe_id, rng)
 
+    alcunha = str(dados_in.get("alcunha") or "").strip()
+    if eh_aleatorio(alcunha):
+        alcunha = sortear_alcunha_cc(rng)
+
     titulos = str(dados_in.get("titulos") or "").strip()
     if not titulos or eh_aleatorio(titulos):
         titulos = sortear_titulo_cc(classe_id, rng)
@@ -1136,6 +1141,7 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
 
     payload_geracao: dict[str, Any] = {
         "nome": nome,
+        "alcunha": alcunha,
         "titulos": titulos,
         "jogador": str(dados_in.get("jogador") or "").strip(),
         "raca_id": raca_id,

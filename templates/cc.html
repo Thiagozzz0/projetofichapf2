@@ -103,6 +103,13 @@
             <label for="cc-proc-nivel">Nível</label>
             <select id="cc-proc-nivel"></select>
           </div>
+          <div class="cc-campo cc-proc-col-alcunha">
+            <label for="cc-proc-alcunha">Gerador de Alcunha (opcional)</label>
+            <div class="cc-input-com-dado">
+              <input type="text" id="cc-proc-alcunha" value="" placeholder="Opcional — clique em 🎲 para gerar">
+              <button type="button" id="btn-cc-proc-sortear-alcunha" class="cc-btn cc-btn-secundario cc-btn-dado-inline" title="Sortear alcunha" aria-label="Sortear nova alcunha">🎲</button>
+            </div>
+          </div>
         </div>
 
         <details class="cc-proc-avancado">
@@ -227,12 +234,19 @@
               </span>
             </button>
             <div id="cc-corpo-raca-classe" class="cc-etapa-corpo oculto">
-              <div class="cc-grid-3" style="margin-bottom: 12px">
+              <div class="cc-grid-2" style="margin-bottom: 12px">
                 <div class="cc-campo">
                   <label for="cc-nome">Nome do Personagem</label>
                   <div class="cc-input-com-dado">
                     <input type="text" id="cc-nome" value="" placeholder="Ex.: Aldric de Castelhano">
                     <button type="button" id="btn-cc-sortear-nome" class="cc-btn cc-btn-secundario cc-btn-dado-inline" title="Sortear nome para a classe" aria-label="Sortear novo nome">🎲</button>
+                  </div>
+                </div>
+                <div class="cc-campo">
+                  <label for="cc-alcunha">Gerador de Alcunha</label>
+                  <div class="cc-input-com-dado">
+                    <input type="text" id="cc-alcunha" value="" placeholder="Opcional (ex.: Barba-de-Ferro)">
+                    <button type="button" id="btn-cc-sortear-alcunha" class="cc-btn cc-btn-secundario cc-btn-dado-inline" title="Sortear alcunha" aria-label="Sortear nova alcunha">🎲</button>
                   </div>
                 </div>
                 <div class="cc-campo">
