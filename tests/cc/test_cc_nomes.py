@@ -153,7 +153,7 @@ class TestCCNomesTitulos(unittest.TestCase):
         self.assertIn("banco_nomes", op)
         self.assertGreaterEqual(len(op["banco_nomes"].get("primeiros", [])), 2000)
         self.assertGreaterEqual(len(op["banco_nomes"].get("sobrenomes", [])), 2000)
-        self.assertGreaterEqual(len(op["banco_nomes"].get("alcunhas", [])), 348)
+        self.assertGreaterEqual(len(op["banco_nomes"].get("alcunhas", [])), 398)
 
         resp_html = self.client.get("/cc")
         self.assertEqual(resp_html.status_code, 200)
@@ -178,7 +178,7 @@ class TestCCNomesTitulos(unittest.TestCase):
                 vistos.add(limpo.casefold())
                 esperadas_neutro.append(limpo)
 
-        self.assertEqual(len(alcunhas), 348)
+        self.assertEqual(len(alcunhas), 398)
         self.assertEqual(list(alcunhas), esperadas_neutro)
         for esperado in (
             "Açoitador(a) das Tribos",
