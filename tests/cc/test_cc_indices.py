@@ -113,6 +113,7 @@ class TestCCIndicesConsulta(unittest.TestCase):
 
         self.assertIn('id="btn-cc-indice-equipamentos"', html)
         self.assertIn('id="btn-cc-indices-toggle-mobile"', html)
+        self.assertIn("cc-icone-romano-i", html)
         self.assertIn('id="cc-indices-dock-itens"', html)
         self.assertIn('id="cc-modal-indice-equipamentos"', html)
         self.assertIn('id="cc-indice-equip-cats"', html)

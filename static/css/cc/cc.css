@@ -2474,6 +2474,17 @@ html[data-theme="dark"] .cc-ico-mochila-img {
     gap: 8px;
     font-size: 0.76rem;
   }
+
+  .cc-indices-toggle-mobile {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    outline-offset: -4px;
+  }
 }
 
 @media (max-width: 480px) {
@@ -2482,6 +2493,10 @@ html[data-theme="dark"] .cc-ico-mochila-img {
     padding: 8px 10px;
     font-size: 0.68rem;
     gap: 5px;
+  }
+
+  .cc-indices-toggle-mobile {
+    padding: 0;
   }
 }
 
