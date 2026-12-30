@@ -200,10 +200,11 @@
     popup.hidden = false;
     popup.classList.remove("oculto");
     corpoEl.scrollTop = 0;
+    window.CCApp.navegacao?.empilharCamada("popup_equipamento", _fecharPopupEquipamentoDOM);
     document.getElementById("btn-cc-popup-equip-voltar")?.focus();
   }
 
-  function voltarParaIndiceEquipamentos() {
+  function _fecharPopupEquipamentoDOM() {
     const popup = document.getElementById("cc-popup-equipamento-detalhe");
     if (!popup) return;
     popup.classList.add("oculto");
@@ -213,6 +214,14 @@
     if (ultima) {
       const btn = document.querySelector(`#cc-indice-equip-lista [data-ind-equip-chave="${CSS.escape(ultima)}"]`);
       btn?.focus();
+    }
+  }
+
+  function voltarParaIndiceEquipamentos() {
+    if (window.CCApp.navegacao) {
+      window.CCApp.navegacao.fecharCamada("popup_equipamento", _fecharPopupEquipamentoDOM);
+    } else {
+      _fecharPopupEquipamentoDOM();
     }
   }
 
@@ -241,14 +250,15 @@
     modal.hidden = false;
     modal.classList.remove("oculto");
     document.body.style.overflow = "hidden";
+    window.CCApp.navegacao?.empilharCamada("indice_equipamentos", _fecharIndiceEquipamentosDOM);
 
     await garantirCatalogoEquipamentos();
     renderizarListaEquipamentos();
     document.getElementById("cc-indice-equip-busca")?.focus();
   }
 
-  function fecharIndiceEquipamentos() {
-    voltarParaIndiceEquipamentos();
+  function _fecharIndiceEquipamentosDOM() {
+    _fecharPopupEquipamentoDOM();
     const modal = document.getElementById("cc-modal-indice-equipamentos");
     if (!modal) return;
     modal.classList.add("oculto");
@@ -264,6 +274,14 @@
     });
     if (!outrosAbertos) {
       document.body.style.overflow = "";
+    }
+  }
+
+  function fecharIndiceEquipamentos() {
+    if (window.CCApp.navegacao) {
+      window.CCApp.navegacao.fecharCamada("indice_equipamentos", _fecharIndiceEquipamentosDOM);
+    } else {
+      _fecharIndiceEquipamentosDOM();
     }
   }
 

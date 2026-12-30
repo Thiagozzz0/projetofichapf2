@@ -243,10 +243,11 @@
     popup.hidden = false;
     popup.classList.remove("oculto");
     corpoEl.scrollTop = 0;
+    window.CCApp.navegacao?.empilharCamada("popup_classe", _fecharPopupClasseDOM);
     document.getElementById("btn-cc-popup-classe-voltar")?.focus();
   }
 
-  function voltarParaIndiceClasses() {
+  function _fecharPopupClasseDOM() {
     const popup = document.getElementById("cc-popup-classe-detalhe");
     if (!popup) return;
     popup.classList.add("oculto");
@@ -256,6 +257,14 @@
     if (ultimoId) {
       const btn = document.querySelector(`#cc-indice-classes-lista [data-ind-cls-id="${CSS.escape(ultimoId)}"]`);
       btn?.focus();
+    }
+  }
+
+  function voltarParaIndiceClasses() {
+    if (window.CCApp.navegacao) {
+      window.CCApp.navegacao.fecharCamada("popup_classe", _fecharPopupClasseDOM);
+    } else {
+      _fecharPopupClasseDOM();
     }
   }
 
@@ -284,14 +293,15 @@
     modal.hidden = false;
     modal.classList.remove("oculto");
     document.body.style.overflow = "hidden";
+    window.CCApp.navegacao?.empilharCamada("indice_classes", _fecharIndiceClassesDOM);
 
     await garantirCatalogoClasses();
     renderizarListaClasses();
     document.getElementById("cc-indice-classes-busca")?.focus();
   }
 
-  function fecharIndiceClasses() {
-    voltarParaIndiceClasses();
+  function _fecharIndiceClassesDOM() {
+    _fecharPopupClasseDOM();
     const modal = document.getElementById("cc-modal-indice-classes");
     if (!modal) return;
     modal.classList.add("oculto");
@@ -300,6 +310,14 @@
     const indiceMagias = document.getElementById("cc-modal-indice-magias");
     if ((!grimorio || grimorio.hidden) && (!indiceMagias || indiceMagias.hidden)) {
       document.body.style.overflow = "";
+    }
+  }
+
+  function fecharIndiceClasses() {
+    if (window.CCApp.navegacao) {
+      window.CCApp.navegacao.fecharCamada("indice_classes", _fecharIndiceClassesDOM);
+    } else {
+      _fecharIndiceClassesDOM();
     }
   }
 

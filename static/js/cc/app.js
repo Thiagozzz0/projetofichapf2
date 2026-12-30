@@ -1199,11 +1199,28 @@
     renderizarControlesModoClasseProcedural();
 
     function alternarAbaCriacao(aba, opcoes = {}) {
-      const modo = aba === "procedural" ? "procedural" : "manual";
-      const rolar = opcoes.rolar !== false;
       const painelMontador = document.querySelector(".cc-painel-montador");
       const formManual = document.getElementById("form-cc-gerador");
       const painelProc = document.getElementById("cc-painel-procedural");
+
+      if (aba === null || aba === undefined || aba === "") {
+        if (painelMontador) {
+          painelMontador.classList.remove("cc-modo-selecionado");
+        }
+        document.querySelectorAll("[data-cc-aba]").forEach((btn) => {
+          btn.classList.remove("ativo");
+          btn.setAttribute("aria-selected", "false");
+        });
+        if (formManual) formManual.classList.add("oculto");
+        if (painelProc) painelProc.classList.add("oculto");
+        if (opcoes.registrarHistorico !== false) {
+          window.CCApp.navegacao?.registrarAba(null);
+        }
+        return;
+      }
+
+      const modo = aba === "procedural" ? "procedural" : "manual";
+      const rolar = opcoes.rolar !== false;
 
       if (painelMontador) {
         painelMontador.classList.add("cc-modo-selecionado");
@@ -1223,6 +1240,10 @@
         }
       }
 
+      if (opcoes.registrarHistorico !== false) {
+        window.CCApp.navegacao?.registrarAba(modo);
+      }
+
       const alvo = modo === "procedural" ? painelProc : formManual;
       if (rolar && alvo) {
         requestAnimationFrame(() => {
@@ -1230,6 +1251,10 @@
         });
       }
     }
+
+    window.CCApp.navegacao?.definirHandlerAba((aba, opts) => {
+      alternarAbaCriacao(aba, opts);
+    });
 
     document.querySelectorAll("[data-cc-aba]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2064,15 +2089,24 @@
 
       modal.hidden = false;
       modal.classList.remove("oculto");
+      window.CCApp.navegacao?.empilharCamada("modal_especializacao", _fecharModalEspecializacaoDOM);
       buscaEl?.focus();
     }
 
-    function fecharModalEspecializacao() {
+    function _fecharModalEspecializacaoDOM() {
       const modal = document.getElementById("cc-modal-especializacao");
       if (!modal) return;
       modal.classList.add("oculto");
       modal.hidden = true;
       _espModalContexto = null;
+    }
+
+    function fecharModalEspecializacao() {
+      if (window.CCApp.navegacao) {
+        window.CCApp.navegacao.fecharCamada("modal_especializacao", _fecharModalEspecializacaoDOM);
+      } else {
+        _fecharModalEspecializacaoDOM();
+      }
     }
 
     function abrirModalEscolhasEpicasNivel(opcoes = {}) {
@@ -2158,16 +2192,25 @@
 
       modal.hidden = false;
       modal.classList.remove("oculto");
+      window.CCApp.navegacao?.empilharCamada("modal_epico", _fecharModalEscolhasEpicasNivelDOM);
       const primeiroFoco = precisaNv15 ? selNv15 : precisaNv19Comb ? selNv19 : selNv20;
       primeiroFoco?.focus();
     }
 
-    function fecharModalEscolhasEpicasNivel() {
+    function _fecharModalEscolhasEpicasNivelDOM() {
       const modal = document.getElementById("cc-modal-epico-nivel");
       if (!modal) return;
       modal.classList.add("oculto");
       modal.hidden = true;
       _epicoModalContexto = null;
+    }
+
+    function fecharModalEscolhasEpicasNivel() {
+      if (window.CCApp.navegacao) {
+        window.CCApp.navegacao.fecharCamada("modal_epico", _fecharModalEscolhasEpicasNivelDOM);
+      } else {
+        _fecharModalEscolhasEpicasNivelDOM();
+      }
     }
 
     function maybeAbrirPopupEspecializacaoManual() {

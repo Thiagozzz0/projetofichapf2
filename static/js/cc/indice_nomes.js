@@ -146,10 +146,11 @@
     modal.hidden = false;
     modal.classList.remove("oculto");
     document.body.style.overflow = "hidden";
+    window.CCApp.navegacao?.empilharCamada("indice_nomes", _fecharIndiceNomesDOM);
     modal.querySelector("[data-ind-nome-tipo='masculino']")?.focus();
   }
 
-  function fecharIndiceNomes() {
+  function _fecharIndiceNomesDOM() {
     const modal = document.getElementById("cc-modal-indice-nomes");
     if (!modal) return;
     modal.classList.add("oculto");
@@ -166,6 +167,14 @@
     });
     if (!outrosAbertos) {
       document.body.style.overflow = "";
+    }
+  }
+
+  function fecharIndiceNomes() {
+    if (window.CCApp.navegacao) {
+      window.CCApp.navegacao.fecharCamada("indice_nomes", _fecharIndiceNomesDOM);
+    } else {
+      _fecharIndiceNomesDOM();
     }
   }
 

@@ -267,10 +267,11 @@
     popup.hidden = false;
     popup.classList.remove("oculto");
     corpoEl.scrollTop = 0;
+    window.CCApp.navegacao?.empilharCamada("popup_raca", _fecharPopupRacaDOM);
     document.getElementById("btn-cc-popup-raca-voltar")?.focus();
   }
 
-  function voltarParaIndiceRacas() {
+  function _fecharPopupRacaDOM() {
     const popup = document.getElementById("cc-popup-raca-detalhe");
     if (!popup) return;
     popup.classList.add("oculto");
@@ -280,6 +281,14 @@
     if (ultimoId) {
       const btn = document.querySelector(`#cc-indice-racas-lista [data-ind-raca-id="${CSS.escape(ultimoId)}"]`);
       btn?.focus();
+    }
+  }
+
+  function voltarParaIndiceRacas() {
+    if (window.CCApp.navegacao) {
+      window.CCApp.navegacao.fecharCamada("popup_raca", _fecharPopupRacaDOM);
+    } else {
+      _fecharPopupRacaDOM();
     }
   }
 
@@ -308,14 +317,15 @@
     modal.hidden = false;
     modal.classList.remove("oculto");
     document.body.style.overflow = "hidden";
+    window.CCApp.navegacao?.empilharCamada("indice_racas", _fecharIndiceRacasDOM);
 
     await garantirCatalogoRacas();
     renderizarListaRacas();
     document.getElementById("cc-indice-racas-busca")?.focus();
   }
 
-  function fecharIndiceRacas() {
-    voltarParaIndiceRacas();
+  function _fecharIndiceRacasDOM() {
+    _fecharPopupRacaDOM();
     const modal = document.getElementById("cc-modal-indice-racas");
     if (!modal) return;
     modal.classList.add("oculto");
@@ -330,6 +340,14 @@
     });
     if (!outrosAbertos) {
       document.body.style.overflow = "";
+    }
+  }
+
+  function fecharIndiceRacas() {
+    if (window.CCApp.navegacao) {
+      window.CCApp.navegacao.fecharCamada("indice_racas", _fecharIndiceRacasDOM);
+    } else {
+      _fecharIndiceRacasDOM();
     }
   }
 

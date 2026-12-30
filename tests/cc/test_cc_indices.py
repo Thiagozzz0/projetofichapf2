@@ -166,6 +166,30 @@ class TestCCIndicesConsulta(unittest.TestCase):
         self.assertIn("ajustarPosicaoDockMobile", js)
         self.assertIn("--cc-dock-offset", js)
 
+    def test_navegacao_historico_mobile_cc(self) -> None:
+        """GET /cc deve carregar js/cc/navegacao.js após estado.js e antes dos módulos de índice/grimório/app."""
+        from pathlib import Path
+
+        resp = self.client.get("/cc")
+        self.assertEqual(resp.status_code, 200)
+        html = resp.get_data(as_text=True)
+
+        pos_estado = html.find("js/cc/estado.js")
+        pos_nav = html.find("js/cc/navegacao.js")
+        pos_grimorio = html.find("js/cc/grimorio.js")
+        pos_indice_magias = html.find("js/cc/indice_magias.js")
+        pos_app = html.find("js/cc/app.js")
+
+        self.assertGreater(pos_estado, -1)
+        self.assertGreater(pos_nav, pos_estado)
+        self.assertGreater(pos_grimorio, pos_nav)
+        self.assertGreater(pos_indice_magias, pos_nav)
+        self.assertGreater(pos_app, pos_nav)
+
+        nav_js = Path("static/js/cc/navegacao.js").read_text(encoding="utf-8")
+        for gancho in ("popstate", "pushState", "empilharCamada", "fecharCamada", "registrarAba"):
+            self.assertIn(gancho, nav_js)
+
 
 if __name__ == "__main__":
     unittest.main()

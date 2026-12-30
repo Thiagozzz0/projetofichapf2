@@ -250,10 +250,11 @@
     popup.hidden = false;
     popup.classList.remove("oculto");
     corpoEl.scrollTop = 0;
+    window.CCApp.navegacao?.empilharCamada("popup_magia", _fecharPopupMagiaDOM);
     document.getElementById("btn-cc-popup-magia-voltar")?.focus();
   }
 
-  function voltarParaIndice() {
+  function _fecharPopupMagiaDOM() {
     const popup = document.getElementById("cc-popup-magia-detalhe");
     if (!popup) return;
     popup.classList.add("oculto");
@@ -263,6 +264,14 @@
     if (ultimoId) {
       const btn = document.querySelector(`#cc-indice-lista [data-ind-magia-id="${CSS.escape(ultimoId)}"]`);
       btn?.focus();
+    }
+  }
+
+  function voltarParaIndice() {
+    if (window.CCApp.navegacao) {
+      window.CCApp.navegacao.fecharCamada("popup_magia", _fecharPopupMagiaDOM);
+    } else {
+      _fecharPopupMagiaDOM();
     }
   }
 
@@ -298,14 +307,15 @@
     modal.hidden = false;
     modal.classList.remove("oculto");
     document.body.style.overflow = "hidden";
+    window.CCApp.navegacao?.empilharCamada("indice_magias", _fecharIndiceMagiasDOM);
 
     await garantirCatalogo();
     renderizarListaIndice();
     document.getElementById("cc-indice-busca")?.focus();
   }
 
-  function fecharIndiceMagias() {
-    voltarParaIndice();
+  function _fecharIndiceMagiasDOM() {
+    _fecharPopupMagiaDOM();
     const modal = document.getElementById("cc-modal-indice-magias");
     if (!modal) return;
     modal.classList.add("oculto");
@@ -313,6 +323,14 @@
     const grimorio = document.getElementById("cc-modal-grimorio");
     if (!grimorio || grimorio.hidden) {
       document.body.style.overflow = "";
+    }
+  }
+
+  function fecharIndiceMagias() {
+    if (window.CCApp.navegacao) {
+      window.CCApp.navegacao.fecharCamada("indice_magias", _fecharIndiceMagiasDOM);
+    } else {
+      _fecharIndiceMagiasDOM();
     }
   }
 

@@ -699,18 +699,27 @@
     modal.hidden = false;
     modal.classList.remove("oculto");
     document.body.style.overflow = "hidden";
+    window.CCApp.navegacao?.empilharCamada("grimorio", _fecharGrimorioDOM);
 
     await garantirCatalogo();
     renderizarGrimorio();
     document.getElementById("cc-grimorio-busca")?.focus();
   }
 
-  function fecharGrimorio() {
+  function _fecharGrimorioDOM() {
     const modal = document.getElementById("cc-modal-grimorio");
     if (!modal) return;
     modal.classList.add("oculto");
     modal.hidden = true;
     document.body.style.overflow = "";
+  }
+
+  function fecharGrimorio() {
+    if (window.CCApp.navegacao) {
+      window.CCApp.navegacao.fecharCamada("grimorio", _fecharGrimorioDOM);
+    } else {
+      _fecharGrimorioDOM();
+    }
   }
 
   function inicializarEventosGrimorio() {
