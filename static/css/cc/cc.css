@@ -2476,14 +2476,15 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 
   .cc-indices-toggle-mobile {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
     padding: 0;
     justify-content: center;
     gap: 0;
-    outline-offset: -4px;
+    outline-offset: -3px;
+    box-shadow: 2px 2px 0 rgba(17, 17, 17, 0.22);
   }
 }
 
