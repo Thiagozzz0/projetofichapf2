@@ -89,7 +89,8 @@ def exportar_ficha_cc_txt_pdf(ficha: dict[str, Any]) -> bytes:
                 raca_sub = cab["raca_nome"]
                 if cab.get("linhagem_meio_elfo"):
                     raca_sub += f" ({cab['linhagem_meio_elfo'].capitalize()})"
-                tit = f" - {cab['titulos']}" if cab.get("titulos") else ""
+                alc = str(cab.get("alcunha") or "").strip()
+                tit = f" - {alc}" if alc and not str(cab.get("nome") or "").casefold().endswith(alc.casefold()) else ""
                 jog = f" | Jogador: {cab['jogador']}" if cab.get("jogador") else ""
                 inserir_texto_alinhado(
                     page,

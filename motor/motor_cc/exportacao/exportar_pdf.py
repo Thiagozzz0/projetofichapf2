@@ -445,7 +445,7 @@ def exportar_ficha_cc_pdf(ficha: dict[str, Any]) -> bytes:
         disp_curta = cab["disposicao_nome"].split(" ou ")[0]
         valores_cab = {
             "nome": cab["nome"],
-            "titulos": cab.get("titulos") or "",
+            "titulos": cab.get("alcunha") or "",
             "raca": raca_txt,
             "classe": cab["classe_nome"],
             "nivel": formatar_nivel_cabecalho_cc(cab, compacto=True),

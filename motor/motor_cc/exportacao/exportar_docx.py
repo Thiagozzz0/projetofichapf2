@@ -217,7 +217,7 @@ def _montar_document_xml(ficha: dict[str, Any]) -> str:
     if cab.get("movimento_base_m") and float(cab["movimento_m"]) < float(cab["movimento_base_m"]):
         mov_txt += f" (base {fmt_movimento(cab['movimento_base_m'])} — {eq['sobrecarga']['categoria_nome']})"
     info_geral = [
-        ["Método de Atributos", cab["rotulo_metodo"], "Títulos", cab.get("titulos") or "—"],
+        ["Método de Atributos", cab["rotulo_metodo"], "Alcunha", cab.get("alcunha") or "—"],
         ["Estilo de HP", cab.get("rotulo_pv") or "—", "Classe / Nível", f"{cab['classe_nome']} — Nv. {nivel_comp}"],
         ["Disposição", cab["disposicao_nome"], "Idiomas", ", ".join(cab.get("idiomas", [])) or "Comum"],
         ["Movimento", mov_txt, "Exp / Próx", f"{cab['exp']} / {prox}"],

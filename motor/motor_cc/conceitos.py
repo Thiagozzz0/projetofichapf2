@@ -980,11 +980,6 @@ def listar_sobrenomes_por_classe(classe_id: str) -> list[str]:
     return _filtrar_entradas_classe("sobrenomes", classe_id)
 
 
-def listar_titulos_por_classe(classe_id: str) -> list[str]:
-    """Retorna os títulos vinculados à classe informada."""
-    return _filtrar_entradas_classe("titulos", classe_id)
-
-
 def sortear_nome_cc(classe_id: str = "", rng: random.Random | None = None) -> str:
     """Sorteia nome + sobrenome aleatórios do pool completo `dados/cc/nomes.json`."""
     _ = classe_id
@@ -1007,17 +1002,10 @@ def sortear_alcunha_cc(rng: random.Random | None = None) -> str:
     return r.choice(alcunhas) if alcunhas else "da Fronteira"
 
 
-def sortear_titulo_cc(classe_id: str, rng: random.Random | None = None) -> str:
-    """Sorteia um título temático para a classe informada."""
+def sortear_identidade_cc(classe_id: str = "", rng: random.Random | None = None) -> tuple[str, str]:
+    """Sorteia `(nome_completo, alcunha)` usando os pools compartilhados de `dados/cc/nomes.json`."""
     r = rng or random.SystemRandom()
-    titulos = listar_titulos_por_classe(classe_id)
-    return r.choice(titulos) if titulos else "Aventureiro da Fronteira"
-
-
-def sortear_identidade_cc(classe_id: str, rng: random.Random | None = None) -> tuple[str, str]:
-    """Sorteia `(nome_completo, titulo)` temáticos para a classe informada."""
-    r = rng or random.SystemRandom()
-    return sortear_nome_cc(classe_id, r), sortear_titulo_cc(classe_id, r)
+    return sortear_nome_cc(classe_id, r), sortear_alcunha_cc(r)
 
 _CLASSES_TIPICAS_MAPA: dict[str, str] = {
     "bárbaro": "barbaro",

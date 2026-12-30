@@ -26,7 +26,6 @@ class TestCCApiExportacao(unittest.TestCase):
     def _payload_marcial(self) -> dict:
         return {
             "nome": "Sir Roland",
-            "titulos": "Campeão da Fronteira",
             "jogador": "Thiago",
             "raca_id": "humano",
             "classe_id": "combatente",
@@ -54,7 +53,7 @@ class TestCCApiExportacao(unittest.TestCase):
     def _payload_conjurador_alto(self) -> dict:
         return {
             "nome": "Alatar",
-            "titulos": "Mestre das Runas",
+            "alcunha": "Mestre(a) das Runas Arcanas",
             "raca_id": "elfo",
             "classe_id": "mago",
             "nivel": 9,

@@ -38,7 +38,7 @@ def exportar_ficha_cc_txt(ficha: dict[str, Any]) -> str:
     linhas.append("CASTLES & CRUSADES (1ª Edição Brasileira) — FICHA DE PERSONAGEM")
     linhas.append(sep)
     linhas.append(f"Método de Atributos: {cab['rotulo_metodo']} | Estilo de HP: {cab.get('rotulo_pv') or '—'}")
-    linhas.append(f"Nome: {cab['nome']} | Títulos: {cab.get('titulos') or '—'}")
+    linhas.append(f"Nome: {cab['nome']} | Alcunha: {cab.get('alcunha') or '—'}")
     if cab.get("jogador"):
         linhas.append(f"Jogador: {cab['jogador']}")
     raca_txt = cab["raca_nome"]

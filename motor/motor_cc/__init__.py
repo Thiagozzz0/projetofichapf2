@@ -6,7 +6,6 @@ from motor.motor_cc.conceitos import (
     sortear_alcunha_cc,
     sortear_identidade_cc,
     sortear_nome_cc,
-    sortear_titulo_cc,
 )
 from motor.motor_cc.exportacao import (
     exportar_ficha_cc_docx,
@@ -47,6 +46,5 @@ __all__ = [
     "sortear_alcunha_cc",
     "sortear_identidade_cc",
     "sortear_nome_cc",
-    "sortear_titulo_cc",
     "subir_nivel_ficha_cc",
 ]

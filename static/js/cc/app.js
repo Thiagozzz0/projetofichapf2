@@ -109,22 +109,11 @@
     return sortearSemRepetir(alcunhas, atual);
   }
 
-  function sortearTituloParaClasse(classeId, atual = "") {
-    const titulos = filtrarEntradasIdentidadePorClasse("titulos", classeId);
-    if (!titulos.length) return "";
-    return sortearSemRepetir(titulos, atual);
-  }
-
-  function aplicarIdentidadeAleatoriaParaClasse(classeId, { forcarNome = false, forcarTitulo = false } = {}) {
+  function aplicarIdentidadeAleatoriaParaClasse(classeId, { forcarNome = false } = {}) {
     const inputNome = document.getElementById("cc-nome");
-    const inputTitulos = document.getElementById("cc-titulos");
     if (inputNome && (forcarNome || !estado.nomeEditadoManualmente)) {
       inputNome.value = sortearNomeParaClasse(classeId, forcarNome ? inputNome.value : "");
       if (forcarNome) estado.nomeEditadoManualmente = false;
-    }
-    if (inputTitulos && (forcarTitulo || !estado.tituloEditadoManualmente)) {
-      inputTitulos.value = sortearTituloParaClasse(classeId, forcarTitulo ? inputTitulos.value : "");
-      if (forcarTitulo) estado.tituloEditadoManualmente = false;
     }
   }
 
@@ -704,7 +693,6 @@
     return {
       nome: (document.getElementById("cc-nome")?.value || "").trim(),
       alcunha: (document.getElementById("cc-alcunha")?.value || "").trim(),
-      titulos: (document.getElementById("cc-titulos")?.value || "").trim(),
       jogador: document.getElementById("cc-jogador")?.value || "",
       raca_id: estado.raca_id,
       linhagem_meio_elfo: estado.raca_id === "meio_elfo" ? estado.linhagem_meio_elfo : null,
@@ -1574,9 +1562,7 @@
       };
       setVal("cc-nome", pl.nome);
       setVal("cc-alcunha", pl.alcunha || ficha.cabecalho?.alcunha || "");
-      setVal("cc-titulos", pl.titulos);
       estado.nomeEditadoManualmente = false;
-      estado.tituloEditadoManualmente = false;
       setVal("cc-raca", estado.raca_id);
       setVal("cc-classe", estado.classe_id);
       setVal("cc-nivel", estado.nivel);
@@ -2247,22 +2233,11 @@
       estado.nomeEditadoManualmente = true;
     });
 
-    document.getElementById("cc-titulos")?.addEventListener("input", () => {
-      estado.tituloEditadoManualmente = true;
-    });
-
     document.getElementById("btn-cc-sortear-nome")?.addEventListener("click", () => {
       const inputNome = document.getElementById("cc-nome");
       if (!inputNome) return;
       inputNome.value = sortearNomeParaClasse(estado.classe_id, inputNome.value);
       estado.nomeEditadoManualmente = false;
-    });
-
-    document.getElementById("btn-cc-sortear-titulo")?.addEventListener("click", () => {
-      const inputTitulos = document.getElementById("cc-titulos");
-      if (!inputTitulos) return;
-      inputTitulos.value = sortearTituloParaClasse(estado.classe_id, inputTitulos.value);
-      estado.tituloEditadoManualmente = false;
     });
 
     document.getElementById("btn-cc-sortear-alcunha")?.addEventListener("click", () => {
@@ -2284,7 +2259,7 @@
       estado.feiticos_por_classe = {};
       limparOuroRoladoSeClasseMudou();
       atualizarTudoPorClasseOuRaca();
-      aplicarIdentidadeAleatoriaParaClasse(estado.classe_id, { forcarNome: false, forcarTitulo: false });
+      aplicarIdentidadeAleatoriaParaClasse(estado.classe_id, { forcarNome: false });
       maybeAbrirPopupEspecializacaoManual();
     });
 
@@ -2626,7 +2601,7 @@
     });
 
     // Renderizações iniciais
-    aplicarIdentidadeAleatoriaParaClasse(estado.classe_id, { forcarNome: true, forcarTitulo: true });
+    aplicarIdentidadeAleatoriaParaClasse(estado.classe_id, { forcarNome: true });
     atributosUI.renderizarMetodosAtributos();
     renderizarControlesModoClasse();
     renderizarPrimariosSIEGE();

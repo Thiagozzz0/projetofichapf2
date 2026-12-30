@@ -460,7 +460,7 @@
       <div class="cc-ficha-header">
         <div>
           <h2>${escapeHtml(cab.nome)}</h2>
-          <div class="cc-nota">${escapeHtml(cab.titulos || "Aventureiro de Castles & Crusades")}${cab.jogador ? ` • Jogador: ${escapeHtml(cab.jogador)}` : ""}</div>
+          <div class="cc-nota">${escapeHtml(cab.alcunha || "Aventureiro de Castles & Crusades")}${cab.jogador ? ` • Jogador: ${escapeHtml(cab.jogador)}` : ""}</div>
         </div>
         <div class="cc-ficha-selos">
           <span class="cc-metodo-pill">${escapeHtml(cab.rotulo_metodo)}</span>

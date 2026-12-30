@@ -35,7 +35,6 @@ from motor.motor_cc.conceitos import (
     obter_papel_classe,
     sortear_alcunha_cc,
     sortear_nome_cc,
-    sortear_titulo_cc,
 )
 from motor.motor_cc.dados import (
     carregar_listas_magias,
@@ -1019,10 +1018,6 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
     if eh_aleatorio(alcunha):
         alcunha = sortear_alcunha_cc(rng)
 
-    titulos = str(dados_in.get("titulos") or "").strip()
-    if not titulos or eh_aleatorio(titulos):
-        titulos = sortear_titulo_cc(classe_id, rng)
-
     disposicao_id = escolher_disposicao_cc(classe_id, disp_forcada, rng, classes_ids=classes_ids)
 
     # 3. Primários livres coerentes com a prioridade da classe e obrigatórios do modo
@@ -1142,7 +1137,6 @@ def gerar_personagem_procedural_cc(payload: dict[str, Any] | None = None) -> dic
     payload_geracao: dict[str, Any] = {
         "nome": nome,
         "alcunha": alcunha,
-        "titulos": titulos,
         "jogador": str(dados_in.get("jogador") or "").strip(),
         "raca_id": raca_id,
         "linhagem_meio_elfo": linhagem_meio_elfo,

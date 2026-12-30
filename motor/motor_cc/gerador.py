@@ -49,7 +49,6 @@ from motor.motor_cc.conceitos import (
     obter_papel_classe,
     sortear_alcunha_cc,
     sortear_nome_cc,
-    sortear_titulo_cc,
 )
 from motor.motor_cc.equipamentos import (
     IDS_CORPO_CINTO,
@@ -581,9 +580,6 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
     else:
         nome_exibicao = nome_final
 
-    titulos_raw = str(payload.get("titulos") or "").strip()
-    titulos_final = sortear_titulo_cc(classe_id, rng) if eh_aleatorio(titulos_raw) else titulos_raw
-
     idiomas = _resolver_idiomas(
         raca=raca,
         classes_ids=classes_ids,
@@ -618,7 +614,6 @@ def gerar_ficha_cc(payload: dict[str, Any]) -> dict[str, Any]:
         "cabecalho": {
             "nome": nome_exibicao,
             "alcunha": alcunha_final,
-            "titulos": titulos_final,
             "jogador": str(payload.get("jogador") or "").strip(),
             "raca_id": raca_id,
             "raca_nome": raca["nome"],
