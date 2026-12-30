@@ -445,12 +445,17 @@ html[data-theme="dark"] .cc-ico-mochila-img {
 
 @media (max-width: 640px) {
   .cc-ficha-pronta {
-    padding: 14px 12px;
+    padding: 10px 9px;
     outline: none;
   }
 
   .cc-ficha-header h2 {
-    font-size: 1.3rem;
+    font-size: 1.08rem;
+    line-height: 1.2;
+  }
+
+  .cc-ficha-subtitulo {
+    font-size: 0.82rem;
   }
 
   .cc-ficha-selos {
@@ -494,18 +499,19 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 
   .cc-secao-box {
-    padding: 0 10px 10px;
+    padding: 0 8px 8px;
   }
 
   .cc-secao-box h3 {
-    margin: 0 -10px 10px;
-    font-size: 0.84rem;
+    margin: 0 -8px 8px;
+    padding: 5px 8px;
+    font-size: 0.78rem;
   }
 
   .cc-tabela th,
   .cc-tabela td {
-    padding: 7px 6px;
-    font-size: 0.86rem;
+    padding: 5px 5px;
+    font-size: 0.8rem;
     overflow-wrap: anywhere;
   }
 

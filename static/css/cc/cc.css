@@ -1730,13 +1730,19 @@ html[data-theme="dark"] .cc-ico-mochila-img {
    Otimização Mobile-First (Celulares <= 640px)
    ========================================================= */
 @media (max-width: 640px) {
+  body.cc-page,
+  body.ccm-page {
+    font-size: 15px;
+    line-height: 1.38;
+  }
+
   .cc-topbar {
-    padding: 7px 10px;
+    padding: 6px 8px;
   }
 
   .cc-logo {
-    width: 32px;
-    height: 32px;
+    width: 28px;
+    height: 28px;
   }
 
   .cc-marca {
@@ -1745,8 +1751,8 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 
   .cc-marca h1 {
-    font-size: 0.94rem;
-    line-height: 1.2;
+    font-size: 0.85rem;
+    line-height: 1.18;
   }
 
   .cc-marca p {
@@ -1761,38 +1767,61 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 
   .cc-topbar-acoes .btn-tema {
-    min-height: 36px;
-    font-size: 0.68rem;
-    padding: 4px 6px;
+    min-height: 34px;
+    font-size: 0.65rem;
+    padding: 3px 5px;
     text-align: center;
   }
 
   .cc-main {
-    margin: 10px auto 24px;
+    margin: 8px auto 20px;
     padding: 0 8px;
-    gap: 12px;
+    gap: 10px;
   }
 
   .cc-painel-montador {
-    padding: 12px 10px;
+    padding: 10px 8px;
     border-radius: 0;
     outline-offset: -4px;
   }
 
+  .cc-painel-cabecalho {
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .cc-painel-cabecalho h2 {
+    font-size: 1rem;
+    line-height: 1.22;
+  }
+
+  .cc-painel-procedural {
+    padding: 10px;
+  }
+
+  .cc-painel-procedural h3 {
+    font-size: 0.88rem;
+  }
+
+  .cc-etapas {
+    gap: 8px;
+  }
+
   .cc-etapa-header {
-    padding: 7px 10px;
+    padding: 6px 8px;
     gap: 6px;
+    min-height: 44px;
   }
 
   .cc-etapa-num {
-    width: 22px;
-    height: 22px;
-    font-size: 0.78rem;
+    width: 20px;
+    height: 20px;
+    font-size: 0.72rem;
   }
 
   .cc-etapa-titulo {
-    font-size: 0.82rem;
-    line-height: 1.2;
+    font-size: 0.78rem;
+    line-height: 1.18;
   }
 
   .cc-etapa-sub {
@@ -1806,7 +1835,22 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 
   .cc-etapa-corpo {
-    padding: 12px;
+    padding: 10px 8px;
+  }
+
+  .cc-metodo-card {
+    padding: 8px 10px;
+    min-height: 44px;
+  }
+
+  .cc-metodo-card strong {
+    font-size: 0.8rem;
+    margin-bottom: 2px;
+  }
+
+  .cc-metodo-card span {
+    font-size: 0.78rem;
+    line-height: 1.28;
   }
 
   /* Evita auto-zoom no iOS/Android e garante alvos de toque >= 44px */
@@ -1868,12 +1912,31 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 
   .cc-painel-montador:not(.cc-modo-selecionado) {
-    padding: 20px 14px;
+    padding: 14px 10px;
+  }
+
+  .cc-painel-montador:not(.cc-modo-selecionado) .cc-painel-cabecalho {
+    margin-bottom: 10px;
+  }
+
+  .cc-painel-montador:not(.cc-modo-selecionado) .cc-modo-tabs {
+    gap: 8px;
   }
 
   .cc-painel-montador:not(.cc-modo-selecionado) .cc-modo-tab {
-    min-height: 92px;
-    padding: 16px 14px;
+    min-height: 66px;
+    padding: 10px 12px;
+    gap: 3px;
+    outline-offset: -4px;
+  }
+
+  .cc-painel-montador:not(.cc-modo-selecionado) .cc-modo-tab strong {
+    font-size: 0.86rem;
+  }
+
+  .cc-painel-montador:not(.cc-modo-selecionado) .cc-modo-tab span {
+    font-size: 0.78rem;
+    line-height: 1.28;
   }
 
   .cc-painel-montador.cc-modo-selecionado .cc-painel-cabecalho {
@@ -1882,7 +1945,7 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 
   .cc-painel-montador.cc-modo-selecionado .cc-painel-cabecalho h2 {
-    font-size: 1rem;
+    font-size: 0.88rem;
   }
 
   .cc-painel-montador.cc-modo-selecionado .cc-painel-cabecalho .cc-nota {
@@ -1896,14 +1959,14 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 
   .cc-painel-montador.cc-modo-selecionado .cc-modo-tab {
-    min-height: 40px;
-    padding: 6px 8px;
+    min-height: 38px;
+    padding: 5px 6px;
     text-align: center;
     align-items: center;
   }
 
   .cc-painel-montador.cc-modo-selecionado .cc-modo-tab strong {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
   }
 
   .cc-painel-montador.cc-modo-selecionado .cc-modo-tab span {
@@ -2675,8 +2738,22 @@ html[data-theme="dark"] .cc-ico-mochila-img {
   }
 
   .cc-indice-modal-card > .cc-modal-header .cc-indice-modal-titulo-wrap h2 {
-    font-size: 0.88rem;
+    font-size: 0.82rem;
     line-height: 1.2;
+  }
+
+  .cc-indice-item {
+    padding: 8px 10px;
+    gap: 2px;
+  }
+
+  .cc-indice-item-titulo {
+    font-size: 0.88rem;
+  }
+
+  .cc-indice-item-resumo {
+    font-size: 0.78rem;
+    line-height: 1.28;
   }
 
   .cc-indice-modal-card > .cc-modal-header .cc-btn-mini {
