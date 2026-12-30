@@ -310,60 +310,26 @@
       }
     });
 
-    const SELETOR_OBSTACULOS =
-      ".cc-acoes-gerar, .cc-proc-acoes, .cc-ficha-acoes, .cc-ficha-topo-acoes, .cc-modo-tab, .cc-etapa-header, button, a.cc-btn, input, select, textarea";
     let ultimoOffset = 0;
     let rafAjuste = 0;
 
     function ajustarPosicaoDockMobile() {
       rafAjuste = 0;
-      if (window.innerWidth >= 1320) {
-        if (ultimoOffset !== 0) {
-          ultimoOffset = 0;
-          dock.style.setProperty("--cc-dock-offset", "0px");
-        }
-        return;
-      }
-
-      const btnRect = btnToggle.getBoundingClientRect();
-      if (btnRect.width === 0 || btnRect.height === 0) return;
-
-      const margem = 10;
-      const baseBottom = window.innerHeight - 14;
-      const baseTop = baseBottom - btnRect.height;
-      const baseLeft = btnRect.left;
-      const baseRight = btnRect.right;
-      const maxOffset = Math.max(0, Math.round(window.innerHeight * 0.42));
-
-      const candidatos = document.querySelectorAll(SELETOR_OBSTACULOS);
-      const rects = [];
-      for (let i = 0; i < candidatos.length; i += 1) {
-        const el = candidatos[i];
-        if (dock.contains(el) || el.closest(".cc-modal-backdrop")) continue;
-        if (el.hidden || el.getAttribute("aria-hidden") === "true") continue;
-        const rect = el.getBoundingClientRect();
-        if (rect.width <= 0 || rect.height <= 0) continue;
-        if (rect.bottom <= 0 || rect.top >= window.innerHeight) continue;
-        if (rect.right <= baseLeft - margem || rect.left >= baseRight + margem) continue;
-        rects.push(rect);
-      }
-
       let offset = 0;
-      for (let passada = 0; passada < 2; passada += 1) {
-        const dockTop = baseTop - offset;
-        const dockBottom = baseBottom - offset;
-        let novoOffset = offset;
-        for (let i = 0; i < rects.length; i += 1) {
-          const rect = rects[i];
-          if (dockTop - margem < rect.bottom && dockBottom + margem > rect.top) {
-            const necessario = baseBottom - (rect.top - margem);
-            if (necessario > novoOffset) {
-              novoOffset = Math.min(maxOffset, Math.ceil(necessario));
+
+      if (window.innerWidth < 1320) {
+        const formManual = document.getElementById("form-cc-gerador");
+        const manualVisivel = Boolean(formManual && !formManual.classList.contains("oculto"));
+        if (manualVisivel) {
+          const acoes = formManual.querySelector(".cc-acoes-gerar");
+          if (acoes) {
+            const estilo = window.getComputedStyle(acoes);
+            const rect = acoes.getBoundingClientRect();
+            if (estilo.position === "sticky" && rect.height > 0) {
+              offset = Math.max(0, Math.ceil(rect.height) - 4);
             }
           }
         }
-        if (novoOffset === offset) break;
-        offset = novoOffset;
       }
 
       if (offset !== ultimoOffset) {
@@ -377,22 +343,23 @@
       rafAjuste = window.requestAnimationFrame(ajustarPosicaoDockMobile);
     }
 
-    window.addEventListener("scroll", agendarAjusteDock, { passive: true });
     window.addEventListener("resize", agendarAjusteDock, { passive: true });
     window.addEventListener("orientationchange", agendarAjusteDock, { passive: true });
     document.addEventListener("click", agendarAjusteDock, { passive: true });
 
-    if (typeof MutationObserver === "function" && document.body) {
-      const obs = new MutationObserver((mutacoes) => {
-        const relevante = mutacoes.some((m) => !dock.contains(m.target));
-        if (relevante) agendarAjusteDock();
-      });
-      obs.observe(document.body, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["class", "hidden", "style"],
-      });
+    if (typeof MutationObserver === "function") {
+      const formManual = document.getElementById("form-cc-gerador");
+      const alvoObs = formManual || document.body;
+      if (alvoObs) {
+        const obs = new MutationObserver((mutacoes) => {
+          const relevante = mutacoes.some((m) => !dock.contains(m.target));
+          if (relevante) agendarAjusteDock();
+        });
+        obs.observe(alvoObs, {
+          attributes: true,
+          attributeFilter: ["class", "hidden", "style"],
+        });
+      }
     }
 
     agendarAjusteDock();
