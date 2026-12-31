@@ -28,4 +28,7 @@ Este arquivo é carregado automaticamente em toda execução no workspace. Siga 
 ## 5. Governança e Ambiente Python
 
 - Registre cada entrega concluída em `controleprojeto/<sistema>/finalizado/` (`XX.md` sequencial com **data e hora**, resumo e arquivos afetados) e mantenha `finalizado.md` e `pendencias.md` atualizados.
-- Execute Python e testes pelo ambiente virtual do projeto (`.venv\Scripts\python.exe -m unittest discover tests`) ou pelo interpretador Python 3 configurado no sistema (`python -m unittest discover tests`).
+- Execute Python e testes pelo ambiente virtual do projeto (`.venv\Scripts\python.exe -m unittest ...`) ou pelo interpretador Python 3 configurado no sistema (`python -m unittest ...`).
+- **Execução de testes sem travar em segundo plano (Windows):** a suíte completa (`python -m unittest discover tests`) leva ~2,5 minutos (devido à geração de PDFs) e pode ir para segundo plano sem notificar automaticamente ao terminar. Por isso:
+  - Priorize primeiro os **testes focados** do módulo alterado (ex.: `python -m unittest tests.cc.test_cc_mestre`), que rodam em poucos segundos e não vão para segundo plano.
+  - Quando precisar rodar a suíte completa (`discover tests`), configure `NotificationTimeoutSeconds` (ex.: `180`) no `run_command` para evitar ficar parado pela metade esperando retorno.
