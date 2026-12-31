@@ -627,7 +627,10 @@ class TestCCMestreNpcsCivis(unittest.TestCase):
             validar_resultado(item)
             self.assertEqual(item["ferramenta"], "npcs_civis")
             rotulos = [b["rotulo"] for b in item["blocos"]]
-            self.assertEqual(rotulos, ["Profissão", "Classe", "Aparência", "Personalidade"])
+            self.assertEqual(
+                rotulos,
+                ["Profissão", "Classe", "Aparência", "Personalidade", "Quer ou esconde", "Nos bolsos"],
+            )
 
         npc_fixo = gerar_npcs_civis(
             genero="feminino",
@@ -702,6 +705,57 @@ class TestCCMestreNpcsCivis(unittest.TestCase):
                 self.assertGreater(contagem[cid], 0)
                 self.assertAlmostEqual(contagem[cid] / 100, classe["peso"], delta=2)
 
+    def test_gancho_e_bolsos_por_classe_nos_npcs_civis(self) -> None:
+        import random
+        import re
+
+        dados = carregar_dados_npcs_civis()
+        cat = catalogo_npcs_civis()
+        for chave in ("ganchos", "objetos_bolso"):
+            itens = dados[chave]
+            self.assertEqual(len(itens), 40)
+            self.assertEqual(len({i.casefold() for i in itens}), 40)
+            self.assertEqual(cat[chave], itens)
+
+        self.assertIn("Deve dinheiro ao taberneiro", dados["ganchos"])
+        self.assertIn("Viu algo no moinho e tem medo de contar", dados["ganchos"])
+
+        classes = dados["profissoes"]["classes_trabalho"]
+        regras_moedas = {
+            "miseravel": {"pc"},
+            "bracal": {"pp", "pc"},
+            "oficio_simples": {"pp", "pc"},
+            "artesao": {"po", "pp"},
+            "especialista": {"po", "pp"},
+            "elite": {"po", "pp"},
+            "por_servico": {"po", "pp"},
+        }
+        ganchos_set = set(dados["ganchos"])
+        objetos_set = set(dados["objetos_bolso"])
+
+        for classe in classes:
+            cid = classe["id"]
+            self.assertTrue(classe.get("bolso_moedas"), f"Classe {cid} sem bolso_moedas")
+            with self.subTest(classe=cid):
+                lote = gerar_npcs_civis(classe=cid, quantidade=10, rng=random.Random(42))
+                for npc in lote:
+                    validar_resultado(npc)
+                    blocos = {b["rotulo"]: b["valor"] for b in npc["blocos"]}
+                    self.assertIn(blocos["Quer ou esconde"], ganchos_set)
+                    self.assertIn(f"Quer ou esconde: {blocos['Quer ou esconde']}", npc["texto_copiavel"])
+                    self.assertIn(f"Nos bolsos: {blocos['Nos bolsos']}", npc["texto_copiavel"])
+
+                    moedas_txt, objeto_txt = blocos["Nos bolsos"].split("; ", 1)
+                    self.assertIn(objeto_txt, objetos_set)
+                    if moedas_txt == "Nenhuma moeda":
+                        self.assertEqual(cid, "miseravel")
+                    else:
+                        encontradas = re.findall(r"\b(\d+)\s+(po|pp|pc)\b", moedas_txt)
+                        self.assertTrue(encontradas, f"Formato de moedas inesperado: {moedas_txt!r}")
+                        for qtd_str, moeda in encontradas:
+                            self.assertGreater(int(qtd_str), 0)
+                            self.assertIn(moeda, regras_moedas[cid])
+
     def test_api_catalogo_e_post_npcs_civis(self) -> None:
         r_cat = self.client.get("/api/cc/mestre/npcs_civis/catalogo")
         self.assertEqual(r_cat.status_code, 200)
@@ -741,6 +795,33 @@ class TestCCMestreNpcsCivis(unittest.TestCase):
         self.assertIn("CCMestre.registrarFerramenta(ID", js)
         for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
             self.assertNotIn(proibido, js, f"npcs_civis.js não pode usar {proibido}")
+
+    def test_botao_reacao_inicial_em_npcs_civis(self) -> None:
+        js_npc = (RAIZ / "static" / "js" / "cc" / "mestre" / "npcs_civis.js").read_text(encoding="utf-8")
+        self.assertIn("acoesExtras", js_npc)
+        self.assertIn('CCMestre.gerar("oraculo", { modo: "reacao", modificador: 0 })', js_npc)
+        self.assertIn('helpers.definirBloco("Reação inicial"', js_npc)
+        self.assertIn("ccm-btn--reacao", js_npc)
+
+        js_res = (RAIZ / "static" / "js" / "cc" / "mestre" / "resultado.js").read_text(encoding="utf-8")
+        self.assertIn("acoesExtras", js_res)
+        self.assertIn("definirBloco", js_res)
+        for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
+            self.assertNotIn(proibido, js_res, f"resultado.js não pode usar {proibido}")
+
+        css = (RAIZ / "static" / "css" / "cc" / "mestre.css").read_text(encoding="utf-8")
+        self.assertIn(".ccm-btn--reacao", css)
+
+        resp = self.client.post(
+            "/api/cc/mestre/oraculo", json={"modo": "reacao", "modificador": 0}
+        )
+        self.assertEqual(resp.status_code, 200)
+        reacao = resp.get_json()["resultados"][0]
+        validar_resultado(reacao)
+        self.assertTrue(reacao["titulo"])
+        rotulos = [b["rotulo"] for b in reacao["blocos"]]
+        self.assertIn("Rolagem", rotulos)
+        self.assertIn("Orientação de Mesa", rotulos)
 
 
 class TestCCMestrePin(unittest.TestCase):

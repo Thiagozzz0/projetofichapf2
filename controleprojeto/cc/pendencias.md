@@ -45,7 +45,7 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
 - [ ] **Gerador Rápido de Lacaios, NPCs e Monstros** *(Backlog)*
   - Ferramenta de 1 clique para o Mestre gerar guardas, bandidos, cultistas ou NPCs comuns com estatísticas SIEGE, armas e PV prontos para combate (além de opção para NPCs nomeados/rivais reaproveitando `procedural.py`).
 - [x] **Gerador de NPCs Comuns / Civis** *(✅ Concluído — Etapa 113 em `/cc/mestre#npcs_civis`)*
-  - Abas `Gerar NPC` (gênero, quantidade `1`/`3`/`5`, alcunha opcional, profissão fixada e contrato único) e `Consultar Tabelas` (134 profissões com busca e `⚡ Gerar`, 76 características físicas e 76 personalidades em 4 colunas). Classes de trabalhador e diárias adicionadas na Etapa 146. Filtro por classe adicionado na Etapa 147 e frequência realista na Etapa 148.
+  - Abas `Gerar NPC` (gênero, quantidade `1`/`3`/`5`, alcunha opcional, profissão fixada e contrato único) e `Consultar Tabelas` (134 profissões com busca e `⚡ Gerar`, 76 características físicas e 76 personalidades em 4 colunas). Classes de trabalhador e diárias adicionadas na Etapa 146. Filtro por classe adicionado na Etapa 147, frequência realista na Etapa 148, blocos `Quer ou esconde` e `Nos bolsos` na Etapa 149 e botão `Reação (1d10)` reutilizando o Oráculo na Etapa 150.
 - [x] **Gerador de Ambientes, Clima e Viagem** *(✅ Concluído — Etapa 118 em `/cc/mestre#ambientes`)*
   - Aba `Gerar Ambiente` (8 biomas ou aleatório, vegetação, solo, clima/cheiro, custo por hexágono e Subhex `1d7` + Direção `1d6` opcional) e aba `Regras & Tabelas` (`Viagem & Hex`, `Biomas (8)`, `Clima (1d10)` e `Dano de Queda`).
 - [ ] **Gerador de Lugares, Tavernas e Salas de Masmorra** *(Backlog)*

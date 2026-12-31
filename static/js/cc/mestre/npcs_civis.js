@@ -129,6 +129,33 @@
     }
   }
 
+  async function rolarReacaoNpc(_npc, helpers) {
+    const btn = helpers && helpers.botao;
+    if (btn) btn.disabled = true;
+    try {
+      const resp = await CCMestre.gerar("oraculo", { modo: "reacao", modificador: 0 });
+      const reacao = resp && Array.isArray(resp.resultados) ? resp.resultados[0] : null;
+      if (!reacao || !reacao.titulo) {
+        throw new Error("Não foi possível rolar reação.");
+      }
+      const blocos = Array.isArray(reacao.blocos) ? reacao.blocos : [];
+      const buscar = (rotulo) => {
+        const b = blocos.find((item) => item && item.rotulo === rotulo);
+        return b && b.valor ? String(b.valor).trim() : "";
+      };
+      const rolagem = buscar("Rolagem");
+      const orientacao = buscar("Orientação de Mesa");
+      const cab = rolagem ? rolagem + " — " + reacao.titulo : reacao.titulo;
+      const texto = orientacao ? cab + ". " + orientacao : cab;
+      helpers.definirBloco("Reação inicial", texto);
+      helpers.avisar("Reação: " + reacao.titulo);
+    } catch (erro) {
+      helpers.avisar((erro && erro.message) || "Não foi possível rolar reação.");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function gerar(profissaoOpcional) {
     if (typeof profissaoOpcional === "string") {
       profissaoFixa = profissaoOpcional.trim();
@@ -141,13 +168,26 @@
     if (!containerSaida || !CCMestre.resultado) return Promise.resolve([]);
     salvarEstado();
     const qtd = profissaoOpcional ? 1 : estado.quantidade;
-    return CCMestre.resultado.executar(containerSaida, ID, {
-      genero: estado.genero,
-      classe: estado.classe,
-      quantidade: qtd,
-      profissao: profissaoFixa,
-      incluir_alcunha: estado.incluir_alcunha,
-    });
+    return CCMestre.resultado.executar(
+      containerSaida,
+      ID,
+      {
+        genero: estado.genero,
+        classe: estado.classe,
+        quantidade: qtd,
+        profissao: profissaoFixa,
+        incluir_alcunha: estado.incluir_alcunha,
+      },
+      {
+        acoesExtras: [
+          {
+            rotulo: "🎲 Reação (1d10)",
+            classe: "ccm-btn--reacao",
+            aoClicar: rolarReacaoNpc,
+          },
+        ],
+      }
+    );
   }
 
   function gerarPorProfissao(nomeProfissao) {

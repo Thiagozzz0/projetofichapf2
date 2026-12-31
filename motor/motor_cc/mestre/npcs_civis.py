@@ -111,6 +111,25 @@ def _sortear_profissao(
     return rng.choice([p for p in profissoes if p["classe"] == classe])
 
 
+def _sortear_moedas_bolso(classe: dict[str, Any], rng: random.Random) -> str:
+    """Sorteia as moedas nos bolsos conforme as faixas `bolso_moedas` da classe."""
+    partes: list[str] = []
+    for faixa in classe.get("bolso_moedas", []):
+        qtd = rng.randint(int(faixa["min"]), int(faixa["max"]))
+        if qtd > 0:
+            partes.append(f"{qtd} {faixa['moeda']}")
+    return " e ".join(partes) if partes else "Nenhuma moeda"
+
+
+def _sortear_bolsos(classe: dict[str, Any], objetos: list[str], rng: random.Random) -> str:
+    """Combina moedas compatíveis com a classe e um objeto curioso de bolso."""
+    moedas = _sortear_moedas_bolso(classe, rng)
+    if not objetos:
+        return moedas
+    objeto = str(rng.choice(objetos)).strip()
+    return f"{moedas}; {objeto}" if objeto else moedas
+
+
 def catalogo_npcs_civis() -> dict[str, Any]:
     """Retorna as tabelas completas e opções de filtro para consulta em `/cc/mestre#npcs_civis`."""
     dados = carregar_dados_npcs_civis()
@@ -123,6 +142,8 @@ def catalogo_npcs_civis() -> dict[str, Any]:
         "profissoes": dados["profissoes"],
         "caracteristicas_fisicas": dados["caracteristicas_fisicas"],
         "personalidades": dados["personalidades"],
+        "ganchos": dados["ganchos"],
+        "objetos_bolso": dados["objetos_bolso"],
     }
 
 
@@ -176,6 +197,13 @@ def gerar_npcs_civis(
         "incluir_alcunha": alcunha_flag,
     }
 
+    ganchos: list[str] = dados.get("ganchos") or []
+    objetos_bolso: list[str] = dados.get("objetos_bolso") or []
+    if not ganchos:
+        raise ValueError("Nenhum gancho disponível em npcs_civis.json.")
+    if not objetos_bolso:
+        raise ValueError("Nenhum objeto de bolso disponível em npcs_civis.json.")
+
     resultados: list[dict[str, Any]] = []
     for _ in range(qtd):
         nome, _genero_usado = _sortear_nome_npc(genero_norm, alcunha_flag, gerador)
@@ -185,6 +213,8 @@ def gerar_npcs_civis(
 
         fisicos = _sortear_tabela_4x20(dados["caracteristicas_fisicas"], gerador)
         personalidades = _sortear_tabela_4x20(dados["personalidades"], gerador)
+        gancho = str(gerador.choice(ganchos)).strip()
+        bolsos = _sortear_bolsos(classes[prof["classe"]], objetos_bolso, gerador)
 
         subtitulo = f"{prof_nome} — {prof_desc}" if prof_desc else prof_nome
         valor_prof = f"{prof_nome} ({prof_desc})" if prof_desc else prof_nome
@@ -199,6 +229,8 @@ def gerar_npcs_civis(
                     {"rotulo": "Classe", "valor": _texto_classe_trabalho(prof, classes)},
                     {"rotulo": "Aparência", "valor": ", ".join(fisicos)},
                     {"rotulo": "Personalidade", "valor": ", ".join(personalidades)},
+                    {"rotulo": "Quer ou esconde", "valor": gancho},
+                    {"rotulo": "Nos bolsos", "valor": bolsos},
                 ],
                 parametros=parametros,
             )

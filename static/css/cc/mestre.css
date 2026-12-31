@@ -656,6 +656,10 @@ a.ccm-card:active {
     flex: 1 1 0;
   }
 
+  .ccm-resultado-acoes .ccm-btn--reacao {
+    flex: 1 1 100%;
+  }
+
   .ccm-coluna-card,
   .ccm-bioma-bloco,
   .ccm-siege-res,

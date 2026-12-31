@@ -12,7 +12,10 @@
         "nome": "Miserável",
         "cobranca": "diaria",
         "valor": "1–5 pc",
-        "exemplos": "Mendigo"
+        "exemplos": "Mendigo",
+        "bolso_moedas": [
+          { "min": 0, "max": 5, "moeda": "pc" }
+        ]
       },
       {
         "id": "bracal",
@@ -20,7 +23,11 @@
         "nome": "Braçal",
         "cobranca": "diaria",
         "valor": "2–4 pp",
-        "exemplos": "Lavrador, Carregador, Lavadeira, Porqueiro"
+        "exemplos": "Lavrador, Carregador, Lavadeira, Porqueiro",
+        "bolso_moedas": [
+          { "min": 1, "max": 3, "moeda": "pp" },
+          { "min": 0, "max": 6, "moeda": "pc" }
+        ]
       },
       {
         "id": "oficio_simples",
@@ -28,7 +35,11 @@
         "nome": "Ofício simples",
         "cobranca": "diaria",
         "valor": "5–9 pp",
-        "exemplos": "Padeiro, Pescador, Carreteiro, Cavalariço"
+        "exemplos": "Padeiro, Pescador, Carreteiro, Cavalariço",
+        "bolso_moedas": [
+          { "min": 2, "max": 8, "moeda": "pp" },
+          { "min": 0, "max": 8, "moeda": "pc" }
+        ]
       },
       {
         "id": "artesao",
@@ -36,7 +47,11 @@
         "nome": "Artesão",
         "cobranca": "diaria",
         "valor": "1–2 po",
-        "exemplos": "Ferreiro, Carpinteiro, Alfaiate, Pedreiro"
+        "exemplos": "Ferreiro, Carpinteiro, Alfaiate, Pedreiro",
+        "bolso_moedas": [
+          { "min": 1, "max": 3, "moeda": "po" },
+          { "min": 0, "max": 8, "moeda": "pp" }
+        ]
       },
       {
         "id": "especialista",
@@ -44,7 +59,11 @@
         "nome": "Especialista",
         "cobranca": "diaria",
         "valor": "3–6 po",
-        "exemplos": "Armeiro, Ourives, Boticário, Navegador"
+        "exemplos": "Armeiro, Ourives, Boticário, Navegador",
+        "bolso_moedas": [
+          { "min": 2, "max": 8, "moeda": "po" },
+          { "min": 0, "max": 8, "moeda": "pp" }
+        ]
       },
       {
         "id": "elite",
@@ -52,7 +71,11 @@
         "nome": "Elite",
         "cobranca": "diaria",
         "valor": "8–15 po",
-        "exemplos": "Arquiteto, Sábio, Relojoeiro, Causídico"
+        "exemplos": "Arquiteto, Sábio, Relojoeiro, Causídico",
+        "bolso_moedas": [
+          { "min": 6, "max": 20, "moeda": "po" },
+          { "min": 0, "max": 8, "moeda": "pp" }
+        ]
       },
       {
         "id": "por_servico",
@@ -60,7 +83,11 @@
         "nome": "Por serviço",
         "cobranca": "servico",
         "valor": "10–500 po",
-        "exemplos": "Espião (10–200 po), Assassino (50–500 po)"
+        "exemplos": "Espião (10–200 po), Assassino (50–500 po)",
+        "bolso_moedas": [
+          { "min": 3, "max": 15, "moeda": "po" },
+          { "min": 0, "max": 8, "moeda": "pp" }
+        ]
       }
     ],
     "nota_classes": "Valores médios por dia de trabalho em uma cidade comum, com material à parte. Trabalho perigoso custa o dobro ou mais, se o NPC aceitar.",
@@ -832,6 +859,90 @@
       ]
     }
   },
+  "ganchos": [
+    "Deve dinheiro ao taberneiro",
+    "Viu algo no moinho e tem medo de contar",
+    "Esconde um parente ferido no porão",
+    "Está juntando moedas para comprar a própria liberdade ou terra",
+    "Desconfia de que o cônjuge está tendo um caso com um guarda",
+    "Roubou algo pequeno da igreja e agora se arrepende",
+    "Precisa entregar uma carta sem que ninguém da vila saiba",
+    "Tem uma dívida de jogo com um bandido da estrada",
+    "Encontrou uma moeda antiga que parece quente ao toque",
+    "Ouve passos no sótão toda noite desde a lua nova",
+    "Quer sair da cidade antes que o cobrador de impostos chegue",
+    "Vende informação sobre a guarda para quem pagar mais",
+    "Acha que está sendo envenenado pelo próprio aprendiz",
+    "Guarda a chave de um baú que não lembra ter recebido",
+    "Viu um estranho encapuzado entrar no cemitério de madrugada",
+    "Prometeu não falar mais sobre o irmão que sumiu na floresta",
+    "Está sendo chantageado por causa de um crime da juventude",
+    "Sonha toda noite com uma torre afundando no pântano",
+    "Esconde um pequeno ídolo proibido debaixo da cama",
+    "Quer vingança contra um nobre local, mas não tem coragem de agir",
+    "Sabe qual poço da região tem água ruim, mas tem medo do dono da terra",
+    "Recebeu pagamento adiantado por um serviço que não consegue cumprir",
+    "Está falsificando recibos de mercadoria para cobrir prejuízos",
+    "Viu alguém enterrar uma caixa perto da ponte velha",
+    "Tem um cachorro ou bicho de estimação que sumiu perto das ruínas",
+    "Desconfia de que o padre não celebra mais os ritos corretamente",
+    "Precisa de um remédio raro que só cresce numa mata perigosa",
+    "Foi testemunha de uma briga que terminou em morte e fingiu não ver",
+    "Guarda uma promessa antiga feita a um soldado moribundo",
+    "Contrabandeia sal, bebida ou ervas escondido na carroça",
+    "Perdeu um anel de família num jogo e quer recuperá-lo a qualquer custo",
+    "Acredita que um vizinho fez um mau-olhado contra seu negócio",
+    "Tem parentesco distante com uma família fora-da-lei",
+    "Procura alguém capaz de escoltar um carro com carga suspeita",
+    "Está tentando vender um terreno supostamente amaldiçoado",
+    "Guarda cartas de amor comprometidas de uma pessoa influente",
+    "Escutou guardas combinando uma emboscada na saída da vila",
+    "Deseja provar a inocência de um amigo preso há semanas",
+    "Tem medo de água, fogo ou lua cheia por causa de um trauma antigo",
+    "Procura compradores discretos para uma peça achada num túmulo"
+  ],
+  "objetos_bolso": [
+    "uma chave de ferro enferrujada sem rótulo",
+    "um dado de osso claramente viciado",
+    "uma carta dobrada com selo de cera quebrado",
+    "um dente de lobo furado num cordão de couro",
+    "um anel de latão barato com iniciais raspadas",
+    "um lenço bordado com manchas antigas de sangue seco",
+    "uma moeda estrangeira furada no centro",
+    "um frasco minúsculo de vidro quase vazio com cheiro de menta",
+    "um bilhete de dívida assinado com uma marca de polegar",
+    "um pequeno sino de bronze sem badalo",
+    "uma noz seca partida com papel enrolado dentro",
+    "um pente de chifre com dois dentes quebrados",
+    "um talismã de madeira entalhada em forma de peixe",
+    "um pedaço de giz branco gasto até a metade",
+    "uma agulha grossa espetada numa rolha de cortiça",
+    "um saquinho de pano com três grãos de sal grosso e uma folha seca",
+    "uma medalha de estanho gasta representando um santo desconhecido",
+    "uma tira de pergaminho com um mapa rabiscado de poucas linhas",
+    "um caco de vidro verde lapidado como pedra preciosa",
+    "uma colher de pau bem pequena e envernizada",
+    "um botão de prata solto de um casaco fino",
+    "um pedaço de vela derretida com pavio curto",
+    "uma fivela de cinto partida ao meio",
+    "um saquinho de sementes desconhecidas amarrado com barbante",
+    "uma lasca de osso polido com três riscos gravados",
+    "um cachimbo de barro queimado e sem fumo",
+    "um anel de arame dobrado em forma de cobra",
+    "uma pena de corvo guardada entre duas cascas de árvore",
+    "um pequeno espelho rachado de estanho",
+    "uma nota de recibo manchada de vinho",
+    "um prego torto de ferro batido enrolado em pano vermelho",
+    "uma ficha de madeira numerada de alguma taverna ou casa de jogos",
+    "um dedal de cobre amassado",
+    "uma pedra lisa com um furo natural no meio",
+    "um pequeno novelo de fio encerado preto",
+    "um torrão de açúcar embrulhado em folha seca",
+    "um selo de madeira sem cabo com símbolo apagado",
+    "uma conta de vidro azul pendurada em cordão fino",
+    "um apito simples de osso que só faz um som rouco",
+    "uma miniatura tosca de cavalo esculpida em barro"
+  ],
   "personalidades": {
     "titulo": "TABELA 4.2 — PERSONALIDADE DE PERSONAGEM",
     "dado_coluna": "1d4",

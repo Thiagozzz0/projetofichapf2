@@ -134,10 +134,12 @@
     if (r.subtitulo) cab.appendChild(el("p", "ccm-resultado-sub", r.subtitulo));
     cartao.appendChild(cab);
 
+    let listaBlocos = null;
     if (r.blocos.length) {
-      const lista = el("dl", "ccm-resultado-blocos");
+      listaBlocos = el("dl", "ccm-resultado-blocos");
       r.blocos.forEach((b) => {
         const linha = el("div", "ccm-bloco");
+        linha.dataset.ccmBlocoRotulo = b.rotulo;
         linha.appendChild(el("dt", "ccm-bloco-rotulo", b.rotulo));
         const dd = el("dd", "ccm-bloco-valor");
         if (b.tipo === "lista") {
@@ -148,12 +150,52 @@
           dd.textContent = b.valor;
         }
         linha.appendChild(dd);
-        lista.appendChild(linha);
+        listaBlocos.appendChild(linha);
       });
-      cartao.appendChild(lista);
+      cartao.appendChild(listaBlocos);
     }
 
     const acoes = el("div", "ccm-resultado-acoes");
+
+    function definirBloco(rotulo, valor) {
+      const rotuloNorm = txt(rotulo);
+      const valorNorm = txt(valor);
+      if (!rotuloNorm || !valorNorm) return;
+
+      const existente = r.blocos.find((b) => b.rotulo === rotuloNorm);
+      if (existente) {
+        existente.tipo = "texto";
+        existente.valor = valorNorm;
+      } else {
+        r.blocos.push({ rotulo: rotuloNorm, valor: valorNorm, tipo: "texto" });
+      }
+      r.texto_copiavel = textoCopiavel(r);
+
+      if (!listaBlocos) {
+        listaBlocos = el("dl", "ccm-resultado-blocos");
+        cartao.insertBefore(listaBlocos, acoes);
+      }
+
+      const linhas = listaBlocos.querySelectorAll(".ccm-bloco");
+      let linhaAlvo = null;
+      for (let i = 0; i < linhas.length; i += 1) {
+        if (linhas[i].dataset.ccmBlocoRotulo === rotuloNorm) {
+          linhaAlvo = linhas[i];
+          break;
+        }
+      }
+      if (linhaAlvo) {
+        const ddExistente = linhaAlvo.querySelector(".ccm-bloco-valor");
+        if (ddExistente) ddExistente.textContent = valorNorm;
+      } else {
+        const linha = el("div", "ccm-bloco");
+        linha.dataset.ccmBlocoRotulo = rotuloNorm;
+        linha.appendChild(el("dt", "ccm-bloco-rotulo", rotuloNorm));
+        linha.appendChild(el("dd", "ccm-bloco-valor", valorNorm));
+        listaBlocos.appendChild(linha);
+      }
+    }
+
     acoes.appendChild(
       botao("📋 Copiar", "", async () => {
         avisar((await copiar(r.texto_copiavel)) ? "Copiado!" : "Não foi possível copiar.");
@@ -179,6 +221,16 @@
           }
         })
       );
+    }
+    if (Array.isArray(opcoes.acoesExtras)) {
+      opcoes.acoesExtras.forEach((item) => {
+        if (!item || typeof item.aoClicar !== "function") return;
+        acoes.appendChild(
+          botao(item.rotulo || "", item.classe || "", (ev) =>
+            item.aoClicar(r, { definirBloco, avisar, botao: ev.currentTarget }, ev)
+          )
+        );
+      });
     }
     cartao.appendChild(acoes);
     return cartao;
