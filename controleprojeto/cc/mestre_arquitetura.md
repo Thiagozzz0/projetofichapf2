@@ -95,13 +95,13 @@ Com esse formato, **Copiar**, **Sortear outro** e **Salvos** são escritos uma �
 
 ---
 
-## 4. Status das ferramentas (`8/12 ativas`)
+## 4. Status das ferramentas (`8/13 ativas`)
 
-- **Ativas (`status: "ativo"` — 8/12):**
+- **Ativas (`status: "ativo"` — 8/13):**
   - `Improvisação`: `nomes`, `npcs_civis`, `ambientes`, `lugares`, `masmorra`.
   - `Combate & Regras`: `escudo` (**Rolador de Dados** `d4`–`d100` + Sistema SIEGE).
   - `Ritmo de Mesa`: `oraculo` (**Reação, Moral e Oráculo** — `2d6`, Moral, Sim/Não `1d20`, Complicação e `Cena Completa`), `salvos`.
-- **Pendentes (`status: "em_breve"` — 4/12):** `rumores_loot`, `lacaios`, `combate`, `consulta`.
+- **Pendentes (`status: "em_breve"` — 5/13):** `rumores`, `lacaios`, `combate`, `consulta`, `loot`.
 
 ## 5. Acesso e segurança
 

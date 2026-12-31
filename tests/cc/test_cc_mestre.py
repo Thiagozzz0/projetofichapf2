@@ -68,13 +68,13 @@ class TestCCMestreFundacao(unittest.TestCase):
         self.client = app.test_client()
         _autenticar_cliente(self.client)
 
-    def test_registro_ferramentas_valido_com_3_secoes_e_12_cards(self) -> None:
+    def test_registro_ferramentas_valido_com_3_secoes_e_13_cards(self) -> None:
         registro = carregar_registro_ferramentas()
         secoes = listar_secoes_com_ferramentas()
         self.assertEqual([s["id"] for s in secoes], SECOES_ESPERADAS)
         ids = [f["id"] for f in registro["ferramentas"]]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 12)
+        self.assertEqual(len(ids), 13)
         for f in registro["ferramentas"]:
             self.assertIn(f["status"], STATUS_FERRAMENTA)
             self.assertTrue(f["titulo"].strip())
@@ -91,7 +91,7 @@ class TestCCMestreFundacao(unittest.TestCase):
         html = resp.get_data(as_text=True)
         for sid in SECOES_ESPERADAS:
             self.assertIn(f'id="ccm-secao-{sid}"', html)
-        self.assertEqual(html.count("data-ccm-ferramenta="), 12)
+        self.assertEqual(html.count("data-ccm-ferramenta="), 13)
         self.assertIn("css/cc/mestre.css", html)
         self.assertIn("js/cc/mestre/app.js", html)
         self.assertIn('id="ccm-link-voltar-fichas"', html)

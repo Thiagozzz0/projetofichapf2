@@ -13,12 +13,13 @@
     { "id": "ambientes", "secao": "improvisacao", "ordem": 3, "titulo": "Ambientes & Viagem", "subtitulo": "Bioma, clima e hexágonos", "status": "ativo" },
     { "id": "lugares", "secao": "improvisacao", "ordem": 4, "titulo": "Gerador de Estalagem", "subtitulo": "Tavernas e estalagens", "status": "ativo" },
     { "id": "masmorra", "secao": "improvisacao", "ordem": 5, "titulo": "Gerador de Masmorra", "subtitulo": "Salas, portas e armadilhas", "status": "ativo" },
-    { "id": "rumores_loot", "secao": "improvisacao", "ordem": 6, "titulo": "Rumores & Loot", "subtitulo": "Ganchos e tesouros", "status": "em_breve" },
+    { "id": "rumores", "secao": "improvisacao", "ordem": 6, "titulo": "Rumores", "subtitulo": "Ganchos e boatos", "status": "em_breve" },
 
     { "id": "lacaios", "secao": "combate_regras", "ordem": 1, "titulo": "Lacaios", "subtitulo": "Inimigos prontos", "status": "em_breve" },
     { "id": "escudo", "secao": "combate_regras", "ordem": 2, "titulo": "Rolador de Dados", "subtitulo": "d4–d100 e teste SIEGE", "status": "ativo" },
     { "id": "combate", "secao": "combate_regras", "ordem": 3, "titulo": "Combate", "subtitulo": "Iniciativa e PV", "status": "em_breve" },
     { "id": "consulta", "secao": "combate_regras", "ordem": 4, "titulo": "Consulta", "subtitulo": "Magias, classes e itens", "status": "em_breve" },
+    { "id": "loot", "secao": "combate_regras", "ordem": 5, "titulo": "Loot & Tesouros", "subtitulo": "Moedas, gemas e itens", "status": "em_breve" },
 
     { "id": "oraculo", "secao": "ritmo_mesa", "ordem": 1, "titulo": "Reação, Moral e Oráculo", "subtitulo": "2d6, moral, sim/não e cena", "status": "ativo" },
     { "id": "salvos", "secao": "ritmo_mesa", "ordem": 2, "titulo": "Salvos", "subtitulo": "Favoritos da sessão", "status": "ativo" }
