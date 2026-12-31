@@ -1147,7 +1147,9 @@ class TestCCMestreLugares(unittest.TestCase):
         self.assertEqual(len(tav["prefixos"]), 4)
         self.assertEqual(len(tav["formatos"]["itens"]), 4)
         for chave in ("objetos", "qualidades_objeto", "personagens", "qualidades_personagem"):
-            self.assertEqual(len(tav["tabelas"][chave]), 100)
+            itens = tav["tabelas"][chave]
+            self.assertEqual(len(itens), 120)
+            self.assertEqual(len({i.casefold() for i in itens}), 120)
 
         cat = catalogo_lugares()
         self.assertEqual(cat["categoria_padrao"], "estalagens")
@@ -1179,7 +1181,7 @@ class TestCCMestreLugares(unittest.TestCase):
     def test_api_catalogo_e_post_lugares(self) -> None:
         r_cat = self.client.get("/api/cc/mestre/lugares/catalogo")
         self.assertEqual(r_cat.status_code, 200)
-        self.assertEqual(len(r_cat.get_json()["tavernas"]["tabelas"]["objetos"]), 100)
+        self.assertEqual(len(r_cat.get_json()["tavernas"]["tabelas"]["objetos"]), 120)
 
         r_ok = self.client.post(
             "/api/cc/mestre/lugares",

@@ -36,10 +36,10 @@
   const QUANTIDADES = [1, 3, 5];
 
   const SUBABAS = [
-    { id: "objetos", rotulo: "Objetos (100)" },
-    { id: "qualidades_objeto", rotulo: "Qualid. Objeto (100)" },
-    { id: "personagens", rotulo: "Personagens (100)" },
-    { id: "qualidades_personagem", rotulo: "Qualid. Pers. (100)" },
+    { id: "objetos", rotulo: "Objetos (120)" },
+    { id: "qualidades_objeto", rotulo: "Qualid. Objeto (120)" },
+    { id: "personagens", rotulo: "Personagens (120)" },
+    { id: "qualidades_personagem", rotulo: "Qualid. Pers. (120)" },
     { id: "formatos", rotulo: "Formatos & Dica" },
   ];
 
@@ -194,7 +194,7 @@
 
     if (metaConsulta) {
       metaConsulta.textContent =
-        "Exibindo " + visiveis.length + " de " + itens.length + " itens (d100)";
+        "Exibindo " + visiveis.length + " de " + itens.length + " itens (" + (tabelas.dado || "d120") + ")";
     }
 
     if (!visiveis.length) {

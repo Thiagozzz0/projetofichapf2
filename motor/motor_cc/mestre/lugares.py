@@ -41,6 +41,9 @@ _FEMININOS_EXCECAO = {
     "coruja",
     "águia",
     "aguia",
+    "torre",
+    "ponte",
+    "foice",
 }
 _PLURAIS_FEMININOS = {
     "sandálias",
