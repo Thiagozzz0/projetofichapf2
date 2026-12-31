@@ -99,6 +99,7 @@
         {% endif %}
       {% endfor %}
     {% endfor %}
+  {% include 'partials/cc_indices.html' %}
   </main>
 
   <script src="{{ url_for('static', filename='js/shared/tema.js') }}?v={{ asset_v }}"></script>
@@ -116,5 +117,12 @@
   <script src="{{ url_for('static', filename='js/cc/mestre/escudo.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/mestre/oraculo.js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='js/cc/mestre/salvos.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/estado.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/navegacao.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/indice_magias.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/indice_classes.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/indice_racas.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/indice_equipamentos.js') }}?v={{ asset_v }}"></script>
+  <script src="{{ url_for('static', filename='js/cc/indice_nomes.js') }}?v={{ asset_v }}"></script>
 </body>
 </html>

@@ -131,6 +131,14 @@
   function aoPopState(ev) {
     const st = ev && ev.state;
     if (!st || st.ccNav !== true) {
+      while (camadasAtivas.length > 0) {
+        const topo = camadasAtivas.pop();
+        try {
+          topo.fechar?.();
+        } catch (_) {
+          // Continua fechando camadas restantes.
+        }
+      }
       return;
     }
 

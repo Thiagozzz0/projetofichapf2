@@ -191,6 +191,72 @@ class TestCCIndicesConsulta(unittest.TestCase):
         for gancho in ("popstate", "pushState", "empilharCamada", "fecharCamada", "registrarAba"):
             self.assertIn(gancho, nav_js)
 
+    def test_rota_cc_mestre_expoe_indices_e_scripts_dentro_de_ccm_main(self) -> None:
+        """GET /cc/mestre deve expor os 5 índices dentro de #ccm-main (bloqueado e liberado) com scripts em ordem."""
+        ids_obrigatorios = (
+            "cc-indices-dock",
+            "btn-cc-indice-magias",
+            "btn-cc-indice-classes",
+            "btn-cc-indice-racas",
+            "btn-cc-indice-equipamentos",
+            "btn-cc-indice-nomes",
+            "btn-cc-indices-toggle-mobile",
+            "cc-modal-indice-magias",
+            "cc-popup-magia-detalhe",
+            "cc-modal-indice-classes",
+            "cc-popup-classe-detalhe",
+            "cc-modal-indice-racas",
+            "cc-popup-raca-detalhe",
+            "cc-modal-indice-nomes",
+            "cc-modal-indice-equipamentos",
+            "cc-popup-equipamento-detalhe",
+        )
+
+        for autenticado in (False, True):
+            with self.subTest(autenticado=autenticado):
+                client = app.test_client()
+                if autenticado:
+                    with client.session_transaction() as sess:
+                        sess["cc_mestre_ok"] = True
+                resp = client.get("/cc/mestre")
+                self.assertEqual(resp.status_code, 200)
+                html = resp.get_data(as_text=True)
+
+                pos_main_ini = html.find('id="ccm-main"')
+                pos_main_fim = html.find("</main>", pos_main_ini)
+                self.assertGreater(pos_main_ini, -1)
+                self.assertGreater(pos_main_fim, pos_main_ini)
+                bloco_main = html[pos_main_ini:pos_main_fim]
+
+                for elem_id in ids_obrigatorios:
+                    self.assertIn(f'id="{elem_id}"', bloco_main)
+
+                pos_estado = html.find("js/cc/estado.js")
+                pos_nav = html.find("js/cc/navegacao.js")
+                self.assertGreater(pos_estado, -1)
+                self.assertGreater(pos_nav, pos_estado)
+                for script in (
+                    "js/cc/indice_magias.js",
+                    "js/cc/indice_classes.js",
+                    "js/cc/indice_racas.js",
+                    "js/cc/indice_equipamentos.js",
+                    "js/cc/indice_nomes.js",
+                ):
+                    pos_s = html.find(script)
+                    self.assertGreater(pos_s, pos_nav, f"{script} deve carregar após navegacao.js")
+
+    def test_navegacao_popstate_sem_ccnav_fecha_camadas_abertas(self) -> None:
+        """aoPopState deve fechar todas as camadas abertas quando voltar para um estado sem ccNav (ex.: #nomes no CK)."""
+        from pathlib import Path
+
+        nav_js = Path("static/js/cc/navegacao.js").read_text(encoding="utf-8")
+        marcador = "if (!st || st.ccNav !== true) {"
+        self.assertIn(marcador, nav_js)
+        trecho = nav_js.split(marcador, 1)[1].split("return;", 1)[0]
+        self.assertIn("while (camadasAtivas.length > 0)", trecho)
+        self.assertIn("camadasAtivas.pop()", trecho)
+        self.assertIn("topo.fechar?.()", trecho)
+
 
 if __name__ == "__main__":
     unittest.main()
