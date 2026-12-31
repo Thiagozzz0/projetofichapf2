@@ -376,7 +376,10 @@
 
   function criarStepper(rotulo, valorInicial, aoMudar, extraBotao) {
     const campo = el("div", "ccm-campo");
-    campo.appendChild(el("span", "ccm-campo-rotulo", rotulo));
+    const topo = el("div", "ccm-campo-topo");
+    topo.appendChild(el("span", "ccm-campo-rotulo", rotulo));
+    if (extraBotao) topo.appendChild(extraBotao);
+    campo.appendChild(topo);
     const box = el("div", "ccm-stepper");
 
     const btnMenos = el("button", "ccm-btn ccm-stepper-btn", "−");
@@ -395,7 +398,6 @@
     box.appendChild(btnMenos);
     box.appendChild(val);
     box.appendChild(btnMais);
-    if (extraBotao) box.appendChild(extraBotao);
     campo.appendChild(box);
     return { campo, val };
   }
@@ -449,7 +451,7 @@
     valQtd = stQtd.val;
     steppers.appendChild(stQtd.campo);
 
-    const btnZerar = el("button", "ccm-btn ccm-stepper-btn", "0");
+    const btnZerar = el("button", "ccm-btn ccm-stepper-zerar", "Zerar");
     btnZerar.type = "button";
     btnZerar.setAttribute("aria-label", "Zerar modificador");
     btnZerar.addEventListener("click", () => {

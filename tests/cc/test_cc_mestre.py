@@ -1441,6 +1441,21 @@ process.stdout.write(JSON.stringify(relatorio));
         html = self.client.get("/cc/mestre").get_data(as_text=True)
         self.assertIn("js/cc/mestre/ui.js", html)
 
+    def test_layout_mobile_compacto_steppers_e_acoes_rapidas(self) -> None:
+        """Steppers em 2 colunas e ações rápidas em 3 colunas já no mobile, com zerar no cabeçalho."""
+        css = (RAIZ / "static" / "css" / "cc" / "mestre.css").read_text(encoding="utf-8")
+        marcador_steppers = ".ccm-steppers-grid {"
+        self.assertIn(marcador_steppers, css)
+        bloco_steppers = css.split(marcador_steppers, 1)[1].split("}", 1)[0]
+        self.assertIn("grid-template-columns: repeat(2, minmax(0, 1fr));", bloco_steppers)
+        self.assertNotIn("grid-template-columns: 1fr;", bloco_steppers)
+        self.assertIn(".ccm-campo-topo {", css)
+        self.assertIn(".ccm-stepper-zerar {", css)
+        self.assertNotIn("@media (max-width: 480px) {\n  .ccm-acoes-rapidas {", css)
+        escudo_js = (RAIZ / "static" / "js" / "cc" / "mestre" / "escudo.js").read_text(encoding="utf-8")
+        self.assertIn("ccm-campo-topo", escudo_js)
+        self.assertIn("ccm-stepper-zerar", escudo_js)
+
 
 
 
