@@ -1,13 +1,13 @@
 {
   "versao": 1,
-  "descricao": "Tabelas de Reação (2d6), Moral (2d6), Oráculo Sim/Não (1d20), Complicações Rápidas e Detalhes Curiosos para Cena Completa na Área do Mestre (Castle Keeper) de Castles & Crusades.",
-  "reacao_2d6": [
+  "descricao": "Tabelas de Reação (1d10), Moral (2d6), Oráculo Sim/Não (1d20), Complicações Rápidas e Detalhes Curiosos para Cena Completa na Área do Mestre (Castle Keeper) de Castles & Crusades.",
+  "reacao_1d10": [
     {
       "id": "hostil",
-      "min": 2,
+      "min": 1,
       "max": 2,
-      "faixa": "2",
-      "rotulo": "Hostil / Ataque imediato",
+      "faixa": "1–2",
+      "rotulo": "Hostil",
       "orientacao": "Ataca sem negociar, arma emboscada imediata ou exige rendição hostil."
     },
     {
@@ -15,32 +15,16 @@
       "min": 3,
       "max": 5,
       "faixa": "3–5",
-      "rotulo": "Inamistoso / Desconfiado",
+      "rotulo": "Inamistoso",
       "orientacao": "Trata o grupo com frieza, ameaças veladas ou cobra preço abusivo para colaborar."
     },
     {
-      "id": "neutro",
+      "id": "neutro_agradavel",
       "min": 6,
-      "max": 8,
-      "faixa": "6–8",
-      "rotulo": "Neutro / Cauteloso",
-      "orientacao": "Observa primeiro e aceita conversar, negociar ou pedir algo justo em troca."
-    },
-    {
-      "id": "amigavel",
-      "min": 9,
-      "max": 11,
-      "faixa": "9–11",
-      "rotulo": "Amigável / Receptivo",
-      "orientacao": "Mostra boa vontade, compartilha avisos úteis e facilita a negociação."
-    },
-    {
-      "id": "prestativo",
-      "min": 12,
-      "max": 12,
-      "faixa": "12",
-      "rotulo": "Prestativo / Entusiasmado",
-      "orientacao": "Oferece ajuda espontânea, abrigo, desconto generoso ou uma pista valiosa."
+      "max": 10,
+      "faixa": "6–10",
+      "rotulo": "Neutro / Agradável",
+      "orientacao": "Recebe o grupo sem hostilidade: aceita conversar, negociar ou ajudar conforme o contexto."
     }
   ],
   "moral": {

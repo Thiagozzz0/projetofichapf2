@@ -1,4 +1,4 @@
-"""Reação (2d6), Moral (2d6), Oráculo Sim/Não (1d20), Complicação e Cena Completa — Área do Mestre (C&C)."""
+"""Reação (1d10), Moral (2d6), Oráculo Sim/Não (1d20), Complicação e Cena Completa — Área do Mestre (C&C)."""
 
 from __future__ import annotations
 
@@ -34,6 +34,15 @@ def carregar_dados_oraculo() -> dict[str, Any]:
     return _ler_json("oraculo.json")
 
 
+def _formatar_rolagem_1d10(dado: int, modificador: int = 0) -> str:
+    total = dado + modificador
+    if modificador > 0:
+        return f"1d10 ({dado}) +{modificador} = {total}"
+    if modificador < 0:
+        return f"1d10 ({dado}) {modificador} = {total}"
+    return f"1d10 = {total}"
+
+
 def _formatar_rolagem_2d6(d1: int, d2: int, modificador: int = 0) -> str:
     total = d1 + d2 + modificador
     if modificador > 0:
@@ -44,7 +53,7 @@ def _formatar_rolagem_2d6(d1: int, d2: int, modificador: int = 0) -> str:
 
 
 def _buscar_faixa_reacao(tabela: list[dict[str, Any]], total: int) -> dict[str, Any]:
-    ajustado = max(2, min(12, total))
+    ajustado = max(1, min(10, total))
     for faixa in tabela:
         if int(faixa["min"]) <= ajustado <= int(faixa["max"]):
             return faixa
@@ -64,7 +73,7 @@ def catalogo_oraculo() -> dict[str, Any]:
     dados = carregar_dados_oraculo()
     return {
         "modos": list(MODOS_ORACULO),
-        "reacao_2d6": dados["reacao_2d6"],
+        "reacao_1d10": dados["reacao_1d10"],
         "moral": dados["moral"],
         "oraculo_sim_nao": dados["oraculo_sim_nao"],
         "total_complicacoes": len(dados.get("complicacoes", [])),
@@ -77,13 +86,13 @@ def _gerar_reacao(
     dados: dict[str, Any], modificador: int, rng: random.Random
 ) -> dict[str, Any]:
     mod = validar_inteiro(modificador, "Modificador", MOD_CARISMA_MIN, MOD_CARISMA_MAX)
-    d1, d2 = rng.randint(1, 6), rng.randint(1, 6)
-    total = d1 + d2 + mod
-    faixa = _buscar_faixa_reacao(dados["reacao_2d6"], total)
+    dado = rng.randint(1, 10)
+    total = dado + mod
+    faixa = _buscar_faixa_reacao(dados["reacao_1d10"], total)
     rotulo = str(faixa["rotulo"])
     orientacao = str(faixa["orientacao"])
-    rolagem_txt = _formatar_rolagem_2d6(d1, d2, mod)
-    subtitulo = f"Reação (2d6) • {rolagem_txt}"
+    rolagem_txt = _formatar_rolagem_1d10(dado, mod)
+    subtitulo = f"Reação (1d10) • {rolagem_txt}"
     return criar_resultado(
         ferramenta="oraculo",
         titulo=rotulo,
@@ -196,9 +205,8 @@ def _gerar_cena_completa(
         genero="aleatorio", quantidade=1, incluir_alcunha=False, rng=rng
     )[0]
 
-    d1, d2 = rng.randint(1, 6), rng.randint(1, 6)
-    total_reacao = d1 + d2
-    faixa_reacao = _buscar_faixa_reacao(dados["reacao_2d6"], total_reacao)
+    total_reacao = rng.randint(1, 10)
+    faixa_reacao = _buscar_faixa_reacao(dados["reacao_1d10"], total_reacao)
     detalhe = str(rng.choice(dados["detalhes_curiosos"])).strip()
 
     veg = _bloco_valor(ambiente, "Vegetação")
@@ -215,7 +223,7 @@ def _gerar_cena_completa(
         f"Aparência: {aparencia}. Personalidade: {personalidade}."
     )
     reacao_txt = (
-        f"{d1} + {d2} = {total_reacao} — {faixa_reacao['rotulo']}. "
+        f"1d10 = {total_reacao} — {faixa_reacao['rotulo']}. "
         f"{faixa_reacao['orientacao']}"
     )
 
@@ -227,7 +235,7 @@ def _gerar_cena_completa(
             {"rotulo": "Ambiente", "valor": ambiente_txt},
             {"rotulo": "Clima & Cheiro", "valor": clima_txt},
             {"rotulo": "Encontro / NPC", "valor": npc_txt},
-            {"rotulo": "Reação Inicial (2d6)", "valor": reacao_txt},
+            {"rotulo": "Reação Inicial (1d10)", "valor": reacao_txt},
             {"rotulo": "Detalhe Curioso", "valor": detalhe},
         ],
         parametros={"modo": "cena_completa", "bioma": bioma_norm},
@@ -242,7 +250,7 @@ def gerar_oraculo(
     bioma: str = "aleatorio",
     rng: random.Random | None = None,
 ) -> list[dict[str, Any]]:
-    """Executa Reação (2d6), Moral (2d6), Oráculo (1d20), Complicação ou Cena Completa."""
+    """Executa Reação (1d10), Moral (2d6), Oráculo (1d20), Complicação ou Cena Completa."""
     modo_norm = str(modo or "reacao").strip().lower()
     if modo_norm not in MODOS_ORACULO:
         raise ValueError(f"Modo inválido: {modo!r}. Use um de {MODOS_ORACULO}.")

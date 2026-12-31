@@ -1172,7 +1172,7 @@ class TestCCMestreSalvos(unittest.TestCase):
 
 
 class TestCCMestreOraculo(unittest.TestCase):
-    """Testes de Reação (2d6), Moral (2d6), Oráculo (1d20), Complicação e Cena Completa."""
+    """Testes de Reação (1d10), Moral (2d6), Oráculo (1d20), Complicação e Cena Completa."""
 
     def setUp(self) -> None:
         self.client = app.test_client()
@@ -1180,11 +1180,12 @@ class TestCCMestreOraculo(unittest.TestCase):
 
     def test_dados_oraculo_estrutura_e_faixas_contiguas(self) -> None:
         dados = carregar_dados_oraculo()
-        reacao = dados["reacao_2d6"]
+        reacao = dados["reacao_1d10"]
         cobertos_reacao: list[int] = []
         for faixa in reacao:
             cobertos_reacao.extend(range(int(faixa["min"]), int(faixa["max"]) + 1))
-        self.assertEqual(cobertos_reacao, list(range(2, 13)))
+        self.assertEqual(cobertos_reacao, list(range(1, 11)))
+        self.assertEqual([f["id"] for f in reacao], ["hostil", "inamistoso", "neutro_agradavel"])
 
         moral = dados["moral"]
         self.assertEqual(len(moral["perfis"]), 6)
@@ -1231,6 +1232,13 @@ class TestCCMestreOraculo(unittest.TestCase):
                 self.assertEqual(r1[0]["ferramenta"], "oraculo")
                 validar_resultado(r1[0])
 
+        # Reação 1d10: -5 puxa para Hostil (1-2), +5 puxa para Neutro / Agradável (6-10)
+        res_mod_neg = gerar_oraculo(modo="reacao", modificador=-5, rng=random.Random(1))[0]
+        self.assertIn(res_mod_neg["titulo"], ("Hostil", "Inamistoso"))
+        self.assertIn("1d10", res_mod_neg["blocos"][0]["valor"])
+        res_mod_pos = gerar_oraculo(modo="reacao", modificador=5, rng=random.Random(1))[0]
+        self.assertEqual(res_mod_pos["titulo"], "Neutro / Agradável")
+
         # Moral 12 nunca quebra
         res_destemido = gerar_oraculo(modo="moral", valor_moral=12, rng=random.Random(1))[0]
         self.assertEqual(res_destemido["titulo"], "Mantém a Posição")
@@ -1241,7 +1249,7 @@ class TestCCMestreOraculo(unittest.TestCase):
         rotulos = [b["rotulo"] for b in res_cena["blocos"]]
         self.assertEqual(
             rotulos,
-            ["Ambiente", "Clima & Cheiro", "Encontro / NPC", "Reação Inicial (2d6)", "Detalhe Curioso"],
+            ["Ambiente", "Clima & Cheiro", "Encontro / NPC", "Reação Inicial (1d10)", "Detalhe Curioso"],
         )
 
     def test_api_catalogo_e_post_oraculo(self) -> None:

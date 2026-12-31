@@ -56,5 +56,7 @@ Lista viva e priorizada **apenas com o que ainda falta ser feito** no módulo **
   - Reação de NPC (`2d6` + Mod. CAR), Teste de Moral (`2d6` com 6 perfis e gatilhos), Oráculo Sim/Não (`1d20` com 5 probabilidades e 6 desfechos), Complicação Rápida e botão `Sortear Cena Completa` combinando ambiente + clima + encontro/NPC + reação + detalhe curioso, além da aba `Tabelas de Referência`.
 - [x] **Rolador / Gerador de Dados no Escudo do Mestre (`d4`–`d100`)** *(✅ Concluído — Etapa 122 em `/cc/mestre#escudo`)*
   - Rolagem rápida 1-toque (`d4`–`d100`), quantidade, modificador, `Soma`/`Vantagem`/`Desvantagem`, histórico recente (`cc_mestre_v1`) e aba `Escudo SIEGE` com calculadora/rolador e tabelas oficiais (`introducao.json`).
+- [ ] **Gerador de Encontros & Eventos Aleatórios** *(Backlog)*
+  - Gerador dedicado de encontros e eventos aleatórios por contexto/local (bioma, estrada, cidade, masmorra), com integração opcional à Reação (`1d10`), Complicação e NPCs/Lacaios.
 - [ ] **Rastreador de Combate** *(Backlog — `Salvos` e Notas da Sessão concluídos na Etapa 124 em `/cc/mestre#salvos`)*
   - Integração opcional com rastreador de Iniciativa/PV/Condições (`-5`/`-1`/`+1`/`+5`).

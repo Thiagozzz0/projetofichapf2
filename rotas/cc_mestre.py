@@ -378,13 +378,13 @@ def api_cc_mestre_escudo():
 
 @bp_cc_mestre.get("/api/cc/mestre/oraculo/catalogo")
 def api_cc_mestre_oraculo_catalogo():
-    """Retorna as tabelas de Reação (2d6), Moral (2d6), Oráculo Sim/Não e opções de bioma."""
+    """Retorna as tabelas de Reação (1d10), Moral (2d6), Oráculo Sim/Não e opções de bioma."""
     return jsonify(catalogo_oraculo()), 200
 
 
 @bp_cc_mestre.post("/api/cc/mestre/oraculo")
 def api_cc_mestre_oraculo():
-    """Executa Reação (2d6), Moral (2d6), Oráculo Sim/Não, Complicação ou Cena Completa."""
+    """Executa Reação (1d10), Moral (2d6), Oráculo Sim/Não, Complicação ou Cena Completa."""
     raw = request.get_json(silent=True)
     if raw is None:
         payload: dict[str, Any] = {}

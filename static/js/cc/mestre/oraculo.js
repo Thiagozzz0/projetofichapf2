@@ -1,6 +1,6 @@
 /* Área do Mestre (Castle Keeper) — C&C
  * Ferramenta: Reação, Moral e Oráculo (#oraculo)
- *   - Reação de NPC (2d6 + Modificador de Carisma)
+ *   - Reação de NPC (1d10 + Modificador de Carisma)
  *   - Teste de Moral (2d6 vs Moral 2–12)
  *   - Oráculo Sim/Não (1d20 com 5 probabilidades)
  *   - Complicação Rápida & Cena Completa (ambiente + clima + NPC + reação + detalhe)
@@ -19,7 +19,7 @@
   const URL_CATALOGO = "/api/cc/mestre/oraculo/catalogo";
 
   const MODOS_UI = [
-    { id: "reacao", rotulo: "Reação (2d6)" },
+    { id: "reacao", rotulo: "Reação (1d10)" },
     { id: "moral", rotulo: "Moral (2d6)" },
     { id: "sim_nao", rotulo: "Oráculo (Sim/Não)" },
     { id: "cena", rotulo: "Cena & Complicação" },
@@ -217,11 +217,11 @@
     if (!containerTabelas || !catalogo) return;
     limpar(containerTabelas);
 
-    /* 1. Tabela de Reação (2d6) */
+    /* 1. Tabela de Reação (1d10) */
     const secReacao = el("section", "ccm-oraculo-ref");
-    secReacao.appendChild(el("h3", "ccm-coluna-titulo", "Reação Inicial de NPC (2d6 + Mod. CAR)"));
+    secReacao.appendChild(el("h3", "ccm-coluna-titulo", "Reação Inicial de NPC (1d10 + Mod. CAR)"));
     const listaReacao = el("div", "ccm-tabela-lista");
-    (catalogo.reacao_2d6 || []).forEach((faixa) => {
+    (catalogo.reacao_1d10 || []).forEach((faixa) => {
       const item = el("div", "ccm-tabela-item");
       item.appendChild(el("span", "ccm-faixa-badge", faixa.faixa || ""));
       const corpo = el("div", "ccm-tabela-texto");
@@ -370,7 +370,7 @@
     grupoModo.appendChild(chipsModo);
     form.appendChild(grupoModo);
 
-    /* Subpainel: Reação (2d6) */
+    /* Subpainel: Reação (1d10) */
     const spReacao = el("div", "ccm-oraculo-subpainel");
     const stepMod = criarStepper(
       "Modificador de Carisma (−5 a +5)",
@@ -385,7 +385,7 @@
     valMod = stepMod.val;
     spReacao.appendChild(stepMod.grupo);
     spReacao.appendChild(
-      criarBotaoPrimario("🎲 Rolar Reação (2d6)", "ccm-oraculo-btn-reacao", rolarReacao)
+      criarBotaoPrimario("🎲 Rolar Reação (1d10)", "ccm-oraculo-btn-reacao", rolarReacao)
     );
     subpaineis.reacao = spReacao;
     form.appendChild(spReacao);

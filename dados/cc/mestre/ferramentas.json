@@ -21,7 +21,7 @@
     { "id": "consulta", "secao": "combate_regras", "ordem": 4, "titulo": "Consulta", "subtitulo": "Magias, classes e itens", "status": "em_breve" },
     { "id": "loot", "secao": "combate_regras", "ordem": 5, "titulo": "Loot & Tesouros", "subtitulo": "Moedas, gemas e itens", "status": "em_breve" },
 
-    { "id": "oraculo", "secao": "ritmo_mesa", "ordem": 1, "titulo": "Reação, Moral e Oráculo", "subtitulo": "2d6, moral, sim/não e cena", "status": "ativo" },
+    { "id": "oraculo", "secao": "ritmo_mesa", "ordem": 1, "titulo": "Reação, Moral e Oráculo", "subtitulo": "1d10, moral, sim/não e cena", "status": "ativo" },
     { "id": "salvos", "secao": "ritmo_mesa", "ordem": 2, "titulo": "Salvos", "subtitulo": "Favoritos da sessão", "status": "ativo" }
   ]
 }
