@@ -99,6 +99,18 @@ def _texto_classe_trabalho(prof: dict[str, Any], classes: dict[str, dict[str, An
     return f"{classe['nome']} ({prefixo}{valor})"
 
 
+def _sortear_profissao(
+    profissoes: list[dict[str, Any]],
+    classes: dict[str, dict[str, Any]],
+    classe: str,
+    rng: random.Random,
+) -> dict[str, Any]:
+    """Sorteia a classe pelo `peso` (quando `aleatorio`) e depois uma profissão dela."""
+    if classe == "aleatorio":
+        classe = rng.choices(list(classes), weights=[c["peso"] for c in classes.values()])[0]
+    return rng.choice([p for p in profissoes if p["classe"] == classe])
+
+
 def catalogo_npcs_civis() -> dict[str, Any]:
     """Retorna as tabelas completas e opções de filtro para consulta em `/cc/mestre#npcs_civis`."""
     dados = carregar_dados_npcs_civis()
@@ -120,8 +132,12 @@ def gerar_npcs_civis(
     profissao: str = "",
     incluir_alcunha: bool = False,
     rng: random.Random | None = None,
+    classe: str = "aleatorio",
 ) -> list[dict[str, Any]]:
-    """Gera de 1 a 20 NPCs civis no contrato único da Área do Mestre."""
+    """Gera de 1 a 20 NPCs civis no contrato único da Área do Mestre.
+
+    `classe` limita o sorteio a uma classe de trabalhador; uma `profissao` fixa prevalece sobre ela.
+    """
     dados = carregar_dados_npcs_civis()
 
     genero_norm = str(genero or "aleatorio").strip().lower()
@@ -134,6 +150,9 @@ def gerar_npcs_civis(
         raise ValueError("Nenhuma profissão disponível em npcs_civis.json.")
 
     classes = {c["id"]: c for c in dados["profissoes"]["classes_trabalho"]}
+    classe_norm = str(classe or "aleatorio").strip().lower()
+    if classe_norm != "aleatorio" and classe_norm not in classes:
+        raise ValueError(f"Classe inválida: {classe!r}. Use aleatorio ou uma destas: {', '.join(classes)}.")
 
     prof_texto = str(profissao or "").strip()
     prof_fixa: dict[str, Any] | None = None
@@ -145,6 +164,7 @@ def gerar_npcs_civis(
                 break
         if prof_fixa is None:
             raise ValueError(f"Profissão não encontrada: {profissao!r}.")
+        classe_norm = "aleatorio"
 
     alcunha_flag = bool(incluir_alcunha)
     gerador = rng if rng is not None else random.Random()
@@ -152,13 +172,14 @@ def gerar_npcs_civis(
         "genero": genero_norm,
         "quantidade": qtd,
         "profissao": str(prof_fixa["nome"]).strip() if prof_fixa else "",
+        "classe": classe_norm,
         "incluir_alcunha": alcunha_flag,
     }
 
     resultados: list[dict[str, Any]] = []
     for _ in range(qtd):
         nome, _genero_usado = _sortear_nome_npc(genero_norm, alcunha_flag, gerador)
-        prof = prof_fixa if prof_fixa is not None else gerador.choice(lista_profissoes)
+        prof = prof_fixa or _sortear_profissao(lista_profissoes, classes, classe_norm, gerador)
         prof_nome = str(prof.get("nome") or "").strip()
         prof_desc = str(prof.get("descricao") or "").strip()
 

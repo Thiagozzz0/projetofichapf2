@@ -23,6 +23,17 @@
     { id: "feminino", rotulo: "Feminino" },
   ];
 
+  const CLASSES = [
+    { id: "aleatorio", rotulo: "Qualquer classe" },
+    { id: "miseravel", rotulo: "Miserável" },
+    { id: "bracal", rotulo: "Braçal" },
+    { id: "oficio_simples", rotulo: "Ofício simples" },
+    { id: "artesao", rotulo: "Artesão" },
+    { id: "especialista", rotulo: "Especialista" },
+    { id: "elite", rotulo: "Elite" },
+    { id: "por_servico", rotulo: "Por serviço" },
+  ];
+
   const QUANTIDADES = [1, 3, 5];
 
   const SUBABAS_CONSULTA = [
@@ -33,6 +44,7 @@
 
   const ESTADO_PADRAO = {
     genero: "aleatorio",
+    classe: "aleatorio",
     quantidade: 1,
     incluir_alcunha: false,
   };
@@ -50,6 +62,7 @@
   let painelGerar = null;
   let painelConsulta = null;
   let botoesGenero = [];
+  let selectClasse = null;
   let botoesQtd = [];
   let checkAlcunha = null;
   let barraProfissao = null;
@@ -67,11 +80,15 @@
         const generoValido = GENEROS.some((g) => g.id === salvo.genero)
           ? salvo.genero
           : ESTADO_PADRAO.genero;
+        const classeValida = CLASSES.some((c) => c.id === salvo.classe)
+          ? salvo.classe
+          : ESTADO_PADRAO.classe;
         const qtdValida = QUANTIDADES.includes(Number(salvo.quantidade))
           ? Number(salvo.quantidade)
           : ESTADO_PADRAO.quantidade;
         return {
           genero: generoValido,
+          classe: classeValida,
           quantidade: qtdValida,
           incluir_alcunha: Boolean(salvo.incluir_alcunha),
         };
@@ -115,6 +132,10 @@
   function gerar(profissaoOpcional) {
     if (typeof profissaoOpcional === "string") {
       profissaoFixa = profissaoOpcional.trim();
+      if (profissaoFixa) {
+        estado.classe = "aleatorio";
+        if (selectClasse) selectClasse.value = estado.classe;
+      }
       atualizarBarraProfissao();
     }
     if (!containerSaida || !CCMestre.resultado) return Promise.resolve([]);
@@ -122,6 +143,7 @@
     const qtd = profissaoOpcional ? 1 : estado.quantidade;
     return CCMestre.resultado.executar(containerSaida, ID, {
       genero: estado.genero,
+      classe: estado.classe,
       quantidade: qtd,
       profissao: profissaoFixa,
       incluir_alcunha: estado.incluir_alcunha,
@@ -356,6 +378,25 @@
     atualizarChips(botoesGenero, estado.genero);
     campoGenero.appendChild(grupoGenero);
     form.appendChild(campoGenero);
+
+    const campoClasse = el("div", "ccm-campo");
+    campoClasse.appendChild(el("label", "ccm-campo-rotulo", "Classe de trabalhador"));
+    selectClasse = el("select", "ccm-select");
+    selectClasse.setAttribute("aria-label", "Classe de trabalhador");
+    CLASSES.forEach((c) => {
+      const opt = el("option", "", c.rotulo);
+      opt.value = c.id;
+      selectClasse.appendChild(opt);
+    });
+    selectClasse.value = estado.classe;
+    selectClasse.addEventListener("change", () => {
+      estado.classe = selectClasse.value || "aleatorio";
+      profissaoFixa = "";
+      atualizarBarraProfissao();
+      salvarEstado();
+    });
+    campoClasse.appendChild(selectClasse);
+    form.appendChild(campoClasse);
 
     const campoQtd = el("div", "ccm-campo");
     campoQtd.appendChild(el("span", "ccm-campo-rotulo", "Quantidade"));

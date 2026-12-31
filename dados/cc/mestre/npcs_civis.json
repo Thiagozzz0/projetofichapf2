@@ -8,6 +8,7 @@
     "classes_trabalho": [
       {
         "id": "miseravel",
+        "peso": 5,
         "nome": "Miserável",
         "cobranca": "diaria",
         "valor": "1–5 pc",
@@ -15,6 +16,7 @@
       },
       {
         "id": "bracal",
+        "peso": 35,
         "nome": "Braçal",
         "cobranca": "diaria",
         "valor": "2–4 pp",
@@ -22,6 +24,7 @@
       },
       {
         "id": "oficio_simples",
+        "peso": 30,
         "nome": "Ofício simples",
         "cobranca": "diaria",
         "valor": "5–9 pp",
@@ -29,6 +32,7 @@
       },
       {
         "id": "artesao",
+        "peso": 20,
         "nome": "Artesão",
         "cobranca": "diaria",
         "valor": "1–2 po",
@@ -36,6 +40,7 @@
       },
       {
         "id": "especialista",
+        "peso": 7,
         "nome": "Especialista",
         "cobranca": "diaria",
         "valor": "3–6 po",
@@ -43,6 +48,7 @@
       },
       {
         "id": "elite",
+        "peso": 2,
         "nome": "Elite",
         "cobranca": "diaria",
         "valor": "8–15 po",
@@ -50,6 +56,7 @@
       },
       {
         "id": "por_servico",
+        "peso": 1,
         "nome": "Por serviço",
         "cobranca": "servico",
         "valor": "10–500 po",

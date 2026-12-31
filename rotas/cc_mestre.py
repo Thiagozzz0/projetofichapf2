@@ -232,6 +232,7 @@ def api_cc_mestre_npcs_civis():
             quantidade=qtd,
             profissao=payload.get("profissao", ""),
             incluir_alcunha=incluir_alcunha,
+            classe=payload.get("classe", "aleatorio"),
         )
 
     return responder_resultados("npcs_civis", _executar)

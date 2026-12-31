@@ -662,6 +662,46 @@ class TestCCMestreNpcsCivis(unittest.TestCase):
                 self.assertEqual(blocos["Classe"], esperado)
                 self.assertIn(f"Classe: {esperado}", npc["texto_copiavel"])
 
+    def test_filtro_por_classe_de_trabalhador(self) -> None:
+        profissoes = catalogo_npcs_civis()["profissoes"]
+        js = (RAIZ / "static" / "js" / "cc" / "mestre" / "npcs_civis.js").read_text(encoding="utf-8")
+        for classe in profissoes["classes_trabalho"]:
+            with self.subTest(classe=classe["id"]):
+                self.assertIn(f'{{ id: "{classe["id"]}", rotulo: "{classe["nome"]}" }}', js)
+                resp = self.client.post(
+                    "/api/cc/mestre/npcs_civis", json={"classe": classe["id"], "quantidade": 20}
+                )
+                self.assertEqual(resp.status_code, 200)
+                for npc in resp.get_json()["resultados"]:
+                    blocos = {b["rotulo"]: b["valor"] for b in npc["blocos"]}
+                    self.assertTrue(blocos["Classe"].startswith(f"{classe['nome']} ("))
+                    self.assertEqual(npc["parametros"]["classe"], classe["id"])
+
+        # Profissão fixa prevalece sobre a classe.
+        npc = gerar_npcs_civis(profissao="Ferreiro", classe="elite")[0]
+        self.assertTrue(npc["subtitulo"].startswith("Ferreiro"))
+        self.assertEqual(npc["parametros"]["classe"], "aleatorio")
+
+    def test_frequencia_das_classes_segue_os_pesos(self) -> None:
+        import random
+        from collections import Counter
+
+        from motor.motor_cc.mestre.npcs_civis import _sortear_profissao
+
+        profissoes = catalogo_npcs_civis()["profissoes"]
+        classes = {c["id"]: c for c in profissoes["classes_trabalho"]}
+        self.assertEqual([c["peso"] for c in classes.values()], [5, 35, 30, 20, 7, 2, 1])
+
+        rng = random.Random(148)
+        contagem = Counter(
+            _sortear_profissao(profissoes["itens"], classes, "aleatorio", rng)["classe"]
+            for _ in range(10_000)
+        )
+        for cid, classe in classes.items():
+            with self.subTest(classe=cid):
+                self.assertGreater(contagem[cid], 0)
+                self.assertAlmostEqual(contagem[cid] / 100, classe["peso"], delta=2)
+
     def test_api_catalogo_e_post_npcs_civis(self) -> None:
         r_cat = self.client.get("/api/cc/mestre/npcs_civis/catalogo")
         self.assertEqual(r_cat.status_code, 200)
@@ -681,6 +721,7 @@ class TestCCMestreNpcsCivis(unittest.TestCase):
         for invalido in (
             {"genero": "outro"},
             {"profissao": "Profissao Inexistente"},
+            {"classe": "nobreza"},
             {"quantidade": 0},
             {"quantidade": 99},
             {"incluir_alcunha": "sim"},
