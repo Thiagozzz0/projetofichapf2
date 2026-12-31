@@ -1455,6 +1455,8 @@ process.stdout.write(JSON.stringify(relatorio));
         escudo_js = (RAIZ / "static" / "js" / "cc" / "mestre" / "escudo.js").read_text(encoding="utf-8")
         self.assertIn("ccm-campo-topo", escudo_js)
         self.assertIn("ccm-stepper-zerar", escudo_js)
+        self.assertIn("@media (min-width: 360px) {\n  .ccm-dados-grade {\n    grid-template-columns: repeat(7, minmax(0, 1fr));", css)
+        self.assertIn(".ccm-bloco {\n    grid-template-columns: auto 1fr;", css)
 
 
 

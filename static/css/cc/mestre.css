@@ -502,72 +502,166 @@ a.ccm-card:active {
   }
 
   .ccm-main {
-    margin: 10px auto 32px;
+    margin: 8px auto 24px;
     padding: 0 8px;
   }
 
-  .ccm-tela {
-    gap: 14px;
-  }
-
-  .ccm-secao-titulo {
-    margin: 0 0 7px;
-    font-size: 0.7rem;
-  }
-
-  .ccm-grade {
+  .ccm-tela,
+  .ccm-tela-corpo,
+  .ccm-painel-aba,
+  .ccm-ferramenta-saida,
+  .ccm-resultados {
     gap: 8px;
   }
 
+  .ccm-secao-titulo {
+    margin: 0 0 6px;
+    font-size: 0.68rem;
+  }
+
+  .ccm-grade {
+    gap: 6px;
+  }
+
   .ccm-card {
-    min-height: 56px;
-    padding: 9px 10px;
-    outline-offset: -4px;
+    min-height: 48px;
+    padding: 8px 9px;
+    border-width: 1.5px;
+    outline: none;
+    box-shadow: 2px 2px 0 rgba(17, 17, 17, 0.14);
   }
 
   .ccm-card-titulo {
-    font-size: 0.74rem;
+    font-size: 0.72rem;
   }
 
   .ccm-card-sub {
-    font-size: 0.76rem;
-    line-height: 1.22;
+    font-size: 0.74rem;
+    line-height: 1.2;
   }
 
   .ccm-form {
-    gap: 10px;
-    padding: 10px 12px;
+    gap: 8px;
+    padding: 8px 10px;
+    border-width: 1.5px;
+    outline: none;
+    box-shadow: none;
+  }
+
+  .ccm-campo {
+    gap: 4px;
+  }
+
+  .ccm-campo-rotulo {
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+  }
+
+  .ccm-tabs {
+    gap: 6px;
+  }
+
+  .ccm-tab {
+    min-height: 44px;
+    padding: 6px 8px;
+    font-size: 0.72rem;
+    border-width: 1.5px;
+  }
+
+  .ccm-btn {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    border-width: 1.5px;
+  }
+
+  .ccm-btn--gerar,
+  .ccm-btn--sortear {
+    min-height: 44px;
+    font-size: 0.78rem;
+  }
+
+  .ccm-btn--sortear {
+    margin-top: 8px;
+  }
+
+  .ccm-select,
+  .ccm-busca-input {
+    border-width: 1.5px;
+    padding: 6px 10px;
   }
 
   .ccm-resultado {
-    padding: 10px 12px;
-    outline-offset: -4px;
+    padding: 8px 10px;
+    border-width: 1.5px;
+    outline: none;
+    box-shadow: none;
+  }
+
+  .ccm-resultado-cab {
+    padding-bottom: 5px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--cc-border-strong);
   }
 
   .ccm-resultado-titulo {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
+  }
+
+  .ccm-resultado-blocos {
+    gap: 4px;
   }
 
   .ccm-bloco {
-    grid-template-columns: 1fr;
-    gap: 2px;
+    grid-template-columns: auto 1fr;
+    gap: 6px;
+    align-items: baseline;
+  }
+
+  .ccm-bloco-rotulo {
+    font-size: 0.66rem;
+  }
+
+  .ccm-bloco-valor {
+    font-size: 0.88rem;
+    line-height: 1.3;
+  }
+
+  .ccm-resultado-acoes {
+    margin-top: 8px;
+    gap: 6px;
   }
 
   .ccm-resultado-acoes .ccm-btn {
     flex: 1 1 0;
   }
 
+  .ccm-coluna-card,
+  .ccm-bioma-bloco,
+  .ccm-siege-res,
+  .ccm-siege-cd {
+    padding: 8px 10px;
+    border-width: 1.5px;
+    outline: none;
+    box-shadow: none;
+  }
+
   .ccm-tela-cab {
-    padding: 7px 0;
+    padding: 5px 0;
     gap: 8px;
+    border-bottom-width: 2px;
+  }
+
+  .ccm-btn-voltar {
+    padding: 6px 10px;
+    font-size: 0.72rem;
   }
 
   .ccm-tela-titulo {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
   }
 
   .ccm-tela-sub {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
   }
 
   .ccm-acoes-rapidas {
@@ -576,7 +670,7 @@ a.ccm-card:active {
 
   .ccm-acoes-rapidas .ccm-btn {
     min-height: 44px;
-    padding: 8px 4px;
+    padding: 6px 4px;
     font-size: 0.72rem;
   }
 
@@ -586,18 +680,20 @@ a.ccm-card:active {
 
   .ccm-chip {
     min-height: 44px;
-    padding: 6px 8px;
-    font-size: 0.72rem;
+    padding: 6px 6px;
+    font-size: 0.7rem;
+    border-width: 1.5px;
   }
 
   .ccm-dados-grade {
-    gap: 6px;
+    gap: 4px;
   }
 
   .ccm-dado-btn {
     min-height: 44px;
-    padding: 6px 4px;
-    font-size: 0.86rem;
+    padding: 4px 2px;
+    font-size: 0.74rem;
+    letter-spacing: 0;
   }
 
   .ccm-stepper {
@@ -608,12 +704,15 @@ a.ccm-card:active {
     min-width: 44px;
     min-height: 44px;
     padding: 0;
+    border-width: 1.5px;
+    font-size: 0.92rem;
   }
 
   .ccm-stepper-val {
     min-width: 0;
     min-height: 44px;
-    font-size: 0.94rem;
+    border-width: 1.5px;
+    font-size: 0.88rem;
   }
 }
 
@@ -1009,7 +1108,7 @@ a.ccm-card:active {
   gap: 8px;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 360px) {
   .ccm-dados-grade {
     grid-template-columns: repeat(7, minmax(0, 1fr));
   }
