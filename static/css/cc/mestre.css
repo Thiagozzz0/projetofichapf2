@@ -99,11 +99,11 @@ body.ccm-page .btn-tema {
 }
 
 .ccm-stepper-zerar {
-  min-height: 24px;
-  padding: 1px 8px;
-  font-size: 0.66rem;
+  min-height: 20px;
+  padding: 0 6px;
+  font-size: 0.62rem;
   line-height: 1.2;
-  border-width: 1.5px;
+  border-width: 1px;
 }
 
 .ccm-campo-rotulo {
@@ -524,11 +524,11 @@ a.ccm-card:active {
   }
 
   .ccm-card {
-    min-height: 48px;
-    padding: 8px 9px;
-    border-width: 1.5px;
+    min-height: 44px;
+    padding: 7px 9px;
+    border-width: 1px;
     outline: none;
-    box-shadow: 2px 2px 0 rgba(17, 17, 17, 0.14);
+    box-shadow: 2px 2px 0 rgba(17, 17, 17, 0.12);
   }
 
   .ccm-card-titulo {
@@ -543,7 +543,7 @@ a.ccm-card:active {
   .ccm-form {
     gap: 8px;
     padding: 8px 10px;
-    border-width: 1.5px;
+    border-width: 1px;
     outline: none;
     box-shadow: none;
   }
@@ -557,42 +557,63 @@ a.ccm-card:active {
     letter-spacing: 0.06em;
   }
 
+  .ccm-btn,
+  .ccm-chip,
+  .ccm-tab {
+    touch-action: manipulation;
+  }
+
   .ccm-tabs {
-    gap: 6px;
+    gap: 0;
+    border: 1px solid var(--cc-border-strong);
   }
 
   .ccm-tab {
-    min-height: 44px;
-    padding: 6px 8px;
-    font-size: 0.72rem;
-    border-width: 1.5px;
+    min-height: 36px;
+    padding: 5px 8px;
+    font-size: 0.7rem;
+    border: none;
+    border-right: 1px solid var(--cc-border-strong);
+  }
+
+  .ccm-tab:last-child {
+    border-right: none;
   }
 
   .ccm-btn {
-    padding: 6px 10px;
-    font-size: 0.74rem;
-    border-width: 1.5px;
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 0.72rem;
+    border-width: 1px;
   }
 
   .ccm-btn--gerar,
   .ccm-btn--sortear {
-    min-height: 44px;
-    font-size: 0.78rem;
+    min-height: 40px;
+    font-size: 0.76rem;
+    border-width: 1.5px;
   }
 
   .ccm-btn--sortear {
     margin-top: 8px;
   }
 
+  .ccm-item-npc-btn {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 0.68rem;
+  }
+
   .ccm-select,
   .ccm-busca-input {
-    border-width: 1.5px;
+    min-height: 40px;
+    border-width: 1px;
     padding: 6px 10px;
   }
 
   .ccm-resultado {
     padding: 8px 10px;
-    border-width: 1.5px;
+    border-width: 1px;
     outline: none;
     box-shadow: none;
   }
@@ -640,9 +661,13 @@ a.ccm-card:active {
   .ccm-siege-res,
   .ccm-siege-cd {
     padding: 8px 10px;
-    border-width: 1.5px;
+    border-width: 1px;
     outline: none;
     box-shadow: none;
+  }
+
+  .ccm-historico-item {
+    padding: 6px 8px;
   }
 
   .ccm-tela-cab {
@@ -652,8 +677,9 @@ a.ccm-card:active {
   }
 
   .ccm-btn-voltar {
-    padding: 6px 10px;
-    font-size: 0.72rem;
+    min-height: 34px;
+    padding: 4px 10px;
+    font-size: 0.7rem;
   }
 
   .ccm-tela-titulo {
@@ -665,54 +691,46 @@ a.ccm-card:active {
   }
 
   .ccm-acoes-rapidas {
-    gap: 6px;
+    gap: 5px;
   }
 
   .ccm-acoes-rapidas .ccm-btn {
-    min-height: 44px;
-    padding: 6px 4px;
+    min-height: 38px;
+    padding: 5px 4px;
     font-size: 0.72rem;
+    border-width: 1px;
   }
 
   .ccm-chips {
-    gap: 6px;
+    gap: 5px;
   }
 
   .ccm-chip {
-    min-height: 44px;
-    padding: 6px 6px;
+    min-height: 34px;
+    padding: 4px 8px;
     font-size: 0.7rem;
-    border-width: 1.5px;
+    border-width: 1px;
+    letter-spacing: 0.03em;
   }
 
   .ccm-dados-grade {
-    gap: 4px;
+    gap: 5px;
   }
 
   .ccm-dado-btn {
-    min-height: 44px;
-    padding: 4px 2px;
-    font-size: 0.74rem;
-    letter-spacing: 0;
+    min-height: 38px;
+    padding: 4px 6px;
+    font-size: 0.82rem;
+    border-width: 1px;
   }
 
   .ccm-stepper {
-    gap: 4px;
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
   }
 
-  .ccm-stepper-btn {
-    min-width: 44px;
-    min-height: 44px;
-    padding: 0;
-    border-width: 1.5px;
-    font-size: 0.92rem;
-  }
-
+  .ccm-stepper-btn,
   .ccm-stepper-val {
-    min-width: 0;
-    min-height: 44px;
-    border-width: 1.5px;
-    font-size: 0.88rem;
+    min-height: 34px;
   }
 }
 
@@ -1105,19 +1123,28 @@ a.ccm-card:active {
 .ccm-dados-grade {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
+  gap: 6px;
 }
 
-@media (min-width: 360px) {
+.ccm-dado-btn:last-child {
+  grid-column: span 2;
+}
+
+@media (min-width: 640px) {
   .ccm-dados-grade {
     grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ccm-dado-btn:last-child {
+    grid-column: auto;
   }
 }
 
 .ccm-dado-btn {
-  min-height: 48px;
-  padding: 8px 6px;
-  font-size: 0.94rem;
+  min-height: 44px;
+  padding: 6px 6px;
+  font-size: 0.9rem;
 }
 
 .ccm-steppers-grid {
@@ -1134,30 +1161,44 @@ a.ccm-card:active {
 }
 
 .ccm-stepper {
-  display: flex;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
   align-items: stretch;
-  gap: 6px;
+  gap: 0;
+  background: var(--cc-bg-input);
+  border: 1px solid var(--cc-border-strong);
 }
 
 .ccm-stepper-btn {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 12px;
-  font-size: 1rem;
-  flex-shrink: 0;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0;
+  font-size: 0.95rem;
+  line-height: 1;
+  border: none;
+  background: var(--cc-bg-soft);
+}
+
+.ccm-stepper-btn:first-child {
+  border-right: 1px solid var(--cc-border-strong);
+}
+
+.ccm-stepper-btn:last-child {
+  border-left: 1px solid var(--cc-border-strong);
 }
 
 .ccm-stepper-val {
-  flex: 1;
-  min-height: 44px;
+  min-width: 0;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-family: "Cinzel", Georgia, serif;
-  font-size: 1rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  background: var(--cc-bg-input);
-  border: 2px solid var(--cc-border-strong);
+  font-variant-numeric: tabular-nums;
+  background: transparent;
+  border: none;
 }
 
 .ccm-historico-cab {
