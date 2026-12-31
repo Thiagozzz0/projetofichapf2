@@ -88,6 +88,17 @@ def _sortear_nome_npc(
     return nome, genero_efetivo
 
 
+def _texto_classe_trabalho(prof: dict[str, Any], classes: dict[str, dict[str, Any]]) -> str:
+    """Classe de trabalhador e faixa média cobrada, ex.: `Artesão (diária: 1–2 po)`.
+
+    O `valor` da própria profissão, quando existe, prevalece sobre o da classe.
+    """
+    classe = classes[prof["classe"]]
+    valor = prof.get("valor") or classe["valor"]
+    prefixo = "diária: " if classe["cobranca"] == "diaria" else ""
+    return f"{classe['nome']} ({prefixo}{valor})"
+
+
 def catalogo_npcs_civis() -> dict[str, Any]:
     """Retorna as tabelas completas e opções de filtro para consulta em `/cc/mestre#npcs_civis`."""
     dados = carregar_dados_npcs_civis()
@@ -121,6 +132,8 @@ def gerar_npcs_civis(
     lista_profissoes: list[dict[str, Any]] = dados["profissoes"]["itens"]
     if not lista_profissoes:
         raise ValueError("Nenhuma profissão disponível em npcs_civis.json.")
+
+    classes = {c["id"]: c for c in dados["profissoes"]["classes_trabalho"]}
 
     prof_texto = str(profissao or "").strip()
     prof_fixa: dict[str, Any] | None = None
@@ -162,6 +175,7 @@ def gerar_npcs_civis(
                 subtitulo=subtitulo,
                 blocos=[
                     {"rotulo": "Profissão", "valor": valor_prof},
+                    {"rotulo": "Classe", "valor": _texto_classe_trabalho(prof, classes)},
                     {"rotulo": "Aparência", "valor": ", ".join(fisicos)},
                     {"rotulo": "Personalidade", "valor": ", ".join(personalidades)},
                 ],

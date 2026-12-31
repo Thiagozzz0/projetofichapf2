@@ -133,12 +133,37 @@
     gerar(nomeProfissao);
   }
 
+  function renderizarClassesTrabalho(classes, nota) {
+    const secao = el("section", "ccm-coluna-card");
+    secao.appendChild(el("h3", "ccm-coluna-titulo", "Classes e diárias"));
+    const lista = el("div", "ccm-tabela-lista");
+    classes.forEach((classe) => {
+      const linha = el("div", "ccm-tabela-item");
+      linha.appendChild(el("span", "ccm-faixa-badge", classe.valor || ""));
+      const texto = el("div", "ccm-tabela-texto");
+      texto.appendChild(el("div", "ccm-item-npc-nome", classe.nome || ""));
+      if (classe.exemplos) {
+        texto.appendChild(el("div", "ccm-item-npc-desc", classe.exemplos));
+      }
+      linha.appendChild(texto);
+      lista.appendChild(linha);
+    });
+    secao.appendChild(lista);
+    if (nota) secao.appendChild(el("p", "ccm-consulta-nota", nota));
+    conteudoConsulta.appendChild(secao);
+  }
+
   function renderizarProfissoes(filtro) {
     const tabela = catalogo.profissoes;
+    const classes = Array.isArray(tabela.classes_trabalho) ? tabela.classes_trabalho : [];
+    const classePorId = new Map(classes.map((c) => [c.id, c]));
+    const nomeClasse = (item) => (classePorId.get(item.classe) || {}).nome || "";
     const itens = Array.isArray(tabela.itens) ? tabela.itens : [];
     const filtrados = filtro
       ? itens.filter((item) => {
-          const alvo = normalizarBusca((item.nome || "") + " " + (item.descricao || ""));
+          const alvo = normalizarBusca(
+            [item.nome, item.descricao, nomeClasse(item)].filter(Boolean).join(" ")
+          );
           return alvo.includes(filtro);
         })
       : itens;
@@ -152,6 +177,10 @@
       return;
     }
 
+    if (!filtro && classes.length) {
+      renderizarClassesTrabalho(classes, tabela.nota_classes);
+    }
+
     const lista = el("div", "ccm-lista-npcs");
     filtrados.forEach((item) => {
       const card = el("div", "ccm-item-npc");
@@ -159,6 +188,11 @@
       info.appendChild(el("div", "ccm-item-npc-nome", item.nome || ""));
       if (item.descricao) {
         info.appendChild(el("div", "ccm-item-npc-desc", item.descricao));
+      }
+      const classe = classePorId.get(item.classe);
+      if (classe) {
+        const valor = item.valor || classe.valor;
+        info.appendChild(el("div", "ccm-consulta-detalhe", classe.nome + " · " + valor));
       }
       const btn = el("button", "ccm-btn ccm-item-npc-btn", "⚡ Gerar");
       btn.type = "button";
@@ -411,7 +445,7 @@
     const rotuloBusca = el("label", "ccm-campo-rotulo", "Buscar na tabela");
     inputBusca = el("input", "ccm-busca-input");
     inputBusca.type = "search";
-    inputBusca.placeholder = "Filtrar profissão ou característica...";
+    inputBusca.placeholder = "Filtrar profissão, classe ou característica...";
     inputBusca.addEventListener("input", () => {
       termoBusca = inputBusca.value || "";
       renderizarConsulta();

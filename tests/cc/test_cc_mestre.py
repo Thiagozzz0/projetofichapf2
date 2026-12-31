@@ -627,7 +627,7 @@ class TestCCMestreNpcsCivis(unittest.TestCase):
             validar_resultado(item)
             self.assertEqual(item["ferramenta"], "npcs_civis")
             rotulos = [b["rotulo"] for b in item["blocos"]]
-            self.assertEqual(rotulos, ["Profissão", "Aparência", "Personalidade"])
+            self.assertEqual(rotulos, ["Profissão", "Classe", "Aparência", "Personalidade"])
 
         npc_fixo = gerar_npcs_civis(
             genero="feminino",
@@ -639,6 +639,28 @@ class TestCCMestreNpcsCivis(unittest.TestCase):
         validar_resultado(npc_fixo)
         self.assertTrue(npc_fixo["subtitulo"].startswith("Boticário"))
         self.assertGreaterEqual(len(npc_fixo["titulo"].split()), 3)
+
+    def test_classes_de_trabalho_cobrem_todas_as_profissoes(self) -> None:
+        profissoes = catalogo_npcs_civis()["profissoes"]
+        ids = [c["id"] for c in profissoes["classes_trabalho"]]
+        self.assertEqual(
+            ids,
+            ["miseravel", "bracal", "oficio_simples", "artesao", "especialista", "elite", "por_servico"],
+        )
+        usadas = [item["classe"] for item in profissoes["itens"]]
+        self.assertEqual([usadas.count(i) for i in ids], [1, 14, 38, 53, 21, 5, 2])
+
+        for profissao, esperado in (
+            ("Mendigo", "Miserável (diária: 1–5 pc)"),
+            ("Ferreiro", "Artesão (diária: 1–2 po)"),
+            ("Espião", "Por serviço (10–200 po)"),
+            ("Assassino", "Por serviço (50–500 po)"),
+        ):
+            with self.subTest(profissao=profissao):
+                npc = gerar_npcs_civis(profissao=profissao)[0]
+                blocos = {b["rotulo"]: b["valor"] for b in npc["blocos"]}
+                self.assertEqual(blocos["Classe"], esperado)
+                self.assertIn(f"Classe: {esperado}", npc["texto_copiavel"])
 
     def test_api_catalogo_e_post_npcs_civis(self) -> None:
         r_cat = self.client.get("/api/cc/mestre/npcs_civis/catalogo")

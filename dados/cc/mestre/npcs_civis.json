@@ -5,542 +5,730 @@
     "titulo": "Tabela 60: Profissões de PdM (Capítulo 12)",
     "subtitulo": "134 Ocupações Medievais",
     "nota": "A lista acima não está, de modo algum, completa. As ocupações medievais eram altamente especializadas. Um homem poderia passar a vida inteira trabalhando na extração de ferro, e todos diriam que sua ocupação era muito diferente daquela exercida por um mineiro de estanho. Pesquisas numa biblioteca local provavelmente irão render mais distinções desse tipo, e até mais ocupações. (Cap. 12, p. 144)",
+    "classes_trabalho": [
+      {
+        "id": "miseravel",
+        "nome": "Miserável",
+        "cobranca": "diaria",
+        "valor": "1–5 pc",
+        "exemplos": "Mendigo"
+      },
+      {
+        "id": "bracal",
+        "nome": "Braçal",
+        "cobranca": "diaria",
+        "valor": "2–4 pp",
+        "exemplos": "Lavrador, Carregador, Lavadeira, Porqueiro"
+      },
+      {
+        "id": "oficio_simples",
+        "nome": "Ofício simples",
+        "cobranca": "diaria",
+        "valor": "5–9 pp",
+        "exemplos": "Padeiro, Pescador, Carreteiro, Cavalariço"
+      },
+      {
+        "id": "artesao",
+        "nome": "Artesão",
+        "cobranca": "diaria",
+        "valor": "1–2 po",
+        "exemplos": "Ferreiro, Carpinteiro, Alfaiate, Pedreiro"
+      },
+      {
+        "id": "especialista",
+        "nome": "Especialista",
+        "cobranca": "diaria",
+        "valor": "3–6 po",
+        "exemplos": "Armeiro, Ourives, Boticário, Navegador"
+      },
+      {
+        "id": "elite",
+        "nome": "Elite",
+        "cobranca": "diaria",
+        "valor": "8–15 po",
+        "exemplos": "Arquiteto, Sábio, Relojoeiro, Causídico"
+      },
+      {
+        "id": "por_servico",
+        "nome": "Por serviço",
+        "cobranca": "servico",
+        "valor": "10–500 po",
+        "exemplos": "Espião (10–200 po), Assassino (50–500 po)"
+      }
+    ],
+    "nota_classes": "Valores médios por dia de trabalho em uma cidade comum, com material à parte. Trabalho perigoso custa o dobro ou mais, se o NPC aceitar.",
     "itens": [
       {
         "nome": "Açougueiro",
-        "descricao": ""
+        "descricao": "",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Agricultor",
-        "descricao": "fazendeiro livre, com alguma riqueza"
+        "descricao": "fazendeiro livre, com alguma riqueza",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Alfageme",
-        "descricao": "ferreiro que faz lâminas de espada"
+        "descricao": "ferreiro que faz lâminas de espada",
+        "classe": "especialista"
       },
       {
         "nome": "Alfaiate",
-        "descricao": ""
+        "descricao": "",
+        "classe": "artesao"
       },
       {
         "nome": "Amolador",
-        "descricao": "afiador de facas"
+        "descricao": "afiador de facas",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Arauto",
-        "descricao": "cortesão que faz etiqueta e heráldica"
+        "descricao": "cortesão que faz etiqueta e heráldica",
+        "classe": "especialista"
       },
       {
         "nome": "Armarinheiro",
-        "descricao": "negociante de pequenas quantidades, linha e agulhas"
+        "descricao": "negociante de pequenas quantidades, linha e agulhas",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Armeiro",
-        "descricao": ""
+        "descricao": "",
+        "classe": "especialista"
       },
       {
         "nome": "Arquiteto",
-        "descricao": ""
+        "descricao": "",
+        "classe": "elite"
       },
       {
         "nome": "Artesão de cobre",
-        "descricao": "trabalhador em cobre"
+        "descricao": "trabalhador em cobre",
+        "classe": "artesao"
       },
       {
         "nome": "Assassino",
-        "descricao": "matador por encomenda"
+        "descricao": "matador por encomenda",
+        "classe": "por_servico",
+        "valor": "50–500 po"
       },
       {
         "nome": "Astrólogo",
-        "descricao": "lê estrelas e destinos"
+        "descricao": "lê estrelas e destinos",
+        "classe": "especialista"
       },
       {
         "nome": "Bainho",
-        "descricao": "fabricante de bainhas e estojos de facas"
+        "descricao": "fabricante de bainhas e estojos de facas",
+        "classe": "artesao"
       },
       {
         "nome": "Barbeiro",
-        "descricao": "cirurgião, sangrador, dentista e cabeleireiro"
+        "descricao": "cirurgião, sangrador, dentista e cabeleireiro",
+        "classe": "artesao"
       },
       {
         "nome": "Batedor de ouro",
-        "descricao": "fabricante de lâminas de ouro"
+        "descricao": "fabricante de lâminas de ouro",
+        "classe": "especialista"
       },
       {
         "nome": "Bordador",
-        "descricao": "costureiro que borda e decora tecidos"
+        "descricao": "costureiro que borda e decora tecidos",
+        "classe": "artesao"
       },
       {
         "nome": "Boticário",
-        "descricao": "químico, droguista ou farmacêutico"
+        "descricao": "químico, droguista ou farmacêutico",
+        "classe": "especialista"
       },
       {
         "nome": "Caçador de peles",
-        "descricao": ""
+        "descricao": "",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Carpinteiro",
-        "descricao": ""
+        "descricao": "",
+        "classe": "artesao"
       },
       {
         "nome": "Carregador de água",
-        "descricao": ""
+        "descricao": "",
+        "classe": "bracal"
       },
       {
         "nome": "Carregador",
-        "descricao": "transportador de bens"
+        "descricao": "transportador de bens",
+        "classe": "bracal"
       },
       {
         "nome": "Carreteiro",
-        "descricao": "carroceiro, transportador de bens"
+        "descricao": "carroceiro, transportador de bens",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Carroceiro",
-        "descricao": "alguém que transporta bens por carroça ou carreto"
+        "descricao": "alguém que transporta bens por carroça ou carreto",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Carvoeiro",
-        "descricao": "queima carvão vegetal na fundição"
+        "descricao": "queima carvão vegetal na fundição",
+        "classe": "bracal"
       },
       {
         "nome": "Causídico",
-        "descricao": "advogado, ou alguma outra pessoa que pleiteia o caso de terceiros diante da corte dos nobres"
+        "descricao": "advogado, ou alguma outra pessoa que pleiteia o caso de terceiros diante da corte dos nobres",
+        "classe": "elite"
       },
       {
         "nome": "Cavalariço",
-        "descricao": "homem que cuida de cavalos"
+        "descricao": "homem que cuida de cavalos",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Cavouqueiro",
-        "descricao": "aquele que cava e corta pedra"
+        "descricao": "aquele que cava e corta pedra",
+        "classe": "bracal"
       },
       {
         "nome": "Cervejeiro",
-        "descricao": "fabricante de cervejas, sejam escuras, fortes ou fracas"
+        "descricao": "fabricante de cervejas, sejam escuras, fortes ou fracas",
+        "classe": "artesao"
       },
       {
         "nome": "Chapeleiro",
-        "descricao": "aquele que faz chapéus"
+        "descricao": "aquele que faz chapéus",
+        "classe": "artesao"
       },
       {
         "nome": "Cinteiro",
-        "descricao": "fabricante de cintos e cinturões"
+        "descricao": "fabricante de cintos e cinturões",
+        "classe": "artesao"
       },
       {
         "nome": "Cinzelador",
-        "descricao": "joalheiro especializado em gravar figuras no metal"
+        "descricao": "joalheiro especializado em gravar figuras no metal",
+        "classe": "especialista"
       },
       {
         "nome": "Construtor",
-        "descricao": "operário que constrói paredes e edifícios"
+        "descricao": "operário que constrói paredes e edifícios",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Costureiro",
-        "descricao": "aquele cuja ocupação é a costura"
+        "descricao": "aquele cuja ocupação é a costura",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Cozinheiro",
-        "descricao": ""
+        "descricao": "",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Cunhador",
-        "descricao": "fabricante de moedas"
+        "descricao": "fabricante de moedas",
+        "classe": "especialista"
       },
       {
         "nome": "Curtidor",
-        "descricao": "fabricante de couro"
+        "descricao": "fabricante de couro",
+        "classe": "artesao"
       },
       {
         "nome": "Cuteleiro",
-        "descricao": "fabricante de facas e prataria"
+        "descricao": "fabricante de facas e prataria",
+        "classe": "artesao"
       },
       {
         "nome": "Desenhista",
-        "descricao": "pintor"
+        "descricao": "pintor",
+        "classe": "artesao"
       },
       {
         "nome": "Dourador",
-        "descricao": "artífice da douração de metais"
+        "descricao": "artífice da douração de metais",
+        "classe": "especialista"
       },
       {
         "nome": "Dragomano",
-        "descricao": "intérprete oficial ou guia"
+        "descricao": "intérprete oficial ou guia",
+        "classe": "especialista"
       },
       {
         "nome": "Encadernador",
-        "descricao": "fabricante de livros"
+        "descricao": "fabricante de livros",
+        "classe": "artesao"
       },
       {
         "nome": "Entalhador",
-        "descricao": "escultor de madeira"
+        "descricao": "escultor de madeira",
+        "classe": "artesao"
       },
       {
         "nome": "Escrevente",
-        "descricao": "escrivão que geralmente lida com contabilidade"
+        "descricao": "escrivão que geralmente lida com contabilidade",
+        "classe": "artesao"
       },
       {
         "nome": "Escriba",
-        "descricao": "secretária ou alguém que possa escrever"
+        "descricao": "secretária ou alguém que possa escrever",
+        "classe": "artesao"
       },
       {
         "nome": "Esfolador",
-        "descricao": "açougueiro que prepara o couro para curtir"
+        "descricao": "açougueiro que prepara o couro para curtir",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Esmaltador",
-        "descricao": "joalheiro especializado em trabalho esmaltado"
+        "descricao": "joalheiro especializado em trabalho esmaltado",
+        "classe": "especialista"
       },
       {
         "nome": "Espião",
-        "descricao": ""
+        "descricao": "",
+        "classe": "por_servico",
+        "valor": "10–200 po"
       },
       {
         "nome": "Esporeiro",
-        "descricao": "fabricante de esporas"
+        "descricao": "fabricante de esporas",
+        "classe": "artesao"
       },
       {
         "nome": "Estirador",
-        "descricao": "fabricante de arame"
+        "descricao": "fabricante de arame",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Estucador",
-        "descricao": "especialista em gesso e reboco"
+        "descricao": "especialista em gesso e reboco",
+        "classe": "artesao"
       },
       {
         "nome": "Fabricante de alaúde",
-        "descricao": ""
+        "descricao": "",
+        "classe": "especialista"
       },
       {
         "nome": "Fabricante de arcos",
-        "descricao": ""
+        "descricao": "",
+        "classe": "artesao"
       },
       {
         "nome": "Fabricante de bolsas",
-        "descricao": ""
+        "descricao": "",
+        "classe": "artesao"
       },
       {
         "nome": "Fabricante de cal",
-        "descricao": ""
+        "descricao": "",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Fabricante de carros",
-        "descricao": "construtor de carroças/carretas"
+        "descricao": "construtor de carroças/carretas",
+        "classe": "artesao"
       },
       {
         "nome": "Fabricante de harpa",
-        "descricao": ""
+        "descricao": "",
+        "classe": "especialista"
       },
       {
         "nome": "Fabricante de órgão",
-        "descricao": ""
+        "descricao": "",
+        "classe": "elite"
       },
       {
         "nome": "Fabricante de peltre",
-        "descricao": "aquele que trabalha com ligas de estanho"
+        "descricao": "aquele que trabalha com ligas de estanho",
+        "classe": "artesao"
       },
       {
         "nome": "Fabricante de sapatos",
-        "descricao": ""
+        "descricao": "",
+        "classe": "artesao"
       },
       {
         "nome": "Fabricante de velino",
-        "descricao": ""
+        "descricao": "",
+        "classe": "artesao"
       },
       {
         "nome": "Fabricante e reparador de rodas",
-        "descricao": ""
+        "descricao": "",
+        "classe": "artesao"
       },
       {
         "nome": "Fanqueiro",
-        "descricao": "negociante de tecidos"
+        "descricao": "negociante de tecidos",
+        "classe": "artesao"
       },
       {
         "nome": "Ferrador",
-        "descricao": "fabricante de ferraduras"
+        "descricao": "fabricante de ferraduras",
+        "classe": "artesao"
       },
       {
         "nome": "Ferragista",
-        "descricao": "negociante, não fabricante de artigos de ferro"
+        "descricao": "negociante, não fabricante de artigos de ferro",
+        "classe": "artesao"
       },
       {
         "nome": "Ferreiro",
-        "descricao": ""
+        "descricao": "",
+        "classe": "artesao"
       },
       {
         "nome": "Flecheiro",
-        "descricao": "fabricante de flechas"
+        "descricao": "fabricante de flechas",
+        "classe": "artesao"
       },
       {
         "nome": "Fornalheiro",
-        "descricao": "o homem que faz funcionar uma fornalha de forjaria"
+        "descricao": "o homem que faz funcionar uma fornalha de forjaria",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Funileiro",
-        "descricao": "artífice viajante, que repara potes de estanho e itens similares"
+        "descricao": "artífice viajante, que repara potes de estanho e itens similares",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Garimpeiro",
-        "descricao": "aquele que cava em busca de carvão ou outros minerais"
+        "descricao": "aquele que cava em busca de carvão ou outros minerais",
+        "classe": "bracal"
       },
       {
         "nome": "Granjeiro",
-        "descricao": "negociante de galinhas ou outras aves"
+        "descricao": "negociante de galinhas ou outras aves",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Guarda-florestal",
-        "descricao": "oficial responsável pelos bosques do senhor"
+        "descricao": "oficial responsável pelos bosques do senhor",
+        "classe": "artesao"
       },
       {
         "nome": "Herbalista",
-        "descricao": "praticante de curas com ervas"
+        "descricao": "praticante de curas com ervas",
+        "classe": "artesao"
       },
       {
         "nome": "Hospedeiro",
-        "descricao": "estalajadeiro"
+        "descricao": "estalajadeiro",
+        "classe": "artesao"
       },
       {
         "nome": "Intérprete",
-        "descricao": "tradutor"
+        "descricao": "tradutor",
+        "classe": "especialista"
       },
       {
         "nome": "Jardineiro",
-        "descricao": ""
+        "descricao": "",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Ladrilhador",
-        "descricao": ""
+        "descricao": "",
+        "classe": "artesao"
       },
       {
         "nome": "Lapidador",
-        "descricao": "joalheiro especialista em pedras preciosas"
+        "descricao": "joalheiro especialista em pedras preciosas",
+        "classe": "especialista"
       },
       {
         "nome": "Latoeiro",
-        "descricao": "ferreiro que trabalha com latão, às vezes trabalhador viajante"
+        "descricao": "ferreiro que trabalha com latão, às vezes trabalhador viajante",
+        "classe": "artesao"
       },
       {
         "nome": "Lavadeira",
-        "descricao": ""
+        "descricao": "",
+        "classe": "bracal"
       },
       {
         "nome": "Lavrador",
-        "descricao": "trabalhador dos campos"
+        "descricao": "trabalhador dos campos",
+        "classe": "bracal"
       },
       {
         "nome": "Luveiro",
-        "descricao": "fabricante de luvas"
+        "descricao": "fabricante de luvas",
+        "classe": "artesao"
       },
       {
         "nome": "Marceneiro",
-        "descricao": "fabricante de mobílias ou cabines"
+        "descricao": "fabricante de mobílias ou cabines",
+        "classe": "artesao"
       },
       {
         "nome": "Marmoreiro",
-        "descricao": "cortador e escultor de mármore"
+        "descricao": "cortador e escultor de mármore",
+        "classe": "especialista"
       },
       {
         "nome": "Mascate",
-        "descricao": "vendedor ambulante, que normalmente frequenta pequenas vilas"
+        "descricao": "vendedor ambulante, que normalmente frequenta pequenas vilas",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Mendigo",
-        "descricao": ""
+        "descricao": "",
+        "classe": "miseravel"
       },
       {
         "nome": "Menestrel",
-        "descricao": ""
+        "descricao": "",
+        "classe": "artesao"
       },
       {
         "nome": "Mensageiro",
-        "descricao": ""
+        "descricao": "",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Mercador",
-        "descricao": "negociante de tecidos"
+        "descricao": "negociante de tecidos",
+        "classe": "especialista"
       },
       {
         "nome": "Merceeiro",
-        "descricao": "atacadista, particularmente de itens úteis no dia a dia"
+        "descricao": "atacadista, particularmente de itens úteis no dia a dia",
+        "classe": "artesao"
       },
       {
         "nome": "Minerador",
-        "descricao": ""
+        "descricao": "",
+        "classe": "bracal"
       },
       {
         "nome": "Minerador de estanho",
-        "descricao": ""
+        "descricao": "",
+        "classe": "bracal"
       },
       {
         "nome": "Moleiro",
-        "descricao": "aquele que opera uma mó de grãos"
+        "descricao": "aquele que opera uma mó de grãos",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Montador de flechas",
-        "descricao": "fabricante de pontas de flecha"
+        "descricao": "fabricante de pontas de flecha",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Navegador",
-        "descricao": "aquele especializado nas artes de direção e navegação"
+        "descricao": "aquele especializado nas artes de direção e navegação",
+        "classe": "especialista"
       },
       {
         "nome": "Negociante de meias",
-        "descricao": "fabricante de meias e ligas"
+        "descricao": "fabricante de meias e ligas",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Operário de estaleiro",
-        "descricao": "construtor de navios e barcos"
+        "descricao": "construtor de navios e barcos",
+        "classe": "artesao"
       },
       {
         "nome": "Ourives",
-        "descricao": "joalheiro que trabalha com ouro"
+        "descricao": "joalheiro que trabalha com ouro",
+        "classe": "especialista"
       },
       {
         "nome": "Padeiro",
-        "descricao": ""
+        "descricao": "",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Pajem de archote",
-        "descricao": "portador de lanterna ou tocha"
+        "descricao": "portador de lanterna ou tocha",
+        "classe": "bracal"
       },
       {
         "nome": "Paredeiro",
-        "descricao": "pedreiro que junta pedras e tijolos para paredes"
+        "descricao": "pedreiro que junta pedras e tijolos para paredes",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Pastor",
-        "descricao": ""
+        "descricao": "",
+        "classe": "bracal"
       },
       {
         "nome": "Pavimentador",
-        "descricao": "pedreiro especializado em pavimentar ruas"
+        "descricao": "pedreiro especializado em pavimentar ruas",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Pedreiro",
-        "descricao": "trabalhador em construções de pedra, tijolo e gesso"
+        "descricao": "trabalhador em construções de pedra, tijolo e gesso",
+        "classe": "artesao"
       },
       {
         "nome": "Peixeiro",
-        "descricao": "vendedor de peixes"
+        "descricao": "vendedor de peixes",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Peleteiro",
-        "descricao": "alfaiate de trajes de pele"
+        "descricao": "alfaiate de trajes de pele",
+        "classe": "artesao"
       },
       {
         "nome": "Pescador",
-        "descricao": ""
+        "descricao": "",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Pintor",
-        "descricao": ""
+        "descricao": "",
+        "classe": "artesao"
       },
       {
         "nome": "Pisoeiro",
-        "descricao": "fabricante de feltro"
+        "descricao": "fabricante de feltro",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Porqueiro",
-        "descricao": "guardador de porcos"
+        "descricao": "guardador de porcos",
+        "classe": "bracal"
       },
       {
         "nome": "Portador",
-        "descricao": "aquele que transporta mensagens ou pequenos bens"
+        "descricao": "aquele que transporta mensagens ou pequenos bens",
+        "classe": "bracal"
       },
       {
         "nome": "Poteiro",
-        "descricao": "fabricante de potes de metal ou, alternativamente, de argila"
+        "descricao": "fabricante de potes de metal ou, alternativamente, de argila",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Pregueiro",
-        "descricao": "ferreiro especializado em pregos"
+        "descricao": "ferreiro especializado em pregos",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Preparador de molhos",
-        "descricao": "cozinheiro especializado em molhos"
+        "descricao": "cozinheiro especializado em molhos",
+        "classe": "artesao"
       },
       {
         "nome": "Relojoeiro",
-        "descricao": ""
+        "descricao": "",
+        "classe": "elite"
       },
       {
         "nome": "Sábio",
-        "descricao": "erudito"
+        "descricao": "erudito",
+        "classe": "elite"
       },
       {
         "nome": "Saboeiro",
-        "descricao": ""
+        "descricao": "",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Sanguessuga",
-        "descricao": "médico não pertencente ao clero"
+        "descricao": "médico não pertencente ao clero",
+        "classe": "artesao"
       },
       {
         "nome": "Sapateiro",
-        "descricao": "reparador de sapatos velhos"
+        "descricao": "reparador de sapatos velhos",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Seleiro",
-        "descricao": "fabricante de selas"
+        "descricao": "fabricante de selas",
+        "classe": "artesao"
       },
       {
         "nome": "Serralheiro",
-        "descricao": ""
+        "descricao": "",
+        "classe": "artesao"
       },
       {
         "nome": "Sineiro",
-        "descricao": "fundidor que faz sinos"
+        "descricao": "fundidor que faz sinos",
+        "classe": "especialista"
       },
       {
         "nome": "Soprador de vidro",
-        "descricao": "fabricante de itens feitos de vidro"
+        "descricao": "fabricante de itens feitos de vidro",
+        "classe": "especialista"
       },
       {
         "nome": "Tabelião",
-        "descricao": "copista"
+        "descricao": "copista",
+        "classe": "artesao"
       },
       {
         "nome": "Tanoeiro",
-        "descricao": "fabricante de tonéis e barris"
+        "descricao": "fabricante de tonéis e barris",
+        "classe": "artesao"
       },
       {
         "nome": "Tecelão",
-        "descricao": "aquele que fabrica tecidos"
+        "descricao": "aquele que fabrica tecidos",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Tintureiro",
-        "descricao": "alguém que tinge tecidos"
+        "descricao": "alguém que tinge tecidos",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Torneiro",
-        "descricao": "trabalhador no torno mecânico"
+        "descricao": "trabalhador no torno mecânico",
+        "classe": "artesao"
       },
       {
         "nome": "Tosquiador",
-        "descricao": "homem que apara a lã solta dos tecidos, para garantir bom acabamento"
+        "descricao": "homem que apara a lã solta dos tecidos, para garantir bom acabamento",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Trabalhador braçal (sem especialização)",
-        "descricao": ""
+        "descricao": "",
+        "classe": "bracal"
       },
       {
         "nome": "Trombeteiro",
-        "descricao": "fabricante de trombetas"
+        "descricao": "fabricante de trombetas",
+        "classe": "artesao"
       },
       {
         "nome": "Veleiro",
-        "descricao": "fabricante de velas (de iluminação)"
+        "descricao": "fabricante de velas (de iluminação)",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Velejador",
-        "descricao": ""
+        "descricao": "",
+        "classe": "oficio_simples"
       },
       {
         "nome": "Vidraceiro",
-        "descricao": "aquele que corta e modela vidro"
+        "descricao": "aquele que corta e modela vidro",
+        "classe": "artesao"
       },
       {
         "nome": "Vinhateiro",
-        "descricao": "fabricante de vinhos"
+        "descricao": "fabricante de vinhos",
+        "classe": "artesao"
       }
     ]
   },
