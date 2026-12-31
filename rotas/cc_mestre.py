@@ -401,7 +401,6 @@ def api_cc_mestre_oraculo():
             modificador=modificador,
             valor_moral=valor_moral,
             probabilidade=payload.get("probabilidade", "equilibrado"),
-            pergunta=payload.get("pergunta", ""),
             bioma=payload.get("bioma", "aleatorio"),
         )
 

@@ -1215,7 +1215,6 @@ class TestCCMestreOraculo(unittest.TestCase):
                     modificador=1,
                     valor_moral=8,
                     probabilidade="provavel",
-                    pergunta="Há guardas na entrada?",
                     bioma="floresta",
                     rng=random.Random(42),
                 )
@@ -1224,7 +1223,6 @@ class TestCCMestreOraculo(unittest.TestCase):
                     modificador=1,
                     valor_moral=8,
                     probabilidade="provavel",
-                    pergunta="Há guardas na entrada?",
                     bioma="floresta",
                     rng=random.Random(42),
                 )
@@ -1257,7 +1255,7 @@ class TestCCMestreOraculo(unittest.TestCase):
             {},
             {"modo": "reacao", "modificador": -2},
             {"modo": "moral", "valor_moral": 9},
-            {"modo": "sim_nao", "probabilidade": "equilibrado", "pergunta": "Está trancada?"},
+            {"modo": "sim_nao", "probabilidade": "equilibrado"},
             {"modo": "complicacao"},
             {"modo": "cena_completa", "bioma": "montanha"},
         ]
@@ -1297,6 +1295,7 @@ class TestCCMestreOraculo(unittest.TestCase):
 
         js = (RAIZ / "static" / "js" / "cc" / "mestre" / "oraculo.js").read_text(encoding="utf-8")
         self.assertIn("CCMestre.registrarFerramenta(ID", js)
+        self.assertNotIn("ccm-oraculo-pergunta", js)
         for proibido in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval("):
             self.assertNotIn(proibido, js, f"oraculo.js não pode usar {proibido}")
 

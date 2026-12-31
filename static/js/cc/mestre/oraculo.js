@@ -77,7 +77,6 @@
   let valMod = null;
   let valMoral = null;
   let botoesPerfilMoral = [];
-  let inputPergunta = null;
   let botoesProb = [];
   let selectBioma = null;
   let containerSaida = null;
@@ -167,11 +166,9 @@
   }
 
   function rolarOraculo() {
-    const pergunta = inputPergunta ? inputPergunta.value.trim().slice(0, 140) : "";
     return executar({
       modo: "sim_nao",
       probabilidade: estado.probabilidade,
-      pergunta,
     });
   }
 
@@ -434,18 +431,6 @@
 
     /* Subpainel: Oráculo Sim/Não (1d20) */
     const spSimNao = el("div", "ccm-oraculo-subpainel");
-    const grupoPerg = el("div", "ccm-campo");
-    const lblPerg = el("label", "ccm-campo-rotulo", "Pergunta (opcional)");
-    lblPerg.setAttribute("for", "ccm-oraculo-pergunta");
-    inputPergunta = el("input", "ccm-busca-input");
-    inputPergunta.id = "ccm-oraculo-pergunta";
-    inputPergunta.type = "text";
-    inputPergunta.maxLength = 140;
-    inputPergunta.placeholder = "Ex.: A porta está trancada?";
-    grupoPerg.appendChild(lblPerg);
-    grupoPerg.appendChild(inputPergunta);
-    spSimNao.appendChild(grupoPerg);
-
     const grupoProb = el("div", "ccm-campo");
     grupoProb.appendChild(el("span", "ccm-campo-rotulo", "Probabilidade"));
     const chipsProb = el("div", "ccm-chips");

@@ -27,7 +27,6 @@ MOD_CARISMA_MIN = -5
 MOD_CARISMA_MAX = 5
 MORAL_MIN = 2
 MORAL_MAX = 12
-MAX_PERGUNTA_CHARS = 140
 
 
 def carregar_dados_oraculo() -> dict[str, Any]:
@@ -134,14 +133,13 @@ def _gerar_moral(
 
 
 def _gerar_sim_nao(
-    dados: dict[str, Any], probabilidade: str, pergunta: str, rng: random.Random
+    dados: dict[str, Any], probabilidade: str, rng: random.Random
 ) -> dict[str, Any]:
     prob_norm = str(probabilidade or "equilibrado").strip().lower()
     if prob_norm not in PROBABILIDADES_ORACULO:
         raise ValueError(
             f"Probabilidade inválida: {probabilidade!r}. Use uma de {PROBABILIDADES_ORACULO}."
         )
-    pergunta_limpa = str(pergunta or "").strip()[:MAX_PERGUNTA_CHARS]
     oraculo = dados["oraculo_sim_nao"]
     entry = next(p for p in oraculo["probabilidades"] if p["id"] == prob_norm)
 
@@ -153,16 +151,11 @@ def _gerar_sim_nao(
             break
     desfecho = oraculo["desfechos"][desfecho_id]
 
-    blocos: list[dict[str, Any]] = []
-    if pergunta_limpa:
-        blocos.append({"rotulo": "Pergunta", "valor": pergunta_limpa})
-    blocos.extend(
-        [
-            {"rotulo": "Rolagem", "valor": f"1d20 = {rolagem}"},
-            {"rotulo": "Probabilidade", "valor": f"{entry['rotulo']} (Sim: {entry['alvo_sim']})"},
-            {"rotulo": "Interpretação", "valor": str(desfecho["orientacao"])},
-        ]
-    )
+    blocos: list[dict[str, Any]] = [
+        {"rotulo": "Rolagem", "valor": f"1d20 = {rolagem}"},
+        {"rotulo": "Probabilidade", "valor": f"{entry['rotulo']} (Sim: {entry['alvo_sim']})"},
+        {"rotulo": "Interpretação", "valor": str(desfecho["orientacao"])},
+    ]
 
     return criar_resultado(
         ferramenta="oraculo",
@@ -172,7 +165,6 @@ def _gerar_sim_nao(
         parametros={
             "modo": "sim_nao",
             "probabilidade": prob_norm,
-            "pergunta": pergunta_limpa,
         },
     )
 
@@ -247,7 +239,6 @@ def gerar_oraculo(
     modificador: int = 0,
     valor_moral: int = 7,
     probabilidade: str = "equilibrado",
-    pergunta: str = "",
     bioma: str = "aleatorio",
     rng: random.Random | None = None,
 ) -> list[dict[str, Any]]:
@@ -264,7 +255,7 @@ def gerar_oraculo(
     if modo_norm == "moral":
         return [_gerar_moral(dados, valor_moral, gerador)]
     if modo_norm == "sim_nao":
-        return [_gerar_sim_nao(dados, probabilidade, pergunta, gerador)]
+        return [_gerar_sim_nao(dados, probabilidade, gerador)]
     if modo_norm == "complicacao":
         return [_gerar_complicacao(dados, gerador)]
     return [_gerar_cena_completa(dados, bioma, gerador)]
